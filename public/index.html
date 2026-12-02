@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SENParty</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,sans-serif;background:#0f1117;color:#eee}
+.hidden{display:none!important}
+button{background:#2d6cdf;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-family:inherit;font-size:14px}
+button:hover{background:#3b7bf0}
+input,select{padding:9px;border-radius:8px;border:1px solid #333;background:#1b1e27;color:#eee;font-family:inherit}
+#login{max-width:360px;margin:10vh auto;padding:24px;background:#1b1e27;border-radius:14px;text-align:center;display:flex;flex-direction:column;gap:12px}
+#login h1{margin:0}
+header{display:flex;gap:12px;align-items:center;padding:10px 16px;background:#1b1e27}
+.layout{display:flex;gap:12px;padding:12px;flex-wrap:wrap}
+.player{flex:3;min-width:300px}
+aside{flex:1;min-width:260px;display:flex;flex-direction:column;gap:12px}
+.box{background:#1b1e27;border-radius:10px;padding:10px}
+.stage{position:relative;background:#000;border-radius:10px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;overflow:hidden}
+video{width:100%;height:100%;object-fit:contain}
+#placeholder{position:absolute;color:#777;font-size:18px;text-align:center;pointer-events:none;padding:10px}
+#musicIcon{position:absolute;font-size:90px;pointer-events:none}
+#toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.8);padding:8px 16px;border-radius:20px;font-size:15px;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1}
+.controls{display:flex;align-items:center;gap:8px;margin:8px 0;direction:ltr}
+.controls input[type=range]{padding:0}
+#seek{flex:1}
+#timeLabel{font-size:13px;min-width:95px;text-align:center}
+#notice{margin:8px 0;color:#ffd479;font-size:14px}
+.sources{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.sources small{color:#999;line-height:1.7}
+#log{height:240px;overflow-y:auto;font-size:14px;display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.msg.sys{color:#8ab4ff;font-size:13px}
+.chatrow{display:flex;gap:6px}
+.chatrow input{flex:1;min-width:0}
+#users div{padding:2px 0}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h1>🎬 SENParty</h1>
+  <p>با دوستانت هم‌زمان فیلم ببین و آهنگ گوش کن</p>
+  <input id="nameInput" placeholder="اسم تو" maxlength="20">
+  <input id="roomInput" placeholder="کد اتاق (خالی = اتاق جدید)" maxlength="30">
+  <button id="joinBtn">ورود</button>
+</div>
+
+<div id="main" class="hidden">
+  <header>
+    <b>🎬 SENParty</b>
+    <span id="roomLabel"></span>
+    <button id="copyBtn">📋 کپی لینک دعوت</button>
+  </header>
+
+  <div class="layout">
+    <section class="player">
+      <div class="stage" id="stage">
+        <video id="video" playsinline></video>
+        <div id="musicIcon" class="hidden">🎵</div>
+        <div id="placeholder">هنوز چیزی انتخاب نشده.<br>از پایین یکی از گزینه‌ها را بزن 👇</div>
+        <div id="toast"></div>
+      </div>
+
+      <div class="controls">
+        <button id="backBtn">⏪ 10</button>
+        <button id="playBtn">▶️</button>
+        <button id="fwdBtn">10 ⏩</button>
+        <input type="range" id="seek" min="0" max="100" step="0.1" value="0">
+        <span id="timeLabel">00:00 / 00:00</span>
+        <input type="range" id="vol" min="0" max="1" step="0.05" value="1" style="width:70px">
+        <button id="fsBtn">⛶</button>
+      </div>
+
+      <div id="notice"></div>
+      <button id="followBtn" class="hidden">📁 انتخاب همان فایل از دستگاه من</button>
+
+      <div class="box sources">
+        <b>چی پخش کنیم؟</b>
+        <button id="btnSync">📁 فایل از دستگاه من (هماهنگ‌سازی)</button>
+        <button id="btnUrl">🔗 لینک مستقیم فیلم یا آهنگ</button>
+        <button id="btnStream">📡 پخش زنده از دستگاه من</button>
+        <label>سقف کیفیت پخش زنده (برای هر بیننده):
+          <select id="bitrateSel">
+            <option value="500000">کم (0.5 مگابیت)</option>
+            <option value="1000000" selected>متوسط (1 مگابیت)</option>
+            <option value="2000000">خوب (2 مگابیت)</option>
+            <option value="4000000">عالی (4 مگابیت)</option>
+            <option value="0">خودکار</option>
+          </select>
+        </label>
+        <small>
+          «فایل از دستگاه من»: بقیه هم باید همان فایل را داشته باشند و انتخاب کنند.<br>
+          «پخش زنده»: فقط تو فایل را داری و برای بقیه پخش می‌شود (با Chrome یا Edge).
+        </small>
+      </div>
+    </section>
+
+    <aside>
+      <div class="box">
+        <b>👥 آنلاین (<span id="count">0</span>)</b>
+        <div id="users"></div>
+      </div>
+      <div class="box">
+        <div id="log"></div>
+        <div class="chatrow">
+          <input id="chatInput" placeholder="پیام...">
+          <button id="sendBtn">ارسال</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept="video/*,audio/*" class="hidden">
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
