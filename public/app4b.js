@@ -2,7 +2,6 @@
 'use strict';
 const SEN = window.SEN; if (!SEN) return;
 const { $, $$, st } = SEN;
-
 /* ───────── متن‌ها ───────── */
 SEN.addI18n({
   fa: {
@@ -24,7 +23,6 @@ SEN.addI18n({
     what_video: 'الفيلم', what_audio: 'الأغنية', you: 'أنت', offline: 'غير متصل بالغرفة',
   },
 });
-
 /* ───────── اعداد و زمان ───────── */
 const DIG = { fa: '۰۱۲۳۴۵۶۷۸۹', ar: '٠١٢٣٤٥٦٧٨٩' };
 const num = (s) => { const d = DIG[st.lang]; return d ? String(s).replace(/\d/g, (x) => d[x]) : String(s); };
@@ -35,14 +33,13 @@ const fmt = (sec) => {
   return num(h ? `${h}:${p2(m)}:${p2(s)}` : `${m}:${p2(s)}`);
 };
 SEN.num = num; SEN.fmtTime = fmt;
-
 /* ───────── تب‌ها ───────── */
-const PANELS = { chat: 'pChat', lib: 'pLib', vote: 'pVote' };
+// فیلم و موزیک دو تب جدا هستند؛ هر دو از یک پنل استفاده می‌کنند ولی هر کدام فقط نوع خودش را نشان می‌دهد
+const PANELS = { chat: 'pChat', movie: 'pLib', music: 'pLib', lib: 'pLib', lyric: 'pLyric', vote: 'pVote' };
 let tab = 'chat', unread = 0;
 const msgs = $('#msgs');
 const atBottom = () => msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 80;
 const toBottom = () => { msgs.scrollTop = msgs.scrollHeight; };
-
 function setUnread(n) {
   unread = n;
   const u = $('#unread');
@@ -51,8 +48,9 @@ function setUnread(n) {
 SEN.showTab = (name) => {
   if (!PANELS[name]) return;
   tab = name;
+  const target = PANELS[name];
   $$('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
-  Object.keys(PANELS).forEach((k) => $('#' + PANELS[k]).classList.toggle('on', k === name));
+  Object.keys(PANELS).forEach((k) => { const el = $('#' + PANELS[k]); if (el) el.classList.toggle('on', PANELS[k] === target); });
   if (name === 'chat') { setUnread(0); requestAnimationFrame(toBottom); }
   SEN.emit('tab', name);
 };
@@ -61,11 +59,9 @@ $('#tabs').addEventListener('click', (e) => {
   if (b) SEN.showTab(b.dataset.tab);
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && tab === 'chat') setUnread(0); });
-
 /* ───────── پیام‌های سیستمی ───────── */
 let last = null;      // آخرین پیام گفتگو: { name, ts }
 let lastSeek = null;  // آخرین پیام جلو/عقب: { el, name, ts }
-
 function renderSys(el) {
   const p = JSON.parse(el.dataset.p || '{}');
   if (p.wk) p.what = SEN.t(p.wk);
@@ -86,16 +82,13 @@ function sys(k, p) {
 }
 SEN.sys = sys;
 SEN.on('lang', () => { $$('.sys', msgs).forEach(renderSys); if (unread) setUnread(unread); });
-
 /* ───────── پیام‌های گفتگو ───────── */
 const same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
-
 function addChat(m) {
   const mine = same(m.name, st.user && st.user.name);
   const stick = atBottom() || mine;
   const ts = m.ts || Date.now();
   const cont = !!(last && same(last.name, m.name) && ts - last.ts < 120000);
-
   const el = document.createElement('div');
   el.className = 'msg' + (mine ? ' me' : '') + (cont ? ' cont' : '');
   if (!mine && !cont) {
@@ -107,7 +100,6 @@ function addChat(m) {
   tx.dir = 'auto'; tx.textContent = m.text;
   el.appendChild(tx);
   msgs.appendChild(el);
-
   last = { name: m.name, ts };
   lastSeek = null;
   trim();
@@ -115,7 +107,6 @@ function addChat(m) {
   if (!mine && (tab !== 'chat' || document.hidden)) setUnread(unread + 1);
 }
 SEN.on('ws:chat', addChat);
-
 $('#chatForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const inp = $('#chatIn');
@@ -124,26 +115,21 @@ $('#chatForm').addEventListener('submit', (e) => {
   if (!SEN.send({ t: 'chat', text })) { SEN.toast(SEN.t('offline')); return; }
   inp.value = '';
 });
-
 /* ───────── رویدادهای اتاق ───────── */
 let cur = null; // رسانه‌ی فعلی
 const wk = () => (cur && cur.type === 'audio' ? 'what_audio' : 'what_video');
-
 SEN.on('room:enter', () => { msgs.textContent = ''; last = null; lastSeek = null; cur = null; setUnread(0); SEN.showTab('chat'); });
 SEN.on('room:leave', () => { msgs.textContent = ''; last = null; lastSeek = null; cur = null; setUnread(0); });
-
 SEN.on('ws:init', (m, re) => {
   cur = m.media || null;
   if (!re) sys('welcome', { room: st.room });
   renderMembers();
 });
-
 SEN.on('ws:log', (m) => {
   if (m.k === 'join') sys('j_join', { name: m.name });
   else if (m.k === 'leave') sys('j_leave', { name: m.name });
   renderMembers();
 });
-
 SEN.on('ws:media', (m) => {
   cur = m.media || null;
   if (!cur) return;
@@ -152,7 +138,6 @@ SEN.on('ws:media', (m) => {
   lastSeek = null;
 });
 SEN.on('ws:state', (m) => { if (m.media) cur = m.media; });
-
 SEN.on('ws:play', (m) => { if (m.by) { sys('a_play', { name: m.by, wk: wk() }); lastSeek = null; } });
 SEN.on('ws:pause', (m) => { if (m.by) { sys('a_pause', { name: m.by, wk: wk() }); lastSeek = null; } });
 SEN.on('ws:seek', (m) => {
@@ -168,7 +153,6 @@ SEN.on('ws:seek', (m) => {
   const el = sys('a_seek', { name: m.by, wk: wk(), sec: m.pos });
   lastSeek = { el, name: m.by, ts: now };
 });
-
 /* ───────── اعضا ───────── */
 function uniqueMembers() {
   const seen = new Set(), out = [];
