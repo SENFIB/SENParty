@@ -1,0 +1,9 @@
+{
+  "appId": "com.sen.party",
+  "appName": "SENParty",
+  "webDir": "www",
+  "server": {
+    "url": "https://senparty.efmfib-1373.workers.dev",
+    "cleartext": false
+  }
+}
