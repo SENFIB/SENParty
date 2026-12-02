@@ -93,13 +93,12 @@ export class AuthDO {
     if (path === '/register') {
       const username = String(b.username || '').trim().toLowerCase();
       const password = String(b.password || '');
-      if (!/^[a-z0-9_]{3,20}$/.test(username))
-        return json({ error: 'نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد یا _ باشد' }, 400);
-      if (password.length < 6) return json({ error: 'رمز عبور حداقل ۶ کاراکتر باشد' }, 400);
+      if (!/^[a-z0-9_]{3,20}$/.test(username)) return json({ error: 'bad_username' }, 400);
+      if (password.length < 6) return json({ error: 'short_pass' }, 400);
       const name = String(b.name || '').trim().slice(0, 20) || username;
       const salt = crypto.getRandomValues(new Uint8Array(16));
       const hash = await this.hashPw(password, salt);
-      if (await st.get('u:' + username)) return json({ error: 'این نام کاربری قبلاً گرفته شده' }, 400);
+      if (await st.get('u:' + username)) return json({ error: 'taken' }, 400);
       const rec = { username, name, salt: b64u(salt), hash, expires: 0, created: Date.now() };
       await st.put('u:' + username, rec);
       return json({ token: await this.makeToken(username), profile: this.profile(rec) });
@@ -108,9 +107,9 @@ export class AuthDO {
     if (path === '/login') {
       const username = String(b.username || '').trim().toLowerCase();
       const rec = await st.get('u:' + username);
-      if (!rec) return json({ error: 'نام کاربری یا رمز اشتباه است' }, 400);
+      if (!rec) return json({ error: 'bad_login' }, 400);
       const hash = await this.hashPw(String(b.password || ''), unb64u(rec.salt));
-      if (hash !== rec.hash) return json({ error: 'نام کاربری یا رمز اشتباه است' }, 400);
+      if (hash !== rec.hash) return json({ error: 'bad_login' }, 400);
       return json({ token: await this.makeToken(username), profile: this.profile(rec) });
     }
 
@@ -128,11 +127,11 @@ export class AuthDO {
 
     if (path === '/redeem') {
       const rec = await this.userFromToken(b.token);
-      if (!rec) return json({ error: 'دوباره وارد شو' }, 401);
+      if (!rec) return json({ error: 'relogin' }, 401);
       const code = String(b.code || '').trim().toUpperCase();
       const c = await st.get('c:' + code);
-      if (!c) return json({ error: 'کد اشتباه است' }, 400);
-      if (c.usedBy) return json({ error: 'این کد قبلاً استفاده شده' }, 400);
+      if (!c) return json({ error: 'bad_code' }, 400);
+      if (c.usedBy) return json({ error: 'used_code' }, 400);
       c.usedBy = rec.username;
       c.usedAt = Date.now();
       rec.expires = Math.max(Date.now(), rec.expires) + c.days * DAY;
@@ -230,12 +229,12 @@ export class RoomDO {
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     const id = crypto.randomUUID().slice(0, 8);
-    const name = (url.searchParams.get('name') || 'ناشناس').slice(0, 20);
+    const name = (url.searchParams.get('name') || 'User').slice(0, 20);
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ id, name });
     this.send(server, { t: 'joined', id, users: this.users(), media: this.media });
     this.broadcast({ t: 'users', users: this.users() }, id);
-    this.broadcast({ t: 'log', text: `👋 ${name} وارد شد` }, id);
+    this.broadcast({ t: 'log', k: 'join', name }, id);
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -266,10 +265,7 @@ export class RoomDO {
       await this.ctx.storage.put('media', this.media);
       await this.ctx.storage.put('state', this.state);
       this.broadcast({ t: 'media', media: this.media }, me.id);
-      const text = stream
-        ? `📡 ${me.name} پخش زنده «${this.media.name}» را شروع کرد`
-        : `📁 ${me.name} «${this.media.name}» را انتخاب کرد`;
-      this.broadcast({ t: 'log', text });
+      this.broadcast({ t: 'log', k: stream ? 'm_stream' : 'm_sync', name: me.name, file: this.media.name });
     }
 
     else if (m.t === 'get-state') {
@@ -279,22 +275,18 @@ export class RoomDO {
     else if (m.t === 'control') {
       if (!this.media) return;
       const time = Number(m.time) || 0;
-      let text;
       if (m.action === 'play') {
         this.state = { time, paused: false, at: Date.now() };
-        text = `▶️ ${me.name} پخش را شروع کرد`;
       } else if (m.action === 'pause') {
         this.state = { time, paused: true, at: Date.now() };
-        text = `⏸ ${me.name} پخش را استپ کرد`;
       } else if (m.action === 'seek') {
         this.state = { time, paused: this.state.paused, at: Date.now() };
-        text = `⏩ ${me.name} رفت به ${fmt(time)}`;
       } else return;
       await this.ctx.storage.put('state', this.state);
       const msg = { t: 'control', action: m.action, time };
       if (this.media.mode === 'sync') this.broadcast(msg, me.id);
       else if (this.media.streamerId !== me.id) this.sendTo(this.media.streamerId, msg);
-      this.broadcast({ t: 'log', text, toast: true });
+      this.broadcast({ t: 'log', k: m.action, name: me.name, time: fmt(time), toast: true });
     }
 
     else if (m.t === 'tick') {
@@ -327,7 +319,7 @@ export class RoomDO {
     }
     const users = this.users();
     this.broadcast({ t: 'users', users });
-    this.broadcast({ t: 'log', text: `🚪 ${me.name} خارج شد` });
+    this.broadcast({ t: 'log', k: 'leave', name: me.name });
     if (!Object.keys(users).length) {
       this.media = null;
       this.state = { time: 0, paused: true, at: Date.now() };
