@@ -19,7 +19,7 @@ body{
   background:radial-gradient(900px 500px at 85% -10%,#d4af3724,transparent 60%),radial-gradient(700px 500px at -10% 110%,#7a5cff14,transparent 60%),var(--bg);
   background-attachment:fixed;
 }
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3{margin:0}
 .muted{color:var(--muted)} .small{font-size:12px} .ltr{direction:ltr;text-align:left}
 .sp{flex:1}
@@ -95,10 +95,11 @@ select{width:auto;cursor:pointer}
 .nowbar{font-size:13px;color:var(--muted);padding:0 4px;min-height:18px}
 .nowbar b{color:var(--text)}
 #side{border-radius:20px;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--c-side)}
-#tabs{display:flex;border-bottom:1px solid var(--line)}
-#tabs button{flex:1;border:0;background:none;padding:12px 6px;cursor:pointer;color:var(--muted);font-weight:700;font-size:13px;position:relative;white-space:nowrap}
+#tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;flex:none}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:1 0 auto;border:0;background:none;padding:12px 11px;cursor:pointer;color:var(--muted);font-weight:700;font-size:12.5px;position:relative;white-space:nowrap}
 #tabs button.on{color:var(--gold)}
-#tabs button.on::after{content:"";position:absolute;inset-inline:18%;bottom:0;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--gold2),var(--gold3))}
+#tabs button.on::after{content:"";position:absolute;inset-inline:14%;bottom:0;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--gold2),var(--gold3))}
 #unread{font-style:normal;background:var(--red);color:#fff;border-radius:999px;font-size:11px;padding:1px 6px;margin-inline-start:4px}
 .panel{display:none;flex:1;min-height:0;flex-direction:column}
 .panel.on{display:flex}
