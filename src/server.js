@@ -1,12 +1,10 @@
-// SENParty server v4 — Cloudflare Worker + Durable Objects
+// SENParty server v4.2 — Cloudflare Worker + Durable Objects
 const E = new TextEncoder();
 const D = new TextDecoder();
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
-
 const b64u = (buf) => { let s = ''; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64u = (s) => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s); const a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
 const safeEq = (a, b) => { a = String(a); b = String(b); if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; };
-
 const hmacKey = (env) => crypto.subtle.importKey('raw', E.encode('sen4|' + (env.ADMIN_KEY || 'dev')), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
 async function makeToken(env, u) {
   const p = b64u(E.encode(JSON.stringify({ u, i: Date.now() })));
@@ -23,13 +21,11 @@ async function readToken(env, t) {
     return o.u || null;
   } catch { return null; }
 }
-
 const rpc = async (env, body) => {
   const st = env.AUTH.get(env.AUTH.idFromName('auth4'));
   const r = await st.fetch('https://auth/rpc', { method: 'POST', body: JSON.stringify(body) });
   return r.json();
 };
-
 function ice(env) {
   const l = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
   if (env.TURN_HOST && env.TURN_USER && env.TURN_PASS) {
@@ -38,16 +34,12 @@ function ice(env) {
   }
   return l;
 }
-
 const normRoom = (x) => { const r = String(x || '').trim().toLowerCase().slice(0, 32); return /^[\p{L}\p{N}_-]{2,32}$/u.test(r) ? r : null; };
-
 async function api(req, env, url) {
   const p = url.pathname;
   const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
-
   if (p === '/api/config') return json({ contact: env.CONTACT_TEXT || '' });
   if (p === '/api/debug') return json({ v: 4, adminKeySet: !!env.ADMIN_KEY, turnSet: !!(env.TURN_HOST && env.TURN_USER && env.TURN_PASS) });
-
   if (p.startsWith('/api/admin/')) {
     const k = req.headers.get('x-admin-key') || '';
     if (!env.ADMIN_KEY || !safeEq(k, env.ADMIN_KEY)) return json({ err: 'unauthorized' }, 401);
@@ -55,29 +47,24 @@ async function api(req, env, url) {
     if (!['gen', 'codes', 'users', 'addDays', 'revoke', 'delUser', 'createUser', 'resetPass', 'delCode'].includes(op)) return json({ err: 'nf' }, 404);
     return json(await rpc(env, { ...body, op }));
   }
-
   if (p === '/api/register' || p === '/api/login') {
     const r = await rpc(env, { op: p.slice(5), u: body.username, p: body.password });
     if (r.err) return json(r, 400);
     return json({ token: await makeToken(env, r.user.name), user: r.user });
   }
-
   const bearer = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '') || url.searchParams.get('token');
   const uname = await readToken(env, bearer);
   if (!uname) return json({ err: 'relogin' }, 401);
-
   if (p === '/api/me') { const r = await rpc(env, { op: 'me', u: uname }); return json(r, r.err ? 401 : 200); }
   if (p === '/api/redeem') { const r = await rpc(env, { op: 'redeem', u: uname, code: body.code }); return json(r, r.err ? 400 : 200); }
   if (p === '/api/ice') return json({ iceServers: ice(env) });
   return json({ err: 'nf' }, 404);
 }
-
 async function wsEntry(req, env, url) {
   if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
   const pair = new WebSocketPair();
   const [c, s] = Object.values(pair);
   const fail = (code, n) => { s.accept(); s.send(JSON.stringify({ t: 'err', code })); s.close(n, code); return new Response(null, { status: 101, webSocket: c }); };
-
   const u = await readToken(env, url.searchParams.get('token'));
   if (!u) return fail('relogin', 4001);
   const me = await rpc(env, { op: 'me', u });
@@ -85,14 +72,12 @@ async function wsEntry(req, env, url) {
   if (!me.user.active) return fail('sub', 4002);
   const room = normRoom(url.searchParams.get('room'));
   if (!room) return fail('bad_room', 4004);
-
   const du = new URL(req.url);
   du.searchParams.delete('token');
   du.searchParams.set('u', me.user.name);
   const stub = env.ROOM.get(env.ROOM.idFromName('r4:' + room));
   return stub.fetch(new Request(du.toString(), req));
 }
-
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -109,17 +94,14 @@ export default {
     return env.ASSETS.fetch(new Request(new URL(path, url).toString(), req));
   },
 };
-
 /* ───────────── حساب‌ها و کدها ───────────── */
 export class AuthDO {
   constructor(state, env) { this.st = state.storage; this.env = env; }
   async fetch(req) { return json(await this.op(await req.json())); }
-
   async hash(p, salt) {
     const k = await crypto.subtle.importKey('raw', E.encode(p), 'PBKDF2', false, ['deriveBits']);
     return b64u(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 100000 }, k, 256));
   }
-
   async op(b) {
     const st = this.st;
     const now = Date.now();
@@ -136,7 +118,6 @@ export class AuthDO {
       await st.put(key(n), u);
       return u;
     };
-
     switch (b.op) {
       case 'register': {
         const e = check(b.u, b.p); if (e) return { err: e };
@@ -222,7 +203,6 @@ export class AuthDO {
     return { err: 'bad_op' };
   }
 }
-
 /* ───────────── اتاق‌ها ───────────── */
 const cm = (m) => {
   if (!m || typeof m !== 'object') return null;
@@ -246,13 +226,17 @@ const cleanAct = (a) => {
   if (a.type === 'media') { const m = cm(a.media); return m && m.mode !== 'live' ? { type: 'media', media: m } : null; }
   return null;
 };
-
+const freshS = () => ({ media: null, playing: false, pos: 0, at: Date.now(), polls: {}, owner: '', ownerName: '', open: false, allow: {} });
 export class RoomDO {
   constructor(ctx, env) {
     this.ctx = ctx; this.env = env;
-    this.S = { media: null, playing: false, pos: 0, at: Date.now(), polls: {} };
+    this.S = freshS();
+    this.reqs = {};
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
-    ctx.blockConcurrencyWhile(async () => { const s = await ctx.storage.get('S'); if (s) this.S = s; });
+    ctx.blockConcurrencyWhile(async () => {
+      const s = await ctx.storage.get('S');
+      if (s) this.S = Object.assign(freshS(), s);
+    });
   }
   save() { this.ctx.storage.put('S', this.S); }
   cur() { const S = this.S; return S.playing ? S.pos + (Date.now() - S.at) / 1000 : S.pos; }
@@ -264,14 +248,35 @@ export class RoomDO {
     const m = JSON.stringify(o);
     for (const w of this.ctx.getWebSockets()) if (w !== except) { try { w.send(m); } catch {} }
   }
-
+  /* ادمین و اجازه‌ها */
+  roomInfo() { const S = this.S; return { owner: S.ownerName || '', open: !!S.open, allow: Object.keys(S.allow || {}) }; }
+  bcRoom() { this.bc({ t: 'room', ...this.roomInfo() }); }
+  isOwner(a) { return !!a && !!this.S.owner && a.name.toLowerCase() === this.S.owner; }
+  ownerOnline() { return this.members().some((x) => x.name.toLowerCase() === this.S.owner); }
+  canPick(a) { const S = this.S; return this.isOwner(a) || S.open || !!S.allow[a.name.toLowerCase()] || !S.owner || !this.ownerOnline(); }
+  findById(id) {
+    for (const w of this.ctx.getWebSockets()) { const b = w.deserializeAttachment(); if (b && b.id === id) return w; }
+    return null;
+  }
+  sendOwner(o) {
+    const m = JSON.stringify(o);
+    for (const w of this.ctx.getWebSockets()) { const b = w.deserializeAttachment(); if (b && this.isOwner(b)) { try { w.send(m); } catch {} } }
+  }
+  prune() { const n = Date.now(); for (const k of Object.keys(this.reqs)) if (n - this.reqs[k].ts > 300000) delete this.reqs[k]; }
+  request(ws, a, o) {
+    this.prune();
+    for (const k of Object.keys(this.reqs)) if (this.reqs[k].mid === a.id) delete this.reqs[k];
+    const rid = crypto.randomUUID().slice(0, 8);
+    this.reqs[rid] = { rid, by: a.name, mid: a.id, media: o, ts: Date.now() };
+    this.sendOwner({ t: 'perm-req', rid, by: a.name, name: o.name, type: o.type, mode: o.mode });
+    try { ws.send(JSON.stringify({ t: 'perm', st: 'wait', owner: this.S.ownerName })); } catch {}
+  }
   async fetch(req) {
     const url = new URL(req.url);
     const name = (url.searchParams.get('u') || '?').slice(0, 30);
     const cid = (url.searchParams.get('cid') || '').slice(0, 40);
     const pair = new WebSocketPair();
     const [c, s] = Object.values(pair);
-
     let replaced = false;
     for (const w of this.ctx.getWebSockets()) {
       const a = w.deserializeAttachment();
@@ -281,19 +286,21 @@ export class RoomDO {
       s.accept(); s.send(JSON.stringify({ t: 'err', code: 'full' })); s.close(4003, 'full');
       return new Response(null, { status: 101, webSocket: c });
     }
-
     const id = crypto.randomUUID().slice(0, 8);
     this.ctx.acceptWebSocket(s);
     s.serializeAttachment({ id, name, cid });
-
     const S = this.S;
-    s.send(JSON.stringify({ t: 'init', you: { id, name }, members: this.members(), media: S.media, play: this.playObj(), now: Date.now(), polls: Object.values(S.polls) }));
+    if (!S.owner) { S.owner = name.toLowerCase(); S.ownerName = name; this.save(); }
+    s.send(JSON.stringify({ t: 'init', you: { id, name }, members: this.members(), media: S.media, play: this.playObj(), now: Date.now(), polls: Object.values(S.polls), room: this.roomInfo() }));
     const kv = await this.ctx.storage.list({ prefix: 'kv:' });
     for (const [k, v] of kv) s.send(JSON.stringify({ t: 'set', key: k.slice(3), value: v, init: 1 }));
+    if (S.owner === name.toLowerCase()) {
+      this.prune();
+      for (const r of Object.values(this.reqs)) s.send(JSON.stringify({ t: 'perm-req', rid: r.rid, by: r.by, name: r.media.name, type: r.media.type, mode: r.media.mode }));
+    }
     if (!replaced) this.bc({ t: 'log', k: 'join', name, members: this.members() }, s);
     return new Response(null, { status: 101, webSocket: c });
   }
-
   setMedia(m, byName, byId) {
     const S = this.S;
     const o = { ...m, id: crypto.randomUUID().slice(0, 8), by: byName };
@@ -302,7 +309,6 @@ export class RoomDO {
     this.save();
     this.bc({ t: 'media', media: o, play: this.playObj(), by: byName });
   }
-
   resolve(id, force, exId) {
     const S = this.S;
     const p = S.polls[id]; if (!p) return;
@@ -324,13 +330,11 @@ export class RoomDO {
       this.setMedia(opt.act.media, p.by, '');
     } else this.save();
   }
-
   async webSocketMessage(ws, raw) {
     if (typeof raw !== 'string' || raw.length > 900000) return;
     let m; try { m = JSON.parse(raw); } catch { return; }
     const a = ws.deserializeAttachment(); if (!a) return;
     const S = this.S;
-
     switch (m.t) {
       case 'time': ws.send(JSON.stringify({ t: 'time', c: m.c, s: Date.now() })); break;
       case 'get-state': ws.send(JSON.stringify({ t: 'state', media: S.media, play: this.playObj() })); break;
@@ -339,7 +343,45 @@ export class RoomDO {
         if (text) this.bc({ t: 'chat', id: a.id, name: a.name, text, ts: Date.now() });
         break;
       }
-      case 'media': { const o = cm(m.media); if (o) this.setMedia(o, a.name, a.id); break; }
+      case 'media': {
+        const o = cm(m.media); if (!o) break;
+        if (this.canPick(a)) this.setMedia(o, a.name, a.id);
+        else this.request(ws, a, o);
+        break;
+      }
+      case 'perm-res': {
+        if (!this.isOwner(a)) return;
+        const r = this.reqs[m.rid]; if (!r) return;
+        delete this.reqs[m.rid];
+        const to = this.findById(r.mid);
+        if (m.ok) {
+          if (m.always) { S.allow[r.by.toLowerCase()] = 1; this.save(); this.bcRoom(); }
+          if (Date.now() - r.ts < 300000) this.setMedia(r.media, r.by, r.mid);
+          if (to) { try { to.send(JSON.stringify({ t: 'perm', st: 'ok' })); } catch {} }
+        } else if (to) { try { to.send(JSON.stringify({ t: 'perm', st: 'no' })); } catch {} }
+        break;
+      }
+      case 'room-set': {
+        if (!this.isOwner(a)) return;
+        if (typeof m.open === 'boolean') S.open = m.open;
+        if (m.clearAllow) S.allow = {};
+        if (typeof m.revoke === 'string') delete S.allow[m.revoke.toLowerCase()];
+        if (typeof m.owner === 'string') {
+          const t = this.members().find((x) => x.name.toLowerCase() === m.owner.toLowerCase());
+          if (t) { S.owner = t.name.toLowerCase(); S.ownerName = t.name; }
+        }
+        this.save(); this.bcRoom();
+        break;
+      }
+      case 'room-delete': {
+        if (!this.isOwner(a)) return;
+        this.bc({ t: 'room-deleted', by: a.name });
+        for (const w of this.ctx.getWebSockets()) { try { w.close(4006, 'deleted'); } catch {} }
+        this.S = freshS();
+        this.reqs = {};
+        await this.ctx.storage.deleteAll();
+        break;
+      }
       case 'play': case 'pause': case 'seek': {
         const pos = Math.max(0, Number(m.pos) || 0);
         if (m.t === 'play') { S.playing = true; S.pos = pos; }
@@ -399,10 +441,9 @@ export class RoomDO {
       case 'poll-end': this.resolve(String(m.id), true); break;
     }
   }
-
   gone(ws, code) {
     const a = ws.deserializeAttachment();
-    if (!a || code === 4005) return;
+    if (!a || code === 4005 || code === 4006) return;
     const members = this.members(a.id);
     this.bc({ t: 'log', k: 'leave', name: a.name, members }, ws);
     for (const id of Object.keys(this.S.polls)) this.resolve(id, false, a.id);
