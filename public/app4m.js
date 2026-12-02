@@ -9,23 +9,23 @@ fa:{'ly.noMedia':'ابتدا یک آهنگ پخش کن، بعد متنش را ب
  'ly.noSong':'هنوز آهنگی پخش نمی‌شود.','ly.by':'گذاشته‌شده توسط {name}',
  'ly.edit':'✏️ گذاشتن یا عوض‌کردن متن','ly.ph':'متن آهنگ را اینجا بچسبان…',
  'ly.save':'ثبت برای همه','ly.file':'📂 انتخاب فایل .lrc یا .txt','ly.clear':'🗑 پاک‌کردن',
- 'ly.saved':'متن آهنگ برای همه گذاشته شد','ly.cleared':'متن آهنگ پاک شد','ly.sync':'همگام با آهنگ','ly.plain':'متن ساده',
- 'ly.hint':'فایل .lrc همگام با آهنگ، خط‌به‌خط جلو می‌رود. متن ساده فقط نمایش داده می‌شود.','ly.off':'به اتاق وصل نیستی'},
+ 'ly.saved':'متن آهنگ برای همه گذاشته شد','ly.cleared':'متن آهنگ پاک شد',
+ 'ly.hint':'فایل .lrc همگام با آهنگ، خط‌به‌خط جلو می‌رود. متن ساده فقط نمایش داده می‌شود.','ly.off':'به اتاق وصل نیستی','ly.big':'حجم فایل زیاد است'},
 en:{'ly.noMedia':'Play a song first, then add its lyrics.','ly.none':'No lyrics have been added for this song yet.',
  'ly.noSong':'No song is playing yet.','ly.by':'Added by {name}',
  'ly.edit':'✏️ Add or change lyrics','ly.ph':'Paste the lyrics here…',
  'ly.save':'Save for everyone','ly.file':'📂 Pick a .lrc or .txt file','ly.clear':'🗑 Clear',
- 'ly.saved':'Lyrics shared with the room','ly.cleared':'Lyrics cleared','ly.sync':'Synced','ly.plain':'Plain text',
- 'ly.hint':'A .lrc file follows the song line by line. Plain text is only displayed.','ly.off':'Not connected to the room'},
+ 'ly.saved':'Lyrics shared with the room','ly.cleared':'Lyrics cleared',
+ 'ly.hint':'A .lrc file follows the song line by line. Plain text is only displayed.','ly.off':'Not connected to the room','ly.big':'File is too large'},
 ar:{'ly.noMedia':'شغّل أغنية أولاً ثم أضف كلماتها.','ly.none':'لم تتم إضافة كلمات لهذه الأغنية بعد.',
  'ly.noSong':'لا توجد أغنية قيد التشغيل.','ly.by':'أضافها {name}',
  'ly.edit':'✏️ إضافة أو تغيير الكلمات','ly.ph':'الصق كلمات الأغنية هنا…',
  'ly.save':'حفظ للجميع','ly.file':'📂 اختيار ملف .lrc أو .txt','ly.clear':'🗑 مسح',
- 'ly.saved':'تمت مشاركة الكلمات مع الغرفة','ly.cleared':'تم مسح الكلمات','ly.sync':'متزامن','ly.plain':'نص عادي',
- 'ly.hint':'ملف .lrc يتحرك مع الأغنية سطراً بسطر. النص العادي يُعرض فقط.','ly.off':'غير متصل بالغرفة'}
+ 'ly.saved':'تمت مشاركة الكلمات مع الغرفة','ly.cleared':'تم مسح الكلمات',
+ 'ly.hint':'ملف .lrc يتحرك مع الأغنية سطراً بسطر. النص العادي يُعرض فقط.','ly.off':'غير متصل بالغرفة','ly.big':'الملف كبير جداً'}
 });
-var P=D.getElementById('pLyric'); if(!P) return;
-var map={}, parsed=null, parsedFor='', active=-1;
+var map={}, parsed=null, parsedFor='', active=-1, el=null, open=false, btn=null;
+function q(s){return el?el.querySelector(s):null}
 function hash(s){var h=5381;s=String(s);for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h}
 function media(){return SEN.player&&SEN.player.media||null}
 function mkey(){var m=media();return m?String(m.name||'')+'|'+(m.size||0):''}
@@ -52,48 +52,72 @@ function parseText(text){
   }
   return {sync:false,lines:lines.map(function(s){return{t:0,s:s}})};
 }
-/* ---------- نمایش ---------- */
-function build(){
-  P.innerHTML='<div class="ly"><div class="ly-h"><b id="lyName"></b><small id="lyBy"></small></div>'+
-  '<div id="lyBox" class="ly-box"></div>'+
-  '<details class="ly-ed" id="lyEd"><summary id="lyEdS"></summary>'+
-  '<textarea id="lyTa" dir="auto" rows="6"></textarea>'+
-  '<div class="ly-b"><button type="button" id="lySave" class="ly-gold"></button><button type="button" id="lyFile"></button><button type="button" id="lyClr"></button></div>'+
-  '<div class="ly-hint" id="lyHint"></div></details></div>';
-  var s=D.createElement('style');
-  s.textContent='.ly{display:flex;flex-direction:column;gap:10px;padding:12px;flex:1;min-height:0}'+
-  '.ly-h{display:flex;flex-direction:column;gap:2px}.ly-h b{color:var(--gold);word-break:break-word}.ly-h small{color:var(--muted)}'+
-  '.ly-box{flex:1;min-height:140px;overflow-y:auto;text-align:center;font-size:16px;line-height:2.1;padding:12px;border-radius:14px;background:var(--card2);border:1px solid var(--line);position:relative}'+
-  '.ly-box .ly-l{opacity:.5;transition:opacity .25s,color .25s,font-size .25s;padding:0 4px;word-break:break-word}'+
-  '.ly-box .ly-l.on{opacity:1;color:var(--gold);font-size:19px;font-weight:800}'+
-  '.ly-box .ly-p{padding:0 4px;word-break:break-word;min-height:1.4em}.ly-empty{color:var(--muted);padding:30px 8px;font-size:14px}'+
-  '.ly-ed{border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--card)}.ly-ed summary{cursor:pointer;font-weight:700;padding:4px 0}'+
-  '.ly-ed textarea{width:100%;margin-top:8px;padding:10px;border-radius:12px;background:var(--card2);color:var(--text);border:1px solid var(--line);resize:vertical;font:inherit;outline:none}'+
-  '.ly-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ly-b button{flex:1;min-width:110px;padding:9px 10px;border-radius:10px;background:var(--card2);color:var(--text);border:1px solid var(--line);font:inherit;cursor:pointer}'+
-  '.ly-b .ly-gold{background:linear-gradient(135deg,var(--gold2),var(--gold3));color:#1a1405;border-color:transparent;font-weight:700}'+
-  '.ly-hint{color:var(--muted);font-size:12px;line-height:1.8;margin-top:6px}';
-  D.head.appendChild(s);
-  D.getElementById('lySave').onclick=function(){save(D.getElementById('lyTa').value)};
-  D.getElementById('lyFile').onclick=pickFile;
-  D.getElementById('lyClr').onclick=clearLy;
+/* ---------- ظاهر ---------- */
+var css=D.createElement('style');
+css.textContent=
+'#senLy{position:absolute;inset:0;z-index:25;display:flex;flex-direction:column;gap:10px;padding:58px 14px 178px;background:rgba(8,6,16,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;border-radius:inherit}'+
+'@media (max-width:900px){#senLy{padding-bottom:132px}}'+
+'#senLy .ly-h{display:flex;align-items:center;gap:10px}'+
+'#senLy .ly-hh{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}'+
+'#senLy .ly-n{color:var(--gold2,#f5d77a);font-weight:800;word-break:break-word;unicode-bidi:plaintext}'+
+'#senLy .ly-by{font-size:12px;opacity:.65}'+
+'#senLy .ly-x{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;font-size:14px}'+
+'#senLy .ly-box{position:relative;flex:1;min-height:90px;overflow-y:auto;text-align:center;font-size:17px;line-height:2.1;padding:10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}'+
+'#senLy .ly-l{opacity:.5;transition:opacity .25s,color .25s,font-size .25s;padding:0 4px;word-break:break-word}'+
+'#senLy .ly-l.on{opacity:1;color:var(--gold2,#f5d77a);font-size:20px;font-weight:800}'+
+'#senLy .ly-p{padding:0 4px;word-break:break-word;min-height:1.4em}'+
+'#senLy .ly-empty{opacity:.7;padding:26px 8px;font-size:14px}'+
+'#senLy .ly-ed{flex:none;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px 10px;background:rgba(255,255,255,.06)}'+
+'#senLy .ly-ed summary{cursor:pointer;font-weight:700;padding:4px 0;font-size:13px}'+
+'#senLy .ly-ed textarea{width:100%;height:84px;margin-top:6px;padding:9px;border-radius:12px;background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.16);resize:none;font:inherit;font-size:14px;outline:none}'+
+'#senLy .ly-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}'+
+'#senLy .ly-b button{flex:1 1 auto;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.16);font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}'+
+'#senLy .ly-b .ly-gold{background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));color:#1a1200;border-color:transparent;font-weight:700}'+
+'#senLy .ly-hint{opacity:.6;font-size:11.5px;line-height:1.8;margin-top:4px}'+
+/* دکمهٔ متن آهنگ در نوار پلیر: فقط برای آهنگ */
+'#senUI .sc-act [data-c=lyr]{display:none}'+
+'#senUI.aud .sc-act [data-c=lyr]{display:inline-flex}'+
+'#senUI.m-live .sc-act [data-c=lyr]{display:none}'+
+'#senUI .sc-act [data-c=lyr].lyon{background:rgba(255,215,130,.38);border-color:rgba(255,215,130,.6)}';
+D.head.appendChild(css);
+function ensure(){
+  if(el) return true;
+  var w=D.getElementById('stageWrap'); if(!w) return false;
+  if(getComputedStyle(w).position==='static') w.style.position='relative';
+  el=D.createElement('div'); el.id='senLy'; el.hidden=true;
+  el.innerHTML=
+  '<div class="ly-h"><div class="ly-hh"><b class="ly-n" dir="auto"></b><small class="ly-by"></small></div><button type="button" class="ly-x" aria-label="close">✕</button></div>'+
+  '<div class="ly-box"></div>'+
+  '<details class="ly-ed"><summary></summary><textarea dir="auto"></textarea>'+
+  '<div class="ly-b"><button type="button" class="ly-gold" data-a="save"></button><button type="button" data-a="file"></button><button type="button" data-a="clr"></button></div>'+
+  '<div class="ly-hint"></div></details>';
+  w.appendChild(el);
+  q('.ly-x').onclick=function(){setOpen(false)};
+  q('[data-a=save]').onclick=function(){save(q('textarea').value)};
+  q('[data-a=file]').onclick=pickFile;
+  q('[data-a=clr]').onclick=clearLy;
+  texts();
+  return true;
 }
 function texts(){
-  D.getElementById('lyEdS').textContent=T('ly.edit');
-  D.getElementById('lyTa').placeholder=T('ly.ph');
-  D.getElementById('lySave').textContent=T('ly.save');
-  D.getElementById('lyFile').textContent=T('ly.file');
-  D.getElementById('lyClr').textContent=T('ly.clear');
-  D.getElementById('lyHint').textContent=T('ly.hint');
+  if(!el) return;
+  q('summary').textContent=T('ly.edit');
+  q('textarea').placeholder=T('ly.ph');
+  q('[data-a=save]').textContent=T('ly.save');
+  q('[data-a=file]').textContent=T('ly.file');
+  q('[data-a=clr]').textContent=T('ly.clear');
+  q('.ly-hint').textContent=T('ly.hint');
 }
 function refresh(){
-  var box=D.getElementById('lyBox'); if(!box) return;
-  var m=media(), k=kvKey(), rec=k?pv(map[k]):null;
-  D.getElementById('lyName').textContent=m?(m.name||''):T('ly.noSong');
-  D.getElementById('lyBy').textContent=(rec&&rec.o)?T('ly.by',{name:rec.o}):'';
+  if(!el) return;
+  var box=q('.ly-box'), m=media(), k=kvKey(), rec=k?pv(map[k]):null;
+  q('.ly-n').textContent=m?(m.name||''):T('ly.noSong');
+  q('.ly-by').textContent=(rec&&rec.o)?T('ly.by',{name:rec.o}):'';
   active=-1;
   if(!m){box.innerHTML='<div class="ly-empty">'+esc(T('ly.noMedia'))+'</div>';parsed=null;return}
-  if(!rec||!rec.x){box.innerHTML='<div class="ly-empty">'+esc(T('ly.none'))+'</div>';parsed=null;D.getElementById('lyEd').open=true;return}
-  if(parsedFor!==k+'|'+rec.x.length+'|'+hash(rec.x)){parsed=parseText(rec.x);parsedFor=k+'|'+rec.x.length+'|'+hash(rec.x)}
+  if(!rec||!rec.x){box.innerHTML='<div class="ly-empty">'+esc(T('ly.none'))+'</div>';parsed=null;return}
+  var pk=k+'|'+rec.x.length+'|'+hash(rec.x);
+  if(parsedFor!==pk){parsed=parseText(rec.x);parsedFor=pk}
   var h='';
   parsed.lines.forEach(function(l,i){
     h+=parsed.sync?'<div class="ly-l" dir="auto" data-i="'+i+'">'+esc(l.s||'♪')+'</div>':'<div class="ly-p" dir="auto">'+esc(l.s)+'</div>';
@@ -101,18 +125,48 @@ function refresh(){
   box.innerHTML=h;
 }
 function tick(){
-  if(!parsed||!parsed.sync||!P.classList.contains('on')) return;
+  if(!el||el.hidden||!parsed||!parsed.sync) return;
   var v=SEN.player&&SEN.player.video; if(!v) return;
   var t=v.currentTime||0, L=parsed.lines, ix=-1;
   for(var i=0;i<L.length;i++){if(L[i].t<=t+0.15)ix=i;else break}
   if(ix===active) return;
   active=ix;
-  var box=D.getElementById('lyBox'), els=box.querySelectorAll('.ly-l');
+  var box=q('.ly-box'), els=box.querySelectorAll('.ly-l');
   for(var j=0;j<els.length;j++) els[j].classList.toggle('on',j===ix);
   if(ix>=0&&els[ix]){
-    var el=els[ix];
-    box.scrollTo({top:el.offsetTop-box.clientHeight/2+el.clientHeight/2,behavior:'smooth'});
+    var e=els[ix];
+    box.scrollTo({top:e.offsetTop-box.clientHeight/2+e.clientHeight/2,behavior:'smooth'});
   }
+}
+/* ---------- باز و بسته کردن ---------- */
+function onStage(){var w=D.getElementById('stageWrap');return !!(w&&w.classList.contains('mplay'))}
+function setOpen(on){
+  open=!!on;
+  if(open){
+    if(!ensure()){open=false;return}
+    refresh();
+    var k=kvKey(), rec=k?pv(map[k]):null;
+    if(!rec||!rec.x) q('.ly-ed').open=true;
+  }
+  sync();
+}
+function sync(){
+  if(el) el.hidden=!(open&&onStage());
+  if(btn) btn.classList.toggle('lyon',open);
+  if(el&&!el.hidden) tick();
+}
+SEN.lyrics={open:function(){setOpen(true)},close:function(){setOpen(false)},toggle:function(){setOpen(!open)}};
+/* ---------- دکمه داخل نوار پلیر ---------- */
+function addBtn(){
+  var a=D.querySelector('#senUI .sc-act'); if(!a) return;
+  var b=a.querySelector('[data-c=lyr]');
+  if(b){btn=b;return}
+  b=D.createElement('button'); b.type='button'; b.setAttribute('data-c','lyr');
+  b.innerHTML='📝 <span data-k="tLyric"></span>';
+  b.querySelector('span').textContent=T('tLyric');
+  b.addEventListener('click',function(){setOpen(!open)});
+  a.appendChild(b); btn=b;
+  if(open) b.classList.add('lyon');
 }
 /* ---------- ثبت و پاک‌کردن ---------- */
 function save(text){
@@ -122,8 +176,8 @@ function save(text){
   if(!text.trim()) return;
   var val=JSON.stringify({mk:mkey(),nm:m.name||'',o:(st.user&&st.user.name)||'',x:text});
   if(!SEN.send({t:'set',key:k,value:val})){SEN.toast(T('ly.off'));return}
-  D.getElementById('lyTa').value='';
-  D.getElementById('lyEd').open=false;
+  q('textarea').value='';
+  q('.ly-ed').open=false;
   SEN.toast(T('ly.saved'));
 }
 function clearLy(){
@@ -141,7 +195,7 @@ function pickFile(){
   var i=D.createElement('input'); i.type='file'; i.accept='.lrc,.txt,text/plain';
   i.onchange=function(){
     var f=i.files&&i.files[0]; if(!f) return;
-    if(f.size>400000){SEN.toast('File too large');return}
+    if(f.size>400000){SEN.toast(T('ly.big'));return}
     f.arrayBuffer().then(function(b){save(decode(b))});
   };
   i.click();
@@ -154,13 +208,16 @@ SEN.on('ws:set',function(m){
   if(m.value===null||m.value===undefined) delete map[k]; else map[k]=m.value;
   refresh();
 });
-SEN.on('room:enter',function(){map={};parsed=null;parsedFor='';refresh()});
-SEN.on('room:leave',function(){map={};parsed=null;parsedFor='';refresh()});
+SEN.on('ws:init',function(m){
+  if(m&&m.kv&&typeof m.kv==='object'){
+    Object.keys(m.kv).forEach(function(k){var kk=k.replace(/^kv:/,'');if(kk.indexOf('ly_')===0)map[kk]=m.kv[k]});
+  }
+  setTimeout(refresh,600);
+});
+SEN.on('room:enter',function(){map={};parsed=null;parsedFor='';open=false;sync();refresh()});
+SEN.on('room:leave',function(){map={};parsed=null;parsedFor='';open=false;sync();refresh()});
 SEN.on('player:media',function(){setTimeout(refresh,200)});
 SEN.on('ws:media',function(){setTimeout(refresh,400)});
-SEN.on('ws:init',function(){setTimeout(refresh,600)});
-SEN.on('tab',function(t){if(t==='lyric'){refresh();tick()}});
 SEN.on('lang',function(){texts();refresh()});
-build(); texts(); refresh();
-setInterval(tick,300);
+setInterval(function(){addBtn();sync();tick()},300);
 })();
