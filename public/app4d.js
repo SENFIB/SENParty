@@ -48,7 +48,7 @@ var S={vol:Math.min(1,Math.max(0,+LSg('sen-vol',1))),muted:false,lock:false,menu
  cues:null,subName:'',subOff:0,subSize:+LSg('sen-subsz',22)||22,embIdx:-1,embText:'',shown:null,
  dub:null,dubOff:0,warnOff:'',curKey:null,kind:'',cssfs:false,lastMedia:0,mm:0,pt:'',title:'',
  mk:null,mkSel:null,mkScan:0,mkId:0,mkPct:0};
-var ui=null,w=null,v=null,fill,thumb,buf,t1,t2,bar,menu,sub,warn,knob,pill,titleEl,vol;
+var ui=null,w=null,stg=null,v=null,fill,thumb,buf,t1,t2,bar,menu,sub,warn,knob,pill,titleEl,vol;
 function V(){var p=SEN.player;return p&&p.video||null}
 function dur(){var p=SEN.player,d=v&&v.duration;return (d&&isFinite(d))?d:((p&&p.media&&p.media.dur)||0)}
 /* ---------- آیکن ---------- */
@@ -124,11 +124,28 @@ css.textContent=
 '#senUI .sc-menu .mi.on{background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));color:#1a1200;font-weight:700}'+
 '#senUI .sc-menu .mr{display:flex;align-items:center;gap:8px;margin:6px 0}#senUI .sc-menu .mr span{flex:1}#senUI .sc-menu .mr b{min-width:46px;text-align:center;direction:ltr}'+
 '#senUI .sc-menu .mh{margin:6px 4px;opacity:.65;font-size:12px;line-height:1.8}'+
+/* پلی قدیمیِ «ضربه بزن» نمایش داده نمی‌شود؛ پلی وسط جعبه کار آن را انجام می‌دهد */
+'#tapOv{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none!important}'+
+'#tapOv .bigPlay,#tapOv p{display:none!important}'+
 '#stageWrap.senMusic{aspect-ratio:auto!important;height:min(78vh,600px)!important;min-height:480px}'+
 '#stageWrap.senFs{aspect-ratio:auto!important;max-height:none!important;height:100%!important;width:100%!important;border-radius:0!important;background:#000}'+
-'#stageWrap.senFs #stage,#stageWrap.senFs video{width:100%!important;height:100%!important;object-fit:contain!important}'+
+'#stageWrap.senFs #stage,#stageWrap.senFs video{width:100%!important;height:100%!important;object-fit:contain!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important}'+
 '#stageWrap.senFsCss{position:fixed!important;inset:0!important;z-index:9999!important}'+
 '#stageWrap video::-webkit-media-controls{display:none!important}'+
+'@media (max-width:900px){'+
+'#senUI:not(.fs) .sc-bot{left:6px;right:6px;bottom:6px;padding:4px 10px 2px;border-radius:18px}'+
+'#senUI:not(.fs) .sc-act{margin-bottom:2px;gap:4px}'+
+'#senUI:not(.fs) .sc-act button{padding:4px 9px;font-size:11px}'+
+'#senUI:not(.fs) .sc-b{width:34px;height:34px}'+
+'#senUI:not(.fs) .sc-pp{width:40px;height:40px}'+
+'#senUI:not(.fs) .sc-seek .sc-bar{height:20px}'+
+'#senUI:not(.fs) .sc-top{padding:6px 8px 18px}'+
+'#senUI:not(.fs) .sc-menu{position:fixed;left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:70dvh}'+
+'#senUI:not(.fs) .sc-big{width:64px;height:64px;margin:-32px 0 0 -32px}'+
+'#senUI:not(.fs) .sc-big .ic{width:30px;height:30px}'+
+'#senUI:not(.fs).on .sc-sub{bottom:120px}'+
+'}'+
+'@media (max-width:600px){#senUI .sc-vol{display:none}}'+
 '#logoBtn{display:flex;align-items:center;justify-content:center;padding:0;background:none;border:0;cursor:pointer}'+
 '#logoBtn svg{width:38px;height:38px;display:block;filter:drop-shadow(0 2px 8px rgba(212,175,55,.45));transition:transform .2s}'+
 '#logoBtn:hover svg{transform:scale(1.08) rotate(-3deg)}'+
@@ -138,7 +155,9 @@ document.head.appendChild(css);
 function build(){
   if(ui)return true;
   w=document.getElementById('stageWrap'); if(!w)return false;
+  stg=document.getElementById('stage')||w;
   if(getComputedStyle(w).position==='static')w.style.position='relative';
+  if(getComputedStyle(stg).position==='static')stg.style.position='relative';
   ui=document.createElement('div');ui.id='senUI';ui.dir='ltr';
   ui.innerHTML=
   '<div class="sc-top"><button class="sc-b sc-exit" data-c="fs">'+ic('xfs')+'</button><div class="sc-title" dir="auto"></div><button class="sc-b sc-lockb" data-c="lock">'+ic('lock')+'</button><button class="sc-b" data-c="menu">'+ic('gear')+'</button></div>'+
@@ -152,7 +171,7 @@ function build(){
   '<div class="sc-act"><button data-c="src">🔄 <span data-k="change_src"></span></button><button data-c="sync">⏱ <span data-k="sync_now"></span></button><button data-c="again">📁 <span data-k="pick_again"></span></button><button data-c="aud">🎧 <span data-k="pl.audio"></span></button></div>'+
   '<div class="sc-seek"><span class="sc-t1">0:00</span><div class="sc-bar" data-c="seek"><div class="sc-tr"><i class="sc-buf"></i><i class="sc-fill"></i></div><b class="sc-thumb"></b></div><span class="sc-t2">0:00</span></div>'+
   '<div class="sc-row"><button class="sc-b" data-c="prev">'+ic('prev')+'</button><button class="sc-b" data-c="b10">'+ic('b10')+'</button><button class="sc-b sc-pp" data-c="play">'+ic('play','i-play')+ic('pause','i-pause')+'</button><button class="sc-b" data-c="f10">'+ic('f10')+'</button><button class="sc-b" data-c="next">'+ic('next')+'</button><span class="sc-sp"></span><button class="sc-b" data-c="mute">'+ic('vol','i-vol')+ic('mute','i-mute')+'</button><input class="sc-vol" type="range" min="0" max="1" step="0.02"><button class="sc-b" data-c="fs">'+ic('fs','i-fs')+ic('xfs','i-xfs')+'</button></div></div>';
-  w.appendChild(ui);
+  stg.appendChild(ui);
   fill=q('.sc-fill',ui);thumb=q('.sc-thumb',ui);buf=q('.sc-buf',ui);t1=q('.sc-t1',ui);t2=q('.sc-t2',ui);bar=q('.sc-bar',ui);
   menu=q('.sc-menu',ui);sub=q('.sc-sub',ui);warn=q('.sc-warn',ui);knob=q('.sc-knob',ui);pill=q('.sc-pill',ui);titleEl=q('.sc-title',ui);vol=q('.sc-vol',ui);
   vol.value=S.vol;ui.style.setProperty('--sz',S.subSize+'px');
@@ -160,7 +179,11 @@ function build(){
   ui.addEventListener('click',function(e){
     var b=e.target.closest('[data-c]');if(!b||b.getAttribute('data-c')==='seek')return;
     var c=b.getAttribute('data-c');
-    if(c==='play')toggle();else if(c==='b10')skip(-10);else if(c==='f10')skip(10);
+    if(c==='play'){
+      var to=document.getElementById('tapOv'),tb=document.getElementById('tapBtn');
+      if(to&&!to.hidden&&tb)tb.click();else toggle();
+    }
+    else if(c==='b10')skip(-10);else if(c==='f10')skip(10);
     else if(c==='prev')nav(-1);else if(c==='next')nav(1);
     else if(c==='mute'){S.muted=!S.muted;applyVol()}
     else if(c==='fs')toggleFs();else if(c==='lock')lock();
@@ -196,6 +219,13 @@ function build(){
     ui.classList.contains('on')?hide():show();
   });
   return true;
+}
+/* نوار برای فیلم داخل جعبهٔ فیلم است؛ برای آهنگ داخل پلیر بزرگ */
+function place(k){
+  if(!ui||!w)return;
+  var mp=SEN.player.mode;
+  var t=(k==='audio'&&(mp==='play'||mp==='need'))?w:(stg||w);
+  if(ui.parentNode!==t)t.appendChild(ui);
 }
 /* ---------- controls ---------- */
 function pos(){return v?v.currentTime:0}
@@ -276,6 +306,7 @@ function applyKind(){
   w.classList.toggle('mplay',k==='audio'&&mp==='play');
   ui.classList.toggle('aud',k==='audio');
   if(w.classList.contains('amode'))w.classList.remove('amode');
+  place(k);
   return k;
 }
 /* ---------- subtitles ---------- */
@@ -521,7 +552,9 @@ function renderMenu(){
   else{
     h+=opt('aud:orig',T('pl.orig'),!S.dub);
     if(S.mk&&S.mk.auds&&S.mk.auds.length>1){
-      h+='<p class="mh"><b>'+esc(T('pl.mkAud'))+':</b><br>'+S.mk.auds.map(function(t){return esc(trLabel(t))+' ('+esc(t.codec||'')+')'}).join('<br>')+'</p><p class="mh">'+esc(T('pl.mkAudNote'))+'</p>';
+      h+='<h4>'+esc(T('pl.mkAud'))+'</h4>';
+      S.mk.auds.forEach(function(t,ix){h+='<button class="mi" data-m="mka:'+ix+'">🔈 '+esc(trLabel(t))+' ('+esc(t.codec||'')+')</button>'});
+      h+='<p class="mh">'+esc(T('pl.mkAudNote'))+'</p>';
     }else h+='<p class="mh">'+esc(T('pl.noTracks'))+'</p>';
   }
   if(S.dub){h+=opt('dub:x',S.dub.name,true)+row(T('pl.delay'),'do-',(S.dubOff>0?'+':'')+S.dubOff.toFixed(1)+'s','do+')+'<button class="mi" data-m="dub:rm">✕ '+esc(T('pl.rm'))+'</button>'}
@@ -540,6 +573,7 @@ function menuAct(a){
   if(a==='sub:off'){S.cues=null;S.mkSel=null;S.mkScan=0;embOff()}
   else if(k==='emb')embOn(+x);
   else if(k==='mks')startMk(+x);
+  else if(k==='mka'){SEN.toast&&SEN.toast(T('pl.mkAudNote'),8000)}
   else if(a==='addsub')pickFile('.srt,.vtt,.ass,.ssa,.txt,text/*',function(f){
     readText(f).then(function(tx){var c=parseSub(tx);if(!c.length){SEN.toast&&SEN.toast(T('pl.badSub'));return}embOff();S.mkSel=null;S.mkScan=0;S.cues=c;S.subName=f.name;S.subOff=0;renderMenu()});
   });
@@ -671,5 +705,5 @@ function langUI(){
 langUI();
 logoUI();
 /* ---------- شخصی‌سازی ظاهر ---------- */
-(function(){var s=document.createElement('script');s.src='/app4j.js?v=4';document.head.appendChild(s)})();
+(function(){var s=document.createElement('script');s.src='/app4j.js?v=5';document.head.appendChild(s)})();
 })();
