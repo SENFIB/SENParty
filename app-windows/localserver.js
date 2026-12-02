@@ -1,0 +1,432 @@
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { WebSocketServer } = require('ws');
+
+const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const hashPw = (p) => sha('sen-room|' + String(p));
+const rid = () => crypto.randomUUID().slice(0, 8);
+const tok = () => crypto.randomBytes(9).toString('base64url');
+const safeEq = (a, b) => { const A = Buffer.from(String(a)), B = Buffer.from(String(b)); return A.length === B.length && crypto.timingSafeEqual(A, B); };
+const normRoom = (x) => { const r = String(x || '').trim().toLowerCase().slice(0, 32); return /^[\p{L}\p{N}_-]{2,32}$/u.test(r) ? r : null; };
+const okName = (n) => /^[\p{L}\p{N}_.-]{3,20}$/u.test(String(n || '').trim());
+const sendS = (ws, m) => { try { if (ws.readyState === 1) ws.send(m); } catch {} };
+const sendJ = (ws, o) => sendS(ws, JSON.stringify(o));
+
+/* ───────── فایل‌های سایت: از اینترنت می‌گیرد و ذخیره می‌کند؛ بدون اینترنت از ذخیره‌شده می‌دهد ───────── */
+const HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+let netDown = 0;
+const ext = (u) => '/_x/' + encodeURIComponent(u);
+async function getAsset(site, dir, p) {
+  let target;
+  if (p.startsWith('/_x/')) {
+    try { target = decodeURIComponent(p.slice(4)); } catch { return null; }
+    let h = ''; try { h = new URL(target).hostname; } catch { return null; }
+    if (!/^https:\/\//.test(target) || !HOSTS.includes(h)) return null;
+  } else target = site + p;
+  const f = path.join(dir, crypto.createHash('sha1').update(p).digest('hex'));
+  if (Date.now() > netDown) {
+    try {
+      const r = await fetch(target, { signal: AbortSignal.timeout(4000) });
+      if (r.ok) {
+        const buf = Buffer.from(await r.arrayBuffer());
+        const ct = r.headers.get('content-type') || 'application/octet-stream';
+        try { fs.writeFileSync(f, buf); fs.writeFileSync(f + '.ct', ct); } catch {}
+        return { buf, ct, target };
+      }
+      if (r.status === 404) return null;
+    } catch { netDown = Date.now() + 20000; }
+  }
+  try { return { buf: fs.readFileSync(f), ct: fs.readFileSync(f + '.ct', 'utf8'), target }; } catch { return null; }
+}
+function rewrite(buf, ct, target, site) {
+  if (/text\/html/i.test(ct)) {
+    return Buffer.from(buf.toString('utf8').replace(/(<(?:link|script)\b[^>]*?\s(?:src|href)=["'])(https:\/\/[^"']+)/gi, (m, a, u) => a + ext(u)));
+  }
+  if (/text\/css/i.test(ct)) {
+    return Buffer.from(buf.toString('utf8').replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/g, (m, q, u) => {
+      if (/^data:/i.test(u) || u.startsWith('#')) return m;
+      let abs; try { abs = new URL(u, target).href; } catch { return m; }
+      return 'url(' + q + (abs.startsWith(site) ? abs.slice(site.length) : ext(abs)) + q + ')';
+    }));
+  }
+  return buf;
+}
+async function prefetch(site, dir) {
+  fs.mkdirSync(dir, { recursive: true });
+  const seen = new Set(), q = ['/', '/app4.css', '/app4.js', '/icon.svg'];
+  'bcdefghijklm'.split('').forEach((c) => q.push('/app4' + c + '.js'));
+  const add = (v) => {
+    v = String(v || '').trim().replace(/[?#].*$/, '');
+    if (!v || v.startsWith('//') || /^[a-z][a-z0-9+.-]*:/i.test(v)) return;
+    q.push(v.startsWith('/') ? v : '/' + v);
+  };
+  while (q.length && seen.size < 90) {
+    const p = q.shift(); if (seen.has(p)) continue; seen.add(p);
+    const a = await getAsset(site, dir, p);
+    if (!a || !/html|css/i.test(a.ct)) continue;
+    const t = rewrite(a.buf, a.ct, a.target, site).toString('utf8');
+    for (const m of t.matchAll(/(?:src|href)=["']([^"']+)["']/gi)) add(m[1]);
+    for (const m of t.matchAll(/url\(\s*['"]?([^)'"]+)/gi)) add(m[1]);
+  }
+}
+
+/* ───────── اتاق (همان منطق سرور اصلی، در حافظه) ───────── */
+const cm = (m) => {
+  if (!m || typeof m !== 'object') return null;
+  const mode = ['file', 'url', 'live'].includes(m.mode) ? m.mode : null;
+  if (!mode) return null;
+  const o = { mode, type: m.type === 'audio' ? 'audio' : 'video', name: String(m.name || '').slice(0, 160) };
+  if (m.size) o.size = Number(m.size) || 0;
+  if (m.dur) o.dur = Number(m.dur) || 0;
+  if (m.key) o.key = String(m.key).slice(0, 200);
+  if (m.q) o.q = String(m.q).slice(0, 12);
+  if (mode === 'url') {
+    const u = String(m.url || '');
+    if (!/^https?:\/\//i.test(u) || u.length > 1500) return null;
+    o.url = u;
+  }
+  return o;
+};
+const cleanAct = (a) => {
+  if (!a || typeof a !== 'object') return null;
+  if (a.type === 'seek') return { type: 'seek', pos: Math.max(0, Number(a.pos) || 0) };
+  if (a.type === 'media') { const m = cm(a.media); return m && m.mode !== 'live' ? { type: 'media', media: m } : null; }
+  return null;
+};
+const freshS = () => ({ media: null, playing: false, pos: 0, at: Date.now(), polls: {}, owner: '', ownerName: '', open: false, allow: {}, pw: '', rk: '', inv: '' });
+
+class Room {
+  constructor(name, data, h) {
+    this.name = name; this.h = h;
+    this.S = Object.assign(freshS(), (data && data.S) || {});
+    this.kv = new Map(Object.entries((data && data.kv) || {}));
+    this.mem = new Map(); this.reqs = {};
+  }
+  dump() { return { S: this.S, kv: Object.fromEntries(this.kv) }; }
+  save() { this.h.save(); }
+  cur() { const S = this.S; return S.playing ? S.pos + (Date.now() - S.at) / 1000 : S.pos; }
+  playObj() { return { playing: this.S.playing, pos: this.cur(), at: Date.now() }; }
+  members() { return [...this.mem.values()].map((a) => ({ id: a.id, name: a.name })); }
+  bc(o, except) { const m = JSON.stringify(o); for (const [w] of this.mem) if (w !== except) sendS(w, m); }
+  roomInfo() { const S = this.S; return { owner: S.ownerName || '', open: !!S.open, allow: Object.keys(S.allow || {}), locked: !!S.pw }; }
+  isOwner(a) { return !!a && !!this.S.owner && a.name.toLowerCase() === this.S.owner; }
+  bcRoom() {
+    for (const [w, b] of this.mem) {
+      const o = { t: 'room', ...this.roomInfo() };
+      if (this.isOwner(b)) o.inv = this.S.inv;
+      sendJ(w, o);
+    }
+  }
+  ownerOnline() { return this.members().some((x) => x.name.toLowerCase() === this.S.owner); }
+  canPick(a) { const S = this.S; return this.isOwner(a) || S.open || !!S.allow[a.name.toLowerCase()] || !S.owner || !this.ownerOnline(); }
+  findById(id) { for (const [w, b] of this.mem) if (b.id === id) return w; return null; }
+  sendOwner(o) { const m = JSON.stringify(o); for (const [w, b] of this.mem) if (this.isOwner(b)) sendS(w, m); }
+  prune() { const n = Date.now(); for (const k of Object.keys(this.reqs)) if (n - this.reqs[k].ts > 300000) delete this.reqs[k]; }
+  request(ws, a, o) {
+    this.prune();
+    for (const k of Object.keys(this.reqs)) if (this.reqs[k].mid === a.id) delete this.reqs[k];
+    const r = rid();
+    this.reqs[r] = { rid: r, by: a.name, mid: a.id, media: o, ts: Date.now() };
+    this.sendOwner({ t: 'perm-req', rid: r, by: a.name, name: o.name, type: o.type, mode: o.mode });
+    sendJ(ws, { t: 'perm', st: 'wait', owner: this.S.ownerName });
+  }
+  join(ws, name, q) {
+    const S = this.S, low = name.toLowerCase();
+    const g = (k, n) => (q.get(k) || '').slice(0, n);
+    const cid = g('cid', 40);
+    const rej = (code, n) => { sendJ(ws, { t: 'err', code }); try { ws.close(n, code); } catch {} };
+    if (!S.owner) {
+      const rp = g('rp', 40).trim();
+      S.owner = low; S.ownerName = name;
+      S.pw = rp.length >= 4 ? hashPw(rp) : '';
+      S.rk = tok(); S.inv = tok();
+      this.save();
+    } else {
+      if (!S.rk) { S.rk = tok(); S.inv = tok(); this.save(); }
+      if (S.pw && S.owner !== low) {
+        const rp = g('rp', 40), rk = g('rk', 60), inv = g('inv', 60);
+        let ok = (rk && safeEq(rk, S.rk)) || (inv && safeEq(inv, S.inv));
+        if (!ok && rp) ok = safeEq(hashPw(rp), S.pw);
+        if (!ok) return rej(rp ? 'bad_pw' : 'need_pw', 4008);
+      }
+    }
+    let replaced = false;
+    for (const [w, a] of [...this.mem]) {
+      if (cid && a.cid === cid && a.name === name) { replaced = true; this.mem.delete(w); try { w.close(4005, 'replaced'); } catch {} }
+    }
+    if (!replaced && this.mem.size >= 10) return rej('full', 4003);
+    const id = rid();
+    this.mem.set(ws, { id, name, cid });
+    const room = this.roomInfo();
+    if (S.owner === low) room.inv = S.inv;
+    sendJ(ws, { t: 'init', you: { id, name }, members: this.members(), media: S.media, play: this.playObj(), now: Date.now(), polls: Object.values(S.polls), room, rk: S.rk });
+    for (const [k, v] of this.kv) sendJ(ws, { t: 'set', key: k, value: v, init: 1 });
+    if (S.owner === low) {
+      this.prune();
+      for (const r of Object.values(this.reqs)) sendJ(ws, { t: 'perm-req', rid: r.rid, by: r.by, name: r.media.name, type: r.media.type, mode: r.media.mode });
+    }
+    if (!replaced) this.bc({ t: 'log', k: 'join', name, members: this.members() }, ws);
+  }
+  setMedia(m, byName, byId) {
+    const S = this.S;
+    const o = { ...m, id: rid(), by: byName };
+    if (o.mode === 'live') o.owner = byId;
+    S.media = o; S.playing = false; S.pos = 0; S.at = Date.now();
+    this.save();
+    this.bc({ t: 'media', media: o, play: this.playObj(), by: byName });
+  }
+  resolve(id, force) {
+    const S = this.S;
+    const p = S.polls[id]; if (!p) return;
+    const names = new Set(this.members().map((x) => x.name.toLowerCase()));
+    const voted = Object.keys(p.votes).filter((n) => names.has(n));
+    if (!force && (names.size === 0 || voted.length < names.size)) return;
+    const cnt = {};
+    for (const n of voted) cnt[p.votes[n]] = (cnt[p.votes[n]] || 0) + 1;
+    const ent = Object.entries(cnt).sort((x, y) => y[1] - x[1]);
+    if (!ent.length) { delete S.polls[id]; this.save(); this.bc({ t: 'poll-end', id, k: null }); return; }
+    if (ent.length > 1 && ent[0][1] === ent[1][1]) { p.votes = {}; this.save(); this.bc({ t: 'poll-tie', poll: p }); return; }
+    const opt = p.options.find((o) => o.k === ent[0][0]);
+    delete S.polls[id];
+    this.bc({ t: 'poll-end', id, k: opt.k, label: opt.label, kind: p.kind, title: p.title });
+    if (opt.act && opt.act.type === 'seek') {
+      S.pos = opt.act.pos; S.at = Date.now(); this.save();
+      this.bc({ t: 'seek', pos: S.pos, playing: S.playing, at: S.at, by: null });
+    } else if (opt.act && opt.act.type === 'media') this.setMedia(opt.act.media, p.by, '');
+    else this.save();
+  }
+  onMsg(ws, raw) {
+    if (raw === 'ping') { sendS(ws, 'pong'); return; }
+    if (raw.length > 900000) return;
+    let m; try { m = JSON.parse(raw); } catch { return; }
+    const a = this.mem.get(ws); if (!a || !m) return;
+    const S = this.S;
+    switch (m.t) {
+      case 'time': sendJ(ws, { t: 'time', c: m.c, s: Date.now() }); break;
+      case 'get-state': sendJ(ws, { t: 'state', media: S.media, play: this.playObj() }); break;
+      case 'chat': {
+        const text = String(m.text || '').trim().slice(0, 500);
+        if (text) this.bc({ t: 'chat', id: a.id, name: a.name, text, ts: Date.now() });
+        break;
+      }
+      case 'media': {
+        const o = cm(m.media); if (!o) break;
+        if (this.canPick(a)) this.setMedia(o, a.name, a.id); else this.request(ws, a, o);
+        break;
+      }
+      case 'perm-res': {
+        if (!this.isOwner(a)) return;
+        const r = this.reqs[m.rid]; if (!r) return;
+        delete this.reqs[m.rid];
+        const to = this.findById(r.mid);
+        if (m.ok) {
+          if (m.always) { S.allow[r.by.toLowerCase()] = 1; this.save(); this.bcRoom(); }
+          if (Date.now() - r.ts < 300000) this.setMedia(r.media, r.by, r.mid);
+          if (to) sendJ(to, { t: 'perm', st: 'ok' });
+        } else if (to) sendJ(to, { t: 'perm', st: 'no' });
+        break;
+      }
+      case 'room-set': {
+        if (!this.isOwner(a)) return;
+        if (typeof m.open === 'boolean') S.open = m.open;
+        if (m.clearAllow) S.allow = {};
+        if (typeof m.revoke === 'string') delete S.allow[m.revoke.toLowerCase()];
+        if (typeof m.owner === 'string') {
+          const t = this.members().find((x) => x.name.toLowerCase() === m.owner.toLowerCase());
+          if (t) { S.owner = t.name.toLowerCase(); S.ownerName = t.name; }
+        }
+        if (typeof m.pass === 'string') {
+          const p = m.pass.trim().slice(0, 40);
+          if (p === '' || p.length >= 4) { S.pw = p ? hashPw(p) : ''; S.rk = tok(); this.bc({ t: 'rk', rk: S.rk }); }
+        }
+        if (m.newInv) S.inv = tok();
+        this.save(); this.bcRoom();
+        break;
+      }
+      case 'room-delete': {
+        if (!this.isOwner(a)) return;
+        this.bc({ t: 'room-deleted', by: a.name });
+        for (const [w] of [...this.mem]) { try { w.close(4006, 'deleted'); } catch {} }
+        this.mem.clear();
+        this.h.del(this.name);
+        break;
+      }
+      case 'play': case 'pause': case 'seek': {
+        const pos = Math.max(0, Number(m.pos) || 0);
+        if (m.t === 'play') { S.playing = true; S.pos = pos; }
+        else if (m.t === 'pause') { S.playing = false; S.pos = pos; }
+        else S.pos = pos;
+        S.at = Date.now(); this.save();
+        this.bc({ t: m.t, pos: S.pos, playing: S.playing, at: S.at, by: a.name, id: a.id });
+        break;
+      }
+      case 'ended': {
+        if (S.media && S.media.id === m.mid) {
+          const nx = cm(m.next);
+          if (nx) this.setMedia(nx, a.name, a.id);
+          else { S.playing = false; S.at = Date.now(); this.save(); this.bc({ t: 'pause', pos: S.pos, playing: false, at: S.at, by: null }); }
+        }
+        break;
+      }
+      case 'sig': {
+        for (const [w, b] of this.mem) if (b.id === m.to) sendJ(w, { t: 'sig', from: a.id, data: m.data });
+        break;
+      }
+      case 'relay': this.bc({ t: 'relay', from: a.id, data: m.data }, ws); break;
+      case 'set': {
+        const key = String(m.key || '').slice(0, 64);
+        if (!/^[\w:.-]+$/.test(key)) return;
+        if (m.value === null || m.value === undefined) this.kv.delete(key);
+        else {
+          if (JSON.stringify(m.value).length > 600000) return;
+          this.kv.set(key, m.value);
+        }
+        this.save();
+        this.bc({ t: 'set', key, value: m.value === undefined ? null : m.value, by: a.name, id: a.id });
+        break;
+      }
+      case 'poll-start': {
+        const p = m.poll || {};
+        const options = (Array.isArray(p.options) ? p.options : []).slice(0, 20)
+          .map((o) => ({ k: String((o && o.k) ?? '').slice(0, 40), label: String((o && o.label) ?? '').slice(0, 100), act: cleanAct(o && o.act) })).filter((o) => o.k);
+        if (options.length < 2 || Object.keys(S.polls).length >= 5) return;
+        const id = rid();
+        S.polls[id] = { id, kind: String(p.kind || '').slice(0, 20), title: String(p.title || '').slice(0, 120), options, votes: {}, by: a.name, ts: Date.now() };
+        this.save();
+        this.bc({ t: 'poll', poll: S.polls[id], isNew: true });
+        break;
+      }
+      case 'vote': {
+        const p = S.polls[m.id];
+        if (!p || !p.options.some((o) => o.k === m.k)) return;
+        p.votes[a.name.toLowerCase()] = m.k;
+        this.save();
+        this.bc({ t: 'poll', poll: p });
+        this.resolve(p.id, false);
+        break;
+      }
+      case 'poll-end': this.resolve(String(m.id), true); break;
+    }
+  }
+  gone(ws) {
+    const a = this.mem.get(ws); if (!a) return;
+    this.mem.delete(ws);
+    const members = this.members();
+    this.bc({ t: 'log', k: 'leave', name: a.name, members });
+    for (const id of Object.keys(this.S.polls)) this.resolve(id, false);
+    if (!members.length) {
+      const S = this.S;
+      if (S.playing) { S.pos = this.cur(); S.playing = false; S.at = Date.now(); }
+      S.polls = {};
+      this.save();
+    }
+  }
+}
+
+/* ───────── سرور ───────── */
+function startLocal(opt) {
+  const dir = opt.dir, site = opt.site;
+  fs.mkdirSync(dir, { recursive: true });
+  const rf = path.join(dir, 'rooms.json');
+  const rooms = new Map();
+  let tm = 0;
+  const save = () => {
+    clearTimeout(tm);
+    tm = setTimeout(() => {
+      const o = {}; rooms.forEach((r, k) => { o[k] = r.dump(); });
+      try { fs.writeFileSync(rf, JSON.stringify(o)); } catch {}
+    }, 800);
+  };
+  const h = { save, del: (n) => { rooms.delete(n); save(); } };
+  try { const o = JSON.parse(fs.readFileSync(rf, 'utf8')); for (const k in o) rooms.set(k, new Room(k, o[k], h)); } catch {}
+
+  const J = (res, o, s = 200) => { res.writeHead(s, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
+  const userObj = (n) => ({ name: n, exp: Date.now() + 3650 * 864e5, active: true, created: Date.now() });
+  const mkTok = (n) => 'L.' + Buffer.from(n).toString('base64url');
+  const rdTok = (t) => {
+    t = String(t || ''); if (!t.startsWith('L.')) return null;
+    try { const n = Buffer.from(t.slice(2), 'base64url').toString(); return okName(n) ? n : null; } catch { return null; }
+  };
+  const readBody = (req) => new Promise((ok) => {
+    let d = '';
+    req.on('data', (c) => { d += c; if (d.length > 200000) req.destroy(); });
+    req.on('end', () => { try { ok(JSON.parse(d || '{}')); } catch { ok({}); } });
+    req.on('error', () => ok({}));
+  });
+  async function api(req, res, u) {
+    const p = u.pathname;
+    const b = req.method === 'POST' ? await readBody(req) : {};
+    if (p === '/api/config') return J(res, { contact: '' });
+    if (p === '/api/debug') return J(res, { v: 4, local: true });
+    if (p === '/api/register' || p === '/api/login') {
+      const n = String(b.username || '').trim();
+      if (!okName(n)) return J(res, { err: 'bad_username' }, 400);
+      if (!String(b.password || '')) return J(res, { err: 'short_pass' }, 400);
+      return J(res, { token: mkTok(n), user: userObj(n) });
+    }
+    const bearer = (req.headers.authorization || '').replace(/^Bearer\s+/i, '') || u.searchParams.get('token');
+    const n = rdTok(bearer);
+    if (!n) return J(res, { err: 'relogin' }, 401);
+    if (p === '/api/me' || p === '/api/redeem') return J(res, { ok: 1, user: userObj(n) });
+    if (p === '/api/ice') return J(res, { iceServers: [] });
+    if (p === '/api/room-info') {
+      const room = normRoom(b.room);
+      if (!room) return J(res, { err: 'bad_room' }, 400);
+      const r = rooms.get(room);
+      return J(res, { exists: !!(r && r.S.owner), locked: !!(r && r.S.pw) });
+    }
+    J(res, { err: 'nf' }, 404);
+  }
+  const noCache = '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><body style="font-family:sans-serif;background:#07080d;color:#fff;padding:30px;direction:rtl"><h2>SENParty</h2><p>فایل‌های سایت هنوز روی این دستگاه ذخیره نشده‌اند. یک بار برنامه را با اینترنت باز کن و چند ثانیه صبر کن، بعد دوباره امتحان کن.</p>';
+  const srv = http.createServer(async (req, res) => {
+    try {
+      const u = new URL(req.url, 'http://x');
+      const p = u.pathname;
+      if (p.startsWith('/api/')) return await api(req, res, u);
+      if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+      if (p.startsWith('/admin')) { res.writeHead(404); return res.end('local mode'); }
+      const a = await getAsset(site, dir, p);
+      if (!a) {
+        if (p === '/') { res.writeHead(503, { 'content-type': 'text/html; charset=utf-8' }); return res.end(noCache); }
+        res.writeHead(404); return res.end('not found');
+      }
+      res.writeHead(200, { 'content-type': a.ct, 'cache-control': 'no-cache' });
+      res.end(req.method === 'HEAD' ? undefined : rewrite(a.buf, a.ct, a.target, site));
+    } catch { try { res.writeHead(500); res.end('error'); } catch {} }
+  });
+  const wss = new WebSocketServer({ noServer: true, maxPayload: 1000000 });
+  srv.on('upgrade', (req, sock, head) => {
+    let u; try { u = new URL(req.url, 'http://x'); } catch { sock.destroy(); return; }
+    if (u.pathname !== '/ws') { sock.destroy(); return; }
+    wss.handleUpgrade(req, sock, head, (ws) => conn(ws, u));
+  });
+  function conn(ws, u) {
+    const q = u.searchParams;
+    const rej = (code, n) => { sendJ(ws, { t: 'err', code }); try { ws.close(n, code); } catch {} };
+    ws.on('error', () => {});
+    const name = rdTok(q.get('token'));
+    if (!name) return rej('relogin', 4001);
+    const room = normRoom(q.get('room'));
+    if (!room) return rej('bad_room', 4004);
+    let r = rooms.get(room);
+    if (!r || !r.S.owner) {
+      if (q.get('create') !== '1') return rej('no_room', 4007);
+      r = new Room(room, null, h); rooms.set(room, r);
+    }
+    ws.on('message', (d, bin) => { if (!bin) r.onMsg(ws, d.toString()); });
+    ws.on('close', () => r.gone(ws));
+    r.join(ws, name, q);
+  }
+  return new Promise((resolve, reject) => {
+    let port = opt.port || 8787, tries = 0;
+    srv.on('error', (e) => {
+      if (e.code === 'EADDRINUSE' && tries++ < 5) { port++; srv.listen(port, '0.0.0.0'); } else reject(e);
+    });
+    srv.on('listening', () => resolve({ port, close: () => { try { srv.close(); wss.close(); } catch {} } }));
+    srv.listen(port, '0.0.0.0');
+  });
+}
+module.exports = { startLocal, prefetch };
