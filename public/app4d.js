@@ -72,7 +72,6 @@ function logoUI(){
 var css=document.createElement('style');
 css.textContent=
 '#senUI{position:absolute;inset:0;z-index:30;pointer-events:none;direction:ltr;color:#fff;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;font-family:inherit;--sz:22px}'+
-'#senUI.locked{z-index:9000}'+
 '#senUI:not(.m-play):not(.m-live):not(.m-need){display:none}'+
 '#senUI.m-need>*:not(.sc-needbar){display:none!important}'+
 '#senUI .ic{width:22px;height:22px;display:block;fill:currentColor}'+
@@ -84,13 +83,15 @@ css.textContent=
 '#senUI.on .sc-top{transform:none}'+
 '#senUI .sc-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:600;text-shadow:0 1px 4px #000;unicode-bidi:plaintext;text-align:start}'+
 '#senUI .sc-exit,#senUI .sc-lockb{display:none}#senUI.fs .sc-exit,#senUI.fs .sc-lockb{display:flex}'+
-'#senUI .sc-bot{position:absolute;left:10px;right:10px;bottom:10px;padding:8px 14px 6px;border-radius:22px;background:rgba(16,13,8,.58);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(255,215,130,.28);box-shadow:0 12px 40px rgba(0,0,0,.5);transform:translateY(10px)}'+
+'#senUI .sc-bot{position:absolute;left:10px;right:10px;bottom:10px;padding:8px 14px 6px;border-radius:22px;background:rgba(16,13,8,.82);border:1px solid rgba(255,215,130,.28);box-shadow:0 12px 40px rgba(0,0,0,.5);transform:translateY(10px)}'+
 '#senUI.on .sc-bot{transform:none}'+
 '#senUI .sc-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 0 6px}'+
 '#senUI .sc-act button,#senUI .sc-needbar button{pointer-events:auto;font:inherit;font-size:12.5px;font-weight:600;color:#fff;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);cursor:pointer;white-space:nowrap;line-height:1.2;transition:background .15s,transform .15s}'+
 '#senUI .sc-act button:hover,#senUI .sc-needbar button:hover{background:rgba(255,215,130,.3)}'+
 '#senUI .sc-act button:active,#senUI .sc-needbar button:active{transform:scale(.95)}'+
 '#senUI.m-live .sc-act [data-c=sync],#senUI.m-live .sc-act [data-c=again],#senUI.m-live .sc-act [data-c=aud],#senUI.aud .sc-act [data-c=aud]{display:none}'+
+/* پلیر موزیک: دکمهٔ صدا/دوبله/زیرنویس وجود ندارد */
+'#senUI.aud .sc-top [data-c=menu],#senUI.aud .sc-menu,#senUI.aud .sc-sub{display:none!important}'+
 '#senUI .sc-needbar{position:absolute;left:0;right:0;bottom:18px;display:none;justify-content:center;pointer-events:none}'+
 '#senUI.m-need .sc-needbar{display:flex}'+
 '#senUI .sc-seek{display:flex;align-items:center;gap:10px;font-size:12px;font-variant-numeric:tabular-nums}'+
@@ -118,23 +119,26 @@ css.textContent=
 '@keyframes scBig{50%{box-shadow:0 0 0 18px rgba(212,175,55,.06),0 10px 40px rgba(0,0,0,.55)}}'+
 '#senUI.wait .sc-bar::after{content:"";position:absolute;right:-26px;top:3px;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:var(--gold2,#f5d77a);border-radius:50%;animation:scSpn .8s linear infinite}'+
 '@keyframes scSpn{to{transform:rotate(360deg)}}'+
-/* قفل: تصویر و زیرنویس می‌ماند، همه‌چیز لمس‌ناپذیر می‌شود */
-'#senUI.locked .sc-top,#senUI.locked .sc-bot{display:none}'+
-'#senUI .sc-shield{position:absolute;inset:0;display:none;pointer-events:auto;z-index:1;touch-action:none}'+
+/* قفل: تصویر و زیرنویس دست‌نخورده می‌ماند، همهٔ لمس‌ها و کلیک‌ها گرفته می‌شود */
+'#senUI.locked .sc-top,#senUI.locked .sc-bot,#senUI.locked .sc-menu,#senUI.locked .sc-warn,#senUI.locked .sc-big,#senUI.locked .sc-needbar{display:none!important;transition:none!important}'+
+'#senUI .sc-shield{position:absolute;inset:0;display:none;pointer-events:auto;z-index:1;touch-action:none;background:transparent}'+
 '#senUI.locked .sc-shield{display:block}'+
+'#stageWrap.lockW *{pointer-events:none!important}'+
+'#stageWrap.lockW #senUI .sc-shield{pointer-events:auto!important}'+
+'#stageWrap.lockW #senUI.lk .sc-lk,#stageWrap.lockW #senUI.lk .sc-lk *{pointer-events:auto!important}'+
 '#senUI .sc-mini{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.15);display:none;pointer-events:none}'+
 '#senUI .sc-mini i{display:block;height:100%;width:0;background:var(--gold2,#f5d77a)}'+
 '#senUI.locked .sc-mini{display:block}'+
 '#senUI .sc-lk{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity .3s;z-index:5}'+
 '#senUI.lk .sc-lk{opacity:1;pointer-events:auto}'+
-'#senUI .sc-pill{position:relative;width:230px;height:46px;border-radius:30px;background:rgba(16,13,8,.7);backdrop-filter:blur(14px);border:1px solid rgba(255,215,130,.4);display:flex;align-items:center;justify-content:center;font-size:12px;padding-left:44px}'+
+'#senUI .sc-pill{position:relative;width:230px;height:46px;border-radius:30px;background:rgba(16,13,8,.88);border:1px solid rgba(255,215,130,.4);display:flex;align-items:center;justify-content:center;font-size:12px;padding-left:44px}'+
 '#senUI .sc-knob{position:absolute;left:3px;top:3px;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));color:#1a1200;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}'+
 '#senUI .sc-knob .ic{width:18px;height:18px}'+
 '#senUI .sc-sub{position:absolute;left:8%;right:8%;bottom:26px;text-align:center;font-size:var(--sz);line-height:1.7;color:#fff;white-space:pre-line;text-shadow:0 0 4px #000,0 2px 8px #000,0 0 2px #000;pointer-events:none;transition:bottom .3s;unicode-bidi:plaintext}'+
-'#senUI.on .sc-sub{bottom:170px}#senUI.fs .sc-sub{font-size:calc(var(--sz)*1.35)}#senUI.aud .sc-sub{display:none}'+
+'#senUI.on .sc-sub{bottom:170px}#senUI.fs .sc-sub{font-size:calc(var(--sz)*1.35)}'+
 '#senUI .sc-warn{position:absolute;left:10px;right:10px;top:56px;display:flex;gap:10px;align-items:flex-start;background:rgba(20,10,0,.92);border:1px solid var(--gold,#d4af37);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.8;pointer-events:auto;direction:rtl}'+
 '#senUI .sc-warn button{background:none;border:0;color:#fff;font-size:16px;cursor:pointer}'+
-'#senUI .sc-menu{position:absolute;right:12px;top:58px;width:min(330px,calc(100% - 24px));max-height:calc(100% - 190px);overflow:auto;z-index:5;background:rgba(18,15,10,.94);backdrop-filter:blur(16px);border:1px solid rgba(255,215,130,.32);border-radius:18px;padding:12px;pointer-events:auto;scrollbar-width:thin;scrollbar-color:var(--gold,#d4af37) transparent;font-size:13px}'+
+'#senUI .sc-menu{position:absolute;right:12px;top:58px;width:min(330px,calc(100% - 24px));max-height:calc(100% - 190px);overflow:auto;z-index:5;background:rgba(18,15,10,.96);border:1px solid rgba(255,215,130,.32);border-radius:18px;padding:12px;pointer-events:auto;scrollbar-width:thin;scrollbar-color:var(--gold,#d4af37) transparent;font-size:13px}'+
 '#senUI .sc-menu h4{margin:6px 4px;color:var(--gold2,#f5d77a);font-size:13px}'+
 '#senUI .sc-menu button{font:inherit;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:7px 10px;cursor:pointer}'+
 '#senUI .sc-menu .mi{display:block;width:100%;text-align:start;margin:4px 0;unicode-bidi:plaintext}'+
@@ -208,11 +212,11 @@ function build(){
     else if(c==='prev')nav(-1);else if(c==='next')nav(1);
     else if(c==='mute'){S.muted=!S.muted;applyVol()}
     else if(c==='fs')toggleFs();else if(c==='lock')lock();
-    else if(c==='menu'){S.menu?closeMenu():openMenu()}
+    else if(c==='menu'){if(S.kind==='audio')return;S.menu?closeMenu():openMenu()}
     else if(c==='src'){try{SEN.player.openSources()}catch(x){}}
     else if(c==='sync')proxy('⏱');
     else if(c==='again')proxy('📁');
-    else if(c==='aud'){S.menu?closeMenu():openMenu('audio')}
+    else if(c==='aud'){if(S.kind==='audio')return;S.menu?closeMenu():openMenu('audio')}
     else if(c==='warnx'){S.warnOff=mk(SEN.player.media);warn.hidden=true}
     show();
   });
@@ -254,6 +258,7 @@ function toggle(){if(S.lock||!v)return;if(v.paused||v.ended)SEN.send({t:'play',p
 function skip(d){if(S.lock||!v)return;var m=dur()||1e9;SEN.send({t:'seek',pos:Math.max(0,Math.min(m,v.currentTime+d))})}
 function nav(d){if(S.lock)return;var b=document.querySelector('.lbNav button[data-n="'+d+'"]');if(b)b.click();else if(SEN.toast)SEN.toast(T('pl.nonav'))}
 function proxy(em){
+  if(S.lock)return;
   var l=[].slice.call(document.querySelectorAll('#nowBar button.chip')).filter(function(x){return x.textContent.indexOf(em)===0});
   if(l[0])l[0].click();
 }
@@ -299,13 +304,31 @@ function onFs(){
 }
 document.addEventListener('fullscreenchange',function(){if(ui)onFs()});
 document.addEventListener('webkitfullscreenchange',function(){if(ui)onFs()});
-function lock(){S.lock=true;ui.classList.add('locked');ui.classList.remove('on');closeMenu();show()}
-function unlock(){S.lock=false;ui.classList.remove('locked','lk');knob.style.transform='';show()}
+function lock(){
+  if(!isFs())return;
+  S.lock=true;ui.classList.add('locked');w.classList.add('lockW');ui.classList.remove('on');
+  S.menu=false;if(menu)menu.hidden=true;
+  show();
+}
+function unlock(){
+  S.lock=false;ui.classList.remove('locked','lk');w.classList.remove('lockW');knob.style.transform='';show();
+}
 var wl=null;
 function wake(on){try{if(on&&navigator.wakeLock&&!wl){navigator.wakeLock.request('screen').then(function(l){wl=l;l.addEventListener('release',function(){wl=null})}).catch(function(){})}else if(!on&&wl){wl.release();wl=null}}catch(e){}}
-/* هنگام قفل، هیچ کلیدی کار نمی‌کند (در فاز capture و پیش از همهٔ ماژول‌ها) */
+/* هنگام قفل: هر لمس، کلیک و کلید در سطح کل صفحه و پیش از همهٔ ماژول‌ها گرفته می‌شود؛
+   فقط دستگیرهٔ باز کردن کار می‌کند */
 ['keydown','keyup','keypress'].forEach(function(n){
   window.addEventListener(n,function(e){if(S.lock){e.preventDefault();e.stopImmediatePropagation()}},true);
+});
+['pointerdown','pointerup','pointermove','mousedown','mouseup','click','dblclick','auxclick','contextmenu','touchstart','touchmove','touchend','wheel','dragstart'].forEach(function(n){
+  window.addEventListener(n,function(e){
+    if(!S.lock)return;
+    var t=e.target;
+    if(t&&t.closest&&t.closest('#senUI .sc-lk'))return;
+    if(e.cancelable)e.preventDefault();
+    e.stopImmediatePropagation();
+    if((n==='pointerdown'||n==='touchstart')&&w&&t&&w.contains(t))show();
+  },{capture:true,passive:false});
 });
 document.addEventListener('keydown',function(e){
   if(S.lock)return;
@@ -331,6 +354,7 @@ function applyKind(){
   w.classList.toggle('senMusic',k==='audio'&&(mp==='play'||mp==='need'));
   w.classList.toggle('mplay',k==='audio'&&mp==='play');
   ui.classList.toggle('aud',k==='audio');
+  if(k==='audio'&&S.menu){S.menu=false;menu.hidden=true}
   if(w.classList.contains('amode'))w.classList.remove('amode');
   place(k);
   return k;
@@ -589,6 +613,7 @@ function renderMenu(){
   menu.innerHTML=h;menu.scrollTop=keep;
 }
 function openMenu(sec){
+  if(S.lock||S.kind==='audio')return;
   S.menu=true;menu.hidden=false;renderMenu();clearTimeout(S.hideT);
   if(sec){var el=menu.querySelector('[data-sec="'+sec+'"]');if(el)menu.scrollTop=Math.max(0,el.offsetTop-10)}
 }
@@ -643,6 +668,8 @@ function upd(){
   var p=SEN.player;if(!p)return;
   if(!v){attach();if(!v)return}
   if(v.controls)v.controls=false;
+  /* اگر قفل مانده ولی تمام‌صفحه نیست، قفل باز شود تا صفحه گیر نکند */
+  if(S.lock&&!isFs())unlock();
   var mode=p.mode;
   ui.classList.toggle('m-play',mode==='play');ui.classList.toggle('m-live',mode==='live');ui.classList.toggle('m-need',mode==='need');
   labels();dedupe();
