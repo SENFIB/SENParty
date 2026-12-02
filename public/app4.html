@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0f">
+<title>SENParty</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23d4af37'/%3E%3Cpath d='M25 18l22 14-22 14z' fill='%230b0b0f'/%3E%3C/svg%3E">
+<script>
+try{
+  var L=localStorage.getItem('sen-lang')||'fa', T=localStorage.getItem('sen-theme')||'dark';
+  var h=document.documentElement;
+  h.lang=L; h.dir=(L==='en')?'ltr':'rtl'; h.dataset.theme=T;
+}catch(e){}
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/app4.css">
+<script src="/app4.js" defer></script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 64 64">
+    <defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc7a"/><stop offset="1" stop-color="#b8902a"/></linearGradient></defs>
+    <rect width="64" height="64" rx="16" fill="url(#gg)"/>
+    <path d="M22 17l23 15-23 15z" fill="#14110a"/>
+    <path d="M52 25q3 7 0 14" stroke="#14110a" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
+</svg>
+
+<div id="splash"><svg class="bigLogo"><use href="#i-logo"/></svg></div>
+
+<header id="hdr">
+  <button id="logoBtn" class="ib logo" aria-label="SENParty"><svg><use href="#i-logo"/></svg></button>
+  <button id="roomChip" class="chip" hidden><span id="roomName"></span><svg class="s sm"><use href="#i-edit"/></svg></button>
+  <span class="sp"></span>
+  <span id="conn" class="dot" hidden></span>
+  <button id="membersBtn" class="chip" hidden>👥 <b id="mcount">0</b></button>
+  <button id="themeBtn" class="ib" aria-label="theme"><svg class="s"><use id="themeUse" href="#i-moon"/></svg></button>
+  <button id="setBtn" class="ib" aria-label="settings"><svg><use href="#i-gear"/></svg></button>
+</header>
+
+<main id="app">
+
+  <!-- ورود / ثبت‌نام -->
+  <section id="vAuth" class="view center" hidden>
+    <div class="card glass narrow">
+      <div class="hero"><svg class="bigLogo"><use href="#i-logo"/></svg><h1>SENParty</h1><p class="muted" data-i18n="tagline">با دوستانت، همزمان فیلم ببین و موزیک گوش بده</p></div>
+      <div class="seg" id="authTabs">
+        <button data-m="login" class="on" data-i18n="login">ورود</button>
+        <button data-m="register" data-i18n="register">ثبت‌نام</button>
+      </div>
+      <form id="authForm" autocomplete="on">
+        <input id="au" name="username" autocomplete="username" data-i18n-ph="username" placeholder="نام کاربری">
+        <input id="ap" name="password" type="password" autocomplete="current-password" data-i18n-ph="password" placeholder="رمز عبور">
+        <div class="err" id="aerr"></div>
+        <button class="btn wide" id="aGo" type="submit" data-i18n="enter">ورود</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- فعال‌سازی اشتراک -->
+  <section id="vSub" class="view center" hidden>
+    <div class="card glass narrow">
+      <h2 data-i18n="subTitle">اشتراک فعال نیست</h2>
+      <p class="muted" data-i18n="subDesc">برای ورود به اتاق‌ها کد فعال‌سازی لازم داری.</p>
+      <p class="contact" id="contactTxt"></p>
+      <input id="codeIn" class="ltr" autocomplete="off" placeholder="SEN-XXXX-XXXX-XXXX">
+      <div class="err" id="serr"></div>
+      <button class="btn wide" id="redeemBtn" data-i18n="redeem">فعال‌سازی</button>
+      <button class="btn ghost wide" id="logout1" data-i18n="logout">خروج از حساب</button>
+    </div>
+  </section>
+
+  <!-- ورود به اتاق -->
+  <section id="vJoin" class="view center" hidden>
+    <div class="card glass narrow">
+      <h2 id="hello"></h2>
+      <p class="muted" id="subInfo"></p>
+      <label class="lbl" for="roomIn" data-i18n="roomLabel">کد اتاق</label>
+      <input id="roomIn" class="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="movie-night">
+      <div class="err" id="jerr"></div>
+      <button class="btn wide" id="joinBtn" data-i18n="join">ورود به اتاق</button>
+      <div id="recentWrap" hidden><p class="muted small" data-i18n="recent">اتاق‌های اخیر</p><div id="recent" class="chips"></div></div>
+    </div>
+  </section>
+
+  <!-- اتاق -->
+  <section id="vRoom" class="view" hidden>
+    <div id="roomGrid">
+      <div id="stageWrap">
+        <div id="stage">
+          <div id="emptyState">
+            <button id="emptyPlay" class="bigPlay" aria-label="play"><svg><use href="#i-play"/></svg></button>
+            <p data-i18n="pickSomething">یک فیلم یا آهنگ انتخاب کن</p>
+          </div>
+        </div>
+        <div id="nowBar" class="nowbar"></div>
+      </div>
+      <aside id="side" class="glass">
+        <nav id="tabs">
+          <button data-tab="chat" class="on">💬 <span data-i18n="tChat">گفتگو</span><i id="unread" hidden></i></button>
+          <button data-tab="lib">📚 <span data-i18n="tLib">کتابخانه</span></button>
+          <button data-tab="vote">🗳️ <span data-i18n="tVote">رأی‌گیری</span></button>
+        </nav>
+        <div id="pChat" class="panel on">
+          <div id="msgs" class="scroll"></div>
+          <form id="chatForm" autocomplete="off">
+            <input id="chatIn" autocomplete="off" data-i18n-ph="msgPh" placeholder="پیام بنویس...">
+            <button class="ib gold" type="submit" aria-label="send"><svg class="s"><use href="#i-send"/></svg></button>
+          </form>
+        </div>
+        <div id="pLib" class="panel scroll"><p class="muted soon" data-i18n="soonLib">کتابخانه به‌زودی اضافه می‌شود</p></div>
+        <div id="pVote" class="panel scroll"><p class="muted soon" data-i18n="soonVote">رأی‌گیری به‌زودی اضافه می‌شود</p></div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<!-- اعضا -->
+<div class="modal" id="mMembers" hidden>
+  <div class="sheet glass">
+    <div class="shead"><h3 data-i18n="members">اعضای اتاق</h3><button class="ib" data-close aria-label="close"><svg class="s"><use href="#i-x"/></svg></button></div>
+    <div id="memList"></div>
+  </div>
+</div>
+
+<!-- تغییر کد اتاق -->
+<div class="modal" id="mRoom" hidden>
+  <div class="sheet glass">
+    <div class="shead"><h3 data-i18n="changeRoom">تغییر کد اتاق</h3><button class="ib" data-close aria-label="close"><svg class="s"><use href="#i-x"/></svg></button></div>
+    <input id="roomIn2" class="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="movie-night">
+    <div class="err" id="rerr"></div>
+    <button class="btn wide" id="roomGo" data-i18n="changeRoomBtn">رفتن به این اتاق</button>
+  </div>
+</div>
+
+<!-- تنظیمات -->
+<div class="modal" id="mSet" hidden>
+  <div class="sheet glass">
+    <div class="shead"><h3 data-i18n="settings">تنظیمات</h3><button class="ib" data-close aria-label="close"><svg class="s"><use href="#i-x"/></svg></button></div>
+
+    <div class="srow"><span data-i18n="language">زبان</span>
+      <select id="langSel"><option value="fa">فارسی</option><option value="en">English</option><option value="ar">العربية</option></select>
+    </div>
+
+    <div class="srow"><span data-i18n="theme">تم</span>
+      <div class="seg" id="themeSeg">
+        <button data-th="dark" data-i18n="themeDark">تیره</button>
+        <button data-th="light" data-i18n="themeLight">روشن</button>
+      </div>
+    </div>
+
+    <div class="srow"><div><div data-i18n="stickyTop">پلیر بالا بماند</div><div class="muted small" data-i18n="stickyDesc">در گوشی، هنگام اسکرول چت، ویدیو بالای صفحه می‌ماند</div></div>
+      <input type="checkbox" id="stickyChk" class="sw">
+    </div>
+
+    <div id="lookSlot"></div>
+
+    <div class="srow"><div><div data-i18n="account">حساب</div><div class="muted small" id="accInfo"></div></div>
+      <button class="btn ghost sm" id="logout2" data-i18n="logout">خروج</button>
+    </div>
+
+    <p class="power" data-i18n="power">قدرت گرفته از اسماعیل</p>
+  </div>
+</div>
+
+<div id="toasts"></div>
+</body>
+</html>
