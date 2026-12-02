@@ -1,0 +1,435 @@
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+
+/* ───────── هسته مشترک (برای فایل‌های بعدی) ───────── */
+const SEN = window.SEN = {
+  $, $$, LS, ev: {}, dict: { fa: {}, en: {}, ar: {} },
+  st: { lang: 'fa', theme: 'dark', token: '', user: null, room: '', me: null, members: [], ws: null, connected: false, view: '' },
+  clock: { off: 0, rtt: 1e9 },
+};
+const st = SEN.st;
+SEN.on = (t, f) => { (SEN.ev[t] = SEN.ev[t] || []).push(f); };
+SEN.emit = (t, ...a) => { (SEN.ev[t] || []).forEach((f) => { try { f(...a); } catch (e) { console.error(t, e); } }); };
+SEN.addI18n = (o) => { for (const l in o) Object.assign(SEN.dict[l] = SEN.dict[l] || {}, o[l]); };
+SEN.t = (k, p) => {
+  let s = (SEN.dict[st.lang] || {})[k];
+  if (s === undefined) s = (SEN.dict.en || {})[k];
+  if (s === undefined) s = (SEN.dict.fa || {})[k];
+  if (s === undefined) return k;
+  if (p) s = s.replace(/\{(\w+)\}/g, (m, x) => (p[x] === undefined ? '' : p[x]));
+  return s;
+};
+SEN.esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+SEN.srvNow = () => Date.now() + SEN.clock.off;
+SEN.toast = (msg, ms = 2600) => {
+  const d = document.createElement('div');
+  d.className = 'toast'; d.textContent = msg;
+  $('#toasts').appendChild(d);
+  setTimeout(() => d.remove(), ms);
+};
+SEN.openModal = (id) => { const m = $('#' + id); if (m) m.hidden = false; };
+SEN.closeModal = (id) => { const m = $('#' + id); if (m) m.hidden = true; };
+SEN.closeAll = () => $$('.modal').forEach((m) => (m.hidden = true));
+SEN.send = (o) => {
+  const w = st.ws;
+  if (w && w.readyState === 1) { w.send(JSON.stringify(o)); return true; }
+  return false;
+};
+
+/* ───────── متن‌ها ───────── */
+SEN.addI18n({
+  fa: {
+    tagline: 'با دوستانت همزمان فیلم ببین و موزیک گوش بده',
+    login: 'ورود', register: 'ثبت‌نام', username: 'نام کاربری', password: 'رمز عبور',
+    enter: 'ورود', createAcc: 'ساخت حساب',
+    subTitle: 'اشتراک فعال نیست', subDesc: 'برای ورود به اتاق‌ها کد فعال‌سازی لازم داری.',
+    redeem: 'فعال‌سازی', logout: 'خروج از حساب', redeemed: 'اشتراک فعال شد ✅',
+    roomLabel: 'کد اتاق', join: 'ورود به اتاق', recent: 'اتاق‌های اخیر',
+    pickSomething: 'یک فیلم یا آهنگ انتخاب کن',
+    tChat: 'گفتگو', tLib: 'کتابخانه', tVote: 'رأی‌گیری', msgPh: 'پیام بنویس...',
+    soonLib: 'کتابخانه به‌زودی اضافه می‌شود', soonVote: 'رأی‌گیری به‌زودی اضافه می‌شود',
+    members: 'اعضای اتاق', changeRoom: 'تغییر کد اتاق', changeRoomBtn: 'رفتن به این اتاق',
+    settings: 'تنظیمات', language: 'زبان', theme: 'تم', themeDark: 'تیره', themeLight: 'روشن',
+    stickyTop: 'پلیر بالا بماند', stickyDesc: 'در گوشی، هنگام اسکرول چت، ویدیو بالای صفحه می‌ماند',
+    account: 'حساب', power: 'قدرت گرفته از اسماعیل',
+    hello: 'سلام {name} 👋', subLeft: 'اشتراک: {n} روز مانده',
+    connLost: 'اتصال قطع شد، در حال اتصال مجدد...', connBack: 'دوباره وصل شدی',
+    e_bad_username: 'نام کاربری باید ۳ تا ۲۰ حرف باشد (حروف، عدد و _ . -)',
+    e_short_pass: 'رمز عبور حداقل ۶ کاراکتر باشد',
+    e_taken: 'این نام کاربری قبلاً گرفته شده',
+    e_bad_login: 'نام کاربری یا رمز اشتباه است. حساب نداری؟ ثبت‌نام کن',
+    e_relogin: 'دوباره وارد شو', e_unauthorized: 'اجازه دسترسی نداری',
+    e_bad_code: 'کد اشتباه است', e_used_code: 'این کد قبلاً استفاده شده',
+    e_sub: 'اشتراکت فعال نیست', e_bad_room: 'کد اتاق باید ۲ تا ۳۲ حرف یا عدد باشد (بدون فاصله)',
+    e_full: 'اتاق پر است (حداکثر ۱۰ نفر)', e_net: 'اتصال به اینترنت یا سرور برقرار نیست',
+    e_server: 'خطای سرور، دوباره تلاش کن', e_empty: 'لطفاً پر کن',
+  },
+  en: {
+    tagline: 'Watch movies and listen to music with friends, in sync',
+    login: 'Log in', register: 'Sign up', username: 'Username', password: 'Password',
+    enter: 'Log in', createAcc: 'Create account',
+    subTitle: 'No active subscription', subDesc: 'You need an activation code to enter rooms.',
+    redeem: 'Activate', logout: 'Log out', redeemed: 'Subscription activated ✅',
+    roomLabel: 'Room code', join: 'Join room', recent: 'Recent rooms',
+    pickSomething: 'Pick a movie or a song',
+    tChat: 'Chat', tLib: 'Library', tVote: 'Polls', msgPh: 'Type a message...',
+    soonLib: 'Library is coming soon', soonVote: 'Polls are coming soon',
+    members: 'Room members', changeRoom: 'Change room code', changeRoomBtn: 'Go to this room',
+    settings: 'Settings', language: 'Language', theme: 'Theme', themeDark: 'Dark', themeLight: 'Light',
+    stickyTop: 'Keep player on top', stickyDesc: 'On phones, the video stays at the top while you scroll the chat',
+    account: 'Account', power: 'Powered by Ismail',
+    hello: 'Hi {name} 👋', subLeft: 'Subscription: {n} days left',
+    connLost: 'Connection lost, reconnecting...', connBack: 'Reconnected',
+    e_bad_username: 'Username must be 3–20 characters (letters, numbers, _ . -)',
+    e_short_pass: 'Password must be at least 6 characters',
+    e_taken: 'This username is already taken',
+    e_bad_login: 'Wrong username or password. No account? Sign up',
+    e_relogin: 'Please log in again', e_unauthorized: 'Not allowed',
+    e_bad_code: 'Invalid code', e_used_code: 'This code was already used',
+    e_sub: 'Your subscription is not active', e_bad_room: 'Room code must be 2–32 letters or numbers (no spaces)',
+    e_full: 'Room is full (max 10 people)', e_net: 'Cannot reach the internet or the server',
+    e_server: 'Server error, try again', e_empty: 'Please fill this in',
+  },
+  ar: {
+    tagline: 'شاهد الأفلام واستمع إلى الموسيقى مع أصدقائك في نفس الوقت',
+    login: 'دخول', register: 'حساب جديد', username: 'اسم المستخدم', password: 'كلمة المرور',
+    enter: 'دخول', createAcc: 'إنشاء حساب',
+    subTitle: 'الاشتراك غير مفعّل', subDesc: 'تحتاج إلى رمز تفعيل لدخول الغرف.',
+    redeem: 'تفعيل', logout: 'تسجيل الخروج', redeemed: 'تم تفعيل الاشتراك ✅',
+    roomLabel: 'رمز الغرفة', join: 'دخول الغرفة', recent: 'الغرف الأخيرة',
+    pickSomething: 'اختر فيلماً أو أغنية',
+    tChat: 'الدردشة', tLib: 'المكتبة', tVote: 'التصويت', msgPh: 'اكتب رسالة...',
+    soonLib: 'المكتبة قادمة قريباً', soonVote: 'التصويت قادم قريباً',
+    members: 'أعضاء الغرفة', changeRoom: 'تغيير رمز الغرفة', changeRoomBtn: 'الانتقال إلى هذه الغرفة',
+    settings: 'الإعدادات', language: 'اللغة', theme: 'المظهر', themeDark: 'داكن', themeLight: 'فاتح',
+    stickyTop: 'تثبيت المشغّل في الأعلى', stickyDesc: 'في الهاتف يبقى الفيديو في أعلى الصفحة أثناء تمرير الدردشة',
+    account: 'الحساب', power: 'مدعوم من إسماعيل',
+    hello: 'مرحباً {name} 👋', subLeft: 'الاشتراك: بقي {n} يوم',
+    connLost: 'انقطع الاتصال، جارٍ إعادة الاتصال...', connBack: 'تمت إعادة الاتصال',
+    e_bad_username: 'اسم المستخدم من ٣ إلى ٢٠ حرفاً (حروف وأرقام و _ . -)',
+    e_short_pass: 'كلمة المرور ٦ أحرف على الأقل',
+    e_taken: 'اسم المستخدم مأخوذ',
+    e_bad_login: 'اسم المستخدم أو كلمة المرور خطأ. ليس لديك حساب؟ أنشئ حساباً',
+    e_relogin: 'سجّل الدخول مرة أخرى', e_unauthorized: 'غير مسموح',
+    e_bad_code: 'الرمز غير صحيح', e_used_code: 'تم استخدام هذا الرمز من قبل',
+    e_sub: 'اشتراكك غير مفعّل', e_bad_room: 'رمز الغرفة من ٢ إلى ٣٢ حرفاً أو رقماً (بدون مسافات)',
+    e_full: 'الغرفة ممتلئة (١٠ أشخاص كحد أقصى)', e_net: 'لا يوجد اتصال بالإنترنت أو الخادم',
+    e_server: 'خطأ في الخادم، حاول مرة أخرى', e_empty: 'يرجى التعبئة',
+  },
+});
+
+/* ───────── زبان و تم ───────── */
+function applyI18n() {
+  $$('[data-i18n]').forEach((e) => { e.textContent = SEN.t(e.dataset.i18n); });
+  $$('[data-i18n-ph]').forEach((e) => { e.placeholder = SEN.t(e.dataset.i18nPh); });
+  const sel = $('#langSel'); if (sel) sel.value = st.lang;
+  setAuthMode(authMode);
+}
+function setLang(l) {
+  if (!['fa', 'en', 'ar'].includes(l)) l = 'fa';
+  st.lang = l; LS.set('sen-lang', l);
+  const h = document.documentElement;
+  h.lang = l; h.dir = l === 'en' ? 'ltr' : 'rtl';
+  applyI18n();
+  if (st.view === 'vJoin') fillJoin();
+  SEN.emit('lang', l);
+}
+function setTheme(t) {
+  if (t !== 'light') t = 'dark';
+  st.theme = t; LS.set('sen-theme', t);
+  document.documentElement.dataset.theme = t;
+  const m = document.querySelector('meta[name=theme-color]');
+  if (m) m.content = t === 'dark' ? '#0b0b0f' : '#f6f1e6';
+  $('#themeUse').setAttribute('href', t === 'dark' ? '#i-sun' : '#i-moon');
+  $$('#themeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.th === t));
+  SEN.emit('theme', t);
+}
+function setSticky(on) {
+  LS.set('sen-sticky', on ? '1' : '0');
+  document.body.classList.toggle('sticky', on);
+  $('#stickyChk').checked = on;
+}
+SEN.setLang = setLang; SEN.setTheme = setTheme;
+
+/* ───────── ارتباط با سرور ───────── */
+async function api(path, body) {
+  const h = { 'content-type': 'application/json' };
+  if (st.token) h.authorization = 'Bearer ' + st.token;
+  try {
+    const r = await fetch('/api/' + path, { method: body ? 'POST' : 'GET', headers: h, body: body ? JSON.stringify(body) : undefined });
+    return await r.json();
+  } catch { return { err: 'net' }; }
+}
+SEN.api = api;
+const errText = (code) => { const k = 'e_' + code; const s = SEN.t(k); return s === k ? SEN.t('e_server') : s; };
+SEN.errText = errText;
+
+/* ───────── صفحه‌ها ───────── */
+const VIEWS = ['vAuth', 'vSub', 'vJoin', 'vRoom'];
+function show(v) {
+  VIEWS.forEach((x) => { $('#' + x).hidden = x !== v; });
+  st.view = v; document.body.dataset.view = v;
+  const inRoom = v === 'vRoom';
+  $('#roomChip').hidden = !inRoom; $('#membersBtn').hidden = !inRoom; $('#conn').hidden = !inRoom;
+  const s = $('#splash');
+  if (s && !s.classList.contains('out')) { s.classList.add('out'); setTimeout(() => s.remove(), 500); }
+  SEN.emit('view', v);
+}
+const isActive = (u) => !!(u && u.exp > Date.now());
+function setUser(u) { st.user = u; LS.set('sen-user', JSON.stringify(u)); }
+function clearSession() { st.token = ''; st.user = null; LS.del('sen-token'); LS.del('sen-user'); }
+
+function route() {
+  if (!st.token) return show('vAuth');
+  if (!isActive(st.user)) { loadContact(); return show('vSub'); }
+  fillJoin(); show('vJoin');
+}
+
+/* ورود / ثبت‌نام */
+let authMode = 'login';
+function setAuthMode(m) {
+  authMode = m;
+  $$('#authTabs button').forEach((b) => b.classList.toggle('on', b.dataset.m === m));
+  $('#aGo').textContent = SEN.t(m === 'login' ? 'enter' : 'createAcc');
+  $('#ap').autocomplete = m === 'login' ? 'current-password' : 'new-password';
+  $('#aerr').textContent = '';
+}
+$('#authTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setAuthMode(b.dataset.m); });
+$('#authForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const u = $('#au').value.trim(), p = $('#ap').value;
+  if (!u || !p) { $('#aerr').textContent = SEN.t('e_empty'); return; }
+  const btn = $('#aGo'); btn.disabled = true; $('#aerr').textContent = '';
+  const r = await api(authMode, { username: u, password: p });
+  btn.disabled = false;
+  if (r.token) { st.token = r.token; LS.set('sen-token', r.token); setUser(r.user); $('#ap').value = ''; route(); }
+  else $('#aerr').textContent = errText(r.err);
+});
+
+/* اشتراک */
+let contactLoaded = false;
+async function loadContact() {
+  if (contactLoaded) return;
+  const r = await api('config');
+  if (r && r.contact !== undefined) { contactLoaded = true; $('#contactTxt').textContent = r.contact; $('#contactTxt').hidden = !r.contact; }
+}
+async function redeem() {
+  const code = $('#codeIn').value.trim();
+  if (!code) { $('#serr').textContent = SEN.t('e_empty'); return; }
+  const btn = $('#redeemBtn'); btn.disabled = true; $('#serr').textContent = '';
+  const r = await api('redeem', { code });
+  btn.disabled = false;
+  if (r.user) { setUser(r.user); $('#codeIn').value = ''; SEN.toast(SEN.t('redeemed')); route(); }
+  else if (r.err === 'relogin') doLogout();
+  else $('#serr').textContent = errText(r.err);
+}
+$('#redeemBtn').onclick = redeem;
+$('#codeIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') redeem(); });
+
+function doLogout() {
+  if (st.room) leaveRoom();
+  clearSession(); SEN.closeAll(); route();
+}
+$('#logout1').onclick = doLogout;
+$('#logout2').onclick = doLogout;
+
+/* ورود به اتاق */
+const daysLeft = (u) => Math.max(0, Math.ceil((u.exp - Date.now()) / 864e5));
+const getRecent = () => { try { const a = JSON.parse(LS.get('sen-recent', '[]')); return Array.isArray(a) ? a : []; } catch { return []; } };
+function fillJoin() {
+  if (!st.user) return;
+  $('#hello').textContent = SEN.t('hello', { name: st.user.name });
+  $('#subInfo').textContent = SEN.t('subLeft', { n: daysLeft(st.user) });
+  const rec = getRecent(), box = $('#recent');
+  box.textContent = '';
+  rec.forEach((r) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.textContent = r;
+    b.onclick = () => tryJoin(r);
+    box.appendChild(b);
+  });
+  $('#recentWrap').hidden = !rec.length;
+}
+const normRoom = (x) => { const r = String(x || '').trim().toLowerCase(); return /^[\p{L}\p{N}_-]{2,32}$/u.test(r) ? r : null; };
+function tryJoin(raw, errEl = '#jerr') {
+  const room = normRoom(raw);
+  if (!room) { $(errEl).textContent = SEN.t('e_bad_room'); return false; }
+  $(errEl).textContent = '';
+  joinRoom(room);
+  return true;
+}
+$('#joinBtn').onclick = () => tryJoin($('#roomIn').value);
+$('#roomIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryJoin($('#roomIn').value); });
+
+$('#roomChip').onclick = () => { $('#roomIn2').value = st.room; $('#rerr').textContent = ''; SEN.openModal('mRoom'); setTimeout(() => $('#roomIn2').select(), 50); };
+function changeRoom() {
+  const room = normRoom($('#roomIn2').value);
+  if (!room) { $('#rerr').textContent = SEN.t('e_bad_room'); return; }
+  SEN.closeModal('mRoom');
+  if (room === st.room) return;
+  leaveRoom(); joinRoom(room);
+}
+$('#roomGo').onclick = changeRoom;
+$('#roomIn2').addEventListener('keydown', (e) => { if (e.key === 'Enter') changeRoom(); });
+
+/* ───────── اتصال به اتاق ───────── */
+const CID = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).slice(0, 36);
+let pingT = 0, dogT = 0, reT = 0, lastRx = 0;
+const setDot = () => { $('#conn').classList.toggle('on', st.connected); SEN.emit('conn', st.connected); };
+const setCount = () => { $('#mcount').textContent = st.members.length; };
+
+function joinRoom(room) {
+  st.room = room; st.fatal = false; st.leaving = false; st.hadInit = false; st.retry = 0;
+  const rec = getRecent().filter((x) => x !== room); rec.unshift(room);
+  LS.set('sen-recent', JSON.stringify(rec.slice(0, 6)));
+  $('#roomName').textContent = room;
+  st.members = []; setCount();
+  show('vRoom');
+  SEN.emit('room:enter', room);
+  connect();
+}
+function stopWS() {
+  clearInterval(pingT); clearInterval(dogT); clearTimeout(reT);
+  const w = st.ws;
+  if (w) { w.onopen = w.onmessage = w.onclose = w.onerror = null; try { w.close(); } catch {} }
+  st.ws = null; st.connected = false; setDot();
+}
+function leaveRoom() {
+  st.leaving = true; stopWS();
+  st.room = ''; st.members = []; st.me = null;
+  SEN.emit('room:leave');
+}
+SEN.joinRoom = joinRoom; SEN.leaveRoom = leaveRoom;
+
+function connect() {
+  if (!st.room || st.leaving) return;
+  const old = st.ws;
+  if (old) { old.onopen = old.onmessage = old.onclose = old.onerror = null; try { old.close(); } catch {} }
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  const url = `${proto}://${location.host}/ws?room=${encodeURIComponent(st.room)}&token=${encodeURIComponent(st.token)}&cid=${CID}`;
+  let ws;
+  try { ws = new WebSocket(url); } catch { st.ws = null; return lost(); }
+  st.ws = ws; lastRx = Date.now();
+
+  ws.onopen = () => {
+    lastRx = Date.now();
+    clearInterval(pingT); clearInterval(dogT);
+    pingT = setInterval(() => { if (ws.readyState === 1) ws.send('ping'); }, 15000);
+    dogT = setInterval(() => { if (Date.now() - lastRx > 45000) lost(); }, 5000);
+  };
+  ws.onmessage = (e) => {
+    lastRx = Date.now();
+    if (e.data === 'pong') return;
+    let m; try { m = JSON.parse(e.data); } catch { return; }
+    onMsg(m);
+  };
+  ws.onclose = () => lost();
+  ws.onerror = () => {};
+}
+function lost() {
+  if (st.fatal || st.leaving || !st.room) return;
+  const was = st.connected;
+  st.connected = false; setDot();
+  const w = st.ws;
+  if (w) { w.onopen = w.onmessage = w.onclose = w.onerror = null; try { w.close(); } catch {} }
+  st.ws = null;
+  clearInterval(pingT); clearInterval(dogT); clearTimeout(reT);
+  if (was) SEN.toast(SEN.t('connLost'));
+  reT = setTimeout(connect, Math.min(8000, 700 * 2 ** Math.min(st.retry++, 5)));
+}
+function fatal(code) {
+  st.fatal = true;
+  if (code === 'relogin') { doLogout(); SEN.toast(errText('relogin')); return; }
+  leaveRoom();
+  if (code === 'sub') { if (st.user) st.user.exp = 0; route(); SEN.toast(errText('sub')); return; }
+  route();
+  $('#jerr').textContent = errText(code);
+}
+function syncClock() {
+  SEN.clock.rtt = 1e9;
+  let n = 0;
+  const go = () => { if (!SEN.send({ t: 'time', c: Date.now() }) || ++n >= 5) return; setTimeout(go, 400); };
+  go();
+}
+function onMsg(m) {
+  switch (m.t) {
+    case 'err': fatal(m.code); return;
+    case 'init': {
+      st.me = m.you; st.members = m.members || []; setCount();
+      st.connected = true; st.retry = 0; setDot();
+      const re = st.hadInit; st.hadInit = true;
+      if (re) SEN.toast(SEN.t('connBack'));
+      syncClock();
+      SEN.emit('ws:init', m, re);
+      return;
+    }
+    case 'log': if (m.members) { st.members = m.members; setCount(); } break;
+    case 'time': {
+      const now = Date.now(), rtt = now - m.c;
+      if (rtt >= 0 && rtt < SEN.clock.rtt) { SEN.clock.rtt = rtt; SEN.clock.off = m.s + rtt / 2 - now; }
+      return;
+    }
+  }
+  SEN.emit('ws:' + m.t, m);
+}
+const kick = () => {
+  if (!st.room || st.fatal || st.leaving) return;
+  if (!st.ws || st.ws.readyState > 1) { clearTimeout(reT); st.retry = 0; connect(); }
+  else if (st.ws.readyState === 1) SEN.send({ t: 'get-state' });
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
+window.addEventListener('online', kick);
+
+/* ───────── تنظیمات ───────── */
+$('#setBtn').onclick = () => {
+  $('#langSel').value = st.lang;
+  $$('#themeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.th === st.theme));
+  $('#stickyChk').checked = document.body.classList.contains('sticky');
+  $('#accInfo').textContent = st.user ? st.user.name + (isActive(st.user) ? ' · ' + SEN.t('subLeft', { n: daysLeft(st.user) }) : '') : '';
+  SEN.openModal('mSet');
+};
+$('#langSel').onchange = (e) => setLang(e.target.value);
+$('#themeSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setTheme(b.dataset.th); });
+$('#themeBtn').onclick = () => setTheme(st.theme === 'dark' ? 'light' : 'dark');
+$('#stickyChk').onchange = (e) => setSticky(e.target.checked);
+
+/* پنجره‌ها */
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-close]')) { const m = e.target.closest('.modal'); if (m) m.hidden = true; return; }
+  if (e.target.classList && e.target.classList.contains('modal')) e.target.hidden = true;
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') SEN.closeAll(); });
+
+/* ───────── راه‌اندازی ───────── */
+async function boot() {
+  st.lang = LS.get('sen-lang', 'fa');
+  st.theme = LS.get('sen-theme', 'dark');
+  setLang(st.lang); setTheme(st.theme); setSticky(LS.get('sen-sticky', '1') === '1');
+  st.token = LS.get('sen-token', '');
+  try { st.user = JSON.parse(LS.get('sen-user', 'null')); } catch { st.user = null; }
+
+  if (!st.token) { route(); return; }
+  if (st.user) route();
+  const r = await api('me');
+  if (r.err === 'relogin' || r.err === 'unauthorized') { clearSession(); if (st.view !== 'vRoom') route(); return; }
+  if (r.err) { if (!st.user) show('vAuth'); return; }
+  if (r.user) { setUser(r.user); if (st.view !== 'vRoom') route(); }
+}
+
+/* فایل‌های بعدی خودکار لود می‌شن (اگه وجود نداشته باشن مشکلی نیست) */
+const MODS = ['/app4b.js', '/app4c.js', '/app4d.js', '/app4e.js', '/app4f.js', '/app4g.js'];
+const loadMods = () => Promise.all(MODS.map((src) => new Promise((res) => {
+  const s = document.createElement('script');
+  s.src = src + '?v=4'; s.async = false; s.onload = s.onerror = () => res();
+  document.head.appendChild(s);
+})));
+Promise.race([loadMods(), new Promise((r) => setTimeout(r, 3000))]).then(boot);
+setTimeout(() => { const s = $('#splash'); if (s) s.classList.add('out'); }, 5000);
+})();
