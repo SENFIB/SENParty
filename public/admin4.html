@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SENParty · مدیریت</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#d4af37;--bg:#0b0b0f;--c:#16161d;--c2:#1f1f29;--t:#f1ece0;--m:#9a9486;--r:#e5534b;--ok:#4cc38a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#2a2210 0,transparent 60%),var(--bg);color:var(--t);font-family:Vazirmatn,Tahoma,sans-serif;padding:16px;min-height:100vh}
+.wrap{max-width:900px;margin:auto}
+h1{font-size:20px;margin:0}h3{margin:0 0 10px;color:var(--g)}
+.card{background:var(--c);border:1px solid #ffffff14;border-radius:16px;padding:16px;margin-bottom:14px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+input,textarea{background:var(--c2);border:1px solid #ffffff1a;color:var(--t);border-radius:10px;padding:10px;font:inherit;width:100%}
+label{display:block;font-size:13px;color:var(--m)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:8px}.row>*{flex:1;min-width:120px}
+button{background:linear-gradient(135deg,#f3d46b,#b8902a);color:#1a1405;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--t);border:1px solid #ffffff2a}
+button.sm{padding:6px 10px;font-size:12px}button.red{background:var(--r);color:#fff}
+.item{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px;border-radius:12px;background:var(--c2);margin-top:8px}
+.item b{font-size:15px}.sub{font-size:12px;color:var(--m)}
+.act{display:flex;gap:6px;flex-wrap:wrap}
+.on{color:var(--ok)}.off{color:var(--r)}
+.err{color:var(--r);font-size:13px;min-height:18px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000c;border:1px solid var(--g);padding:10px 18px;border-radius:12px;opacity:0;transition:.3s;pointer-events:none}
+#toast.show{opacity:1}
+[hidden]{display:none!important}
+.mono{font-family:monospace;direction:ltr;unicode-bidi:plaintext}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="login" class="card">
+    <h3>ورود مدیر</h3>
+    <input id="key" type="password" placeholder="کلید مدیر (ADMIN_KEY)" autocomplete="off">
+    <div class="err" id="lerr"></div>
+    <button id="go">ورود</button>
+  </div>
+
+  <div id="panel" hidden>
+    <div class="top"><h1>👑 مدیریت SENParty</h1><button id="out" class="ghost sm">خروج</button></div>
+
+    <div class="card">
+      <h3>ساخت کد فعال‌سازی</h3>
+      <div class="row">
+        <label>تعداد روز<input id="gdays" type="number" value="30" min="1"></label>
+        <label>تعداد کد<input id="gcount" type="number" value="1" min="1" max="100"></label>
+        <button id="gen">ساخت کد</button>
+      </div>
+      <textarea id="gout" class="mono" readonly rows="3" placeholder="کدهای ساخته‌شده اینجا نمایش داده می‌شود"></textarea>
+      <div class="row" style="margin-top:8px"><button id="gcopy" class="ghost sm">کپی همه کدها</button></div>
+    </div>
+
+    <div class="card">
+      <h3>ساخت کاربر جدید</h3>
+      <div class="row">
+        <label>نام کاربری<input id="nu" autocomplete="off"></label>
+        <label>رمز (حداقل ۶)<input id="np" autocomplete="off"></label>
+        <label>روز اشتراک<input id="nd" type="number" value="30" min="0"></label>
+        <button id="mk">ساخت</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>کاربران <span class="sub" id="ucount"></span></h3>
+      <input id="q" placeholder="جستجوی کاربر...">
+      <div id="users"></div>
+    </div>
+
+    <div class="card">
+      <h3>کدهای فعال‌سازی</h3>
+      <div id="codes"></div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let KEY = sessionStorage.getItem('sk') || '';
+let USERS = [];
+
+function toast(m) { const t = $('#toast'); t.textContent = m; t.className = 'show'; setTimeout(() => (t.className = ''), 2500); }
+function show(on) { $('#login').hidden = on; $('#panel').hidden = !on; }
+
+async function api(op, b) {
+  const r = await fetch('/api/admin/' + op, { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-key': KEY }, body: JSON.stringify(b || {}) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) throw new Error('کلید مدیر اشتباه است');
+  if (j.err) throw new Error({ taken: 'این نام قبلاً گرفته شده', bad_username: 'نام کاربری نامعتبر است (۳ تا ۲۰ حرف)', short_pass: 'رمز کوتاه است', nf: 'پیدا نشد' }[j.err] || j.err);
+  return j;
+}
+
+async function enter() {
+  try { await api('users'); sessionStorage.setItem('sk', KEY); show(true); refresh(); }
+  catch (e) { show(false); $('#lerr').textContent = e.message; }
+}
+
+function daysLeft(u) { return Math.max(0, Math.ceil((u.exp - Date.now()) / 864e5)); }
+
+function renderUsers() {
+  const q = $('#q').value.trim().toLowerCase();
+  const list = USERS.filter((u) => u.name.toLowerCase().includes(q));
+  $('#ucount').textContent = '(' + USERS.length + ')';
+  $('#users').innerHTML = list.map((u) => {
+    const active = u.exp > Date.now();
+    const n = esc(u.name);
+    return `<div class="item"><div><b>${n}</b><div class="sub ${active ? 'on' : 'off'}">${active ? 'فعال · ' + daysLeft(u) + ' روز مانده' : 'بدون اشتراک'}</div></div>
+    <div class="act">
+      <button class="sm" data-a="add" data-u="${n}" data-d="30">+۳۰ روز</button>
+      <button class="sm ghost" data-a="custom" data-u="${n}">روز دلخواه</button>
+      <button class="sm ghost" data-a="pass" data-u="${n}">رمز جدید</button>
+      <button class="sm red" data-a="revoke" data-u="${n}">لغو اشتراک</button>
+      <button class="sm red" data-a="del" data-u="${n}">حذف</button>
+    </div></div>`;
+  }).join('') || '<div class="sub">کاربری نیست</div>';
+}
+
+async function refresh() {
+  try {
+    USERS = (await api('users')).users; renderUsers();
+    const cs = (await api('codes')).codes;
+    $('#codes').innerHTML = cs.map((c) => `<div class="item"><div><b class="mono">${esc(c.code)}</b><div class="sub">${c.days} روز · ${c.used ? 'مصرف‌شده توسط ' + esc(c.used.by) : 'آزاد'}</div></div>
+      <div class="act"><button class="sm ghost" data-a="cp" data-c="${esc(c.code)}">کپی</button><button class="sm red" data-a="dc" data-c="${esc(c.code)}">حذف</button></div></div>`).join('') || '<div class="sub">کدی نیست</div>';
+  } catch (e) { toast(e.message); }
+}
+
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const a = b.dataset.a, u = b.dataset.u;
+  try {
+    if (a === 'add') { await api('addDays', { u, days: +b.dataset.d }); toast('تمدید شد'); refresh(); }
+    else if (a === 'custom') { const d = prompt('چند روز اضافه شود؟ (برای کم کردن عدد منفی بنویس)', '30'); if (d) { await api('addDays', { u, days: +d }); toast('انجام شد'); refresh(); } }
+    else if (a === 'pass') { const p = prompt('رمز جدید برای ' + u, ''); if (p) { await api('resetPass', { u, p }); toast('رمز تغییر کرد'); } }
+    else if (a === 'revoke') { if (confirm('اشتراک ' + u + ' لغو شود؟')) { await api('revoke', { u }); toast('لغو شد'); refresh(); } }
+    else if (a === 'del') { if (confirm('کاربر ' + u + ' کاملاً حذف شود؟')) { await api('delUser', { u }); toast('حذف شد'); refresh(); } }
+    else if (a === 'cp') { await navigator.clipboard.writeText(b.dataset.c); toast('کپی شد'); }
+    else if (a === 'dc') { if (confirm('این کد حذف شود؟')) { await api('delCode', { code: b.dataset.c }); refresh(); } }
+  } catch (er) { toast(er.message); }
+});
+
+$('#go').onclick = () => { KEY = $('#key').value.trim(); enter(); };
+$('#key').onkeydown = (e) => { if (e.key === 'Enter') $('#go').click(); };
+$('#out').onclick = () => { sessionStorage.removeItem('sk'); KEY = ''; show(false); };
+$('#q').oninput = renderUsers;
+$('#gen').onclick = async () => {
+  try { const r = await api('gen', { days: +$('#gdays').value, count: +$('#gcount').value }); $('#gout').value = r.codes.join('\n'); toast('ساخته شد'); refresh(); }
+  catch (e) { toast(e.message); }
+};
+$('#gcopy').onclick = async () => { const v = $('#gout').value; if (v) { await navigator.clipboard.writeText(v); toast('کپی شد'); } };
+$('#mk').onclick = async () => {
+  try { await api('createUser', { u: $('#nu').value, p: $('#np').value, days: +$('#nd').value }); toast('کاربر ساخته شد'); $('#nu').value = ''; $('#np').value = ''; refresh(); }
+  catch (e) { toast(e.message); }
+};
+if (KEY) enter();
+</script>
+</body>
+</html>
