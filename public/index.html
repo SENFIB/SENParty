@@ -1,67 +1,81 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SENParty</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,sans-serif;background:#0f1117;color:#eee}
-.hidden{display:none!important}
-button{background:#2d6cdf;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-family:inherit;font-size:14px}
-button:hover{background:#3b7bf0}
-input,select{padding:9px;border-radius:8px;border:1px solid #333;background:#1b1e27;color:#eee;font-family:inherit}
-#login{max-width:360px;margin:10vh auto;padding:24px;background:#1b1e27;border-radius:14px;text-align:center;display:flex;flex-direction:column;gap:12px}
-#login h1{margin:0}
-header{display:flex;gap:12px;align-items:center;padding:10px 16px;background:#1b1e27}
-.layout{display:flex;gap:12px;padding:12px;flex-wrap:wrap}
-.player{flex:3;min-width:300px}
-aside{flex:1;min-width:260px;display:flex;flex-direction:column;gap:12px}
-.box{background:#1b1e27;border-radius:10px;padding:10px}
-.stage{position:relative;background:#000;border-radius:10px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;overflow:hidden}
-video{width:100%;height:100%;object-fit:contain}
-#placeholder{position:absolute;color:#777;font-size:18px;text-align:center;pointer-events:none;padding:10px}
-#musicIcon{position:absolute;font-size:90px;pointer-events:none}
-#toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.8);padding:8px 16px;border-radius:20px;font-size:15px;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
-#toast.show{opacity:1}
-.controls{display:flex;align-items:center;gap:8px;margin:8px 0;direction:ltr}
-.controls input[type=range]{padding:0}
-#seek{flex:1}
-#timeLabel{font-size:13px;min-width:95px;text-align:center}
-#notice{margin:8px 0;color:#ffd479;font-size:14px}
-.sources{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.sources small{color:#999;line-height:1.7}
-#log{height:240px;overflow-y:auto;font-size:14px;display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
-.msg.sys{color:#8ab4ff;font-size:13px}
-.chatrow{display:flex;gap:6px}
-.chatrow input{flex:1;min-width:0}
-#users div{padding:2px 0}
-</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<div class="bg"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+<button id="themeBtn" class="icon-btn theme-fab" title="تغییر تم">☀️</button>
 
-<div id="login">
-  <h1>🎬 SENParty</h1>
-  <p>با دوستانت هم‌زمان فیلم ببین و آهنگ گوش کن</p>
-  <input id="nameInput" placeholder="اسم تو" maxlength="20">
-  <input id="roomInput" placeholder="کد اتاق (خالی = اتاق جدید)" maxlength="30">
-  <button id="joinBtn">ورود</button>
-</div>
+<!-- ورود / ثبت‌نام -->
+<section id="authView" class="center-view hidden">
+  <div class="card glass">
+    <h1 class="logo">SENParty</h1>
+    <p class="muted">با دوستانت هم‌زمان فیلم ببین و آهنگ گوش کن</p>
+    <div class="tabs">
+      <button id="tabLogin" class="on">ورود</button>
+      <button id="tabReg">ثبت‌نام</button>
+    </div>
+    <input id="fName" class="hidden" placeholder="اسم نمایشی (مثلاً علی)" maxlength="20">
+    <input id="fUser" placeholder="نام کاربری (انگلیسی)" maxlength="20" autocapitalize="none" autocomplete="username">
+    <input id="fPass" type="password" placeholder="رمز عبور" autocomplete="current-password">
+    <div id="authErr" class="err"></div>
+    <button id="authBtn" class="gold">ورود</button>
+  </div>
+</section>
 
-<div id="main" class="hidden">
-  <header>
-    <b>🎬 SENParty</b>
-    <span id="roomLabel"></span>
+<!-- اشتراک -->
+<section id="subView" class="center-view hidden">
+  <div class="card glass">
+    <h1 class="logo">SENParty</h1>
+    <span class="badge" id="subStatus">اشتراک فعال نیست</span>
+    <p class="muted" id="contactBox"></p>
+    <input id="codeInput" placeholder="کد فعال‌سازی  SEN-XXXX-XXXX-XXXX" style="direction:ltr;text-align:center">
+    <div id="subErr" class="err"></div>
+    <button id="redeemBtn" class="gold">فعال‌سازی اشتراک</button>
+    <button id="logoutBtn1" class="linkbtn">خروج از حساب</button>
+  </div>
+</section>
+
+<!-- ورود به اتاق -->
+<section id="lobbyView" class="center-view hidden">
+  <div class="card glass">
+    <h1 class="logo">SENParty</h1>
+    <div><b id="hello"></b></div>
+    <div><span class="badge" id="daysBadge"></span></div>
+    <p class="muted">کد اتاق دلخواهت را بنویس. اگر وجود نداشته باشد همان لحظه ساخته می‌شود و دوستانت با همین کد وارد می‌شوند.</p>
+    <input id="roomInput" placeholder="کد اتاق" maxlength="30">
+    <div id="lobbyErr" class="err"></div>
+    <div class="row">
+      <button id="enterBtn" class="gold">ورود / ساخت اتاق</button>
+      <button id="randBtn">🎲 کد تصادفی</button>
+    </div>
+    <button id="logoutBtn2" class="linkbtn">خروج از حساب</button>
+  </div>
+</section>
+
+<!-- اتاق -->
+<div id="roomView" class="hidden">
+  <header class="top glass">
+    <span class="logo">SENParty</span>
+    <span class="badge" id="roomLabel"></span>
+    <span class="sp"></span>
     <button id="copyBtn">📋 کپی لینک دعوت</button>
+    <button id="leaveBtn">🚪 خروج از اتاق</button>
   </header>
 
   <div class="layout">
-    <section class="player">
+    <section class="player glass">
       <div class="stage" id="stage">
         <video id="video" playsinline></video>
         <div id="musicIcon" class="hidden">🎵</div>
         <div id="placeholder">هنوز چیزی انتخاب نشده.<br>از پایین یکی از گزینه‌ها را بزن 👇</div>
         <div id="toast"></div>
+        <button id="tapPlay" class="hidden">▶️ برای دیدن پخش، ضربه بزن</button>
       </div>
 
       <div class="controls">
@@ -75,14 +89,14 @@ video{width:100%;height:100%;object-fit:contain}
       </div>
 
       <div id="notice"></div>
-      <button id="followBtn" class="hidden">📁 انتخاب همان فایل از دستگاه من</button>
+      <button id="followBtn" class="hidden gold">📁 انتخاب همان فایل از دستگاه من</button>
 
-      <div class="box sources">
+      <div class="sources glass">
         <b>چی پخش کنیم؟</b>
         <button id="btnSync">📁 فایل از دستگاه من (هماهنگ‌سازی)</button>
         <button id="btnUrl">🔗 لینک مستقیم فیلم یا آهنگ</button>
         <button id="btnStream">📡 پخش زنده از دستگاه من</button>
-        <label>سقف کیفیت پخش زنده (برای هر بیننده):
+        <label>سقف کیفیت پخش زنده (برای هر بیننده)
           <select id="bitrateSel">
             <option value="500000">کم (0.5 مگابیت)</option>
             <option value="1000000" selected>متوسط (1 مگابیت)</option>
@@ -99,15 +113,15 @@ video{width:100%;height:100%;object-fit:contain}
     </section>
 
     <aside>
-      <div class="box">
+      <div class="box glass">
         <b>👥 آنلاین (<span id="count">0</span>)</b>
         <div id="users"></div>
       </div>
-      <div class="box">
+      <div class="box glass">
         <div id="log"></div>
         <div class="chatrow">
           <input id="chatInput" placeholder="پیام...">
-          <button id="sendBtn">ارسال</button>
+          <button id="sendBtn" class="gold">ارسال</button>
         </div>
       </div>
     </aside>
@@ -115,8 +129,6 @@ video{width:100%;height:100%;object-fit:contain}
 </div>
 
 <input type="file" id="fileInput" accept="video/*,audio/*" class="hidden">
-
-<script src="/socket.io/socket.io.js"></script>
-<script src="app.js"></script>
+<script src="/app.js"></script>
 </body>
 </html>
