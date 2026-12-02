@@ -14,7 +14,7 @@ try{
 }catch(e){}
 </script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/app4.css?v=5">
+<link rel="stylesheet" href="/app4.css?v=6">
 <script src="/app4.js?v=5" defer></script>
 </head>
 <body>
@@ -99,11 +99,10 @@ try{
       </div>
       <aside id="side" class="glass">
         <nav id="tabs">
-          <button data-tab="chat" class="on">💬 <span data-i18n="tChat">گفتگو</span><i id="unread" hidden></i></button>
-          <button data-tab="movie">🎬 <span data-i18n="tMovie">فیلم</span></button>
-          <button data-tab="music">🎵 <span data-i18n="tMusic">موزیک</span></button>
-          <button data-tab="lyric">📝 <span data-i18n="tLyric">متن آهنگ</span></button>
-          <button data-tab="vote">🗳️ <span data-i18n="tVote">رأی‌گیری</span></button>
+          <button data-tab="chat" class="on"><em class="te">💬</em><span data-i18n="tChat">گفتگو</span><i id="unread" hidden></i></button>
+          <button data-tab="movie"><em class="te">🎬</em><span data-i18n="tMovie">فیلم</span></button>
+          <button data-tab="music"><em class="te">🎵</em><span data-i18n="tMusic">موزیک</span></button>
+          <button data-tab="vote"><em class="te">🗳️</em><span data-i18n="tVote">رأی‌گیری</span></button>
         </nav>
         <div id="pChat" class="panel on">
           <div id="msgs" class="scroll"></div>
@@ -113,7 +112,7 @@ try{
           </form>
         </div>
         <div id="pLib" class="panel scroll"></div>
-        <div id="pLyric" class="panel scroll"></div>
+        <div id="pLyric" class="panel scroll" hidden></div>
         <div id="pVote" class="panel scroll"><p class="muted soon" data-i18n="soonVote">رأی‌گیری به‌زودی اضافه می‌شود</p></div>
       </aside>
     </div>
