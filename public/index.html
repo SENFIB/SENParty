@@ -6,25 +6,31 @@
 <title>SENParty</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/extra.css">
 </head>
 <body>
 <div class="bg"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
-<button id="themeBtn" class="icon-btn theme-fab" title="تغییر تم">☀️</button>
+<button id="themeBtn" class="icon-btn theme-fab">☀️</button>
+<select id="langSel" class="lang-fab">
+  <option value="fa">فارسی</option>
+  <option value="en">English</option>
+  <option value="ar">العربية</option>
+</select>
 
 <!-- ورود / ثبت‌نام -->
 <section id="authView" class="center-view hidden">
   <div class="card glass">
     <h1 class="logo">SENParty</h1>
-    <p class="muted">با دوستانت هم‌زمان فیلم ببین و آهنگ گوش کن</p>
+    <p class="muted" data-i18n="tagline"></p>
     <div class="tabs">
-      <button id="tabLogin" class="on">ورود</button>
-      <button id="tabReg">ثبت‌نام</button>
+      <button id="tabLogin" class="on" data-i18n="tab_login"></button>
+      <button id="tabReg" data-i18n="tab_reg"></button>
     </div>
-    <input id="fName" class="hidden" placeholder="اسم نمایشی (مثلاً علی)" maxlength="20">
-    <input id="fUser" placeholder="نام کاربری (انگلیسی)" maxlength="20" autocapitalize="none" autocomplete="username">
-    <input id="fPass" type="password" placeholder="رمز عبور" autocomplete="current-password">
+    <input id="fName" class="hidden" data-ph="ph_dispname" maxlength="20">
+    <input id="fUser" data-ph="ph_user" maxlength="20" autocapitalize="none" autocomplete="username">
+    <input id="fPass" type="password" data-ph="ph_pass" autocomplete="current-password">
     <div id="authErr" class="err"></div>
-    <button id="authBtn" class="gold">ورود</button>
+    <button id="authBtn" class="gold" data-i18n="btn_login"></button>
   </div>
 </section>
 
@@ -32,12 +38,12 @@
 <section id="subView" class="center-view hidden">
   <div class="card glass">
     <h1 class="logo">SENParty</h1>
-    <span class="badge" id="subStatus">اشتراک فعال نیست</span>
+    <span class="badge" id="subStatus" data-i18n="sub_inactive"></span>
     <p class="muted" id="contactBox"></p>
-    <input id="codeInput" placeholder="کد فعال‌سازی  SEN-XXXX-XXXX-XXXX" style="direction:ltr;text-align:center">
+    <input id="codeInput" data-ph="ph_code" style="direction:ltr;text-align:center">
     <div id="subErr" class="err"></div>
-    <button id="redeemBtn" class="gold">فعال‌سازی اشتراک</button>
-    <button id="logoutBtn1" class="linkbtn">خروج از حساب</button>
+    <button id="redeemBtn" class="gold" data-i18n="btn_redeem"></button>
+    <button id="logoutBtn1" class="linkbtn" data-i18n="logout"></button>
   </div>
 </section>
 
@@ -47,14 +53,14 @@
     <h1 class="logo">SENParty</h1>
     <div><b id="hello"></b></div>
     <div><span class="badge" id="daysBadge"></span></div>
-    <p class="muted">کد اتاق دلخواهت را بنویس. اگر وجود نداشته باشد همان لحظه ساخته می‌شود و دوستانت با همین کد وارد می‌شوند.</p>
-    <input id="roomInput" placeholder="کد اتاق" maxlength="30">
+    <p class="muted" data-i18n="lobby_hint"></p>
+    <input id="roomInput" data-ph="ph_room" maxlength="30">
     <div id="lobbyErr" class="err"></div>
     <div class="row">
-      <button id="enterBtn" class="gold">ورود / ساخت اتاق</button>
-      <button id="randBtn">🎲 کد تصادفی</button>
+      <button id="enterBtn" class="gold" data-i18n="btn_enter"></button>
+      <button id="randBtn" data-i18n="btn_rand"></button>
     </div>
-    <button id="logoutBtn2" class="linkbtn">خروج از حساب</button>
+    <button id="logoutBtn2" class="linkbtn" data-i18n="logout"></button>
   </div>
 </section>
 
@@ -63,9 +69,10 @@
   <header class="top glass">
     <span class="logo">SENParty</span>
     <span class="badge" id="roomLabel"></span>
+    <span class="badge" id="conn"></span>
     <span class="sp"></span>
-    <button id="copyBtn">📋 کپی لینک دعوت</button>
-    <button id="leaveBtn">🚪 خروج از اتاق</button>
+    <button id="copyBtn" data-i18n="btn_copy"></button>
+    <button id="leaveBtn" data-i18n="btn_leave"></button>
   </header>
 
   <div class="layout">
@@ -73,9 +80,9 @@
       <div class="stage" id="stage">
         <video id="video" playsinline></video>
         <div id="musicIcon" class="hidden">🎵</div>
-        <div id="placeholder">هنوز چیزی انتخاب نشده.<br>از پایین یکی از گزینه‌ها را بزن 👇</div>
+        <div id="placeholder" data-i18n="placeholder"></div>
         <div id="toast"></div>
-        <button id="tapPlay" class="hidden">▶️ برای دیدن پخش، ضربه بزن</button>
+        <button id="tapPlay" class="hidden" data-i18n="tap"></button>
       </div>
 
       <div class="controls">
@@ -89,39 +96,38 @@
       </div>
 
       <div id="notice"></div>
-      <button id="followBtn" class="hidden gold">📁 انتخاب همان فایل از دستگاه من</button>
+      <button id="followBtn" class="hidden gold" data-i18n="btn_follow"></button>
+      <button id="syncBtn" class="hidden" data-i18n="btn_syncnow"></button>
+      <button id="retryBtn" class="hidden" data-i18n="btn_retry"></button>
 
       <div class="sources glass">
-        <b>چی پخش کنیم؟</b>
-        <button id="btnSync">📁 فایل از دستگاه من (هماهنگ‌سازی)</button>
-        <button id="btnUrl">🔗 لینک مستقیم فیلم یا آهنگ</button>
-        <button id="btnStream">📡 پخش زنده از دستگاه من</button>
-        <label>سقف کیفیت پخش زنده (برای هر بیننده)
+        <b data-i18n="what_play"></b>
+        <button id="btnSync" data-i18n="btn_sync"></button>
+        <button id="btnUrl" data-i18n="btn_url"></button>
+        <button id="btnStream" data-i18n="btn_stream"></button>
+        <label><span data-i18n="quality"></span>
           <select id="bitrateSel">
-            <option value="500000">کم (0.5 مگابیت)</option>
-            <option value="1000000" selected>متوسط (1 مگابیت)</option>
-            <option value="2000000">خوب (2 مگابیت)</option>
-            <option value="4000000">عالی (4 مگابیت)</option>
-            <option value="0">خودکار</option>
+            <option value="500000" data-i18n="q_low"></option>
+            <option value="1000000" data-i18n="q_mid" selected></option>
+            <option value="2000000" data-i18n="q_good"></option>
+            <option value="4000000" data-i18n="q_best"></option>
+            <option value="0" data-i18n="q_auto"></option>
           </select>
         </label>
-        <small>
-          «فایل از دستگاه من»: بقیه هم باید همان فایل را داشته باشند و انتخاب کنند.<br>
-          «پخش زنده»: فقط تو فایل را داری و برای بقیه پخش می‌شود (با Chrome یا Edge).
-        </small>
+        <small data-i18n="src_hint"></small>
       </div>
     </section>
 
     <aside>
       <div class="box glass">
-        <b>👥 آنلاین (<span id="count">0</span>)</b>
+        <b><span data-i18n="online"></span> (<span id="count">0</span>)</b>
         <div id="users"></div>
       </div>
       <div class="box glass">
         <div id="log"></div>
         <div class="chatrow">
-          <input id="chatInput" placeholder="پیام...">
-          <button id="sendBtn" class="gold">ارسال</button>
+          <input id="chatInput" data-ph="ph_chat">
+          <button id="sendBtn" class="gold" data-i18n="send"></button>
         </div>
       </div>
     </aside>
