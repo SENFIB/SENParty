@@ -4,159 +4,272 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SENParty · مدیریت</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
 <style>
-:root{--g:#d4af37;--bg:#0b0b0f;--c:#16161d;--c2:#1f1f29;--t:#f1ece0;--m:#9a9486;--r:#e5534b;--ok:#4cc38a}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#2a2210 0,transparent 60%),var(--bg);color:var(--t);font-family:Vazirmatn,Tahoma,sans-serif;padding:16px;min-height:100vh}
-.wrap{max-width:900px;margin:auto}
-h1{font-size:20px;margin:0}h3{margin:0 0 10px;color:var(--g)}
-.card{background:var(--c);border:1px solid #ffffff14;border-radius:16px;padding:16px;margin-bottom:14px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-input,textarea{background:var(--c2);border:1px solid #ffffff1a;color:var(--t);border-radius:10px;padding:10px;font:inherit;width:100%}
-label{display:block;font-size:13px;color:var(--m)}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:8px}.row>*{flex:1;min-width:120px}
-button{background:linear-gradient(135deg,#f3d46b,#b8902a);color:#1a1405;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}
-button.ghost{background:transparent;color:var(--t);border:1px solid #ffffff2a}
-button.sm{padding:6px 10px;font-size:12px}button.red{background:var(--r);color:#fff}
-.item{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px;border-radius:12px;background:var(--c2);margin-top:8px}
-.item b{font-size:15px}.sub{font-size:12px;color:var(--m)}
-.act{display:flex;gap:6px;flex-wrap:wrap}
-.on{color:var(--ok)}.off{color:var(--r)}
-.err{color:var(--r);font-size:13px;min-height:18px}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000c;border:1px solid var(--g);padding:10px 18px;border-radius:12px;opacity:0;transition:.3s;pointer-events:none}
-#toast.show{opacity:1}
-[hidden]{display:none!important}
-.mono{font-family:monospace;direction:ltr;unicode-bidi:plaintext}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#d4af37;--gold2:#f0d77a;--bg:#0b0b0f;--card:#16161d;--card2:#1d1d27;--line:#2c2c3a;--text:#f3efe3;--muted:#9a9686;--ok:#3ecf8e;--bad:#ff6b6b;--warn:#ffb54a}
+html,body{background:var(--bg);color:var(--text);font-family:Vazirmatn,Tahoma,sans-serif;min-height:100%}
+body{background:radial-gradient(900px 500px at 80% -10%,#d4af3718,transparent),var(--bg);padding:16px}
+.wrap{max-width:980px;margin:0 auto}
+h1{font-size:22px;background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.glass{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+input,select{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;color:inherit;font:inherit;outline:none;width:100%}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d4af3722}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card2);border-radius:11px;padding:8px 12px}
+button:hover{border-color:var(--gold)}
+.btn{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1a1405;border:0;font-weight:800;padding:11px 16px}
+.btn:disabled{opacity:.5}
+.ghost{background:transparent}
+.danger{color:var(--bad)}
+.muted{color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;padding:11px;font-weight:700}
+.tabs button.on{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1a1405;border:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px}
+.stat{cursor:pointer;text-align:center;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.stat b{display:block;font-size:22px}
+.stat.on{border-color:var(--gold);box-shadow:0 0 0 2px #d4af3733}
+.u{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.uh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.un{font-weight:800;font-size:16px;word-break:break-all}
+.badge{font-size:12px;padding:3px 10px;border-radius:99px;font-weight:700}
+.b-ok{background:#3ecf8e22;color:var(--ok)}
+.b-bad{background:#ff6b6b22;color:var(--bad)}
+.b-warn{background:#ffb54a22;color:var(--warn)}
+.b-unl{background:#d4af3733;color:var(--gold2)}
+.info{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.info b{color:var(--text)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts button{font-size:13px;padding:7px 10px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.field label{font-size:13px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+textarea{width:100%;min-height:120px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;color:inherit;font-family:monospace;direction:ltr;outline:none}
+.code{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:8px}
+.code code{direction:ltr;font-weight:700;letter-spacing:.5px}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin-top:6px}
+#toast{position:fixed;bottom:20px;inset-inline:0;display:flex;justify-content:center;pointer-events:none;z-index:9}
+#toast span{background:#000d;border:1px solid var(--gold);padding:10px 18px;border-radius:14px;opacity:0;transition:.25s}
+#toast span.on{opacity:1}
+.login{max-width:380px;margin:12vh auto 0;text-align:center}
+.login h1{margin-bottom:6px}
+.hide{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div id="login" class="card">
-    <h3>ورود مدیر</h3>
-    <input id="key" type="password" placeholder="کلید مدیر (ADMIN_KEY)" autocomplete="off">
-    <div class="err" id="lerr"></div>
-    <button id="go">ورود</button>
-  </div>
 
-  <div id="panel" hidden>
-    <div class="top"><h1>👑 مدیریت SENParty</h1><button id="out" class="ghost sm">خروج</button></div>
-
-    <div class="card">
-      <h3>ساخت کد فعال‌سازی</h3>
-      <div class="row">
-        <label>تعداد روز<input id="gdays" type="number" value="30" min="1"></label>
-        <label>تعداد کد<input id="gcount" type="number" value="1" min="1" max="100"></label>
-        <button id="gen">ساخت کد</button>
-      </div>
-      <textarea id="gout" class="mono" readonly rows="3" placeholder="کدهای ساخته‌شده اینجا نمایش داده می‌شود"></textarea>
-      <div class="row" style="margin-top:8px"><button id="gcopy" class="ghost sm">کپی همه کدها</button></div>
-    </div>
-
-    <div class="card">
-      <h3>ساخت کاربر جدید</h3>
-      <div class="row">
-        <label>نام کاربری<input id="nu" autocomplete="off"></label>
-        <label>رمز (حداقل ۶)<input id="np" autocomplete="off"></label>
-        <label>روز اشتراک<input id="nd" type="number" value="30" min="0"></label>
-        <button id="mk">ساخت</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>کاربران <span class="sub" id="ucount"></span></h3>
-      <input id="q" placeholder="جستجوی کاربر...">
-      <div id="users"></div>
-    </div>
-
-    <div class="card">
-      <h3>کدهای فعال‌سازی</h3>
-      <div id="codes"></div>
-    </div>
-  </div>
+<div id="vLogin" class="login glass">
+  <h1>SENParty</h1>
+  <p class="muted" style="margin-bottom:14px">پنل مدیریت لایسنس‌ها</p>
+  <div class="field"><input id="keyIn" type="password" placeholder="کلید مدیریت (ADMIN_KEY)" autocomplete="off" dir="ltr"></div>
+  <button class="btn" id="keyGo" style="width:100%">ورود</button>
+  <div class="err" id="keyErr"></div>
 </div>
-<div id="toast"></div>
+
+<div id="vMain" class="hide">
+  <div class="top">
+    <h1>SENParty · مدیریت</h1>
+    <div class="row"><button id="refresh">🔄 تازه‌سازی</button><button id="out" class="ghost">خروج</button></div>
+  </div>
+  <div class="tabs">
+    <button data-tab="users" class="on">👤 لایسنس‌ها</button>
+    <button data-tab="codes">🔑 کدها</button>
+    <button data-tab="make">➕ ساخت</button>
+  </div>
+
+  <section id="tUsers">
+    <div class="stats" id="stats"></div>
+    <div class="field"><input id="q" placeholder="جست‌وجوی نام کاربر..." autocomplete="off"></div>
+    <div id="uList"></div>
+  </section>
+
+  <section id="tCodes" class="hide">
+    <div class="row" style="margin-bottom:10px">
+      <button data-cf="free" class="on">آزاد</button>
+      <button data-cf="used">استفاده‌شده</button>
+      <button data-cf="all">همه</button>
+      <button id="copyFree" style="margin-inline-start:auto">📋 کپی همه‌ی کدهای آزاد</button>
+    </div>
+    <div id="cList"></div>
+  </section>
+
+  <section id="tMake" class="hide">
+    <div class="glass" style="margin-bottom:12px">
+      <h3 style="margin-bottom:10px">ساخت کد فعال‌سازی</h3>
+      <div class="grid2">
+        <div class="field"><label>تعداد روز اشتراک</label><input id="gDays" type="number" value="30" min="1" max="3650"></div>
+        <div class="field"><label>تعداد کد (حداکثر ۱۰۰)</label><input id="gCount" type="number" value="1" min="1" max="100"></div>
+      </div>
+      <button class="btn" id="gGo">ساخت کد</button>
+      <textarea id="gOut" class="hide" readonly style="margin-top:10px"></textarea>
+      <button id="gCopy" class="hide" style="margin-top:8px">📋 کپی همه</button>
+    </div>
+    <div class="glass">
+      <h3 style="margin-bottom:10px">ساخت کاربر</h3>
+      <div class="grid2">
+        <div class="field"><label>نام کاربری</label><input id="cName" dir="ltr" autocomplete="off"></div>
+        <div class="field"><label>رمز (حداقل ۶ کاراکتر)</label><input id="cPass" dir="ltr" autocomplete="off"></div>
+      </div>
+      <div class="field"><label>روز اشتراک (۰ = بدون اشتراک، ۳۶۵۰۰ = نامحدود)</label><input id="cDays" type="number" value="30" min="0"></div>
+      <button class="btn" id="cGo">ساخت کاربر</button>
+      <div class="err" id="cErr"></div>
+    </div>
+  </section>
+</div>
+</div>
+<div id="toast"><span></span></div>
 
 <script>
-const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let KEY = sessionStorage.getItem('sk') || '';
-let USERS = [];
+(()=>{
+'use strict';
+const $=(s)=>document.querySelector(s);
+const $$=(s)=>[...document.querySelectorAll(s)];
+const esc=(s)=>String(s).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fa=(n)=>Number(n).toLocaleString('fa-IR');
+const en=(s)=>String(s).replace(/[۰-۹]/g,(d)=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,(d)=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const DAY=864e5, UNL=20000, SOON=7;
+let key=sessionStorage.getItem('sen-ak')||'', users=[], codes=[], flt='all', cflt='free', q='';
+const ERR={taken:'این نام کاربری قبلاً هست',bad_username:'نام کاربری باید ۳ تا ۲۰ حرف باشد',short_pass:'رمز حداقل ۶ کاراکتر باشد',nf:'پیدا نشد',net:'اتصال برقرار نیست',unauthorized:'کلید اشتباه است',server:'خطای سرور'};
 
-function toast(m) { const t = $('#toast'); t.textContent = m; t.className = 'show'; setTimeout(() => (t.className = ''), 2500); }
-function show(on) { $('#login').hidden = on; $('#panel').hidden = !on; }
-
-async function api(op, b) {
-  const r = await fetch('/api/admin/' + op, { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-key': KEY }, body: JSON.stringify(b || {}) });
-  const j = await r.json().catch(() => ({}));
-  if (r.status === 401) throw new Error('کلید مدیر اشتباه است');
-  if (j.err) throw new Error({ taken: 'این نام قبلاً گرفته شده', bad_username: 'نام کاربری نامعتبر است (۳ تا ۲۰ حرف)', short_pass: 'رمز کوتاه است', nf: 'پیدا نشد' }[j.err] || j.err);
-  return j;
+function toast(m){const s=$('#toast span');s.textContent=m;s.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>s.classList.remove('on'),2200);}
+async function call(op,body){
+  try{
+    const r=await fetch('/api/admin/'+op,{method:'POST',headers:{'content-type':'application/json','x-admin-key':key},body:JSON.stringify(body||{})});
+    if(r.status===401){return {err:'unauthorized'};}
+    return await r.json();
+  }catch{return {err:'net'};}
 }
-
-async function enter() {
-  try { await api('users'); sessionStorage.setItem('sk', KEY); show(true); refresh(); }
-  catch (e) { show(false); $('#lerr').textContent = e.message; }
+function showMain(on){$('#vLogin').classList.toggle('hide',on);$('#vMain').classList.toggle('hide',!on);}
+function logout(){key='';sessionStorage.removeItem('sen-ak');showMain(false);}
+async function enter(){
+  const k=$('#keyIn').value.trim(); if(!k) return;
+  key=k; $('#keyErr').textContent='';
+  const ok=await load();
+  if(ok){sessionStorage.setItem('sen-ak',key);showMain(true);render();}
+  else{key='';$('#keyErr').textContent=ERR.unauthorized;}
 }
-
-function daysLeft(u) { return Math.max(0, Math.ceil((u.exp - Date.now()) / 864e5)); }
-
-function renderUsers() {
-  const q = $('#q').value.trim().toLowerCase();
-  const list = USERS.filter((u) => u.name.toLowerCase().includes(q));
-  $('#ucount').textContent = '(' + USERS.length + ')';
-  $('#users').innerHTML = list.map((u) => {
-    const active = u.exp > Date.now();
-    const n = esc(u.name);
-    return `<div class="item"><div><b>${n}</b><div class="sub ${active ? 'on' : 'off'}">${active ? 'فعال · ' + daysLeft(u) + ' روز مانده' : 'بدون اشتراک'}</div></div>
-    <div class="act">
-      <button class="sm" data-a="add" data-u="${n}" data-d="30">+۳۰ روز</button>
-      <button class="sm ghost" data-a="custom" data-u="${n}">روز دلخواه</button>
-      <button class="sm ghost" data-a="pass" data-u="${n}">رمز جدید</button>
-      <button class="sm red" data-a="revoke" data-u="${n}">لغو اشتراک</button>
-      <button class="sm red" data-a="del" data-u="${n}">حذف</button>
-    </div></div>`;
-  }).join('') || '<div class="sub">کاربری نیست</div>';
+async function load(){
+  const [u,c]=await Promise.all([call('users'),call('codes')]);
+  if(!u.users) return false;
+  users=u.users; codes=c.codes||[];
+  return true;
 }
+async function reload(){if(await load()) render(); else {logout();}}
 
-async function refresh() {
-  try {
-    USERS = (await api('users')).users; renderUsers();
-    const cs = (await api('codes')).codes;
-    $('#codes').innerHTML = cs.map((c) => `<div class="item"><div><b class="mono">${esc(c.code)}</b><div class="sub">${c.days} روز · ${c.used ? 'مصرف‌شده توسط ' + esc(c.used.by) : 'آزاد'}</div></div>
-      <div class="act"><button class="sm ghost" data-a="cp" data-c="${esc(c.code)}">کپی</button><button class="sm red" data-a="dc" data-c="${esc(c.code)}">حذف</button></div></div>`).join('') || '<div class="sub">کدی نیست</div>';
-  } catch (e) { toast(e.message); }
+/* ───── وضعیت کاربر ───── */
+function info(u){
+  const now=Date.now(), left=(u.exp-now)/DAY;
+  if(u.exp<=now) return {st:'expired',cls:'b-bad',txt:'منقضی / بدون اشتراک',days:0};
+  if(left>UNL) return {st:'unl',cls:'b-unl',txt:'نامحدود ∞',days:Infinity};
+  const d=Math.ceil(left);
+  if(d<=SOON) return {st:'soon',cls:'b-warn',txt:'رو به پایان',days:d};
+  return {st:'active',cls:'b-ok',txt:'فعال',days:d};
 }
+const dateFa=(t)=>new Date(t).toLocaleDateString('fa-IR',{year:'numeric',month:'long',day:'numeric'});
+const match=(u,i)=>flt==='all'||(flt==='active'&&(i.st==='active'||i.st==='soon'||i.st==='unl'))||(flt==='expired'&&i.st==='expired')||(flt==='soon'&&i.st==='soon')||(flt==='unl'&&i.st==='unl');
 
-document.addEventListener('click', async (e) => {
-  const b = e.target.closest('button'); if (!b) return;
-  const a = b.dataset.a, u = b.dataset.u;
-  try {
-    if (a === 'add') { await api('addDays', { u, days: +b.dataset.d }); toast('تمدید شد'); refresh(); }
-    else if (a === 'custom') { const d = prompt('چند روز اضافه شود؟ (برای کم کردن عدد منفی بنویس)', '30'); if (d) { await api('addDays', { u, days: +d }); toast('انجام شد'); refresh(); } }
-    else if (a === 'pass') { const p = prompt('رمز جدید برای ' + u, ''); if (p) { await api('resetPass', { u, p }); toast('رمز تغییر کرد'); } }
-    else if (a === 'revoke') { if (confirm('اشتراک ' + u + ' لغو شود؟')) { await api('revoke', { u }); toast('لغو شد'); refresh(); } }
-    else if (a === 'del') { if (confirm('کاربر ' + u + ' کاملاً حذف شود؟')) { await api('delUser', { u }); toast('حذف شد'); refresh(); } }
-    else if (a === 'cp') { await navigator.clipboard.writeText(b.dataset.c); toast('کپی شد'); }
-    else if (a === 'dc') { if (confirm('این کد حذف شود؟')) { await api('delCode', { code: b.dataset.c }); refresh(); } }
-  } catch (er) { toast(er.message); }
+/* ───── رندر ───── */
+function renderStats(){
+  const c={all:users.length,active:0,expired:0,soon:0,unl:0};
+  users.forEach((u)=>{const i=info(u);if(i.st==='expired')c.expired++;else c.active++;if(i.st==='soon')c.soon++;if(i.st==='unl')c.unl++;});
+  const L=[['all','همه'],['active','فعال'],['soon','رو به پایان'],['expired','منقضی'],['unl','نامحدود']];
+  $('#stats').innerHTML=L.map(([k,n])=>`<div class="stat${flt===k?' on':''}" data-f="${k}"><b>${fa(c[k])}</b><span class="muted">${n}</span></div>`).join('');
+}
+function renderUsers(){
+  const list=users.map((u)=>({u,i:info(u)})).filter(({u,i})=>match(u,i)&&(!q||u.name.toLowerCase().includes(q)))
+    .sort((a,b)=>(a.i.days===Infinity?1e9:a.i.days)-(b.i.days===Infinity?1e9:b.i.days)||b.u.created-a.u.created);
+  if(!list.length){$('#uList').innerHTML='<p class="muted" style="text-align:center;padding:30px">کاربری پیدا نشد</p>';return;}
+  $('#uList').innerHTML=list.map(({u,i})=>{
+    const n=esc(u.name);
+    const left=i.st==='unl'?'نامحدود':i.st==='expired'?'—':fa(i.days)+' روز';
+    const exp=i.st==='unl'?'—':u.exp>0?dateFa(u.exp):'—';
+    return `<div class="glass u"><div class="uh"><span class="un" dir="auto">${n}</span><span class="badge ${i.cls}">${i.txt}</span></div>
+<div class="info"><span>مانده: <b>${left}</b></span><span>پایان اشتراک: <b>${exp}</b></span><span>ساخت حساب: <b>${dateFa(u.created)}</b></span></div>
+<div class="acts" data-u="${n}">
+<button data-a="add30">+۳۰ روز</button><button data-a="custom">روز دلخواه</button><button data-a="unl">∞ نامحدود</button>
+<button data-a="pass">رمز جدید</button><button data-a="revoke" class="danger">لغو اشتراک</button><button data-a="del" class="danger">حذف کاربر</button></div></div>`;
+  }).join('');
+}
+function renderCodes(){
+  const list=codes.filter((c)=>cflt==='all'||(cflt==='free'&&!c.used)||(cflt==='used'&&c.used));
+  if(!list.length){$('#cList').innerHTML='<p class="muted" style="text-align:center;padding:30px">کدی نیست</p>';return;}
+  $('#cList').innerHTML=list.map((c)=>{
+    const st=c.used?`<span class="badge b-bad">استفاده شد · ${esc(c.used.by)} · ${dateFa(c.used.at)}</span>`:'<span class="badge b-ok">آزاد</span>';
+    return `<div class="code"><div><code>${esc(c.code)}</code> <span class="muted">· ${fa(c.days)} روز</span></div><div class="row">${st}<button data-cc="${esc(c.code)}">کپی</button><button data-cd="${esc(c.code)}" class="danger">حذف</button></div></div>`;
+  }).join('');
+}
+function render(){renderStats();renderUsers();renderCodes();}
+
+/* ───── کارها ───── */
+async function act(a,name){
+  let r;
+  if(a==='add30') r=await call('addDays',{u:name,days:30});
+  else if(a==='custom'){
+    const v=prompt('چند روز اضافه شود؟ (برای کم کردن، عدد منفی بنویس)','30'); if(v===null) return;
+    const d=parseInt(en(v)); if(!d){toast('عدد درست وارد کن');return;}
+    r=await call('addDays',{u:name,days:d});
+  }
+  else if(a==='unl'){
+    const u=users.find((x)=>x.name===name); if(u&&info(u).st==='unl'){toast('همین الان نامحدود است');return;}
+    r=await call('addDays',{u:name,days:36500});
+  }
+  else if(a==='pass'){
+    const v=prompt('رمز جدید برای «'+name+'» (حداقل ۶ کاراکتر)'); if(v===null) return;
+    r=await call('resetPass',{u:name,p:v});
+  }
+  else if(a==='revoke'){ if(!confirm('اشتراک «'+name+'» لغو شود؟')) return; r=await call('revoke',{u:name}); }
+  else if(a==='del'){ if(!confirm('کاربر «'+name+'» برای همیشه حذف شود؟')) return; r=await call('delUser',{u:name}); }
+  if(r&&r.err){toast(ERR[r.err]||'خطا');return;}
+  toast('انجام شد ✅'); reload();
+}
+const copy=async(t)=>{try{await navigator.clipboard.writeText(t);toast('کپی شد ✅');}catch{toast('کپی نشد؛ دستی کپی کن');}};
+
+/* ───── رویدادها ───── */
+$('#keyGo').onclick=enter;
+$('#keyIn').addEventListener('keydown',(e)=>{if(e.key==='Enter')enter();});
+$('#out').onclick=logout;
+$('#refresh').onclick=()=>{reload();toast('تازه شد');};
+$('#q').addEventListener('input',(e)=>{q=e.target.value.trim().toLowerCase();renderUsers();});
+$('#stats').addEventListener('click',(e)=>{const s=e.target.closest('[data-f]');if(s){flt=s.dataset.f;renderStats();renderUsers();}});
+$('#uList').addEventListener('click',(e)=>{const b=e.target.closest('button[data-a]');if(!b)return;act(b.dataset.a,b.closest('.acts').dataset.u);});
+$('.tabs').addEventListener('click',(e)=>{
+  const b=e.target.closest('button[data-tab]');if(!b)return;
+  $$('.tabs button').forEach((x)=>x.classList.toggle('on',x===b));
+  $('#tUsers').classList.toggle('hide',b.dataset.tab!=='users');
+  $('#tCodes').classList.toggle('hide',b.dataset.tab!=='codes');
+  $('#tMake').classList.toggle('hide',b.dataset.tab!=='make');
 });
+$('#tCodes').addEventListener('click',async(e)=>{
+  const f=e.target.closest('button[data-cf]');
+  if(f){cflt=f.dataset.cf;$$('#tCodes [data-cf]').forEach((x)=>x.classList.toggle('on',x===f));renderCodes();return;}
+  const c=e.target.closest('button[data-cc]');if(c){copy(c.dataset.cc);return;}
+  const d=e.target.closest('button[data-cd]');
+  if(d){if(!confirm('این کد حذف شود؟'))return;await call('delCode',{code:d.dataset.cd});toast('حذف شد');reload();}
+});
+$('#copyFree').onclick=()=>{const l=codes.filter((c)=>!c.used).map((c)=>c.code);if(!l.length){toast('کد آزادی نیست');return;}copy(l.join('\n'));};
+$('#gGo').onclick=async()=>{
+  const btn=$('#gGo');btn.disabled=true;
+  const r=await call('gen',{days:parseInt(en($('#gDays').value))||30,count:parseInt(en($('#gCount').value))||1});
+  btn.disabled=false;
+  if(!r.codes){toast(ERR[r.err]||'خطا');return;}
+  const o=$('#gOut');o.value=r.codes.join('\n');o.classList.remove('hide');$('#gCopy').classList.remove('hide');
+  toast('ساخته شد ✅');reload();
+};
+$('#gCopy').onclick=()=>copy($('#gOut').value);
+$('#cGo').onclick=async()=>{
+  $('#cErr').textContent='';
+  const r=await call('createUser',{u:$('#cName').value.trim(),p:$('#cPass').value,days:parseInt(en($('#cDays').value))||0});
+  if(r.err){$('#cErr').textContent=ERR[r.err]||'خطا';return;}
+  toast('کاربر ساخته شد ✅');$('#cName').value='';$('#cPass').value='';reload();
+};
 
-$('#go').onclick = () => { KEY = $('#key').value.trim(); enter(); };
-$('#key').onkeydown = (e) => { if (e.key === 'Enter') $('#go').click(); };
-$('#out').onclick = () => { sessionStorage.removeItem('sk'); KEY = ''; show(false); };
-$('#q').oninput = renderUsers;
-$('#gen').onclick = async () => {
-  try { const r = await api('gen', { days: +$('#gdays').value, count: +$('#gcount').value }); $('#gout').value = r.codes.join('\n'); toast('ساخته شد'); refresh(); }
-  catch (e) { toast(e.message); }
-};
-$('#gcopy').onclick = async () => { const v = $('#gout').value; if (v) { await navigator.clipboard.writeText(v); toast('کپی شد'); } };
-$('#mk').onclick = async () => {
-  try { await api('createUser', { u: $('#nu').value, p: $('#np').value, days: +$('#nd').value }); toast('کاربر ساخته شد'); $('#nu').value = ''; $('#np').value = ''; refresh(); }
-  catch (e) { toast(e.message); }
-};
-if (KEY) enter();
+/* شروع */
+if(key){(async()=>{if(await load()){showMain(true);render();}else logout();})();}
+})();
 </script>
 </body>
 </html>
