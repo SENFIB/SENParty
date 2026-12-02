@@ -1,0 +1,7 @@
+{
+  "name": "senparty",
+  "version": "1.0.0",
+  "main": "main.js",
+  "description": "SENParty",
+  "devDependencies": { "electron": "^31.0.0" }
+}
