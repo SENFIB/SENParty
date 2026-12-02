@@ -2,9 +2,7 @@
 'use strict';
 const SEN = window.SEN; if (!SEN) return;
 const { $, $$, st } = SEN;
-
 SEN.addCss = (css) => { const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s); };
-
 /* ───────── متن‌ها ───────── */
 SEN.addI18n({
   fa: {
@@ -41,7 +39,6 @@ SEN.addI18n({
     pick_again: 'اختيار الملف مرة أخرى',
   },
 });
-
 /* ───────── ظاهر ───────── */
 SEN.addCss(`
 #stage video{display:none}
@@ -65,7 +62,6 @@ SEN.addCss(`
 .nowbar .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nowbar .chip{height:30px;font-size:12px;padding:0 10px}
 `);
-
 /* ───────── ساخت اجزا ───────── */
 const stage = $('#stage');
 const video = document.createElement('video');
@@ -73,34 +69,28 @@ video.id = 'vid';
 video.setAttribute('playsinline', ''); video.setAttribute('webkit-playsinline', '');
 video.playsInline = true; video.preload = 'auto'; video.controls = true;
 stage.insertBefore(video, stage.firstChild);
-
 const audioCard = document.createElement('div');
 audioCard.id = 'audioCard'; audioCard.hidden = true;
 audioCard.innerHTML = '<div class="disc"></div><div class="at" id="acT"></div>';
 stage.appendChild(audioCard);
-
 const needOv = document.createElement('div');
 needOv.className = 'ov'; needOv.id = 'needOv'; needOv.hidden = true;
 needOv.innerHTML = '<h3 id="needT"></h3><p id="needD"></p><button class="btn" id="needBtn"></button>';
 stage.appendChild(needOv);
-
 const tapOv = document.createElement('div');
 tapOv.className = 'ov'; tapOv.id = 'tapOv'; tapOv.hidden = true;
 tapOv.innerHTML = '<button class="bigPlay" id="tapBtn" aria-label="play"><svg><use href="#i-play"/></svg></button><p id="tapT"></p>';
 stage.appendChild(tapOv);
-
 const fileIn = document.createElement('input');
 fileIn.type = 'file'; fileIn.hidden = true;
 fileIn.accept = 'video/*,audio/*,.mkv,.mp3,.m4a,.flac,.opus,.wav,.ogg,.aac,.mp4,.webm';
 document.body.appendChild(fileIn);
-
 const mSrc = document.createElement('div');
 mSrc.className = 'modal'; mSrc.id = 'mSrc'; mSrc.hidden = true;
 mSrc.innerHTML = '<div class="sheet glass"><div class="shead"><h3 id="srcT"></h3><button class="ib" data-close aria-label="close"><svg class="s"><use href="#i-x"/></svg></button></div>'
   + '<div id="srcList" style="display:flex;flex-direction:column;gap:10px"></div>'
   + '<div id="urlBox" hidden style="display:flex;flex-direction:column;gap:10px"><input id="urlIn" class="ltr" placeholder="https://example.com/movie.mp4" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="err" id="urlErr"></div><button class="btn wide" id="urlGo"></button></div></div>';
 document.body.appendChild(mSrc);
-
 /* ───────── وضعیت ───────── */
 const S = { playing: false, pos: 0, at: 0 }; // وضعیت پخش اتاق (زمان به ساعت سرور)
 let cur = null;          // رسانه‌ی فعلی اتاق
@@ -109,7 +99,6 @@ let curType = 'video';
 let mode = 'empty';      // empty | need | play | live
 let ready = false, tapOn = false, progSeekUntil = 0, onMeta = null, purpose = 'new', needMedia = null, forceNext = false;
 const files = new Map(); // key → { url }
-
 const AUD = /\.(mp3|m4a|aac|wav|flac|ogg|oga|opus|wma|weba)$/i;
 const target = () => (S.playing ? S.pos + (SEN.srvNow() - S.at) / 1000 : S.pos);
 const setPlay = (p) => { if (!p) return; S.playing = !!p.playing; S.pos = Number(p.pos) || 0; S.at = Number(p.at) || SEN.srvNow(); };
@@ -118,7 +107,6 @@ const fmtSize = (b) => {
   const mb = b / 1048576;
   return SEN.num(mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : Math.round(mb) + ' MB');
 };
-
 SEN.player = {
   video, S,
   get media() { return cur; },
@@ -134,7 +122,6 @@ SEN.sources = [
   { id: 'file', icon: '📁', t: 'src_file', d: 'src_file_d', run: () => { purpose = 'new'; fileIn.click(); } },
   { id: 'url', icon: '🔗', t: 'src_url', d: 'src_url_d', run: () => { $('#urlBox').hidden = false; $('#urlErr').textContent = ''; setTimeout(() => $('#urlIn').focus(), 50); }, keepOpen: true },
 ];
-
 /* ───────── نمایش ───────── */
 function setMode(m) {
   mode = m;
@@ -172,7 +159,6 @@ function showNeedText() {
   $('#needD').textContent = SEN.t('need_desc', { name: m.by || '' });
   $('#needBtn').textContent = SEN.t('need_btn');
 }
-
 /* ───────── بارگذاری ───────── */
 function unload() {
   ready = false; loadedKey = ''; onMeta = null; showTap(false);
@@ -195,7 +181,6 @@ function clearAll() {
 function showNeed(m) {
   needMedia = m; unload(); setMode('need'); showNeedText();
 }
-
 /* ───────── اعمال وضعیت اتاق روی پلیر ───────── */
 function seekTo(t) { try { progSeekUntil = Date.now() + 4000; video.currentTime = Math.max(0, t); } catch {} }
 function tryPlay() {
@@ -218,11 +203,12 @@ function apply(hard) {
     if (!video.ended && Math.abs(video.currentTime - t) > 0.3) seekTo(t);
   }
 }
-
-function onMedia(m, play) {
+/* fresh = پیام «رسانهٔ تازه» (نه ورود به اتاق): موقعیت قدیمی نباید روی فیلم جدید بیفتد */
+function onMedia(m, play, fresh) {
   if (play) setPlay(play);
   if (!m) { clearAll(); return; }
   const isNew = !cur || cur.id !== m.id;
+  if (isNew && fresh && m.mode !== 'live') { S.playing = false; S.pos = 0; S.at = SEN.srvNow(); }
   cur = m; curType = m.type;
   if (isNew) SEN.emit('player:media', m);
   if (m.mode === 'live') {
@@ -238,7 +224,6 @@ function onMedia(m, play) {
   }
   renderNow();
 }
-
 /* ───────── رویدادهای خود ویدیو (کار کاربر) ───────── */
 function localAct(type) {
   const pos = video.currentTime;
@@ -282,7 +267,6 @@ video.addEventListener('error', () => {
   SEN.toast(SEN.t(k[0] === 'u' ? 'link_fail' : 'bad_format'), 5000);
 });
 $('#tapBtn').onclick = () => { showTap(false); apply(true); if (S.playing && video.paused) tryPlay(); };
-
 /* حلقه‌ی اصلاح تاخیر */
 setInterval(() => {
   if (mode !== 'play' || !ready || !S.playing || video.paused || video.seeking || video.readyState < 3) return;
@@ -292,7 +276,6 @@ setInterval(() => {
   else if (video.playbackRate !== 1) video.playbackRate = 1;
 }, 1000);
 setInterval(() => { if (st.connected && st.room && mode === 'play') SEN.send({ t: 'get-state' }); }, 12000);
-
 /* ───────── انتخاب منبع ───────── */
 function openSources() {
   $('#srcT').textContent = SEN.t('src_title');
@@ -312,10 +295,8 @@ function openSources() {
   SEN.openModal('mSrc');
 }
 $('#emptyPlay').onclick = openSources;
-
 const isAudioFile = (f) => (f.type && f.type.startsWith('audio')) || AUD.test(f.name);
 const fkey = (f) => (f.size + ':' + f.name).slice(0, 200);
-
 function useNew(f) {
   const type = isAudioFile(f) ? 'audio' : 'video';
   const key = fkey(f);
@@ -326,6 +307,7 @@ function useNew(f) {
     S.playing = false; S.pos = 0; S.at = SEN.srvNow();
     const dur = isFinite(video.duration) ? video.duration : 0;
     if (!SEN.send({ t: 'media', media: { mode: 'file', type, name: f.name.slice(0, 160), size: f.size, dur, key } })) SEN.toast(SEN.t('offline'));
+    else SEN.send({ t: 'seek', pos: 0 });
   });
 }
 function useMatch(f) {
@@ -345,7 +327,6 @@ fileIn.onchange = () => {
   if (purpose === 'match' && needMedia) useMatch(f); else useNew(f);
 };
 $('#needBtn').onclick = () => { purpose = 'match'; fileIn.click(); };
-
 function nameFromUrl(u) {
   try { const x = new URL(u); const p = x.pathname.split('/').filter(Boolean).pop() || x.hostname; return decodeURIComponent(p).slice(0, 120); }
   catch { return u.slice(0, 60); }
@@ -355,12 +336,12 @@ function goUrl() {
   if (!/^https?:\/\/\S+$/i.test(u) || u.length > 1500) { $('#urlErr').textContent = SEN.t('bad_url'); return; }
   const type = AUD.test(u.split('?')[0].split('#')[0]) ? 'audio' : 'video';
   if (!SEN.send({ t: 'media', media: { mode: 'url', type, name: nameFromUrl(u), url: u } })) { SEN.toast(SEN.t('offline')); return; }
+  SEN.send({ t: 'seek', pos: 0 });
   $('#urlIn').value = '';
   SEN.closeModal('mSrc');
 }
 $('#urlGo').onclick = goUrl;
 $('#urlIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') goUrl(); });
-
 /* ───────── پیام‌های سرور ───────── */
 SEN.on('room:enter', () => { clearAll(); });
 SEN.on('room:leave', () => {
@@ -370,12 +351,12 @@ SEN.on('room:leave', () => {
 });
 SEN.on('ws:init', (m) => {
   if (SEN.clock.rtt >= 1e9 && m.now) SEN.clock.off = m.now - Date.now();
-  onMedia(m.media || null, m.play);
+  onMedia(m.media || null, m.play, false);
 });
-SEN.on('ws:media', (m) => onMedia(m.media, m.play));
+SEN.on('ws:media', (m) => onMedia(m.media, m.play, true));
 SEN.on('ws:state', (m) => {
   const f = forceNext; forceNext = false;
-  if (m.media && (!cur || cur.id !== m.media.id)) { onMedia(m.media, m.play); return; }
+  if (m.media && (!cur || cur.id !== m.media.id)) { onMedia(m.media, m.play, false); return; }
   setPlay(m.play); apply(f);
   if (f) SEN.toast(SEN.t('synced'));
 });
