@@ -14,8 +14,8 @@ try{
 }catch(e){}
 </script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/app4.css">
-<script src="/app4.js" defer></script>
+<link rel="stylesheet" href="/app4.css?v=5">
+<script src="/app4.js?v=5" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -100,7 +100,9 @@ try{
       <aside id="side" class="glass">
         <nav id="tabs">
           <button data-tab="chat" class="on">💬 <span data-i18n="tChat">گفتگو</span><i id="unread" hidden></i></button>
-          <button data-tab="lib">📚 <span data-i18n="tLib">کتابخانه</span></button>
+          <button data-tab="movie">🎬 <span data-i18n="tMovie">فیلم</span></button>
+          <button data-tab="music">🎵 <span data-i18n="tMusic">موزیک</span></button>
+          <button data-tab="lyric">📝 <span data-i18n="tLyric">متن آهنگ</span></button>
           <button data-tab="vote">🗳️ <span data-i18n="tVote">رأی‌گیری</span></button>
         </nav>
         <div id="pChat" class="panel on">
@@ -110,7 +112,8 @@ try{
             <button class="ib gold" type="submit" aria-label="send"><svg class="s"><use href="#i-send"/></svg></button>
           </form>
         </div>
-        <div id="pLib" class="panel scroll"><p class="muted soon" data-i18n="soonLib">کتابخانه به‌زودی اضافه می‌شود</p></div>
+        <div id="pLib" class="panel scroll"></div>
+        <div id="pLyric" class="panel scroll"></div>
         <div id="pVote" class="panel scroll"><p class="muted soon" data-i18n="soonVote">رأی‌گیری به‌زودی اضافه می‌شود</p></div>
       </aside>
     </div>
@@ -130,6 +133,28 @@ try{
     <input id="roomIn2" class="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="movie-night">
     <div class="err" id="rerr"></div>
     <button class="btn wide" id="roomGo" data-i18n="changeRoomBtn">رفتن به این اتاق</button>
+  </div>
+</div>
+<!-- اتاق وجود ندارد: ایجاد؟ -->
+<div class="modal" id="mCreate" hidden>
+  <div class="sheet glass">
+    <div class="shead"><h3 data-i18n="cTitle">اتاق وجود ندارد</h3><button class="ib" data-close aria-label="close"><svg class="s"><use href="#i-x"/></svg></button></div>
+    <p id="cAsk" style="margin:0"></p>
+    <label class="lbl" for="cPass" data-i18n="cPassLbl">رمز اتاق (اختیاری)</label>
+    <input id="cPass" class="ltr" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="err" id="cerr"></div>
+    <button class="btn wide" id="cGo" data-i18n="cBtn">ایجاد اتاق</button>
+    <button class="btn ghost wide" data-close data-i18n="cancel">انصراف</button>
+  </div>
+</div>
+<!-- اتاق رمز دارد -->
+<div class="modal" id="mPass" hidden>
+  <div class="sheet glass">
+    <div class="shead"><h3 data-i18n="pTitle">اتاق رمز دارد</h3><button class="ib" data-close aria-label="close"><svg class="s"><use href="#i-x"/></svg></button></div>
+    <p id="pAsk" style="margin:0"></p>
+    <input id="pIn" class="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="passPh" placeholder="رمز اتاق">
+    <div class="err" id="perr"></div>
+    <button class="btn wide" id="pGo" data-i18n="passBtn">ورود</button>
   </div>
 </div>
 <!-- تنظیمات -->
