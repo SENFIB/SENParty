@@ -18,7 +18,6 @@ try{
 <script src="/app4.js" defer></script>
 </head>
 <body>
-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-logo" viewBox="0 0 64 64">
     <defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc7a"/><stop offset="1" stop-color="#b8902a"/></linearGradient></defs>
@@ -34,21 +33,18 @@ try{
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
 </svg>
-
 <div id="splash"><svg class="bigLogo"><use href="#i-logo"/></svg></div>
-
 <header id="hdr">
   <button id="logoBtn" class="ib logo" aria-label="SENParty"><svg><use href="#i-logo"/></svg></button>
   <button id="roomChip" class="chip" hidden><span id="roomName"></span><svg class="s sm"><use href="#i-edit"/></svg></button>
   <span class="sp"></span>
   <span id="conn" class="dot" hidden></span>
   <button id="membersBtn" class="chip" hidden>👥 <b id="mcount">0</b></button>
+  <button id="langBtn" class="ib" aria-label="language"><span id="langTxt">فا</span></button>
   <button id="themeBtn" class="ib" aria-label="theme"><svg class="s"><use id="themeUse" href="#i-moon"/></svg></button>
   <button id="setBtn" class="ib" aria-label="settings"><svg><use href="#i-gear"/></svg></button>
 </header>
-
 <main id="app">
-
   <!-- ورود / ثبت‌نام -->
   <section id="vAuth" class="view center" hidden>
     <div class="card glass narrow">
@@ -65,7 +61,6 @@ try{
       </form>
     </div>
   </section>
-
   <!-- فعال‌سازی اشتراک -->
   <section id="vSub" class="view center" hidden>
     <div class="card glass narrow">
@@ -78,7 +73,6 @@ try{
       <button class="btn ghost wide" id="logout1" data-i18n="logout">خروج از حساب</button>
     </div>
   </section>
-
   <!-- ورود به اتاق -->
   <section id="vJoin" class="view center" hidden>
     <div class="card glass narrow">
@@ -91,7 +85,6 @@ try{
       <div id="recentWrap" hidden><p class="muted small" data-i18n="recent">اتاق‌های اخیر</p><div id="recent" class="chips"></div></div>
     </div>
   </section>
-
   <!-- اتاق -->
   <section id="vRoom" class="view" hidden>
     <div id="roomGrid">
@@ -123,7 +116,6 @@ try{
     </div>
   </section>
 </main>
-
 <!-- اعضا -->
 <div class="modal" id="mMembers" hidden>
   <div class="sheet glass">
@@ -131,7 +123,6 @@ try{
     <div id="memList"></div>
   </div>
 </div>
-
 <!-- تغییر کد اتاق -->
 <div class="modal" id="mRoom" hidden>
   <div class="sheet glass">
@@ -141,37 +132,34 @@ try{
     <button class="btn wide" id="roomGo" data-i18n="changeRoomBtn">رفتن به این اتاق</button>
   </div>
 </div>
-
 <!-- تنظیمات -->
 <div class="modal" id="mSet" hidden>
   <div class="sheet glass">
     <div class="shead"><h3 data-i18n="settings">تنظیمات</h3><button class="ib" data-close aria-label="close"><svg class="s"><use href="#i-x"/></svg></button></div>
-
     <div class="srow"><span data-i18n="language">زبان</span>
       <select id="langSel"><option value="fa">فارسی</option><option value="en">English</option><option value="ar">العربية</option></select>
     </div>
-
     <div class="srow"><span data-i18n="theme">تم</span>
       <div class="seg" id="themeSeg">
         <button data-th="dark" data-i18n="themeDark">تیره</button>
         <button data-th="light" data-i18n="themeLight">روشن</button>
       </div>
     </div>
-
     <div class="srow"><div><div data-i18n="stickyTop">پلیر بالا بماند</div><div class="muted small" data-i18n="stickyDesc">در گوشی، هنگام اسکرول چت، ویدیو بالای صفحه می‌ماند</div></div>
       <input type="checkbox" id="stickyChk" class="sw">
     </div>
-
     <div id="lookSlot"></div>
-
     <div class="srow"><div><div data-i18n="account">حساب</div><div class="muted small" id="accInfo"></div></div>
       <button class="btn ghost sm" id="logout2" data-i18n="logout">خروج</button>
     </div>
-
     <p class="power" data-i18n="power">قدرت گرفته از اسماعیل</p>
   </div>
 </div>
-
+<div id="langMenu" class="langMenu" hidden>
+  <button data-l="fa">فارسی</button>
+  <button data-l="en">English</button>
+  <button data-l="ar">العربية</button>
+</div>
 <div id="toasts"></div>
 </body>
 </html>
