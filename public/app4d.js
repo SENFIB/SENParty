@@ -10,15 +10,18 @@ if(SEN.addI18n)SEN.addI18n({
 fa:{'pl.subs':'زیرنویس','pl.audio':'صدا و دوبله','pl.off':'خاموش','pl.addSub':'افزودن فایل زیرنویس (srt / vtt / ass)','pl.addDub':'افزودن فایل صدای دوبله','pl.orig':'صدای اصلی فیلم','pl.delay':'تأخیر','pl.size':'اندازهٔ متن','pl.unlock':'برای باز کردن به راست بکشید','pl.embSub':'داخل فایل','pl.rm':'حذف','pl.nonav':'برای رفتن به مورد بعد، ابتدا از تب کتابخانه فهرست «امشب» را بسازید.','pl.badSub':'این فایل زیرنویس قابل‌خواندن نبود.',
 'pl.codec':'این فایل تصویر قابل‌نمایش ندارد؛ مرورگر کدک تصویر آن (معمولاً H.265 / HEVC) را پشتیبانی نمی‌کند و فقط صدا پخش می‌شود. راه‌حل: فایل را با برنامهٔ رایگان HandBrake به MP4 (H.264) تبدیل کنید.',
 'pl.subHint':'زیرنویس فقط روی دستگاه شما بارگذاری می‌شود و برای دیگران فرستاده نمی‌شود؛ هر دوست می‌تواند زیرنویس خودش را بگذارد.','pl.dubHint':'هر دوست می‌تواند دوبلهٔ دلخواه خودش را بگذارد؛ این صدا فقط روی دستگاه خودش پخش می‌شود.',
-'pl.noTracks':'اگر فیلم چند صدا دارد و اینجا فقط یک گزینه می‌بینی: در Chrome آدرس chrome://flags را باز کن، گزینهٔ «Experimental Web Platform features» را روی Enabled بگذار و مرورگر را ببند و دوباره باز کن. یا صدای دوبله را به‌صورت فایل جدا اضافه کن.'},
+'pl.noTracks':'اگر فیلم چند صدا دارد و اینجا فقط یک گزینه می‌بینی: در Chrome آدرس chrome://flags را باز کن، گزینهٔ «Experimental Web Platform features» را روی Enabled بگذار و مرورگر را ببند و دوباره باز کن. یا صدای دوبله را به‌صورت فایل جدا اضافه کن.',
+'pl.mkSub':'زیرنویس‌های داخل فایل فیلم','pl.mkBusy':'در حال خواندن زیرنویس از داخل فایل','pl.mkImg':'تصویری؛ قابل‌نمایش نیست','pl.mkErr':'خواندن این زیرنویس ممکن نشد','pl.mkAud':'صداهای داخل این فایل','pl.mkAudNote':'این فایل چند صدا دارد، ولی مرورگر اجازهٔ تعویض آن را نمی‌دهد. راه اول: در Chrome آدرس chrome://flags را باز کن، «Experimental Web Platform features» را Enabled کن و مرورگر را دوباره باز کن. راه دوم: قرار است در برنامهٔ ویندوز این کار به‌طور کامل انجام شود.'},
 en:{'pl.subs':'Subtitles','pl.audio':'Audio & dubbing','pl.off':'Off','pl.addSub':'Add subtitle file (srt / vtt / ass)','pl.addDub':'Add dubbing audio file','pl.orig':'Original audio','pl.delay':'Delay','pl.size':'Text size','pl.unlock':'Swipe right to unlock','pl.embSub':'embedded','pl.rm':'Remove','pl.nonav':'Build the "Tonight" list in the Library tab first.','pl.badSub':'Could not read this subtitle file.',
 'pl.codec':'No picture can be shown: the browser does not support this video codec (usually H.265 / HEVC), so only sound plays. Fix: convert to MP4 (H.264) with the free HandBrake.',
 'pl.subHint':'Subtitles are loaded only on your device and are not sent to others; each friend can use their own.','pl.dubHint':'Each friend can add their own dubbing; the audio plays only on their device.',
-'pl.noTracks':'If the movie has several audio tracks but you see only one option: open chrome://flags in Chrome, set "Experimental Web Platform features" to Enabled and restart the browser. Or add the dub as a separate audio file.'},
+'pl.noTracks':'If the movie has several audio tracks but you see only one option: open chrome://flags in Chrome, set "Experimental Web Platform features" to Enabled and restart the browser. Or add the dub as a separate audio file.',
+'pl.mkSub':'Subtitles inside the movie file','pl.mkBusy':'Reading subtitles from the file','pl.mkImg':'image-based; cannot be shown','pl.mkErr':'Could not read this subtitle','pl.mkAud':'Audio tracks in this file','pl.mkAudNote':'This file has several audio tracks, but the browser does not allow switching them. Option 1: in Chrome open chrome://flags, set "Experimental Web Platform features" to Enabled and restart. Option 2: the Windows app is planned to do this fully.'},
 ar:{'pl.subs':'الترجمة','pl.audio':'الصوت والدبلجة','pl.off':'إيقاف','pl.addSub':'إضافة ملف ترجمة (srt / vtt / ass)','pl.addDub':'إضافة ملف صوت الدبلجة','pl.orig':'الصوت الأصلي','pl.delay':'التأخير','pl.size':'حجم النص','pl.unlock':'اسحب لليمين لفتح القفل','pl.embSub':'داخل الملف','pl.rm':'حذف','pl.nonav':'أنشئ قائمة «الليلة» من تبويب المكتبة أولاً.','pl.badSub':'تعذرت قراءة ملف الترجمة.',
 'pl.codec':'لا يمكن عرض الصورة: المتصفح لا يدعم ترميز الفيديو (غالباً H.265 / HEVC) فيُشغَّل الصوت فقط. الحل: حوّل الملف إلى MP4 (H.264) ببرنامج HandBrake المجاني.',
 'pl.subHint':'تُحمَّل الترجمة على جهازك فقط ولا تُرسل للآخرين؛ لكل صديق ترجمته.','pl.dubHint':'يمكن لكل صديق إضافة دبلجته؛ يُشغَّل الصوت على جهازه فقط.',
-'pl.noTracks':'إذا كان للفيلم عدة مسارات صوتية وترى خياراً واحداً فقط: افتح chrome://flags في كروم، فعّل «Experimental Web Platform features» ثم أعد تشغيل المتصفح. أو أضف الدبلجة كملف صوتي منفصل.'}
+'pl.noTracks':'إذا كان للفيلم عدة مسارات صوتية وترى خياراً واحداً فقط: افتح chrome://flags في كروم، فعّل «Experimental Web Platform features» ثم أعد تشغيل المتصفح. أو أضف الدبلجة كملف صوتي منفصل.',
+'pl.mkSub':'الترجمات داخل ملف الفيلم','pl.mkBusy':'جارٍ قراءة الترجمة من الملف','pl.mkImg':'صورية؛ لا يمكن عرضها','pl.mkErr':'تعذرت قراءة هذه الترجمة','pl.mkAud':'المسارات الصوتية في هذا الملف','pl.mkAudNote':'لهذا الملف عدة مسارات صوتية لكن المتصفح لا يسمح بتبديلها. الحل الأول: في كروم افتح chrome://flags وفعّل «Experimental Web Platform features» ثم أعد تشغيل المتصفح. الحل الثاني: من المخطط أن يتم ذلك بالكامل في تطبيق ويندوز.'}
 });
 var VX={mp4:1,mkv:1,mov:1,avi:1,m4v:1,wmv:1,flv:1,'3gp':1,mpg:1,mpeg:1,ts:1};
 var AX={mp3:1,m4a:1,aac:1,wav:1,flac:1,oga:1,opus:1,wma:1,amr:1,mka:1};
@@ -43,10 +46,20 @@ f10:'<g transform="translate(24 0) scale(-1 1)" fill="none" stroke="currentColor
 function ic(n,c){return '<svg class="ic '+(c||'')+'" viewBox="0 0 24 24" fill="currentColor">'+P_[n]+'</svg>'}
 var S={vol:Math.min(1,Math.max(0,+LSg('sen-vol',1))),muted:false,lock:false,menu:false,hideT:0,lkT:0,drag:false,df:0,
  cues:null,subName:'',subOff:0,subSize:+LSg('sen-subsz',22)||22,embIdx:-1,embText:'',shown:null,
- dub:null,dubOff:0,warnOff:'',curKey:null,kind:'',cssfs:false,lastMedia:0,mm:0,pt:'',title:''};
+ dub:null,dubOff:0,warnOff:'',curKey:null,kind:'',cssfs:false,lastMedia:0,mm:0,pt:'',title:'',
+ mk:null,mkSel:null,mkScan:0,mkId:0,mkPct:0};
 var ui=null,w=null,v=null,fill,thumb,buf,t1,t2,bar,menu,sub,warn,knob,pill,titleEl,vol;
 function V(){var p=SEN.player;return p&&p.video||null}
 function dur(){var p=SEN.player,d=v&&v.duration;return (d&&isFinite(d))?d:((p&&p.media&&p.media.dur)||0)}
+/* ---------- آیکن ---------- */
+var LOGO='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="slg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".5" stop-color="#f2c94c"/><stop offset="1" stop-color="#b8860b"/></linearGradient><linearGradient id="slb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#262233"/><stop offset="1" stop-color="#08080c"/></linearGradient><radialGradient id="slr" cx=".28" cy=".18" r=".8"><stop offset="0" stop-color="#f2c94c" stop-opacity=".38"/><stop offset="1" stop-color="#f2c94c" stop-opacity="0"/></radialGradient></defs><rect width="512" height="512" rx="118" fill="url(#slb)"/><rect width="512" height="512" rx="118" fill="url(#slr)"/><rect x="9" y="9" width="494" height="494" rx="110" fill="none" stroke="url(#slg)" stroke-opacity=".6" stroke-width="5"/><path d="M118 150v212l176-106z" fill="url(#slg)" stroke="url(#slg)" stroke-width="40" stroke-linejoin="round"/><path d="M342 196q40 60 0 120" fill="none" stroke="url(#slg)" stroke-width="24" stroke-linecap="round"/><path d="M380 156q70 100 0 200" fill="none" stroke="url(#slg)" stroke-opacity=".55" stroke-width="24" stroke-linecap="round"/></svg>';
+function logoUI(){
+  var b=document.getElementById('logoBtn');
+  if(b&&!b._ok){b._ok=1;b.innerHTML=LOGO;b.setAttribute('aria-label','SENParty')}
+  var l=document.querySelector('link[rel~=icon]');
+  if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}
+  l.type='image/svg+xml';l.href='data:image/svg+xml,'+encodeURIComponent(LOGO);
+}
 /* ---------- css ---------- */
 var css=document.createElement('style');
 css.textContent=
@@ -116,6 +129,9 @@ css.textContent=
 '#stageWrap.senFs #stage,#stageWrap.senFs video{width:100%!important;height:100%!important;object-fit:contain!important}'+
 '#stageWrap.senFsCss{position:fixed!important;inset:0!important;z-index:9999!important}'+
 '#stageWrap video::-webkit-media-controls{display:none!important}'+
+'#logoBtn{display:flex;align-items:center;justify-content:center;padding:0;background:none;border:0;cursor:pointer}'+
+'#logoBtn svg{width:38px;height:38px;display:block;filter:drop-shadow(0 2px 8px rgba(212,175,55,.45));transition:transform .2s}'+
+'#logoBtn:hover svg{transform:scale(1.08) rotate(-3deg)}'+
 '#msgs{scrollbar-width:thin}';
 document.head.appendChild(css);
 /* ---------- build ---------- */
@@ -295,7 +311,7 @@ function readText(file){
 function embOff(){var tt=v&&v.textTracks;if(tt)for(var i=0;i<tt.length;i++){try{tt[i].mode='disabled';tt[i].oncuechange=null}catch(e){}}S.embIdx=-1;S.embText=''}
 function embOn(i){
   embOff();var tr=v.textTracks[i];if(!tr)return;
-  S.cues=null;S.embIdx=i;tr.mode='hidden';
+  S.cues=null;S.mkSel=null;S.mkScan=0;S.embIdx=i;tr.mode='hidden';
   tr.oncuechange=function(){var a=this.activeCues,s=[];for(var j=0;a&&j<a.length;j++)s.push(a[j].text);S.embText=s.join('\n').replace(/<[^>]+>/g,'')};
 }
 function subTick(){
@@ -303,6 +319,156 @@ function subTick(){
   if(S.cues&&v){var x=v.currentTime-S.subOff;for(var i=0;i<S.cues.length;i++){var c=S.cues[i];if(c.s>x)break;if(x<c.e)t+=(t?'\n':'')+c.t}}
   else if(S.embIdx>=0)t=S.embText;
   if(t!==S.shown){S.shown=t;sub.textContent=t;sub.hidden=!t}
+}
+/* ---------- MKV: خواندن زیرنویس از داخل فایل فیلم ---------- */
+var blobs={};
+(function(){
+  var c=URL.createObjectURL,r=URL.revokeObjectURL;
+  URL.createObjectURL=function(o){var u=c.apply(URL,arguments);try{if(o&&typeof o.size==='number'&&o.slice)blobs[u]=o}catch(e){}return u};
+  URL.revokeObjectURL=function(u){try{delete blobs[u]}catch(e){}return r.apply(URL,arguments)};
+})();
+function rdr(b){
+  var bf=null,bs=0,CH=8*1048576;
+  return {size:b.size,get:async function(p,l){
+    if(p>=b.size)return new Uint8Array(0);
+    if(!bf||p<bs||(p+l>bs+bf.length&&bs+bf.length<b.size)){
+      var e=Math.min(b.size,p+Math.max(l,CH));
+      bf=new Uint8Array(await b.slice(p,e).arrayBuffer());bs=p;
+    }
+    return bf.subarray(p-bs,Math.min(bf.length,p-bs+l));
+  }};
+}
+function vlen(b){for(var i=0;i<8;i++)if(b&(0x80>>i))return i+1;return 0}
+function vid(a,o){var l=vlen(a[o]);if(!l||l>4||o+l>a.length)return null;var id=0;for(var i=0;i<l;i++)id=id*256+a[o+i];return {id:id,l:l}}
+function vsz(a,o){
+  var l=vlen(a[o]);if(!l||o+l>a.length)return null;
+  var m=0xFF>>l,v0=a[o]&m,unk=(v0===m);
+  for(var i=1;i<l;i++){v0=v0*256+a[o+i];if(a[o+i]!==255)unk=false}
+  return {v:unk?-1:v0,l:l};
+}
+function uint(a,s,e){var x=0;for(var i=s;i<e;i++)x=x*256+a[i];return x}
+function bstr(a,s,e){return new TextDecoder().decode(a.subarray(s,e))}
+function walk(a,s,e,fn){
+  var o=s;
+  while(o<e){
+    var i=vid(a,o);if(!i)break;
+    var z=vsz(a,o+i.l);if(!z)break;
+    var b=o+i.l+z.l,n=z.v<0?e-b:z.v;
+    fn(i.id,b,Math.min(b+n,e));
+    o=b+n;
+  }
+}
+async function hdr(R,p){
+  var a=await R.get(p,12);if(a.length<2)return null;
+  var i=vid(a,0);if(!i)return null;
+  var z=vsz(a,i.l);if(!z)return null;
+  return {id:i.id,hl:i.l+z.l,size:z.v};
+}
+async function mkvProbe(f){
+  var R=rdr(f),p=0,seg=null,scale=1000000,tracks=[],cl=0;
+  var head=await R.get(0,4);
+  if(!(head[0]===0x1A&&head[1]===0x45&&head[2]===0xDF&&head[3]===0xA3))return null;
+  while(p<R.size){
+    var h=await hdr(R,p);if(!h)break;
+    if(h.id===0x18538067){seg={s:p+h.hl,e:h.size<0?R.size:Math.min(R.size,p+h.hl+h.size)};break}
+    if(h.size<0)break;
+    p+=h.hl+h.size;
+  }
+  if(!seg)return null;
+  p=seg.s;
+  while(p<seg.e){
+    var h2=await hdr(R,p);if(!h2)break;
+    var bs=p+h2.hl;
+    if(h2.id===0x1F43B675){cl=p;break}
+    if(h2.size<0)break;
+    if((h2.id===0x1549A966||h2.id===0x1654AE6B)&&h2.size<4194304){
+      var a=await R.get(bs,h2.size);
+      if(h2.id===0x1549A966){
+        walk(a,0,a.length,function(id,s,e){if(id===0x2AD7B1)scale=uint(a,s,e)});
+      }else{
+        walk(a,0,a.length,function(id,s,e){
+          if(id!==0xAE)return;
+          var t={};
+          walk(a,s,e,function(i2,s2,e2){
+            if(i2===0xD7)t.n=uint(a,s2,e2);
+            else if(i2===0x83)t.type=uint(a,s2,e2);
+            else if(i2===0x86)t.codec=bstr(a,s2,e2);
+            else if(i2===0x536E)t.name=bstr(a,s2,e2);
+            else if(i2===0x22B59C)t.lang=bstr(a,s2,e2);
+            else if(i2===0x22B59D)t.lang2=bstr(a,s2,e2);
+            else if(i2===0x55AA)t.forced=uint(a,s2,e2);
+          });
+          tracks.push(t);
+        });
+      }
+    }
+    p=bs+h2.size;
+  }
+  return {seg:seg,scale:scale,tracks:tracks,cl:cl};
+}
+async function mkvCues(f,inf,tr,prog,id){
+  var R=rdr(f),p=inf.cl,end=inf.seg.e,ct=0,cues=[],last=null,k=inf.scale/1e9,n=0;
+  var isAss=/ASS|SSA/.test(tr.codec||''),dec=new TextDecoder('utf-8');
+  if(!p)return [];
+  while(p<end){
+    if(S.mkScan!==id)return null;
+    var h=await hdr(R,p);if(!h)break;
+    var bs=p+h.hl;
+    if(h.id===0x1F43B675||h.id===0xA0){p=bs;continue}
+    if(h.size<0)break;
+    if(h.id===0xE7){var a=await R.get(bs,h.size);ct=uint(a,0,a.length);last=null}
+    else if(h.id===0xA3||h.id===0xA1){
+      var b=await R.get(bs,Math.min(h.size,16));
+      var l=vlen(b[0]),tn=-1;
+      if(l&&l<=8){tn=b[0]&(0xFF>>l);for(var i=1;i<l;i++)tn=tn*256+b[i]}
+      last=null;
+      if(tn===tr.n&&h.size>l+3){
+        var rel=(b[l]<<8)|b[l+1];if(rel&0x8000)rel-=0x10000;
+        var d=await R.get(bs+l+3,h.size-l-3);
+        var t=dec.decode(d);
+        if(isAss)t=t.split(',').slice(8).join(',');
+        t=clean(t);
+        var s=(ct+rel)*k;
+        if(t){last={s:s,e:s+3,t:t};cues.push(last)}
+      }
+    }
+    else if(h.id===0x9B&&last){var a2=await R.get(bs,h.size);last.e=last.s+uint(a2,0,a2.length)*k}
+    p=bs+h.size;
+    if(++n%400===0){prog(p/end);await new Promise(function(r){setTimeout(r,0)})}
+  }
+  cues.sort(function(x,y){return x.s-y.s});
+  return cues;
+}
+var LN={per:'فارسی',fas:'فارسی',fa:'فارسی',eng:'English',en:'English',ara:'العربية',ar:'العربية',tur:'Türkçe',tr:'Türkçe',fre:'Français',fra:'Français',fr:'Français',ger:'Deutsch',deu:'Deutsch',de:'Deutsch',spa:'Español',es:'Español',rus:'Русский',ru:'Русский',ita:'Italiano',it:'Italiano',jpn:'日本語',ja:'日本語',kor:'한국어',ko:'한국어',chi:'中文',zho:'中文',zh:'中文',hin:'हिन्दी',hi:'हिन्दी',und:''};
+function trLabel(t){
+  var l=String(t.lang2||t.lang||'').toLowerCase().split('-')[0];
+  var ln=LN[l]!==undefined?LN[l]:l,nm=t.name||'',s;
+  if(nm&&ln&&nm.toLowerCase().indexOf(ln.toLowerCase())<0)s=nm+' · '+ln;else s=nm||ln||('#'+t.n);
+  if(t.forced)s+=' ★';
+  return s;
+}
+function probe(){
+  S.mk=null;
+  var f=v&&blobs[v.currentSrc];if(!f)return;
+  mkvProbe(f).then(function(inf){
+    if(!inf||!v||blobs[v.currentSrc]!==f)return;
+    inf.file=f;
+    inf.subs=inf.tracks.filter(function(t){return t.type===17});
+    inf.auds=inf.tracks.filter(function(t){return t.type===2});
+    S.mk=inf;renderMenu();
+  }).catch(function(){});
+}
+function startMk(tn){
+  var inf=S.mk;if(!inf)return;
+  var tr=inf.subs.filter(function(t){return t.n===tn})[0];if(!tr)return;
+  if(!/^S_TEXT\//.test(tr.codec||'')){SEN.toast&&SEN.toast(T('pl.mkImg'));return}
+  var id=++S.mkId;S.mkScan=id;S.mkPct=0;S.mkSel=null;renderMenu();
+  mkvCues(inf.file,inf,tr,function(fr){var pc=Math.round(fr*100);if(pc!==S.mkPct){S.mkPct=pc;if(S.menu)renderMenu()}},id).then(function(c){
+    if(S.mkScan!==id)return;
+    S.mkScan=0;
+    if(!c||!c.length){SEN.toast&&SEN.toast(T('pl.mkErr'));renderMenu();return}
+    embOff();S.cues=c;S.subName=trLabel(tr);S.subOff=0;S.mkSel=tn;renderMenu();
+  }).catch(function(){if(S.mkScan===id){S.mkScan=0;SEN.toast&&SEN.toast(T('pl.mkErr'));renderMenu()}});
 }
 /* ---------- dubbing ---------- */
 function clearDub(){
@@ -337,14 +503,27 @@ function renderMenu(){
   var h='<h4>'+esc(T('pl.subs'))+'</h4>',tt=v.textTracks||[],i,n;
   h+=opt('sub:off',T('pl.off'),!S.cues&&S.embIdx<0);
   for(i=0;i<tt.length;i++){if(tt[i].kind==='subtitles'||tt[i].kind==='captions')h+=opt('emb:'+i,(tt[i].label||tt[i].language||('#'+(i+1)))+' ('+T('pl.embSub')+')',S.embIdx===i)}
-  if(S.cues)h+=opt('sub:ext',S.subName,true);
+  if(S.mk&&S.mk.subs&&S.mk.subs.length){
+    h+='<h4>'+esc(T('pl.mkSub'))+'</h4>';
+    S.mk.subs.forEach(function(t){
+      if(/^S_TEXT\//.test(t.codec||''))h+=opt('mks:'+t.n,trLabel(t),S.mkSel===t.n);
+      else h+='<p class="mh">'+esc(trLabel(t))+' — '+esc(T('pl.mkImg'))+'</p>';
+    });
+    if(S.mkScan)h+='<p class="mh">⏳ '+esc(T('pl.mkBusy'))+' … '+S.mkPct+'%</p>';
+  }
+  if(S.cues&&S.mkSel==null)h+=opt('sub:ext',S.subName,true);
   h+='<button class="mi" data-m="addsub">＋ '+esc(T('pl.addSub'))+'</button>';
   if(S.cues||S.embIdx>=0){h+=row(T('pl.delay'),'so-',(S.subOff>0?'+':'')+S.subOff.toFixed(1)+'s','so+')+row(T('pl.size'),'sz-',S.subSize,'sz+')}
   h+='<p class="mh">'+esc(T('pl.subHint'))+'</p>';
   h+='<h4 data-sec="audio">'+esc(T('pl.audio'))+'</h4>';
   var at=v.audioTracks;
   if(at&&at.length>1){for(i=0;i<at.length;i++)h+=opt('aud:'+i,at[i].label||at[i].language||('#'+(i+1)),!S.dub&&at[i].enabled)}
-  else{h+=opt('aud:orig',T('pl.orig'),!S.dub)+'<p class="mh">'+esc(T('pl.noTracks'))+'</p>'}
+  else{
+    h+=opt('aud:orig',T('pl.orig'),!S.dub);
+    if(S.mk&&S.mk.auds&&S.mk.auds.length>1){
+      h+='<p class="mh"><b>'+esc(T('pl.mkAud'))+':</b><br>'+S.mk.auds.map(function(t){return esc(trLabel(t))+' ('+esc(t.codec||'')+')'}).join('<br>')+'</p><p class="mh">'+esc(T('pl.mkAudNote'))+'</p>';
+    }else h+='<p class="mh">'+esc(T('pl.noTracks'))+'</p>';
+  }
   if(S.dub){h+=opt('dub:x',S.dub.name,true)+row(T('pl.delay'),'do-',(S.dubOff>0?'+':'')+S.dubOff.toFixed(1)+'s','do+')+'<button class="mi" data-m="dub:rm">✕ '+esc(T('pl.rm'))+'</button>'}
   h+='<button class="mi" data-m="adddub">＋ '+esc(T('pl.addDub'))+'</button><p class="mh">'+esc(T('pl.dubHint'))+'</p>';
   var keep=menu.scrollTop;
@@ -358,10 +537,11 @@ function closeMenu(){S.menu=false;if(menu)menu.hidden=true;show()}
 function pickFile(accept,cb){var i=document.createElement('input');i.type='file';i.accept=accept;i.onchange=function(){var f=i.files&&i.files[0];if(f)cb(f)};i.click()}
 function menuAct(a){
   var p=a.split(':'),k=p[0],x=p[1];
-  if(a==='sub:off'){S.cues=null;embOff()}
+  if(a==='sub:off'){S.cues=null;S.mkSel=null;S.mkScan=0;embOff()}
   else if(k==='emb')embOn(+x);
+  else if(k==='mks')startMk(+x);
   else if(a==='addsub')pickFile('.srt,.vtt,.ass,.ssa,.txt,text/*',function(f){
-    readText(f).then(function(tx){var c=parseSub(tx);if(!c.length){SEN.toast&&SEN.toast(T('pl.badSub'));return}embOff();S.cues=c;S.subName=f.name;S.subOff=0;renderMenu()});
+    readText(f).then(function(tx){var c=parseSub(tx);if(!c.length){SEN.toast&&SEN.toast(T('pl.badSub'));return}embOff();S.mkSel=null;S.mkScan=0;S.cues=c;S.subName=f.name;S.subOff=0;renderMenu()});
   });
   else if(a==='so-')S.subOff-=.5;else if(a==='so+')S.subOff+=.5;
   else if(a==='sz-'||a==='sz+'){S.subSize=Math.max(14,Math.min(44,S.subSize+(a==='sz+'?2:-2)));ui.style.setProperty('--sz',S.subSize+'px');try{localStorage.setItem('sen-subsz',S.subSize)}catch(e){}}
@@ -371,7 +551,7 @@ function menuAct(a){
   else if(a==='do-')S.dubOff-=.2;else if(a==='do+')S.dubOff+=.2;
   renderMenu();
 }
-function resetTracks(){clearDub();S.cues=null;S.subOff=0;if(v)embOff();S.shown=null;if(sub){sub.textContent='';sub.hidden=true}if(menu&&S.menu)closeMenu()}
+function resetTracks(){clearDub();S.cues=null;S.subOff=0;S.mk=null;S.mkSel=null;S.mkScan=0;S.mkPct=0;if(v)embOff();S.shown=null;if(sub){sub.textContent='';sub.hidden=true}if(menu&&S.menu)closeMenu()}
 /* ---------- video element ---------- */
 function attach(){
   var vv=V();if(!vv||v===vv)return;v=vv;
@@ -382,11 +562,21 @@ function attach(){
   v.addEventListener('seeked',function(){if(S.dub)try{S.dub.a.currentTime=v.currentTime+S.dubOff}catch(e){}});
   v.addEventListener('waiting',function(){ui.classList.add('wait')});
   v.addEventListener('canplay',function(){ui.classList.remove('wait')});
-  v.addEventListener('loadedmetadata',function(){applyKind()});
+  v.addEventListener('loadedmetadata',function(){applyKind();probe()});
 }
 function labels(){
   var l=ui.querySelectorAll('[data-k]');
   for(var i=0;i<l.length;i++){var t=T(l[i].getAttribute('data-k'));if(l[i].textContent!==t)l[i].textContent=t}
+}
+/* هر دکمهٔ 🔄 ⏱ 📁 که بیرون از نوار پلیر و روی ویدئو باشد پنهان می‌شود (برای جلوگیری از دکمهٔ تکراری) */
+function dedupe(){
+  if(!w||!ui)return;
+  var l=w.querySelectorAll('button');
+  for(var i=0;i<l.length;i++){
+    var b=l[i];
+    if(ui.contains(b)||b.dataset.dup)continue;
+    if(/^\s*(🔄|⏱|📁)/.test(b.textContent)){b.dataset.dup='1';b.style.display='none'}
+  }
 }
 function upd(){
   if(!build())return;
@@ -395,7 +585,7 @@ function upd(){
   if(v.controls)v.controls=false;
   var mode=p.mode;
   ui.classList.toggle('m-play',mode==='play');ui.classList.toggle('m-live',mode==='live');ui.classList.toggle('m-need',mode==='need');
-  labels();
+  labels();dedupe();
   var ag=q('.sc-act [data-c=again]',ui);if(ag){var hh=!(p.media&&p.media.mode==='file');if(ag.hidden!==hh)ag.hidden=hh}
   var k=applyKind();
   if(mode==='play'){
@@ -479,4 +669,7 @@ function langUI(){
   SEN.on('lang',lab);lab();
 }
 langUI();
+logoUI();
+/* ---------- شخصی‌سازی ظاهر ---------- */
+(function(){var s=document.createElement('script');s.src='/app4j.js?v=4';document.head.appendChild(s)})();
 })();
