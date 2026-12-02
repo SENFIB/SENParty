@@ -72,16 +72,16 @@ const H = (k) => { const f = function () { return SEN.t(k); }; f.toString = f; f
 {
   const s = document.createElement('style');
   s.textContent =
-    '#senShare{margin:8px 0;padding:10px 12px;border-radius:14px;background:var(--card,rgba(255,255,255,.06));border:1px solid var(--line,rgba(255,255,255,.12));color:var(--text,#fff);font-size:13px;display:flex;flex-direction:column;gap:8px}' +
+    '#senShare{direction:ltr;text-align:left;margin:8px 0;padding:10px 12px;border-radius:14px;background:var(--card,rgba(255,255,255,.06));border:1px solid var(--line,rgba(255,255,255,.12));color:var(--text,#fff);font-size:13px;display:flex;flex-direction:column;gap:8px}' +
     '#senShare[hidden]{display:none}' +
-    '#senShare .ssh-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}' +
-    '#senShare b{color:var(--gold,#e6c15a);white-space:nowrap}' +
-    '#senShare .ssh-n{margin-inline-start:auto;opacity:.85;white-space:nowrap}' +
+    '#senShare .ssh-r{direction:ltr;display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:8px;flex-wrap:wrap}' +
+    '#senShare b{color:var(--gold,#e6c15a);white-space:nowrap;unicode-bidi:plaintext}' +
+    '#senShare .ssh-n{margin-left:auto;opacity:.85;white-space:nowrap;unicode-bidi:plaintext}' +
     '#senShare button{white-space:nowrap;border:1px solid var(--line,rgba(255,255,255,.18));background:var(--card2,rgba(255,255,255,.08));color:inherit;border-radius:10px;padding:6px 12px;cursor:pointer;font:inherit}' +
     '#senShare .ssh-pp{min-width:42px}' +
-    '#senShare .ssh-sk{flex:1;min-width:90px;accent-color:var(--gold,#e6c15a)}' +
-    '#senShare .ssh-tm{white-space:nowrap;opacity:.85;font-variant-numeric:tabular-nums}' +
-    '#senShare label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}' +
+    '#senShare .ssh-sk{direction:ltr;flex:1;min-width:90px;accent-color:var(--gold,#e6c15a)}' +
+    '#senShare .ssh-tm{direction:ltr;white-space:nowrap;opacity:.85;font-variant-numeric:tabular-nums}' +
+    '#senShare label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;unicode-bidi:plaintext}' +
     '#senShare select,#senShare input[type=number]{background:var(--card2,rgba(255,255,255,.08));color:inherit;border:1px solid var(--line,rgba(255,255,255,.18));border-radius:8px;padding:5px 8px;font:inherit}' +
     '#senShare .ssh-up{width:72px;direction:ltr}' +
     '#senLv{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:none}' +
@@ -154,6 +154,7 @@ let share = null, pend = null, view = null;
 function panel() {
   let p = $('#senShare'); if (p) return p;
   p = document.createElement('div'); p.id = 'senShare'; p.hidden = true;
+  p.dir = 'ltr';
   const nb = $('#nowBar'), sw = $('#stageWrap');
   if (nb && nb.parentNode) nb.parentNode.insertBefore(p, nb);
   else if (sw) sw.insertAdjacentElement('afterend', p);
@@ -185,7 +186,7 @@ function paint() {
   const p = panel(), t = SEN.t;
   p.innerHTML =
     '<div class="ssh-r"><b>🎬 ' + t('sh_title') + '</b><span class="ssh-n"></span></div>' +
-    '<div class="ssh-r"><button type="button" class="ssh-pp" data-a="pp">⏸</button><input type="range" class="ssh-sk" min="0" max="1" step="0.1" value="0"><span class="ssh-tm" dir="ltr">0:00</span></div>' +
+    '<div class="ssh-r"><button type="button" class="ssh-pp" data-a="pp">⏸</button><input type="range" dir="ltr" class="ssh-sk" min="0" max="1" step="0.1" value="0"><span class="ssh-tm" dir="ltr">0:00</span></div>' +
     '<div class="ssh-r"><label>' + t('sh_q') + ' <select class="ssh-q">' +
     '<option value="auto">' + t('sh_qa') + '</option><option value="low">' + t('sh_ql') + '</option><option value="mid">' + t('sh_qm') + '</option><option value="high">' + t('sh_qh') + '</option><option value="max">' + t('sh_qx') + '</option>' +
     '</select></label><label>' + t('sh_up') + ' <input type="number" class="ssh-up" min="0.2" max="100" step="0.1"></label>' +
