@@ -50,6 +50,7 @@ SEN.addI18n({
     subTitle: 'اشتراک فعال نیست', subDesc: 'برای ورود به اتاق‌ها کد فعال‌سازی لازم داری.',
     redeem: 'فعال‌سازی', logout: 'خروج از حساب', redeemed: 'اشتراک فعال شد ✅',
     roomLabel: 'کد اتاق', join: 'ورود به اتاق', recent: 'اتاق‌های اخیر',
+    clearRecent: 'پاک کردن همه', removeRecent: 'حذف از فهرست',
     pickSomething: 'یک فیلم یا آهنگ انتخاب کن',
     tChat: 'گفتگو', tMovie: 'فیلم', tMusic: 'موزیک', tLyric: 'متن آهنگ', tVote: 'رأی‌گیری', msgPh: 'پیام بنویس...',
     soonVote: 'رأی‌گیری به‌زودی اضافه می‌شود',
@@ -84,6 +85,7 @@ SEN.addI18n({
     subTitle: 'No active subscription', subDesc: 'You need an activation code to enter rooms.',
     redeem: 'Activate', logout: 'Log out', redeemed: 'Subscription activated ✅',
     roomLabel: 'Room code', join: 'Join room', recent: 'Recent rooms',
+    clearRecent: 'Clear all', removeRecent: 'Remove from list',
     pickSomething: 'Pick a movie or a song',
     tChat: 'Chat', tMovie: 'Movies', tMusic: 'Music', tLyric: 'Lyrics', tVote: 'Polls', msgPh: 'Type a message...',
     soonVote: 'Polls are coming soon',
@@ -118,6 +120,7 @@ SEN.addI18n({
     subTitle: 'الاشتراك غير مفعّل', subDesc: 'تحتاج إلى رمز تفعيل لدخول الغرف.',
     redeem: 'تفعيل', logout: 'تسجيل الخروج', redeemed: 'تم تفعيل الاشتراك ✅',
     roomLabel: 'رمز الغرفة', join: 'دخول الغرفة', recent: 'الغرف الأخيرة',
+    clearRecent: 'مسح الكل', removeRecent: 'إزالة من القائمة',
     pickSomething: 'اختر فيلماً أو أغنية',
     tChat: 'الدردشة', tMovie: 'الأفلام', tMusic: 'الموسيقى', tLyric: 'الكلمات', tVote: 'التصويت', msgPh: 'اكتب رسالة...',
     soonVote: 'التصويت قادم قريباً',
@@ -146,6 +149,16 @@ SEN.addI18n({
     e_short_rpass: 'كلمة مرور الغرفة ٤ أحرف على الأقل',
   },
 });
+/* ظاهر فهرست اتاق‌های اخیر */
+(() => {
+  const s = document.createElement('style');
+  s.textContent =
+    '#recent .chip{white-space:nowrap;display:inline-flex;align-items:center;gap:8px}' +
+    '#recent .rx{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:11px;line-height:1;opacity:.65;background:rgba(127,127,127,.18)}' +
+    '#recent .rx:hover,#recent .rx:active{opacity:1;background:rgba(255,80,80,.3)}' +
+    '#recent .rc-clear{opacity:.75;font-size:12px;border-style:dashed}';
+  document.head.appendChild(s);
+})();
 /* ───────── زبان و تم ───────── */
 function applyI18n() {
   $$('[data-i18n]').forEach((e) => { e.textContent = SEN.t(e.dataset.i18n); });
@@ -208,6 +221,7 @@ function route() {
   if (!st.token) return show('vAuth');
   if (!isActive(st.user)) { loadContact(); return show('vSub'); }
   fillJoin(); show('vJoin');
+  checkRecent();
   if (st.pend) {
     const p = st.pend; st.pend = null;
     try { history.replaceState(null, '', location.pathname); } catch {}
@@ -263,6 +277,20 @@ $('#logout2').onclick = doLogout;
 /* ورود به اتاق */
 const daysLeft = (u) => Math.max(0, Math.ceil((u.exp - Date.now()) / 864e5));
 const getRecent = () => { try { const a = JSON.parse(LS.get('sen-recent', '[]')); return Array.isArray(a) ? a : []; } catch { return []; } };
+const setRecent = (a) => LS.set('sen-recent', JSON.stringify(a.slice(0, 6)));
+function addRecent(room) {
+  if (!room) return;
+  const rec = getRecent().filter((x) => x !== room); rec.unshift(room);
+  setRecent(rec);
+}
+function removeRecent(room) {
+  if (!room) return;
+  const rec = getRecent();
+  if (!rec.includes(room)) return;
+  setRecent(rec.filter((x) => x !== room));
+  if (st.view === 'vJoin') fillJoin();
+}
+SEN.removeRecent = removeRecent;
 function fillJoin() {
   if (!st.user) return;
   $('#hello').textContent = SEN.t('hello', { name: st.user.name });
@@ -271,16 +299,44 @@ function fillJoin() {
   box.textContent = '';
   rec.forEach((r) => {
     const b = document.createElement('button');
-    b.className = 'chip'; b.textContent = r;
-    b.onclick = () => tryJoin(r);
+    b.className = 'chip'; b.type = 'button';
+    const nm = document.createElement('span'); nm.textContent = r; nm.dir = 'auto';
+    const x = document.createElement('span'); x.className = 'rx'; x.textContent = '✕'; x.title = SEN.t('removeRecent');
+    b.append(nm, x);
+    b.onclick = (e) => {
+      if (e.target.closest('.rx')) { e.stopPropagation(); removeRecent(r); return; }
+      tryJoin(r);
+    };
     box.appendChild(b);
   });
+  if (rec.length > 1) {
+    const c = document.createElement('button');
+    c.className = 'chip rc-clear'; c.type = 'button'; c.textContent = SEN.t('clearRecent');
+    c.onclick = () => { setRecent([]); fillJoin(); };
+    box.appendChild(c);
+  }
   $('#recentWrap').hidden = !rec.length;
+}
+/* بررسی اینکه اتاق‌های اخیر هنوز وجود دارند؛ حذف‌شده‌ها خودکار پاک می‌شوند */
+let chkBusy = false;
+async function checkRecent() {
+  const list = getRecent();
+  if (chkBusy || !list.length || !st.token) return;
+  chkBusy = true;
+  try {
+    const res = await Promise.all(list.map((r) => api('room-info', { room: r }).then((x) => ({ r, x }))));
+    let cur = getRecent(), changed = false;
+    res.forEach(({ r, x }) => {
+      if (x && !x.err && x.exists === false) { cur = cur.filter((y) => y !== r); changed = true; }
+    });
+    if (changed) { setRecent(cur); if (st.view === 'vJoin') fillJoin(); }
+  } finally { chkBusy = false; }
 }
 const normRoom = (x) => { const r = String(x || '').trim().toLowerCase(); return /^[\p{L}\p{N}_-]{2,32}$/u.test(r) ? r : null; };
 /* اتاق وجود ندارد → پرسش ایجاد */
 function askCreate(room) {
   st.askRoom = room;
+  removeRecent(room);
   $('#cAsk').textContent = SEN.t('noRoomAsk', { room });
   $('#cPass').value = ''; $('#cerr').textContent = '';
   SEN.openModal('mCreate');
@@ -351,8 +407,6 @@ const setCount = () => { $('#mcount').textContent = st.members.length; };
 function joinRoom(room, opts) {
   st.room = room; st.fatal = false; st.leaving = false; st.hadInit = false; st.retry = 0;
   st.opts = opts || null;
-  const rec = getRecent().filter((x) => x !== room); rec.unshift(room);
-  LS.set('sen-recent', JSON.stringify(rec.slice(0, 6)));
   $('#roomName').textContent = room;
   st.members = []; setCount();
   show('vRoom');
@@ -418,6 +472,7 @@ function fatal(code) {
   const room = st.room;
   if (code === 'relogin') { doLogout(); SEN.toast(errText('relogin')); return; }
   leaveRoom();
+  if (code === 'no_room' || code === 'bad_room') removeRecent(room);
   if (code === 'sub') { if (st.user) st.user.exp = 0; route(); SEN.toast(errText('sub')); return; }
   route();
   if (code === 'no_room') { askCreate(room); return; }
@@ -438,6 +493,7 @@ function onMsg(m) {
       st.connected = true; st.retry = 0; setDot();
       st.opts = null;
       if (m.rk) LS.set('sen-rk:' + st.room, m.rk);
+      addRecent(st.room);
       const re = st.hadInit; st.hadInit = true;
       if (re) SEN.toast(SEN.t('connBack'));
       syncClock();
@@ -446,6 +502,7 @@ function onMsg(m) {
     }
     case 'rk': if (m.rk && st.room) LS.set('sen-rk:' + st.room, m.rk); return;
     case 'log': if (m.members) { st.members = m.members; setCount(); } break;
+    case 'room-deleted': removeRecent(st.room); break;
     case 'time': {
       const now = Date.now(), rtt = now - m.c;
       if (rtt >= 0 && rtt < SEN.clock.rtt) { SEN.clock.rtt = rtt; SEN.clock.off = m.s + rtt / 2 - now; }
