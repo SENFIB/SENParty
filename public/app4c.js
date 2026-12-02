@@ -297,17 +297,37 @@ function openSources() {
 $('#emptyPlay').onclick = openSources;
 const isAudioFile = (f) => (f.type && f.type.startsWith('audio')) || AUD.test(f.name);
 const fkey = (f) => (f.size + ':' + f.name).slice(0, 200);
+/* مدت فایل را بدون دست‌زدن به پلیر اصلی می‌خواند (null = فایل پخش‌شدنی نیست) */
+function probeDur(url, cb) {
+  const pv = document.createElement('video');
+  pv.preload = 'metadata';
+  let done = false, tm = 0;
+  const fin = (d) => {
+    if (done) return; done = true; clearTimeout(tm);
+    pv.onloadedmetadata = null; pv.onerror = null;
+    try { pv.removeAttribute('src'); pv.load(); } catch {}
+    cb(d);
+  };
+  tm = setTimeout(() => fin(0), 6000);
+  pv.onloadedmetadata = () => fin(isFinite(pv.duration) && pv.duration > 0 ? pv.duration : 0);
+  pv.onerror = () => fin(null);
+  pv.src = url;
+}
+/* فایل تازه: فقط درخواست به اتاق می‌رود؛ پلیر خودمان تا تأیید مدیر دست نمی‌خورد.
+   وقتی اتاق «رسانهٔ تازه» را پخش کرد، همین فایل از files خوانده می‌شود و دوباره پرسیده نمی‌شود. */
 function useNew(f) {
   const type = isAudioFile(f) ? 'audio' : 'video';
   const key = fkey(f);
   let ent = files.get(key);
   if (!ent) { ent = { url: URL.createObjectURL(f) }; files.set(key, ent); }
-  needMedia = null;
-  loadSrc('f:' + key, ent.url, type, () => {
-    S.playing = false; S.pos = 0; S.at = SEN.srvNow();
-    const dur = isFinite(video.duration) ? video.duration : 0;
-    if (!SEN.send({ t: 'media', media: { mode: 'file', type, name: f.name.slice(0, 160), size: f.size, dur, key } })) SEN.toast(SEN.t('offline'));
-    else SEN.send({ t: 'seek', pos: 0 });
+  probeDur(ent.url, (d) => {
+    if (d === null) {
+      try { URL.revokeObjectURL(ent.url); } catch {}
+      files.delete(key);
+      SEN.toast(SEN.t('bad_format'), 5000);
+      return;
+    }
+    if (!SEN.send({ t: 'media', media: { mode: 'file', type, name: f.name.slice(0, 160), size: f.size, dur: d, key } })) SEN.toast(SEN.t('offline'));
   });
 }
 function useMatch(f) {
@@ -336,7 +356,6 @@ function goUrl() {
   if (!/^https?:\/\/\S+$/i.test(u) || u.length > 1500) { $('#urlErr').textContent = SEN.t('bad_url'); return; }
   const type = AUD.test(u.split('?')[0].split('#')[0]) ? 'audio' : 'video';
   if (!SEN.send({ t: 'media', media: { mode: 'url', type, name: nameFromUrl(u), url: u } })) { SEN.toast(SEN.t('offline')); return; }
-  SEN.send({ t: 'seek', pos: 0 });
   $('#urlIn').value = '';
   SEN.closeModal('mSrc');
 }
