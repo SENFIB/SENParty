@@ -23,20 +23,17 @@ button,input,select{font:inherit;color:inherit}
 h1,h2,h3{margin:0}
 .muted{color:var(--muted)} .small{font-size:12px} .ltr{direction:ltr;text-align:left}
 .sp{flex:1}
-
 /* اسکرول‌بار */
 *{scrollbar-width:thin;scrollbar-color:var(--gold3) transparent}
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:linear-gradient(var(--gold2),var(--gold3));border-radius:8px;border:2px solid transparent;background-clip:padding-box}
 ::-webkit-scrollbar-thumb:hover{background:var(--gold);background-clip:padding-box;border:2px solid transparent}
-
 /* آیکن‌ها */
 svg{width:22px;height:22px;fill:currentColor;flex:none}
 svg.s{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 svg.sm{width:14px;height:14px}
 .bigLogo{width:84px;height:84px;filter:drop-shadow(0 8px 24px #d4af3755)}
-
 /* هدر */
 #hdr{
   position:sticky;top:0;z-index:30;height:calc(var(--hh) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;
@@ -53,7 +50,6 @@ svg.sm{width:14px;height:14px}
 #roomName{direction:ltr;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
 .dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
-
 /* صفحه‌ها */
 #app{flex:1;display:flex;flex-direction:column}
 .view{flex:1}
@@ -68,26 +64,21 @@ svg.sm{width:14px;height:14px}
 .contact{background:#d4af3718;border:1px dashed var(--gold3);border-radius:12px;padding:10px;margin:0;font-size:14px}
 .err{color:var(--red);font-size:13px;min-height:18px}
 form{display:flex;flex-direction:column;gap:10px}
-
 input[type=text],input:not([type]),input[type=password],select{
   width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:none;transition:border-color .15s,box-shadow .15s;
 }
 input::placeholder{color:var(--muted);opacity:.7}
 input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d4af3722}
 select{width:auto;cursor:pointer}
-
 .btn{border:0;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer;color:#1a1405;background:linear-gradient(135deg,var(--gold2),var(--gold3));box-shadow:0 6px 18px #d4af3730;transition:transform .15s,filter .15s}
 .btn:hover{filter:brightness(1.07)} .btn:active{transform:scale(.97)}
 .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);box-shadow:none}
 .btn.wide{width:100%} .btn.sm{padding:8px 14px;font-size:13px}
 .btn:disabled{opacity:.5;pointer-events:none}
-
 .seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;border:1px solid var(--line);gap:2px}
 .seg button{flex:1;border:0;background:none;padding:8px 14px;border-radius:9px;cursor:pointer;color:var(--muted);font-weight:700;white-space:nowrap}
 .seg button.on{background:linear-gradient(135deg,var(--gold2),var(--gold3));color:#1a1405}
-
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-
 /* اتاق */
 #roomGrid{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:14px;padding:14px;max-width:1500px;margin:auto;width:100%;height:calc(100dvh - var(--hh) - env(safe-area-inset-top));background:var(--c-main)}
 #stageWrap{min-width:0;display:flex;flex-direction:column;gap:10px;justify-content:flex-start}
@@ -103,7 +94,6 @@ select{width:auto;cursor:pointer}
 @keyframes ring{from{transform:scale(.9);opacity:1}to{transform:scale(1.35);opacity:0}}
 .nowbar{font-size:13px;color:var(--muted);padding:0 4px;min-height:18px}
 .nowbar b{color:var(--text)}
-
 #side{border-radius:20px;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--c-side)}
 #tabs{display:flex;border-bottom:1px solid var(--line)}
 #tabs button{flex:1;border:0;background:none;padding:12px 6px;cursor:pointer;color:var(--muted);font-weight:700;font-size:13px;position:relative;white-space:nowrap}
@@ -114,7 +104,6 @@ select{width:auto;cursor:pointer}
 .panel.on{display:flex}
 .scroll{overflow-y:auto;overscroll-behavior:contain}
 .soon{text-align:center;padding:30px 10px}
-
 /* چت */
 #msgs{flex:1;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--c-chat);background-size:cover;background-position:center}
 .msg{max-width:86%;padding:7px 12px;border-radius:14px;background:var(--bubble);align-self:flex-start;word-break:break-word;line-height:1.7;font-size:14px;animation:pop .18s ease-out}
@@ -124,7 +113,6 @@ select{width:auto;cursor:pointer}
 .sys{align-self:center;font-size:12px;color:var(--muted);padding:3px 12px;border-radius:999px;background:#ffffff0a;border:1px solid var(--line);text-align:center}
 @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 #chatForm{flex-direction:row;gap:8px;padding:10px;border-top:1px solid var(--line);align-items:center}
-
 /* پنجره‌ها */
 .modal{position:fixed;inset:0;z-index:60;background:#000a;display:grid;place-items:center;padding:14px;animation:fade .2s}
 .sheet{width:min(520px,100%);max-height:88dvh;overflow:auto;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:14px;animation:pop .22s ease-out}
@@ -134,18 +122,14 @@ select{width:auto;cursor:pointer}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .mem{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line)}
 .mem i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;color:#1a1405;background:linear-gradient(135deg,var(--gold2),var(--gold3))}
-
 .sw{appearance:none;-webkit-appearance:none;width:46px;height:26px;border-radius:999px;background:var(--card2);border:1px solid var(--line);position:relative;cursor:pointer;flex:none;transition:.2s}
 .sw::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:.2s}
 .sw:checked{background:linear-gradient(135deg,var(--gold2),var(--gold3))}
 .sw:checked::after{inset-inline-start:22px;background:#fff}
-
 #toasts{position:fixed;bottom:18px;inset-inline:0;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:90;pointer-events:none}
 .toast{background:#000d;color:#fff;border:1px solid var(--gold3);padding:9px 18px;border-radius:14px;font-size:14px;max-width:90vw;animation:pop .2s;backdrop-filter:blur(8px)}
-
 #splash{position:fixed;inset:0;z-index:99;background:var(--bg);display:grid;place-items:center;transition:opacity .35s}
 #splash.out{opacity:0;pointer-events:none}
-
 /* موبایل */
 @media (max-width:900px){
   #roomGrid{display:block;height:auto;padding:0 0 10px}
@@ -158,4 +142,18 @@ select{width:auto;cursor:pointer}
   .glass{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
   #roomName{max-width:30vw}
 }
+/* ---- نسخهٔ 4.1: فونت، دکمه‌های راست‌چین، منوی زبان ---- */
+body{font-size:15px;line-height:1.75;font-weight:500;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:"kern","liga"}
+h1,h2,h3{font-weight:800;letter-spacing:.2px}
+button,.chip,.btn,.seg button,#tabs button{font-weight:700;letter-spacing:.1px}
+.msg{font-size:14.5px;line-height:1.8}
+#nowBar,#senMods{display:none!important}
+.lbNav,.lbBar{direction:ltr}
+.lbBar{justify-content:flex-end}
+.lbBar button,.lbNav button{unicode-bidi:plaintext}
+#langBtn{font-weight:800;font-size:13px;letter-spacing:.3px}
+.langMenu{position:fixed;z-index:70;display:flex;flex-direction:column;gap:4px;padding:6px;min-width:130px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.langMenu button{border:0;background:none;text-align:start;padding:9px 12px;border-radius:10px;cursor:pointer}
+.langMenu button:hover{background:var(--card2)}
+.langMenu button.on{background:linear-gradient(135deg,var(--gold2),var(--gold3));color:#1a1405}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
