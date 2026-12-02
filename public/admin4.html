@@ -41,6 +41,11 @@ button:hover{border-color:var(--gold)}
 .b-unl{background:#d4af3733;color:var(--gold2)}
 .info{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .info b{color:var(--text)}
+.lic{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;padding:9px 11px;border-radius:12px;background:var(--card2);border:1px dashed var(--line)}
+.cd{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cd code{direction:ltr;font-weight:700;letter-spacing:.5px;color:var(--gold2)}
+.cd small{color:var(--muted)}
+.cd button{padding:3px 9px;font-size:12px}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
 .acts button{font-size:13px;padding:7px 10px}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
@@ -83,7 +88,7 @@ textarea{width:100%;min-height:120px;background:var(--card2);border:1px solid va
 
   <section id="tUsers">
     <div class="stats" id="stats"></div>
-    <div class="field"><input id="q" placeholder="جست‌وجوی نام کاربر..." autocomplete="off"></div>
+    <div class="field"><input id="q" placeholder="جست‌وجوی نام کاربر یا کد لایسنس..." autocomplete="off"></div>
     <div id="uList"></div>
   </section>
 
@@ -171,6 +176,7 @@ function info(u){
 }
 const dateFa=(t)=>new Date(t).toLocaleDateString('fa-IR',{year:'numeric',month:'long',day:'numeric'});
 const match=(u,i)=>flt==='all'||(flt==='active'&&(i.st==='active'||i.st==='soon'||i.st==='unl'))||(flt==='expired'&&i.st==='expired')||(flt==='soon'&&i.st==='soon')||(flt==='unl'&&i.st==='unl');
+const codesOf=(u)=>codes.filter((c)=>c.used&&String(c.used.by).toLowerCase()===u.name.toLowerCase());
 
 /* ───── رندر ───── */
 function renderStats(){
@@ -180,17 +186,26 @@ function renderStats(){
   $('#stats').innerHTML=L.map(([k,n])=>`<div class="stat${flt===k?' on':''}" data-f="${k}"><b>${fa(c[k])}</b><span class="muted">${n}</span></div>`).join('');
 }
 function renderUsers(){
-  const list=users.map((u)=>({u,i:info(u)})).filter(({u,i})=>match(u,i)&&(!q||u.name.toLowerCase().includes(q)))
-    .sort((a,b)=>(a.i.days===Infinity?1e9:a.i.days)-(b.i.days===Infinity?1e9:b.i.days)||b.u.created-a.u.created);
+  const list=users.map((u)=>({u,i:info(u)})).filter(({u,i})=>{
+    if(!match(u,i)) return false;
+    if(!q) return true;
+    return u.name.toLowerCase().includes(q)||codesOf(u).some((c)=>c.code.toLowerCase().includes(q));
+  }).sort((a,b)=>(a.i.days===Infinity?1e9:a.i.days)-(b.i.days===Infinity?1e9:b.i.days)||b.u.created-a.u.created);
   if(!list.length){$('#uList').innerHTML='<p class="muted" style="text-align:center;padding:30px">کاربری پیدا نشد</p>';return;}
   $('#uList').innerHTML=list.map(({u,i})=>{
     const n=esc(u.name);
     const left=i.st==='unl'?'نامحدود':i.st==='expired'?'—':fa(i.days)+' روز';
     const exp=i.st==='unl'?'—':u.exp>0?dateFa(u.exp):'—';
+    const cs=codesOf(u);
+    const lic=cs.length
+      ?cs.map((c)=>`<span class="cd"><code>${esc(c.code)}</code><small>${fa(c.days)} روز · ${dateFa(c.used.at)}</small><button data-cc="${esc(c.code)}">کپی</button></span>`).join('')
+      :'<span class="muted">بدون کد (اشتراک را ادمین دستی داده، یا هنوز کدی وارد نکرده)</span>';
+    const exactTxt=i.st==='unl'?'⏳ برگرداندن به محدود':'📅 تنظیم دقیق روز';
     return `<div class="glass u"><div class="uh"><span class="un" dir="auto">${n}</span><span class="badge ${i.cls}">${i.txt}</span></div>
 <div class="info"><span>مانده: <b>${left}</b></span><span>پایان اشتراک: <b>${exp}</b></span><span>ساخت حساب: <b>${dateFa(u.created)}</b></span></div>
+<div class="lic"><b>🔑 کد لایسنس:</b> ${lic}</div>
 <div class="acts" data-u="${n}">
-<button data-a="add30">+۳۰ روز</button><button data-a="custom">روز دلخواه</button><button data-a="unl">∞ نامحدود</button>
+<button data-a="add30">+۳۰ روز</button><button data-a="custom">روز دلخواه (اضافه)</button><button data-a="exact">${exactTxt}</button><button data-a="unl">∞ نامحدود</button>
 <button data-a="pass">رمز جدید</button><button data-a="revoke" class="danger">لغو اشتراک</button><button data-a="del" class="danger">حذف کاربر</button></div></div>`;
   }).join('');
 }
@@ -204,18 +219,36 @@ function renderCodes(){
 }
 function render(){renderStats();renderUsers();renderCodes();}
 
+/* ───── تنظیم دقیق: از امروز دقیقاً N روز ───── */
+async function setDays(name,N){
+  const u=users.find((x)=>x.name===name); if(!u) return {err:'nf'};
+  if(N<=0) return call('revoke',{u:name});
+  const left=Math.max(0,(u.exp-Date.now())/DAY);
+  const delta=N-left;
+  if(Math.abs(delta)<0.001) return {ok:1};
+  return call('addDays',{u:name,days:delta});
+}
+
 /* ───── کارها ───── */
 async function act(a,name){
   let r;
+  const u=users.find((x)=>x.name===name);
   if(a==='add30') r=await call('addDays',{u:name,days:30});
   else if(a==='custom'){
     const v=prompt('چند روز اضافه شود؟ (برای کم کردن، عدد منفی بنویس)','30'); if(v===null) return;
     const d=parseInt(en(v)); if(!d){toast('عدد درست وارد کن');return;}
     r=await call('addDays',{u:name,days:d});
   }
+  else if(a==='exact'){
+    const unl=u&&info(u).st==='unl';
+    const v=prompt(unl?'به چند روز محدود شود؟ (از امروز)':'از امروز دقیقاً چند روز؟ (۰ = لغو اشتراک)',unl?'30':String(u&&info(u).days>0&&info(u).days!==Infinity?info(u).days:30));
+    if(v===null) return;
+    const d=parseInt(en(v)); if(isNaN(d)||d<0){toast('عدد درست وارد کن');return;}
+    r=await setDays(name,d);
+  }
   else if(a==='unl'){
-    const u=users.find((x)=>x.name===name); if(u&&info(u).st==='unl'){toast('همین الان نامحدود است');return;}
-    r=await call('addDays',{u:name,days:36500});
+    if(u&&info(u).st==='unl'){toast('همین الان نامحدود است');return;}
+    r=await setDays(name,36500);
   }
   else if(a==='pass'){
     const v=prompt('رمز جدید برای «'+name+'» (حداقل ۶ کاراکتر)'); if(v===null) return;
@@ -235,7 +268,11 @@ $('#out').onclick=logout;
 $('#refresh').onclick=()=>{reload();toast('تازه شد');};
 $('#q').addEventListener('input',(e)=>{q=e.target.value.trim().toLowerCase();renderUsers();});
 $('#stats').addEventListener('click',(e)=>{const s=e.target.closest('[data-f]');if(s){flt=s.dataset.f;renderStats();renderUsers();}});
-$('#uList').addEventListener('click',(e)=>{const b=e.target.closest('button[data-a]');if(!b)return;act(b.dataset.a,b.closest('.acts').dataset.u);});
+$('#uList').addEventListener('click',(e)=>{
+  const c=e.target.closest('button[data-cc]'); if(c){copy(c.dataset.cc);return;}
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  act(b.dataset.a,b.closest('.acts').dataset.u);
+});
 $('.tabs').addEventListener('click',(e)=>{
   const b=e.target.closest('button[data-tab]');if(!b)return;
   $$('.tabs button').forEach((x)=>x.classList.toggle('on',x===b));
