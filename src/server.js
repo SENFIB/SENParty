@@ -1,10 +1,12 @@
-// SENParty server v4.2 — Cloudflare Worker + Durable Objects
+// SENParty server v4.3 — Cloudflare Worker + Durable Objects
 const E = new TextEncoder();
 const D = new TextDecoder();
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const b64u = (buf) => { let s = ''; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64u = (s) => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s); const a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
 const safeEq = (a, b) => { a = String(a); b = String(b); if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; };
+const randTok = () => b64u(crypto.getRandomValues(new Uint8Array(12)));
+const hashPw = async (p) => b64u(await crypto.subtle.digest('SHA-256', E.encode('sen-room|' + String(p))));
 const hmacKey = (env) => crypto.subtle.importKey('raw', E.encode('sen4|' + (env.ADMIN_KEY || 'dev')), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
 async function makeToken(env, u) {
   const p = b64u(E.encode(JSON.stringify({ u, i: Date.now() })));
@@ -58,6 +60,13 @@ async function api(req, env, url) {
   if (p === '/api/me') { const r = await rpc(env, { op: 'me', u: uname }); return json(r, r.err ? 401 : 200); }
   if (p === '/api/redeem') { const r = await rpc(env, { op: 'redeem', u: uname, code: body.code }); return json(r, r.err ? 400 : 200); }
   if (p === '/api/ice') return json({ iceServers: ice(env) });
+  if (p === '/api/room-info') {
+    const room = normRoom(body.room);
+    if (!room) return json({ err: 'bad_room' }, 400);
+    const stub = env.ROOM.get(env.ROOM.idFromName('r4:' + room));
+    const r = await stub.fetch('https://room/info');
+    return json(await r.json());
+  }
   return json({ err: 'nf' }, 404);
 }
 async function wsEntry(req, env, url) {
@@ -226,7 +235,7 @@ const cleanAct = (a) => {
   if (a.type === 'media') { const m = cm(a.media); return m && m.mode !== 'live' ? { type: 'media', media: m } : null; }
   return null;
 };
-const freshS = () => ({ media: null, playing: false, pos: 0, at: Date.now(), polls: {}, owner: '', ownerName: '', open: false, allow: {} });
+const freshS = () => ({ media: null, playing: false, pos: 0, at: Date.now(), polls: {}, owner: '', ownerName: '', open: false, allow: {}, pw: '', rk: '', inv: '' });
 export class RoomDO {
   constructor(ctx, env) {
     this.ctx = ctx; this.env = env;
@@ -249,8 +258,15 @@ export class RoomDO {
     for (const w of this.ctx.getWebSockets()) if (w !== except) { try { w.send(m); } catch {} }
   }
   /* ادمین و اجازه‌ها */
-  roomInfo() { const S = this.S; return { owner: S.ownerName || '', open: !!S.open, allow: Object.keys(S.allow || {}) }; }
-  bcRoom() { this.bc({ t: 'room', ...this.roomInfo() }); }
+  roomInfo() { const S = this.S; return { owner: S.ownerName || '', open: !!S.open, allow: Object.keys(S.allow || {}), locked: !!S.pw }; }
+  bcRoom() {
+    for (const w of this.ctx.getWebSockets()) {
+      const b = w.deserializeAttachment(); if (!b) continue;
+      const o = { t: 'room', ...this.roomInfo() };
+      if (this.isOwner(b)) o.inv = this.S.inv;
+      try { w.send(JSON.stringify(o)); } catch {}
+    }
+  }
   isOwner(a) { return !!a && !!this.S.owner && a.name.toLowerCase() === this.S.owner; }
   ownerOnline() { return this.members().some((x) => x.name.toLowerCase() === this.S.owner); }
   canPick(a) { const S = this.S; return this.isOwner(a) || S.open || !!S.allow[a.name.toLowerCase()] || !S.owner || !this.ownerOnline(); }
@@ -273,28 +289,46 @@ export class RoomDO {
   }
   async fetch(req) {
     const url = new URL(req.url);
+    const S = this.S;
+    if (url.pathname === '/info') return json({ exists: !!S.owner, locked: !!S.pw });
     const name = (url.searchParams.get('u') || '?').slice(0, 30);
+    const low = name.toLowerCase();
     const cid = (url.searchParams.get('cid') || '').slice(0, 40);
+    const q = (k, n) => (url.searchParams.get(k) || '').slice(0, n);
     const pair = new WebSocketPair();
     const [c, s] = Object.values(pair);
+    const rej = (code, n) => { s.accept(); s.send(JSON.stringify({ t: 'err', code })); s.close(n, code); return new Response(null, { status: 101, webSocket: c }); };
+    if (!S.owner) {
+      if (q('create', 2) !== '1') return rej('no_room', 4007);
+      const rp = q('rp', 40).trim();
+      S.owner = low; S.ownerName = name;
+      S.pw = rp.length >= 4 ? await hashPw(rp) : '';
+      S.rk = randTok(); S.inv = randTok();
+      this.save();
+    } else {
+      if (!S.rk) { S.rk = randTok(); S.inv = randTok(); this.save(); }
+      if (S.pw && S.owner !== low) {
+        const rp = q('rp', 40), rk = q('rk', 60), inv = q('inv', 60);
+        let ok = (rk && safeEq(rk, S.rk)) || (inv && safeEq(inv, S.inv));
+        if (!ok && rp) ok = safeEq(await hashPw(rp), S.pw);
+        if (!ok) return rej(rp ? 'bad_pw' : 'need_pw', 4008);
+      }
+    }
     let replaced = false;
     for (const w of this.ctx.getWebSockets()) {
       const a = w.deserializeAttachment();
       if (a && cid && a.cid === cid && a.name === name) { replaced = true; try { w.close(4005, 'replaced'); } catch {} }
     }
-    if (!replaced && this.members().length >= 10) {
-      s.accept(); s.send(JSON.stringify({ t: 'err', code: 'full' })); s.close(4003, 'full');
-      return new Response(null, { status: 101, webSocket: c });
-    }
+    if (!replaced && this.members().length >= 10) return rej('full', 4003);
     const id = crypto.randomUUID().slice(0, 8);
     this.ctx.acceptWebSocket(s);
     s.serializeAttachment({ id, name, cid });
-    const S = this.S;
-    if (!S.owner) { S.owner = name.toLowerCase(); S.ownerName = name; this.save(); }
-    s.send(JSON.stringify({ t: 'init', you: { id, name }, members: this.members(), media: S.media, play: this.playObj(), now: Date.now(), polls: Object.values(S.polls), room: this.roomInfo() }));
+    const room = this.roomInfo();
+    if (S.owner === low) room.inv = S.inv;
+    s.send(JSON.stringify({ t: 'init', you: { id, name }, members: this.members(), media: S.media, play: this.playObj(), now: Date.now(), polls: Object.values(S.polls), room, rk: S.rk }));
     const kv = await this.ctx.storage.list({ prefix: 'kv:' });
     for (const [k, v] of kv) s.send(JSON.stringify({ t: 'set', key: k.slice(3), value: v, init: 1 }));
-    if (S.owner === name.toLowerCase()) {
+    if (S.owner === low) {
       this.prune();
       for (const r of Object.values(this.reqs)) s.send(JSON.stringify({ t: 'perm-req', rid: r.rid, by: r.by, name: r.media.name, type: r.media.type, mode: r.media.mode }));
     }
@@ -370,6 +404,15 @@ export class RoomDO {
           const t = this.members().find((x) => x.name.toLowerCase() === m.owner.toLowerCase());
           if (t) { S.owner = t.name.toLowerCase(); S.ownerName = t.name; }
         }
+        if (typeof m.pass === 'string') {
+          const p = m.pass.trim().slice(0, 40);
+          if (p === '' || p.length >= 4) {
+            S.pw = p ? await hashPw(p) : '';
+            S.rk = randTok();
+            this.bc({ t: 'rk', rk: S.rk });
+          }
+        }
+        if (m.newInv) S.inv = randTok();
         this.save(); this.bcRoom();
         break;
       }
