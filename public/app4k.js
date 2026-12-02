@@ -1,4 +1,4 @@
-/* SENParty app4k.js — نوتیف تکراری، راست/چپ‌چین ورودی‌ها، خروجی صدا، آرم برند */
+/* SENParty app4k.js v2 — نوتیف تکراری، راست/چپ‌چین ورودی‌ها، خروجی صدا، آرم برند */
 (function(){
 'use strict';
 if(window.__sen4k) return; window.__sen4k=1;
@@ -9,6 +9,7 @@ function lang(){var l='';try{l=LS.getItem('sen-lang')||''}catch(e){}
   return /^(fa|en|ar)$/.test(l)?l:'fa';}
 function onEv(n,f){try{if(window.SEN&&SEN.on) SEN.on(n,f);}catch(e){}}
 function toast(m){try{if(window.SEN&&SEN.toast) SEN.toast(m);}catch(e){}}
+var isEl=/Electron/i.test(navigator.userAgent);
 
 /* ───── ۱) جلوگیری از نوتیف دوتایی ───── */
 var lastT={};
@@ -59,9 +60,13 @@ new MutationObserver(function(ms){
 }).observe(D.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['placeholder']});
 fixAll(); setTimeout(fixAll,1000); setTimeout(fixAll,3000);
 
-/* ───── ۳) انتخاب خروجی صدا (بلندگو/هدفون) ───── */
+/* ───── ۳) انتخاب خروجی صدا ───── */
 var sink=''; try{sink=LS.getItem('sen-sink')||''}catch(e){}
 var canSink=('setSinkId' in HTMLMediaElement.prototype);
+var canPick=!!(navigator.mediaDevices&&navigator.mediaDevices.selectAudioOutput);
+var ctxs=[];
+
+/* المان‌های audio / video */
 function applyEl(el){
   if(!canSink||!el||el.__sk===sink) return;
   if(!sink&&el.__sk===undefined){el.__sk='';return;}
@@ -72,53 +77,78 @@ if(canSink){
   var op=HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play=function(){try{applyEl(this)}catch(e){} return op.apply(this,arguments);};
 }
-var ctxs=[], AC=window.AudioContext;
-if(AC&&AC.prototype&&('setSinkId' in AC.prototype)){
-  try{
-    window.AudioContext=class extends AC{
-      constructor(a){super(a);ctxs.push(this);
-        if(sink){try{this.setSinkId(sink).catch(function(){})}catch(e){}}}
-    };
-  }catch(e){}
+
+/* AudioContext (پلیر موزیک): هر کدام که ساخته شود ثبت و به دستگاه انتخابی وصل می‌شود */
+function regCtx(c){
+  if(!c||c.__skr) return; c.__skr=1; ctxs.push(c);
+  if(sink&&typeof c.setSinkId==='function'){try{c.setSinkId(sink).catch(function(){})}catch(e){}}
 }
+(function(){
+  var B=window.BaseAudioContext||window.AudioContext; if(!B||!B.prototype) return;
+  ['createMediaElementSource','createGain','createAnalyser','createMediaStreamSource','createBufferSource','createOscillator','createMediaStreamDestination'].forEach(function(n){
+    var o=B.prototype[n]; if(typeof o!=='function') return;
+    B.prototype[n]=function(){regCtx(this);return o.apply(this,arguments);};
+  });
+})();
+
 function applyAll(){
   var l=D.querySelectorAll('audio,video');
   for(var i=0;i<l.length;i++){ l[i].__sk=null; applyEl(l[i]); }
-  ctxs.forEach(function(c){try{c.setSinkId(sink||'').catch(function(){})}catch(e){}});
+  ctxs.forEach(function(c){try{if(c.setSinkId) c.setSinkId(sink||'').catch(function(){})}catch(e){}});
 }
+
 var T={
- fa:{t:'🔊 خروجی صدا (بلندگو / هدفون)',d:'پیش‌فرض سیستم',r:'🔄 به‌روزرسانی فهرست دستگاه‌ها',
-     n:'روی این دستگاه یا مرورگر، انتخاب خروجی صدا پشتیبانی نمی‌شود. از تنظیمات صدای خود دستگاه استفاده کن.',
+ fa:{t:'🔊 خروجی صدا (بلندگو / هدفون)',d:'پیش‌فرض سیستم',r:'🔄 به‌روزرسانی فهرست دستگاه‌ها',p:'➕ انتخاب دستگاه',
+     n:'در این دستگاه انتخاب خروجی صدا از داخل برنامه ممکن نیست. از تنظیمات صدای خود دستگاه استفاده کن.',
      ok:'خروجی صدا تغییر کرد',er:'این دستگاه در دسترس نیست',
-     h:'برای دیدن نام دستگاه‌ها ممکن است اجازهٔ میکروفون خواسته شود (چیزی ضبط نمی‌شود).'},
- en:{t:'🔊 Audio output (speaker / headphones)',d:'System default',r:'🔄 Refresh device list',
-     n:'Choosing an audio output is not supported on this device or browser. Use your device sound settings.',
+     h:'اگر دستگاه شما در فهرست نیست، «انتخاب دستگاه» را بزن.',
+     c:'دستگاه پیدا شده: '},
+ en:{t:'🔊 Audio output (speaker / headphones)',d:'System default',r:'🔄 Refresh device list',p:'➕ Choose device',
+     n:'Choosing an audio output from inside the app is not possible on this device. Use your device sound settings.',
      ok:'Audio output changed',er:'This device is not available',
-     h:'To show device names, microphone permission may be requested (nothing is recorded).'},
- ar:{t:'🔊 مخرج الصوت (سماعة / سماعات الرأس)',d:'افتراضي النظام',r:'🔄 تحديث قائمة الأجهزة',
-     n:'اختيار مخرج الصوت غير مدعوم على هذا الجهاز أو المتصفح. استخدم إعدادات الصوت في جهازك.',
+     h:'If your device is not listed, press “Choose device”.',
+     c:'Devices found: '},
+ ar:{t:'🔊 مخرج الصوت (سماعة / سماعات الرأس)',d:'افتراضي النظام',r:'🔄 تحديث قائمة الأجهزة',p:'➕ اختيار جهاز',
+     n:'اختيار مخرج الصوت من داخل التطبيق غير ممكن على هذا الجهاز. استخدم إعدادات الصوت في جهازك.',
      ok:'تم تغيير مخرج الصوت',er:'هذا الجهاز غير متاح',
-     h:'لإظهار أسماء الأجهزة قد يُطلب إذن الميكروفون (لا يتم تسجيل شيء).'}
+     h:'إذا لم يظهر جهازك في القائمة، اضغط «اختيار جهاز».',
+     c:'الأجهزة الموجودة: '}
 };
+var lastCount=0;
 function labels(){
   var b=$('#sinkBox'); if(!b) return; var L=T[lang()];
   b.querySelector('.sk-t').textContent=L.t;
   b.querySelector('.sk-r').textContent=L.r;
+  b.querySelector('.sk-p').textContent=L.p;
   b.querySelector('.sk-h').textContent=canSink?L.h:L.n;
+  b.querySelector('.sk-d').textContent=canSink?(L.c+lastCount):'';
+  b.querySelector('.sk-p').style.display=(canSink&&canPick)?'':'none';
+}
+async function listOut(){
+  var list=[]; try{list=await navigator.mediaDevices.enumerateDevices();}catch(e){}
+  return list.filter(function(d){return d.kind==='audiooutput'&&d.deviceId&&d.deviceId!=='default'&&d.deviceId!=='communications';});
 }
 async function fill(ask){
   var sel=$('#sinkSel'); if(!sel) return;
   var L=T[lang()], b=$('#sinkBox');
   if(!canSink||!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices){
-    sel.style.display='none'; b.querySelector('.sk-r').style.display='none'; return;
+    sel.style.display='none'; b.querySelector('.sk-r').style.display='none'; labels(); return;
   }
-  if(ask){try{var s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(function(t){t.stop()});}catch(e){}}
-  var list=[]; try{list=await navigator.mediaDevices.enumerateDevices();}catch(e){}
-  list=list.filter(function(d){return d.kind==='audiooutput'&&d.deviceId&&d.deviceId!=='default'&&d.deviceId!=='communications';});
+  var list=await listOut();
+  var named=list.some(function(d){return d.label});
+  if((ask||(!named&&isEl&&!fill.tried))&&navigator.mediaDevices.getUserMedia){
+    fill.tried=1;
+    try{var s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(function(t){t.stop()});}catch(e){}
+    list=await listOut();
+  }
   sel.innerHTML='';
   var o=D.createElement('option'); o.value=''; o.textContent=L.d; sel.appendChild(o);
   list.forEach(function(d,i){var x=D.createElement('option');x.value=d.deviceId;x.textContent=d.label||('🔈 '+(i+1));sel.appendChild(x);});
+  if(sink&&!list.some(function(d){return d.deviceId===sink})){
+    var y=D.createElement('option'); y.value=sink; y.textContent='🔈 ✔'; sel.appendChild(y);
+  }
   sel.value=sink; if(sel.value!==sink) sel.value='';
+  lastCount=list.length; labels();
 }
 function chooseSink(id){
   var L=T[lang()];
@@ -129,14 +159,30 @@ function chooseSink(id){
     a.setSinkId(id).then(done).catch(function(){toast(L.er);var s=$('#sinkSel');if(s) s.value=sink;});
   }catch(e){toast(L.er);}
 }
+async function pickDevice(){
+  var L=T[lang()];
+  try{
+    var d=await navigator.mediaDevices.selectAudioOutput();
+    if(!d||!d.deviceId) return;
+    var sel=$('#sinkSel');
+    if(sel&&!Array.prototype.some.call(sel.options,function(o){return o.value===d.deviceId})){
+      var x=D.createElement('option'); x.value=d.deviceId; x.textContent=d.label||'🔈'; sel.appendChild(x);
+    }
+    if(sel) sel.value=d.deviceId;
+    chooseSink(d.deviceId);
+  }catch(e){ if(!e||e.name!=='NotAllowedError') toast(L.er); }
+}
 function buildSink(){
   var ms=$('#mSet'); if(!ms||$('#sinkBox')) return;
   var box=D.createElement('div'); box.id='sinkBox'; box.className='sinkBox';
-  box.innerHTML='<div class="sk-t"></div><select id="sinkSel"></select><button type="button" class="sk-r"></button><div class="sk-h"></div>';
+  box.innerHTML='<div class="sk-t"></div><select id="sinkSel"></select>'+
+    '<div class="sk-b"><button type="button" class="sk-p"></button><button type="button" class="sk-r"></button></div>'+
+    '<div class="sk-h"></div><div class="sk-d"></div>';
   var slot=$('#lookSlot');
   if(slot&&slot.parentNode) slot.parentNode.insertBefore(box,slot); else ms.appendChild(box);
   box.querySelector('#sinkSel').addEventListener('change',function(){chooseSink(this.value)});
   box.querySelector('.sk-r').addEventListener('click',function(){fill(true)});
+  box.querySelector('.sk-p').addEventListener('click',pickDevice);
   labels(); fill(false);
 }
 buildSink();
@@ -145,6 +191,8 @@ if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener){
   navigator.mediaDevices.addEventListener('devicechange',function(){fill(false)});
 }
 onEv('lang',function(){fixAll();labels();fill(false);});
+/* اگر دستگاه ذخیره‌شده از قبل هست، بعد از شروع برنامه اعمال شود */
+setTimeout(applyAll,1500); setTimeout(applyAll,5000);
 
 /* ───── ۴) آرم برند (هدر + تب مرورگر) ───── */
 var GRAD='<linearGradient id="senG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#e2b64a"/><stop offset="1" stop-color="#9c6a12"/></linearGradient>'+
@@ -180,7 +228,10 @@ st.textContent=
  '.sinkBox{margin:14px 0;padding:12px;border:1px solid var(--line,#ffffff22);border-radius:14px;background:var(--card2,#ffffff0d);display:flex;flex-direction:column;gap:8px}'+
  '.sinkBox .sk-t{font-weight:700;color:var(--gold,#d4a437)}'+
  '.sinkBox select{width:100%;padding:10px;border-radius:10px;background:var(--card,#1b1b24);color:var(--text,#fff);border:1px solid var(--line,#ffffff22);font:inherit}'+
- '.sinkBox .sk-r{align-self:flex-start;padding:8px 12px;border-radius:10px;background:var(--card,#1b1b24);color:var(--text,#fff);border:1px solid var(--line,#ffffff22);font:inherit;cursor:pointer}'+
- '.sinkBox .sk-h{font-size:12px;color:var(--muted,#999);line-height:1.8}';
+ '.sinkBox .sk-b{display:flex;gap:8px;flex-wrap:wrap}'+
+ '.sinkBox button{padding:8px 12px;border-radius:10px;background:var(--card,#1b1b24);color:var(--text,#fff);border:1px solid var(--line,#ffffff22);font:inherit;cursor:pointer}'+
+ '.sinkBox .sk-p{border-color:var(--gold,#d4a437)}'+
+ '.sinkBox .sk-h{font-size:12px;color:var(--muted,#999);line-height:1.8}'+
+ '.sinkBox .sk-d{font-size:11px;color:var(--muted,#999)}';
 D.head.appendChild(st);
 })();
