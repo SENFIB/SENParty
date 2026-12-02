@@ -1,0 +1,18 @@
+{
+  "name": "senparty",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-01-01",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "durable_objects": {
+    "bindings": [
+      { "name": "AUTH", "class_name": "AuthDO" },
+      { "name": "ROOM", "class_name": "RoomDO" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["AuthDO", "RoomDO"] }
+  ],
+  "vars": {
+    "CONTACT_TEXT": "برای خرید اشتراک ۱ ماهه به آیدی تلگرام @YOUR_ID پیام بده."
+  }
+}
