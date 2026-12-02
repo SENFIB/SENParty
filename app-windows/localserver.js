@@ -15,62 +15,42 @@ const okName = (n) => /^[\p{L}\p{N}_.-]{3,20}$/u.test(String(n || '').trim());
 const sendS = (ws, m) => { try { if (ws.readyState === 1) ws.send(m); } catch {} };
 const sendJ = (ws, o) => sendS(ws, JSON.stringify(o));
 
-/* ───────── فایل‌های سایت: از اینترنت می‌گیرد و ذخیره می‌کند؛ بدون اینترنت از ذخیره‌شده می‌دهد ───────── */
-const HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
-let netDown = 0;
-const ext = (u) => '/_x/' + encodeURIComponent(u);
-async function getAsset(site, dir, p) {
-  let target;
-  if (p.startsWith('/_x/')) {
-    try { target = decodeURIComponent(p.slice(4)); } catch { return null; }
-    let h = ''; try { h = new URL(target).hostname; } catch { return null; }
-    if (!/^https:\/\//.test(target) || !HOSTS.includes(h)) return null;
-  } else target = site + p;
-  const f = path.join(dir, crypto.createHash('sha1').update(p).digest('hex'));
-  if (Date.now() > netDown) {
-    try {
-      const r = await fetch(target, { signal: AbortSignal.timeout(4000) });
-      if (r.ok) {
-        const buf = Buffer.from(await r.arrayBuffer());
-        const ct = r.headers.get('content-type') || 'application/octet-stream';
-        try { fs.writeFileSync(f, buf); fs.writeFileSync(f + '.ct', ct); } catch {}
-        return { buf, ct, target };
-      }
-      if (r.status === 404) return null;
-    } catch { netDown = Date.now() + 20000; }
-  }
-  try { return { buf: fs.readFileSync(f), ct: fs.readFileSync(f + '.ct', 'utf8'), target }; } catch { return null; }
+/* ───────── فایل‌های سایت: همه از داخل خود برنامه ───────── */
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf',
+  '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8',
+};
+function inside(base, rel) {
+  const b = path.resolve(base);
+  const f = path.resolve(path.join(b, rel));
+  return f !== b && f.startsWith(b + path.sep) ? f : null;
 }
-function rewrite(buf, ct, target, site) {
-  if (/text\/html/i.test(ct)) {
-    return Buffer.from(buf.toString('utf8').replace(/(<(?:link|script)\b[^>]*?\s(?:src|href)=["'])(https:\/\/[^"']+)/gi, (m, a, u) => a + ext(u)));
+function findFile(base, rel) {
+  for (const c of [rel, rel + '.html']) {
+    const f = inside(base, c);
+    if (!f) continue;
+    try { if (fs.statSync(f).isFile()) return f; } catch {}
   }
-  if (/text\/css/i.test(ct)) {
-    return Buffer.from(buf.toString('utf8').replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/g, (m, q, u) => {
-      if (/^data:/i.test(u) || u.startsWith('#')) return m;
-      let abs; try { abs = new URL(u, target).href; } catch { return m; }
-      return 'url(' + q + (abs.startsWith(site) ? abs.slice(site.length) : ext(abs)) + q + ')';
-    }));
-  }
-  return buf;
+  return null;
 }
-async function prefetch(site, dir) {
-  fs.mkdirSync(dir, { recursive: true });
-  const seen = new Set(), q = ['/', '/app4.css', '/app4.js', '/icon.svg'];
-  'bcdefghijklm'.split('').forEach((c) => q.push('/app4' + c + '.js'));
-  const add = (v) => {
-    v = String(v || '').trim().replace(/[?#].*$/, '');
-    if (!v || v.startsWith('//') || /^[a-z][a-z0-9+.-]*:/i.test(v)) return;
-    q.push(v.startsWith('/') ? v : '/' + v);
-  };
-  while (q.length && seen.size < 90) {
-    const p = q.shift(); if (seen.has(p)) continue; seen.add(p);
-    const a = await getAsset(site, dir, p);
-    if (!a || !/html|css/i.test(a.ct)) continue;
-    const t = rewrite(a.buf, a.ct, a.target, site).toString('utf8');
-    for (const m of t.matchAll(/(?:src|href)=["']([^"']+)["']/gi)) add(m[1]);
-    for (const m of t.matchAll(/url\(\s*['"]?([^)'"]+)/gi)) add(m[1]);
+const VZ = /https:\/\/cdn\.jsdelivr\.net\/npm\/vazirmatn(?:@[^\/"')\s]+)?\//g;
+function readAsset(siteDir, fontDir, p) {
+  let rel;
+  try { rel = decodeURIComponent(p); } catch { return null; }
+  let f;
+  if (rel.startsWith('/_vz/')) f = fontDir ? findFile(fontDir, rel.slice(4)) : null;
+  else f = findFile(siteDir, rel === '/' ? '/app4' : rel);
+  if (!f) return null;
+  const ext = path.extname(f).toLowerCase();
+  const ct = MIME[ext] || 'application/octet-stream';
+  let buf = fs.readFileSync(f);
+  if (ext === '.html' || ext === '.css' || ext === '.js') {
+    const t = buf.toString('utf8');
+    if (t.includes('cdn.jsdelivr.net/npm/vazirmatn')) buf = Buffer.from(t.replace(VZ, '/_vz/'));
   }
+  return { buf, ct };
 }
 
 /* ───────── اتاق (همان منطق سرور اصلی، در حافظه) ───────── */
@@ -328,7 +308,7 @@ class Room {
 
 /* ───────── سرور ───────── */
 function startLocal(opt) {
-  const dir = opt.dir, site = opt.site;
+  const dir = opt.dir, siteDir = opt.siteDir, fontDir = opt.fontDir || null;
   fs.mkdirSync(dir, { recursive: true });
   const rf = path.join(dir, 'rooms.json');
   const rooms = new Map();
@@ -380,7 +360,7 @@ function startLocal(opt) {
     }
     J(res, { err: 'nf' }, 404);
   }
-  const noCache = '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><body style="font-family:sans-serif;background:#07080d;color:#fff;padding:30px;direction:rtl"><h2>SENParty</h2><p>فایل‌های سایت هنوز روی این دستگاه ذخیره نشده‌اند. یک بار برنامه را با اینترنت باز کن و چند ثانیه صبر کن، بعد دوباره امتحان کن.</p>';
+  const noSite = '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><body style="font-family:sans-serif;background:#07080d;color:#fff;padding:30px;direction:rtl"><h2>SENParty</h2><p>این نسخه‌ی برنامه فایل‌های سایت را همراه خود ندارد. نسخه‌ی جدید برنامه را از GitHub Actions دانلود کن.</p>';
   const srv = http.createServer(async (req, res) => {
     try {
       const u = new URL(req.url, 'http://x');
@@ -388,13 +368,13 @@ function startLocal(opt) {
       if (p.startsWith('/api/')) return await api(req, res, u);
       if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
       if (p.startsWith('/admin')) { res.writeHead(404); return res.end('local mode'); }
-      const a = await getAsset(site, dir, p);
+      const a = readAsset(siteDir, fontDir, p);
       if (!a) {
-        if (p === '/') { res.writeHead(503, { 'content-type': 'text/html; charset=utf-8' }); return res.end(noCache); }
+        if (p === '/') { res.writeHead(503, { 'content-type': 'text/html; charset=utf-8' }); return res.end(noSite); }
         res.writeHead(404); return res.end('not found');
       }
       res.writeHead(200, { 'content-type': a.ct, 'cache-control': 'no-cache' });
-      res.end(req.method === 'HEAD' ? undefined : rewrite(a.buf, a.ct, a.target, site));
+      res.end(req.method === 'HEAD' ? undefined : a.buf);
     } catch { try { res.writeHead(500); res.end('error'); } catch {} }
   });
   const wss = new WebSocketServer({ noServer: true, maxPayload: 1000000 });
@@ -420,13 +400,21 @@ function startLocal(opt) {
     ws.on('close', () => r.gone(ws));
     r.join(ws, name, q);
   }
+  const stat = () => {
+    let clients = 0; rooms.forEach((r) => { clients += r.mem.size; });
+    return {
+      siteOk: !!findFile(siteDir, '/app4'),
+      fontOk: !!(fontDir && findFile(fontDir, '/Vazirmatn-font-face.css')),
+      rooms: rooms.size, clients,
+    };
+  };
   return new Promise((resolve, reject) => {
     let port = opt.port || 8787, tries = 0;
     srv.on('error', (e) => {
       if (e.code === 'EADDRINUSE' && tries++ < 5) { port++; srv.listen(port, '0.0.0.0'); } else reject(e);
     });
-    srv.on('listening', () => resolve({ port, close: () => { try { srv.close(); wss.close(); } catch {} } }));
+    srv.on('listening', () => resolve({ port, stat, close: () => { try { srv.close(); wss.close(); } catch {} } }));
     srv.listen(port, '0.0.0.0');
   });
 }
-module.exports = { startLocal, prefetch };
+module.exports = { startLocal };
