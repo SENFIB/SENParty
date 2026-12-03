@@ -1,4 +1,3 @@
-// SENParty server v4.5 — Cloudflare Worker + Durable Objects (roles: admin / deputy / ban / access request)
 const E = new TextEncoder();
 const D = new TextDecoder();
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -247,6 +246,23 @@ const cleanTz = (z) => {
   const key = String(z.key || '');
   return /^tz_[\w-]{4,48}$/.test(key) ? { t, key } : null;
 };
+/* رتبهٔ ماندگار: pv = فیلم، pa = آهنگ. فقط خود سرور می‌نویسد؛ پاک‌کردن فقط ادمین */
+const rankKey = (k) => (k === 'pv' ? 'rank_v' : k === 'pa' ? 'rank_a' : '');
+function rankMerge(cur, p, opt) {
+  const l = cur && Array.isArray(cur.l) ? cur.l.slice() : [];
+  const id = String(opt.label).trim().toLowerCase();
+  let e = l.find((x) => String(x.n).trim().toLowerCase() === id);
+  if (!e) { e = { n: opt.label, d: '', w: 0, s: 0, c: 0 }; l.push(e); }
+  e.w = (e.w || 0) + 1;
+  e.ts = Date.now();
+  if (opt.desc) e.d = opt.desc;
+  const rs = (p.rates && p.rates[opt.k]) || {};
+  for (const n of Object.keys(rs)) { e.s = (e.s || 0) + rs[n]; e.c = (e.c || 0) + 1; }
+  if (opt.tz && opt.tz.t === 'link') e.z = opt.tz.url;
+  const av = (x) => (x.c ? x.s / x.c : 0);
+  l.sort((a, b) => (b.w || 0) - (a.w || 0) || av(b) - av(a) || (b.ts || 0) - (a.ts || 0));
+  return { l: l.slice(0, 150) };
+}
 const freshS = () => ({ media: null, playing: false, pos: 0, at: Date.now(), polls: {}, owner: '', ownerName: '', open: false, allow: {}, pw: '', rk: '', inv: '', dep: '', depName: '', ban: {}, areq: {} });
 export class RoomDO {
   constructor(ctx, env) {
@@ -254,7 +270,6 @@ export class RoomDO {
     this.S = freshS();
     this.reqs = {};
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
-    ctx.blockConcurrencyhWhile ? 0 : 0;
     ctx.blockConcurrencyWhile(async () => {
       const s = await ctx.storage.get('S');
       if (s) this.S = Object.assign(freshS(), s);
@@ -286,6 +301,13 @@ export class RoomDO {
         this.bc({ t: 'set', key: o.tz.key, value: null, by: '', id: '' });
       }
     }
+  }
+  /* افزودن برندهٔ نظرسنجی به رتبهٔ ماندگار */
+  async rankAdd(key, p, opt) {
+    const cur = await this.ctx.storage.get('kv:' + key);
+    const val = rankMerge(cur, p, opt);
+    await this.ctx.storage.put('kv:' + key, val);
+    this.bc({ t: 'set', key, value: val, by: '', id: '' });
   }
   /* ادمین، معاون و اجازه‌ها */
   roomInfo() { const S = this.S; return { owner: S.ownerName || '', dep: S.depName || '', open: !!S.open, allow: Object.keys(S.allow || {}), locked: !!S.pw }; }
@@ -426,6 +448,8 @@ export class RoomDO {
     if (!ent.length) { this.dropTz(p); delete S.polls[id]; this.save(); this.bc({ t: 'poll-end', id, k: null }); return; }
     if (ent.length > 1 && ent[0][1] === ent[1][1]) { p.votes = {}; this.save(); this.bc({ t: 'poll-tie', poll: p }); return; }
     const opt = p.options.find((o) => o.k === ent[0][0]);
+    const rkey = rankKey(p.kind);
+    if (rkey) this.rankAdd(rkey, p, opt).catch(() => {});
     this.dropTz(p);
     delete S.polls[id];
     this.bc({ t: 'poll-end', id, k: opt.k, label: opt.label, kind: p.kind, title: p.title });
@@ -595,6 +619,8 @@ export class RoomDO {
       case 'set': {
         const key = String(m.key || '').slice(0, 64);
         if (!/^[\w:.-]+$/.test(key)) return;
+        /* فهرست رتبه‌ها فقط به دست ادمین پاک یا ویرایش می‌شود */
+        if (key.startsWith('rank_') && !this.isOwner(a)) return;
         if (m.value === null || m.value === undefined) await this.ctx.storage.delete('kv:' + key);
         else {
           if (JSON.stringify(m.value).length > 600000) return;
@@ -613,8 +639,10 @@ export class RoomDO {
             return { k: String((o && o.k) ?? '').slice(0, 40), label: String((o && o.label) ?? '').slice(0, 100), desc: String((o && o.desc) ?? '').slice(0, 200), tz, act: cleanAct(o && o.act) };
           }).filter((o) => o.k);
         if (options.length < 2 || Object.keys(S.polls).length >= 5) return;
+        const kind = String(p.kind || '').slice(0, 20);
+        const title = kind === 'pv' ? '🎬 امشب چی ببینیم؟' : kind === 'pa' ? '🎵 امشب چی گوش بدیم؟' : String(p.title || '').slice(0, 120);
         const id = crypto.randomUUID().slice(0, 8);
-        S.polls[id] = { id, kind: String(p.kind || '').slice(0, 20), title: String(p.title || '').slice(0, 120), options, votes: {}, rates: {}, by: a.name, ts: Date.now() };
+        S.polls[id] = { id, kind, title, options, votes: {}, rates: {}, by: a.name, ts: Date.now() };
         this.save();
         this.bc({ t: 'poll', poll: S.polls[id], isNew: true });
         break;
