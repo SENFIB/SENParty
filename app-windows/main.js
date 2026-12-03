@@ -13,19 +13,17 @@ app.commandLine.appendSwitch('disable-features', 'WebRtcHideLocalIpsWithMdns');
 app.commandLine.appendSwitch('enable-blink-features', 'AudioVideoTracks');
 let win = null;
 let local = null;
-
-/* ───────── ffmpeg برای جداکردن دوبله از داخل فیلم ───────── */
+/* ───────── ffmpeg برای پخش زندهٔ دوبله از داخل فیلم ───────── */
 let FF = null;
 try { FF = require('ffmpeg-static'); } catch (e) { FF = null; }
 if (FF) {
   FF = String(FF).replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep);
   if (!fs.existsSync(FF)) FF = null;
 }
-const dubDir = () => path.join(app.getPath('userData'), 'dubs');
-let job = null;
+const procs = new Set();
+const streams = new Map();
 let dubSrv = null;
 let dubPort = 0;
-
 function ffInput(src) {
   if (src && typeof src.path === 'string' && src.path) {
     try { if (!fs.statSync(src.path).isFile()) return null; } catch (e) { return null; }
@@ -35,14 +33,6 @@ function ffInput(src) {
     return ['-protocol_whitelist', 'http,https,tcp,tls,crypto', '-i', src.url];
   }
   return null;
-}
-function dubKey(src, idx) {
-  let base;
-  if (src.path) {
-    const st = fs.statSync(src.path);
-    base = 'p|' + src.path + '|' + st.size + '|' + Math.floor(st.mtimeMs);
-  } else base = 'u|' + src.url;
-  return crypto.createHash('sha1').update('v1|' + base + '|' + idx).digest('hex').slice(0, 16);
 }
 function parseProbe(err) {
   if (err.indexOf('Input #0') < 0) return null;
@@ -81,50 +71,44 @@ function runProbe(src) {
     p.on('close', () => { clearTimeout(to); res(parseProbe(err)); });
   });
 }
-function pruneDubs() {
-  try {
-    const dir = dubDir();
-    const l = fs.readdirSync(dir).filter((n) => /\.m4a$/.test(n)).map((n) => {
-      const s = fs.statSync(path.join(dir, n));
-      return { f: path.join(dir, n), size: s.size, t: s.mtimeMs };
-    }).sort((a, b) => b.t - a.t);
-    let tot = 0;
-    l.forEach((x, i) => { tot += x.size; if (i > 0 && tot > 6e9) { try { fs.unlinkSync(x.f); } catch (e) {} } });
-  } catch (e) {}
+function killProcs() {
+  procs.forEach((p) => { try { p.kill(); } catch (e) {} });
+  procs.clear();
 }
+/* سرور محلی: برای هر درخواست، ffmpeg از نقطهٔ خواسته شروع می‌کند و صدا را زنده می‌فرستد */
 function startDubSrv() {
   if (dubSrv) return Promise.resolve();
   return new Promise((res) => {
     const s = http.createServer((req, rs) => {
       const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Private-Network': 'true', 'Access-Control-Allow-Headers': 'Range', 'Access-Control-Expose-Headers': 'Content-Range, Content-Length, Accept-Ranges' };
       if (req.method === 'OPTIONS') { rs.writeHead(204, cors); rs.end(); return; }
-      const m = /^\/([a-f0-9]{16})\.m4a$/.exec((req.url || '').split('?')[0]);
-      if (!m) { rs.writeHead(404, cors); rs.end(); return; }
-      const f = path.join(dubDir(), m[1] + '.m4a');
-      fs.stat(f, (er, st) => {
-        if (er || !st.isFile()) { rs.writeHead(404, cors); rs.end(); return; }
-        let a = 0;
-        let b = st.size - 1;
-        let code = 200;
-        const r = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
-        if (r) {
-          if (r[1] !== '') { a = +r[1]; if (r[2] !== '') b = Math.min(b, +r[2]); }
-          else if (r[2] !== '') a = Math.max(0, st.size - +r[2]);
-          if (a > b || a >= st.size) { rs.writeHead(416, Object.assign({ 'Content-Range': 'bytes */' + st.size }, cors)); rs.end(); return; }
-          code = 206;
-        }
-        const h = Object.assign({ 'Content-Type': 'audio/mp4', 'Accept-Ranges': 'bytes', 'Content-Length': b - a + 1, 'Cache-Control': 'no-store' }, cors);
-        if (code === 206) h['Content-Range'] = 'bytes ' + a + '-' + b + '/' + st.size;
-        rs.writeHead(code, h);
-        if (req.method === 'HEAD') { rs.end(); return; }
-        fs.createReadStream(f, { start: a, end: b }).pipe(rs);
-      });
+      const u = (req.url || '').split('?');
+      const m = /^\/s\/([a-f0-9]{16})$/.exec(u[0]);
+      const ent = m && streams.get(m[1]);
+      if (!ent || !FF) { rs.writeHead(404, cors); rs.end(); return; }
+      let t = 0;
+      try { t = Math.max(0, parseFloat(new URLSearchParams(u[1] || '').get('t')) || 0); } catch (e) { t = 0; }
+      rs.writeHead(200, Object.assign({ 'Content-Type': 'audio/aac', 'Cache-Control': 'no-store' }, cors));
+      if (req.method === 'HEAD') { rs.end(); return; }
+      const args = ['-hide_banner', '-loglevel', 'error', '-nostdin'];
+      if (t > 0) args.push('-ss', t.toFixed(3));
+      args.push.apply(args, ent.input);
+      args.push('-map', '0:a:' + ent.idx, '-vn', '-sn', '-dn', '-c:a', 'aac', '-b:a', '160k', '-ac', '2', '-f', 'adts', '-flush_packets', '1', 'pipe:1');
+      let p;
+      try { p = spawn(FF, args, { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { try { rs.end(); } catch (x) {} return; }
+      procs.add(p);
+      const stop = () => { try { p.kill(); } catch (e) {} };
+      rs.on('close', stop);
+      rs.on('error', stop);
+      p.stdout.on('error', () => {});
+      p.on('error', () => { procs.delete(p); try { rs.end(); } catch (e) {} });
+      p.on('close', () => { procs.delete(p); try { rs.end(); } catch (e) {} });
+      p.stdout.pipe(rs);
     });
     s.on('error', () => res());
     s.listen(0, '127.0.0.1', () => { dubSrv = s; dubPort = s.address().port; res(); });
   });
 }
-
 const cfgFile = () => path.join(app.getPath('userData'), 'mode.json');
 const loadMode = () => { try { return JSON.parse(fs.readFileSync(cfgFile(), 'utf8')).mode === 'local' ? 'local' : 'online'; } catch { return 'online'; } };
 const saveMode = (m) => { try { fs.writeFileSync(cfgFile(), JSON.stringify({ mode: m })); } catch {} };
@@ -175,8 +159,8 @@ async function showDiag() {
 }
 async function showFF() {
   await dialog.showMessageBox(win, {
-    type: 'info', title: 'SENParty', message: 'گزارش جداکنندهٔ دوبله',
-    detail: 'ffmpeg: ' + (FF ? 'هست ✅\n' + FF : 'نیست ❌') + '\nپوشهٔ ذخیرهٔ دوبله‌ها:\n' + dubDir(),
+    type: 'info', title: 'SENParty', message: 'گزارش دوبله',
+    detail: 'ffmpeg: ' + (FF ? 'هست ✅\n' + FF : 'نیست ❌') + '\nروش پخش: زنده و بی‌درنگ (بدون ذخیره)',
   });
 }
 function buildMenu() {
@@ -217,71 +201,22 @@ ipcMain.handle('sen:dubprobe', async (e, src) => {
   try {
     const list = await runProbe(src);
     if (!list) return { err: 'src' };
-    list.forEach((s) => {
-      try {
-        s.cached = fs.existsSync(path.join(dubDir(), dubKey(src, s.i) + '.m4a'));
-      } catch (x) { s.cached = false; }
-    });
     return { ok: 1, streams: list };
   } catch (x) { return { err: String((x && x.message) || x) }; }
 });
-ipcMain.handle('sen:dubmake', async (e, src, idx, dur) => {
+/* باز کردن یک صدا: فوری یک نشانی می‌دهد؛ ?t=ثانیه نقطهٔ شروع است */
+ipcMain.handle('sen:dubopen', async (e, src, idx) => {
   if (!okSender(e)) return { err: 'denied' };
   if (!FF) return { err: 'noffmpeg' };
-  if (job) return { err: 'busy' };
   idx = Math.max(0, Math.floor(+idx || 0));
-  dur = +dur > 0 ? +dur : 0;
   const input = ffInput(src);
   if (!input) return { err: 'src' };
-  let k;
-  try { k = dubKey(src, idx); } catch (x) { return { err: 'src' }; }
-  try { fs.mkdirSync(dubDir(), { recursive: true }); } catch (x) {}
-  const out = path.join(dubDir(), k + '.m4a');
   await startDubSrv();
   if (!dubPort) return { err: 'server' };
-  const url = 'http://127.0.0.1:' + dubPort + '/' + k + '.m4a';
-  if (fs.existsSync(out)) {
-    try { const n = new Date(); fs.utimesSync(out, n, n); } catch (x) {}
-    return { ok: 1, url, cached: 1 };
-  }
-  const part = out + '.part';
-  const args = ['-hide_banner', '-nostdin', '-y'].concat(input, ['-map', '0:a:' + idx, '-vn', '-sn', '-dn', '-c:a', 'aac', '-b:a', '160k', '-ac', '2', '-f', 'mp4', '-movflags', '+faststart', part]);
-  return new Promise((res) => {
-    let p;
-    try { p = spawn(FF, args, { windowsHide: true }); } catch (x) { return res({ err: 'spawn' }); }
-    job = { p, cancel: false };
-    let tail = '';
-    p.stderr.on('data', (d) => {
-      const s = d.toString();
-      tail = (tail + s).slice(-2000);
-      const re = /time=(\d+):(\d+):(\d+(?:\.\d+)?)/g;
-      let x;
-      let l = null;
-      while ((x = re.exec(s))) l = x;
-      if (l && dur > 0) {
-        const t = (+l[1]) * 3600 + (+l[2]) * 60 + (+l[3]);
-        try { e.sender.send('sen:dubp', { pct: Math.min(99, Math.floor(t / dur * 100)) }); } catch (y) {}
-      }
-    });
-    p.on('error', (er) => { job = null; res({ err: 'spawn', detail: er.message }); });
-    p.on('close', (code) => {
-      const c = job && job.cancel;
-      job = null;
-      if (c) { try { fs.unlinkSync(part); } catch (y) {} return res({ err: 'cancel' }); }
-      if (code === 0 && fs.existsSync(part)) {
-        try { fs.renameSync(part, out); } catch (y) { return res({ err: 'rename' }); }
-        pruneDubs();
-        return res({ ok: 1, url });
-      }
-      try { fs.unlinkSync(part); } catch (y) {}
-      res({ err: 'ffmpeg', detail: tail.slice(-300) });
-    });
-  });
-});
-ipcMain.on('sen:dubcancel', (e) => {
-  if (!okSender(e) || !job) return;
-  job.cancel = true;
-  try { job.p.kill(); } catch (x) {}
+  const id = crypto.randomBytes(8).toString('hex');
+  streams.set(id, { input, idx });
+  if (streams.size > 60) streams.delete(streams.keys().next().value);
+  return { ok: 1, url: 'http://127.0.0.1:' + dubPort + '/s/' + id };
 });
 ipcMain.handle('sen:mode', async (e, m) => {
   if (!okSender(e)) return { err: 'denied' };
@@ -308,7 +243,7 @@ app.whenReady().then(async () => {
   makeWindow(local ? 'http://localhost:' + local.port : SITE_URL);
 });
 app.on('window-all-closed', () => {
-  if (job) { job.cancel = true; try { job.p.kill(); } catch (e) {} }
+  killProcs();
   if (dubSrv) { try { dubSrv.close(); } catch (e) {} }
   if (local) { try { local.close(); } catch {} }
   app.quit();
