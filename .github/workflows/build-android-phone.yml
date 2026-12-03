@@ -33,6 +33,14 @@ jobs:
           cp -r ../public www/nodejs/site
           cd www/nodejs
           npm install --omit=dev
+          mkdir -p /tmp/es
+          cd /tmp/es
+          npm init -y > /dev/null
+          npm install esbuild@0.21.5
+          cd "$GITHUB_WORKSPACE/app-android/www/nodejs"
+          /tmp/es/node_modules/.bin/esbuild localserver.js --target=node12 --platform=node --format=cjs --outfile=/tmp/ls12.js
+          cp /tmp/ls12.js localserver.js
+          echo "localserver.js converted for Node 12"
 
       - name: Add Node plugin
         id: plugin
@@ -151,7 +159,6 @@ jobs:
               grep -E "define NODE_(MAJOR|MINOR|PATCH)_VERSION" "$H"
             else
               echo 'node_version.h not found'
-              find "$PL/android/libnode" -maxdepth 3 2>/dev/null | head -20
             fi
             MAJ=$(grep -E "define NODE_MAJOR_VERSION" "$H" 2>/dev/null | awk '{print $3}')
             echo "major: [$MAJ]"
@@ -168,13 +175,20 @@ jobs:
               cd /tmp/t12
               DATADIR=/tmp/dd12 "$OLD" index.js > /tmp/node12.log 2>&1 &
               NP=$!
-              sleep 8
-              echo '--- page on old node (first 700 chars)'
-              curl -s -m 5 http://127.0.0.1:8787/ | head -c 700 || echo 'curl failed'
+              sleep 10
+              echo '--- main page status'
+              curl -s -m 5 -o /dev/null -w "HTTP %{http_code}\n" http://127.0.0.1:8787/ || echo 'curl failed'
+              echo '--- page start (first 300 chars)'
+              curl -s -m 5 http://127.0.0.1:8787/ | head -c 300 || true
+              echo
+              echo '--- api/ice'
+              curl -s -m 5 http://127.0.0.1:8787/api/ice || true
               echo
               echo '--- info'
               curl -s -m 5 http://127.0.0.1:8787/_info.json || true
               echo
+              echo '--- diagnostic page? (should say NO)'
+              curl -s -m 5 http://127.0.0.1:8787/ | grep -c "DIAGNOSTIC" || true
               echo '--- node log'
               head -30 /tmp/node12.log
               kill $NP || true
