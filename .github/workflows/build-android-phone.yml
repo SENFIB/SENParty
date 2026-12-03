@@ -22,39 +22,65 @@ jobs:
         run: |
           cd app-android
           mkdir -p www/nodejs
-          [ -f www/index.html ] || echo '<!doctype html><title>SENParty</title>' > www/index.html
-          cp nodejs/index.js nodejs/package.json www/nodejs/
-          cp ../app-windows/localserver.js www/nodejs/
+          if [ ! -f www/index.html ]; then
+            mkdir -p www
+            echo '<!doctype html><html><body>SENParty</body></html>' > www/index.html
+          fi
+          cp nodejs/index.js www/nodejs/index.js
+          cp nodejs/package.json www/nodejs/package.json
+          cp ../app-windows/localserver.js www/nodejs/localserver.js
+          rm -rf www/nodejs/site
           cp -r ../public www/nodejs/site
           cd www/nodejs
           npm install --omit=dev
 
       - name: Add Node plugin
-        id: plug
+        id: plugin
         continue-on-error: true
         run: |
           cd app-android
           npm install
           npm install capacitor-nodejs --legacy-peer-deps
 
-      - name: Warn if plugin failed
-        if: steps.plug.outcome == 'failure'
-        run: echo "::warning::Node plugin could not be installed. APK will be built WITHOUT the phone server."
+      - name: Warning if plugin failed
+        if: steps.plugin.outcome == 'failure'
+        run: echo "::warning::Node plugin install FAILED. APK will have no phone server."
+
+      - name: Fix plugin file names (Linux is case sensitive)
+        continue-on-error: true
+        run: |
+          cd app-android
+          P=node_modules/capacitor-nodejs/android
+          if [ -d "$P" ]; then
+            echo "--- cpp folder before fix ---"
+            ls -la "$P/src/main/cpp" || true
+            find "$P" -path '*/libnode' -prune -o -type f \( -name '*.h' -o -name '*.hpp' \) -print | while read -r f; do
+              d=$(dirname "$f")
+              b=$(basename "$f")
+              l=$(echo "$b" | tr 'A-Z' 'a-z')
+              if [ "$b" != "$l" ] && [ ! -e "$d/$l" ]; then
+                cp "$f" "$d/$l"
+                echo "copied $f -> $d/$l"
+              fi
+            done
+            echo "--- cpp folder after fix ---"
+            ls -la "$P/src/main/cpp" || true
+          else
+            echo "plugin folder not found"
+          fi
 
       - name: Add Android
         run: |
           cd app-android
           npm install --legacy-peer-deps
           npx cap add android
-          sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 24/' android/variables.gradle
-          sed -i '0,/defaultConfig {/s//defaultConfig {\n        ndk { abiFilters "arm64-v8a" }/' android/app/build.gradle
+          sed -i 's/minSdkVersion = .*/minSdkVersion = 24/' android/variables.gradle
+          sed -i '/defaultConfig {/a\        ndk { abiFilters "arm64-v8a" }' android/app/build.gradle
 
       - name: Make icons
         continue-on-error: true
         run: |
-          cd app-windows
-          npm install --no-save --ignore-scripts sharp@0.33.5 png-to-ico@2.1.8
-          cd ../app-android
+          cd app-android
           node ../app-windows/make-icons.js android ../public/icon.svg ../app-android/android
 
       - name: Build APK
