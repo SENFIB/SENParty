@@ -97,6 +97,26 @@ ar:{'dx.ownnone':'لم تتم قراءة صوت آخر من هذا الفيلم.
 'dr.none':'تتوفر الدبلجات داخل الفيلم عندما يفتح شخص واحد على الأقل في الغرفة تطبيق ويندوز مع نفس الفيلم؛ لا أحد حالياً.',
 'dr.fail':'انقطع اتصال الدبلجة بجهاز الصديق'}
 });
+if(SEN.addI18n)SEN.addI18n({
+fa:{'an.addr':'آدرس کامپیوتر (همان که در برنامهٔ ویندوز نوشته شده)','an.go':'اتصال به شبکهٔ محلی','an.back':'برگشت به آنلاین','an.cur':'آدرس فعلی',
+'an.bad':'آدرس درست نیست. مثال: 192.168.1.5:8787','an.cfm':'به کامپیوتر در شبکهٔ محلی وصل می‌شوی. حساب و اتاق‌های آنجا جدا از حالت آنلاین است. گوشی و کامپیوتر باید به یک وای‌فای باشند و برنامهٔ ویندوز باز و در حالت «شبکهٔ محلی» باشد. ادامه می‌دهی؟',
+'an.cfmBack':'به حالت آنلاین برمی‌گردی. ادامه می‌دهی؟',
+'an.help':'در برنامهٔ ویندوز به ⚙️ تنظیمات برو و آدرسِ بخش «شبکهٔ برنامه» را اینجا بنویس. اگر باز نشد، دکمهٔ برگشت گوشی را بزن تا به حالت آنلاین برگردی.',
+'an.toLocalD':'آدرس کامپیوتر را در تنظیمات وارد کن و بدون اینترنت وصل شو.',
+'an.chipL':'📶 محلی','an.chipO':'🌐 آنلاین'},
+en:{'an.addr':'Computer address (as shown in the Windows app)','an.go':'Connect to local network','an.back':'Back to online','an.cur':'Current address',
+'an.bad':'The address is not valid. Example: 192.168.1.5:8787','an.cfm':'You will connect to the computer on the local network. Accounts and rooms there are separate from Online mode. The phone and the computer must be on the same WiFi and the Windows app must be open in Local network mode. Continue?',
+'an.cfmBack':'You will go back to Online mode. Continue?',
+'an.help':'In the Windows app open ⚙️ Settings and type the address from "App network" here. If it does not open, press the phone\'s back button to return to Online.',
+'an.toLocalD':'Enter the computer address in Settings and connect without internet.',
+'an.chipL':'📶 Local','an.chipO':'🌐 Online'},
+ar:{'an.addr':'عنوان الكمبيوتر (كما يظهر في تطبيق ويندوز)','an.go':'الاتصال بالشبكة المحلية','an.back':'العودة إلى الأونلاين','an.cur':'العنوان الحالي',
+'an.bad':'العنوان غير صحيح. مثال: 192.168.1.5:8787','an.cfm':'ستتصل بالكمبيوتر على الشبكة المحلية. الحسابات والغرف هناك منفصلة عن وضع الأونلاين. يجب أن يكون الهاتف والكمبيوتر على نفس الواي فاي وأن يكون تطبيق ويندوز مفتوحاً في وضع الشبكة المحلية. هل تتابع؟',
+'an.cfmBack':'ستعود إلى وضع الأونلاين. هل تتابع؟',
+'an.help':'في تطبيق ويندوز افتح ⚙️ الإعدادات واكتب هنا العنوان من قسم «شبكة التطبيق». إذا لم يفتح، اضغط زر الرجوع في الهاتف للعودة إلى الأونلاين.',
+'an.toLocalD':'أدخل عنوان الكمبيوتر في الإعدادات واتصل بدون إنترنت.',
+'an.chipL':'📶 محلي','an.chipO':'🌐 أونلاين'}
+});
 var VX={mp4:1,mkv:1,mov:1,avi:1,m4v:1,wmv:1,flv:1,'3gp':1,mpg:1,mpeg:1,ts:1};
 var AX={mp3:1,m4a:1,aac:1,wav:1,flac:1,oga:1,opus:1,wma:1,amr:1,mka:1};
 function extOf(s){var m=String(s||'').trim().split('?')[0].match(/\.([a-z0-9]{2,5})$/i);return m?m[1].toLowerCase():''}
@@ -254,14 +274,19 @@ css.textContent=
 '#logoBtn{display:flex;align-items:center;justify-content:center;padding:0;background:none;border:0;cursor:pointer}'+
 '#logoBtn svg{width:38px;height:38px;display:block;filter:drop-shadow(0 2px 8px rgba(212,175,55,.45));transition:transform .2s}'+
 '#logoBtn:hover svg{transform:scale(1.08) rotate(-3deg)}'+
-/* نسخهٔ ویندوز: کادر شبکه در تنظیمات */
+/* کادر شبکه در تنظیمات (ویندوز و اندروید) */
 '#netBox{margin:14px 0;padding:12px;border-radius:14px;border:1px solid var(--line,rgba(255,255,255,.14));background:var(--card2,rgba(255,255,255,.04))}'+
 '#netBox h4{margin:0 0 8px;color:var(--gold2,#f5d77a);font-size:14px}'+
 '#netBox .nmCur{margin:6px 0;font-size:13px}'+
 '#netBox button{display:block;width:100%;margin:6px 0;padding:9px 12px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.18));background:rgba(255,255,255,.07);color:inherit;font:inherit;font-size:13px;cursor:pointer}'+
 '#netBox .nmSw{background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));color:#1a1200;font-weight:700;border:0}'+
 '#netBox .nmAd{direction:ltr;text-align:center;font-family:monospace}'+
+'#netBox .nmIn{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.22));background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:14px;direction:ltr;text-align:center;font-family:monospace}'+
+'#netBox div.nmAd{padding:9px 12px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.18));background:rgba(255,255,255,.05);font-size:13px;word-break:break-all}'+
 '#netBox .nmHelp{margin:6px 0 0;opacity:.7;font-size:12px;line-height:1.8}'+
+/* نشانگر آنلاین / محلی کنار کد اتاق */
+'#modeChip{display:inline-flex;align-items:center;margin:0 6px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;line-height:1.6;border:1px solid rgba(255,215,130,.35);color:var(--gold2,#f5d77a);background:rgba(255,215,130,.08)}'+
+'#modeChip.loc{color:#1a1200;border:0;background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37))}'+
 '#msgs{scrollbar-width:thin}';
 document.head.appendChild(css);
 /* ---------- build ---------- */
@@ -1117,10 +1142,15 @@ function langUI(){
 }
 langUI();
 logoUI();
-/* ---------- نسخهٔ ویندوز: آنلاین / شبکهٔ محلی از داخل برنامه ---------- */
+/* ---------- آنلاین / شبکهٔ محلی از داخل برنامه (ویندوز و اندروید) ---------- */
 var SA=(ISAPP&&window.senApp)?window.senApp:null;
+/* برنامهٔ اندروید (Capacitor / WebView) */
+var ISAND=!ISAPP&&!!(window.Capacitor||/;\s*wv\)/.test(navigator.userAgent||''));
+var ONLINE='https://senparty.efmfib-1373.workers.dev';
+/* صفحه از یک آدرس شبکهٔ محلی (IP یا localhost) باز شده است */
+var LOCALPAGE=/^(\d{1,3}\.){3}\d{1,3}$|^localhost$|\.local$/i.test(location.hostname||'');
 function netInfo(){try{return SA.info()||{mode:'online',addrs:[]}}catch(e){return {mode:'online',addrs:[]}}}
-var NM=SA?netInfo().mode:'online';
+var NM=SA?netInfo().mode:(LOCALPAGE?'local':'online');
 function ask(msg,yes){
   var o=document.createElement('div');
   o.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
@@ -1143,19 +1173,48 @@ function netSwitch(){
     SA.setMode(toLocal?'local':'online').then(function(r){if(r&&r.err)SEN.toast(T('nm.fail')+': '+r.err)}).catch(function(){SEN.toast(T('nm.fail'))});
   });
 }
+/* ---- اندروید: وصل شدن به کامپیوتر در شبکهٔ محلی و برگشت به آنلاین ---- */
+function lanNorm(s){
+  s=String(s||'').trim().replace(/[۰-۹]/g,function(c){return String(c.charCodeAt(0)-1776)}).replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-1632)}).replace(/\s+/g,'');
+  if(!s)return '';
+  if(!/^https?:\/\//i.test(s))s='http://'+s;
+  var u;try{u=new URL(s)}catch(e){return ''}
+  if(!u.hostname||u.hostname.indexOf('.')<0&&u.hostname!=='localhost')return '';
+  return 'http://'+u.hostname+':'+(u.port||'8787');
+}
+function anGo(){
+  var i=document.getElementById('anIn'),u=lanNorm(i&&i.value);
+  if(!u){SEN.toast&&SEN.toast(T('an.bad'));return}
+  try{localStorage.setItem('sen-lan',u)}catch(e){}
+  ask(T('an.cfm'),function(){
+    try{SEN.closeAll&&SEN.closeAll()}catch(e){}
+    location.href=u+'/';
+  });
+}
+function anBack(){
+  ask(T('an.cfmBack'),function(){
+    try{SEN.closeAll&&SEN.closeAll()}catch(e){}
+    location.href=ONLINE+'/';
+  });
+}
 /* گزینهٔ چهارم در پنجرهٔ «منبع» */
 function regNet(){
-  if(!SA||!SEN.sources)return;
+  if(!(SA||ISAND)||!SEN.sources)return;
   if(SEN.sources.some(function(x){return x&&x.id==='netmode'}))return;
-  var o={id:'netmode',run:function(){try{SEN.closeModal&&SEN.closeModal('mSrc')}catch(e){}netSwitch()}};
+  var o={id:'netmode',run:function(){
+    try{SEN.closeModal&&SEN.closeModal('mSrc')}catch(e){}
+    if(SA){netSwitch();return}
+    if(NM==='local'){anBack();return}
+    setTimeout(function(){var sb=document.getElementById('setBtn');if(sb)sb.click();setTimeout(renderNet,120)},150);
+  }};
   Object.defineProperty(o,'icon',{enumerable:true,get:function(){return NM==='local'?'🌐':'📶'}});
   Object.defineProperty(o,'t',{enumerable:true,get:function(){return T(NM==='local'?'nm.toOnline':'nm.toLocal')}});
-  Object.defineProperty(o,'d',{enumerable:true,get:function(){return T(NM==='local'?'nm.toOnlineD':'nm.toLocalD')}});
+  Object.defineProperty(o,'d',{enumerable:true,get:function(){return SA||NM==='local'?T(NM==='local'?'nm.toOnlineD':'nm.toLocalD'):T('an.toLocalD')}});
   SEN.sources.push(o);
 }
 /* کادر شبکه در تنظیمات */
 function netBox(){
-  var m=document.getElementById('mSet');if(!SA||!m)return null;
+  var m=document.getElementById('mSet');if(!(SA||ISAND)||!m)return null;
   var b=document.getElementById('netBox');
   if(!b){
     b=document.createElement('div');b.id='netBox';
@@ -1163,15 +1222,34 @@ function netBox(){
     if(row&&row.parentNode)row.parentNode.insertBefore(b,row.nextSibling);
     else (m.querySelector('.box,.card,.sheet')||m.firstElementChild||m).appendChild(b);
     b.addEventListener('click',function(e){
-      var s=e.target.closest('[data-nm]'),c=e.target.closest('[data-ad]');
+      var s=e.target.closest('[data-nm]'),c=e.target.closest('[data-ad]'),g=e.target.closest('[data-an-go]'),k=e.target.closest('[data-an-back]');
       if(s)netSwitch();
+      else if(g)anGo();
+      else if(k)anBack();
       else if(c){try{SA.copy(c.getAttribute('data-ad'))}catch(x){}SEN.toast&&SEN.toast(T('nm.copied'))}
     });
   }
   return b;
 }
+function renderAnd(b){
+  var old=document.getElementById('anIn'),val=old?old.value:LSg('sen-lan','');
+  var loc=NM==='local';
+  var h='<h4>'+esc(T('nm.title'))+'</h4><div class="nmCur">'+esc(T('nm.cur'))+': <b>'+esc(T(loc?'nm.local':'nm.online'))+'</b></div>';
+  if(loc){
+    h+='<div class="nmCur">'+esc(T('an.cur'))+'</div><div class="nmAd">'+esc(location.origin)+'</div>';
+    h+='<button type="button" class="nmSw" data-an-back="1">'+esc(T('an.back'))+'</button>';
+  }else{
+    h+='<div class="nmCur">'+esc(T('an.addr'))+'</div>';
+    h+='<input id="anIn" class="nmIn" type="text" dir="ltr" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.5:8787">';
+    h+='<button type="button" class="nmSw" data-an-go="1">'+esc(T('an.go'))+'</button>';
+  }
+  h+='<p class="nmHelp">'+esc(T('an.help'))+'</p>';
+  b.innerHTML=h;
+  var inp=document.getElementById('anIn');if(inp)inp.value=val||'';
+}
 function renderNet(){
   var b=netBox();if(!b)return;
+  if(!SA){renderAnd(b);return}
   var i=netInfo(),loc=i.mode==='local';
   var h='<h4>'+esc(T('nm.title'))+'</h4><div class="nmCur">'+esc(T('nm.cur'))+': <b>'+esc(T(loc?'nm.local':'nm.online'))+'</b></div>';
   h+='<button type="button" class="nmSw" data-nm="1">'+esc(T(loc?'nm.toOnline':'nm.toLocal'))+'</button>';
@@ -1183,11 +1261,29 @@ function renderNet(){
   }
   b.innerHTML=h;
 }
-if(SA){
+/* نشانگر «🌐 آنلاین / 📶 محلی» کنار کد اتاق */
+function modeChip(){
+  if(!(SA||ISAND||LOCALPAGE))return;
+  var c=document.getElementById('modeChip'),rc=document.getElementById('roomChip');
+  if(!c){
+    if(!rc||!rc.parentNode)return;
+    c=document.createElement('span');c.id='modeChip';
+    rc.parentNode.insertBefore(c,rc.nextSibling);
+  }
+  var tx=T(NM==='local'?'an.chipL':'an.chipO');
+  if(c.textContent!==tx)c.textContent=tx;
+  var cl=NM==='local'?'loc':'';
+  if(c.className!==cl)c.className=cl;
+}
+if(SA||ISAND){
   setInterval(regNet,1500);regNet();
   document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#setBtn'))setTimeout(renderNet,60)});
   SEN.on('lang',function(){setTimeout(renderNet,30)});
   renderNet();
+}
+if(SA||ISAND||LOCALPAGE){
+  setInterval(modeChip,1500);modeChip();
+  SEN.on('lang',function(){setTimeout(modeChip,30)});
 }
 /* ---------- شخصی‌سازی ظاهر و دوبلهٔ دوستان ---------- */
 (function(){
