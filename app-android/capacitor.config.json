@@ -6,5 +6,11 @@
     "url": "https://senparty.efmfib-1373.workers.dev",
     "cleartext": true,
     "allowNavigation": ["*"]
+  },
+  "plugins": {
+    "CapacitorNodeJS": {
+      "nodeDir": "nodejs",
+      "startMode": "auto"
+    }
   }
 }
