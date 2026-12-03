@@ -4,6 +4,7 @@ const SEN = window.SEN;
 if (!SEN || SEN.share) return;
 SEN.share = { v: 2 };
 const $ = SEN.$, st = SEN.st, LS = SEN.LS;
+const SA = window.senApp || null;
 /* ───────── متن‌ها ───────── */
 const TX = {
   fa: {
@@ -152,8 +153,23 @@ function destroySrc(o) {
   const g = o.v.__g; if (g && g.ctx) { try { g.ctx.close(); } catch {} }
 }
 function dropPend() { if (pend && !pend.reuse) destroySrc(pend); pend = null; }
+/* لیست صداهای داخل فیلم (فقط وقتی فرستنده برنامهٔ ویندوز دارد) */
+async function probeDubs(f) {
+  const none = { path: '', list: [] };
+  try {
+    if (!SA || !SA.dubOk || !SA.dubOk()) return none;
+    let p = '';
+    try { p = f.path || ''; } catch {}
+    if (!p && SA.path) { try { p = SA.path(f) || ''; } catch {} }
+    if (!p) return none;
+    const r = await Promise.race([SA.dubProbe({ path: p }), new Promise((x) => setTimeout(() => x(null), 8000))]);
+    if (!r || !r.ok || !r.streams || !r.streams.length) return { path: p, list: [] };
+    return { path: p, list: r.streams.slice(0, 6) };
+  } catch { return none; }
+}
 async function prepare(f) {
   dropPend();
+  const pp = probeDubs(f);
   const v = document.createElement('video');
   v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
   v.style.cssText = 'position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';
@@ -161,19 +177,21 @@ async function prepare(f) {
   document.body.appendChild(v);
   const ok = await new Promise((r) => { v.onloadedmetadata = () => r(true); v.onerror = () => r(false); setTimeout(() => r(false), 15000); });
   if (!ok) { destroySrc({ v, url }); SEN.toast(SEN.t('sh_badfile'), 6000); return; }
+  const dd = await pp;
   const type = v.videoWidth > 0 ? 'video' : 'audio';
-  pend = { f, v, url, type, name: f.name.slice(0, 160), ts: Date.now() };
+  pend = { f, v, url, type, name: f.name.slice(0, 160), ts: Date.now(), path: dd.path, dubs: dd.list };
   const dur = Number.isFinite(v.duration) ? Math.round(v.duration) : 0;
   if (!SEN.send({ t: 'media', media: { mode: 'live', type, name: pend.name, dur, q: 'auto' } })) dropPend();
 }
 function reannounce() {
   const s = share; if (!s) return;
-  pend = { f: s.f, v: s.v, url: s.url, type: s.type, name: s.name, ts: Date.now(), reuse: s };
+  pend = { f: s.f, v: s.v, url: s.url, type: s.type, name: s.name, ts: Date.now(), reuse: s, path: s.path, dubs: s.dubs };
   SEN.send({ t: 'media', media: { mode: 'live', type: s.type, name: s.name, dur: Number.isFinite(s.v.duration) ? Math.round(s.v.duration) : 0, q: 'auto' } });
 }
 function clearVid(ms) { const vd = vidEl(); if (vd && ms && vd.srcObject === ms) vd.srcObject = null; }
 function teardown(s, keepSrc) {
-  clearInterval(s.iv); clearInterval(s.iv2);
+  clearInterval(s.iv); clearInterval(s.iv2); clearInterval(s.iv3);
+  (s.dubs || []).forEach((d) => dubStop(d));
   s.peers.forEach((p) => { clearTimeout(p.dt); try { p.pc.close(); } catch {} });
   s.peers.clear();
   clearVid(s.stream);
@@ -212,9 +230,96 @@ function doCtl(m) {
     }
   } catch {}
 }
+/* ───────── دوبلهٔ داخل فیلم برای بیننده‌ها (فقط وقتی فرستنده برنامهٔ ویندوز دارد) ───────── */
+function dubNeed(s, d) { let n = 0; s.peers.forEach((p) => { if (p.dub === d.i) n++; }); return n; }
+function dubStop(d) {
+  const a = d.a; d.a = null;
+  if (a) { try { a.pause(); a.removeAttribute('src'); a.load(); } catch {} }
+  if (d.node) { try { d.node.disconnect(); } catch {} d.node = null; }
+}
+function dubGo(s, d) {
+  const v = s.v, a = d.a; if (!a) return;
+  const run = !v.paused && !v.seeking && !v.ended;
+  const t = Math.max(0, (v.currentTime || 0) + (run ? d.lat : 0));
+  d.t0 = t; d.rs = Date.now(); d.run0 = run; d.lm = 0;
+  a.src = d.base + '?t=' + t.toFixed(2) + '&n=' + (++d.n);
+  if (run) a.play().catch(() => {});
+}
+function dubOpen(s, d) {
+  if (!SA || !SA.dubOpen || d.opening || d.a) return;
+  d.opening = 1;
+  SA.dubOpen({ path: s.path }, d.i).then((r) => {
+    d.opening = 0;
+    if (share !== s || d.a || !dubNeed(s, d) || !r || !r.ok) return;
+    d.base = r.url;
+    const a = new Audio(); a.crossOrigin = 'anonymous'; a.preload = 'auto';
+    d.a = a;
+    try { d.node = s.g.ctx.createMediaElementSource(a); d.node.connect(d.dest); } catch {}
+    a.addEventListener('playing', () => {
+      if (d.a !== a || !d.run0 || d.lm) return;
+      d.lm = 1;
+      const l = (Date.now() - d.rs) / 1000;
+      d.lat = Math.min(2.5, Math.max(0.15, d.lat * 0.4 + l * 0.6));
+    });
+    dubGo(s, d);
+  }).catch(() => { d.opening = 0; });
+}
+function dubSync(s) {
+  if (!s || !s.dubs) return;
+  s.dubs.forEach((d) => {
+    const n = dubNeed(s, d);
+    if (n && !d.a) dubOpen(s, d);
+    else if (!n && d.a) dubStop(d);
+  });
+}
+function dubTickS(s) {
+  const v = s.v;
+  const run = !v.paused && !v.seeking && !v.ended;
+  s.dubs.forEach((d) => {
+    const a = d.a; if (!a) return;
+    if (!run) { if (!a.paused) a.pause(); return; }
+    if (a.paused && a.readyState >= 2) a.play().catch(() => {});
+    const since = Date.now() - d.rs;
+    const diff = (v.currentTime || 0) - (d.t0 + a.currentTime);
+    if ((a.currentTime > 0.3 || since > 6000) && since > 2500 && Math.abs(diff) > 0.4) { dubGo(s, d); return; }
+    a.playbackRate = 1 + ((a.currentTime > 0.3 && Math.abs(diff) > 0.06) ? Math.max(-0.06, Math.min(0.06, diff * 0.4)) : 0);
+  });
+}
+function sendDubs(s, p) {
+  if (!s.dubs.length || !p.dc || p.dc.readyState !== 'open') return;
+  try {
+    p.dc.send(JSON.stringify({
+      k: 'dubs', main: s.stream.id,
+      list: s.dubs.map((d) => ({ i: d.i, codec: d.codec, lang: d.lang, ch: d.ch, title: d.title, sid: d.dest.stream.id })),
+    }));
+  } catch {}
+}
+function setPeerDub(s, p, i) {
+  i = Number.isInteger(i) ? i : -1;
+  if (!s.dubs.some((d) => d.i === i)) i = -1;
+  p.dub = i;
+  s.dubs.forEach(async (d) => {
+    const sd = p.dsd && p.dsd[d.i]; if (!sd) return;
+    try {
+      const pr = sd.getParameters();
+      if (!pr.encodings || !pr.encodings.length) return;
+      const on = d.i === i;
+      if (pr.encodings[0].active !== on) {
+        pr.encodings[0].active = on;
+        if (on) pr.encodings[0].maxBitrate = 56000;
+        await sd.setParameters(pr);
+      }
+    } catch {}
+  });
+  dubSync(s);
+}
 function bind(v) {
   if (v.__b) return; v.__b = 1;
   ['play', 'pause', 'seeked', 'durationchange', 'ended'].forEach((e) => v.addEventListener(e, () => pushSt()));
+  v.addEventListener('seeked', () => {
+    const s = share; if (!s || s.v !== v) return;
+    s.dubs.forEach((d) => { if (d.a) dubGo(s, d); });
+  });
 }
 async function startShare(media) {
   const p = pend; pend = null; if (!p) return;
@@ -243,13 +348,26 @@ async function startShare(media) {
   tr.forEach((t) => { if (t.kind === 'video') { try { t.contentHint = 'motion'; } catch {} } });
   const stream = new MediaStream(tr);
   const old = p.reuse;
+  /* صداهای داخل فیلم: برای هر کدام یک مسیر صدای ساکت از قبل ساخته می‌شود و فقط وقتی کسی انتخابش کند فعال می‌شود */
+  const dl = [];
+  if (g.ctx && p.path && p.type === 'video' && p.dubs && p.dubs.length) {
+    g.dn = g.dn || {};
+    p.dubs.forEach((d) => {
+      try {
+        if (!g.dn[d.i]) g.dn[d.i] = g.ctx.createMediaStreamDestination();
+        dl.push({ i: d.i, codec: d.codec || '', lang: d.lang || '', ch: d.ch || '', title: d.title || '', dest: g.dn[d.i], a: null, node: null, base: '', t0: 0, n: 0, rs: 0, lat: 0.7, run0: false, lm: 0, opening: 0 });
+      } catch {}
+    });
+  }
   const s = share = {
     mid: media.id, v, f: p.f, url: p.url, type: p.type, name: p.name, stream, peers: new Map(), info: '',
+    path: p.path || '', dubs: dl, g,
     q: old ? old.q : LS.get('sen-shq', 'auto'),
     up: old ? old.up : (parseFloat(LS.get('sen-up', '0.77')) || 0.77),
   };
   s.iv = setInterval(() => tune(), 5000);
   s.iv2 = setInterval(() => pushSt(), 1000);
+  s.iv3 = setInterval(() => dubTickS(s), 250);
   bind(v);
   const vd = vidEl();
   if (vd) { vd.srcObject = stream; vd.muted = false; quiet(); vd.play().catch(() => {}); }
@@ -263,24 +381,38 @@ function closePeer(id, only) {
   clearTimeout(p.dt);
   try { p.pc.close(); } catch {}
   s.peers.delete(id);
+  dubSync(s);
 }
 async function addPeer(id) {
   const s = share; if (!s) return;
   closePeer(id);
   const l = await getIce(); if (share !== s) return;
   const pc = new RTCPeerConnection({ iceServers: l, bundlePolicy: 'max-bundle' });
-  const p = { id, pc, sid: rnd(), q: [], local: null, qk: '', dt: 0, dc: null };
+  const p = { id, pc, sid: rnd(), q: [], local: null, qk: '', dt: 0, dc: null, dub: -1, dsd: {} };
   s.peers.set(id, p);
   try {
     const dc = pc.createDataChannel('c');
     p.dc = dc;
-    dc.onopen = () => pushSt(p);
+    dc.onopen = () => { pushSt(p); sendDubs(s, p); };
     dc.onmessage = (ev) => {
       if (share !== s) return;
-      try { const m = JSON.parse(ev.data); if (m && m.k === 'ctl') doCtl(m); } catch {}
+      try {
+        const m = JSON.parse(ev.data);
+        if (!m) return;
+        if (m.k === 'ctl') doCtl(m);
+        else if (m.k === 'dub') setPeerDub(s, p, m.i);
+      } catch {}
     };
   } catch {}
   s.stream.getTracks().forEach((t) => pc.addTrack(t, s.stream));
+  s.dubs.forEach((d) => {
+    try {
+      const tk = d.dest.stream.getAudioTracks()[0];
+      if (!tk) return;
+      const x = pc.addTransceiver(tk, { direction: 'sendonly', streams: [d.dest.stream], sendEncodings: [{ active: false, maxBitrate: 56000 }] });
+      p.dsd[d.i] = x.sender;
+    } catch {}
+  });
   pc.onicecandidate = (e) => { if (e.candidate) sig(id, { k: 'ice', mid: s.mid, sid: p.sid, c: e.candidate.toJSON() }); };
   pc.onconnectionstatechange = () => {
     if (s.peers.get(id) !== p) return;
@@ -295,7 +427,7 @@ async function addPeer(id) {
   try {
     const o = await pc.createOffer();
     await pc.setLocalDescription(o);
-    sig(id, { k: 'offer', mid: s.mid, sid: p.sid, d: { type: 'offer', sdp: pc.localDescription.sdp } });
+    sig(id, { k: 'offer', mid: s.mid, sid: p.sid, main: s.stream.id, d: { type: 'offer', sdp: pc.localDescription.sdp } });
   } catch { closePeer(id, p); }
 }
 /* کیفیت خودکار بر پایه‌ی آپلود؛ شبکه‌ی محلی = کیفیت بالا */
@@ -322,6 +454,7 @@ async function tune(force) {
     p.qk = key;
     for (const sd of p.pc.getSenders()) {
       if (!sd.track) continue;
+      if (Object.values(p.dsd || {}).indexOf(sd) >= 0) continue;
       try {
         const pr = sd.getParameters();
         if (!pr.encodings || !pr.encodings.length) pr.encodings = [{}];
@@ -354,7 +487,7 @@ function restartView(v) {
 }
 function startView(media) {
   detachView();
-  const v = view = { mid: media.id, owner: media.owner, media, tries: 0, q: [], pc: null, dc: null, st: null, ms: null, on: false, dead: false, sid: '' };
+  const v = view = { mid: media.id, owner: media.owner, media, tries: 0, q: [], pc: null, dc: null, st: null, ms: null, on: false, dead: false, sid: '', main: '', dubList: [], dubMs: {}, dubSel: -1, da: null };
   getIce();
   showMsg('sh_conn');
   wantLoop(v);
@@ -363,6 +496,7 @@ function detachView() {
   const v = view; if (!v) return;
   view = null;
   clearTimeout(v.wt); clearTimeout(v.dt); clearInterval(v.wd);
+  if (v.da) { try { v.da.pause(); v.da.srcObject = null; } catch {} }
   if (v.pc) { try { v.pc.close(); } catch {} }
   if (!v.dead) sig(v.owner, { k: 'leave', mid: v.mid });
   clearVid(v.ms);
@@ -389,12 +523,23 @@ function attach(v, ms) {
     }, 2000);
   }
 }
+function sendDub(v, i) {
+  if (v.dc && v.dc.readyState === 'open') { try { v.dc.send(JSON.stringify({ k: 'dub', i })); } catch {} }
+}
+function bindDub(v) {
+  if (!v.da || v.dubSel < 0) return;
+  const x = (v.dubList || []).find((d) => d.i === v.dubSel); if (!x) return;
+  const ms = v.dubMs && v.dubMs[x.sid]; if (!ms) return;
+  if (v.da.srcObject !== ms) v.da.srcObject = ms;
+  v.da.play().catch(() => {});
+}
 function onOffer(from, d) {
   const v = view;
   if (!v || v.dead || d.mid !== v.mid || from !== v.owner) return;
   clearTimeout(v.wt); clearTimeout(v.dt);
   if (v.pc) { try { v.pc.close(); } catch {} }
   v.sid = d.sid; v.q = []; v.ms = null; v.dc = null;
+  v.main = d.main || ''; v.dubMs = {};
   const pc = new RTCPeerConnection({ iceServers: iceNow(), bundlePolicy: 'max-bundle' });
   v.pc = pc;
   pc.onicecandidate = (e) => { if (e.candidate) sig(from, { k: 'ice', mid: v.mid, sid: d.sid, c: e.candidate.toJSON() }); };
@@ -405,12 +550,19 @@ function onOffer(from, d) {
       if (view !== v) return;
       try {
         const m = JSON.parse(ev.data);
-        if (m && m.k === 'st') v.st = { paused: !!m.paused, t: +m.t || 0, d: +m.d || 0, at: Date.now() };
+        if (!m) return;
+        if (m.k === 'st') v.st = { paused: !!m.paused, t: +m.t || 0, d: +m.d || 0, at: Date.now() };
+        else if (m.k === 'dubs') {
+          v.dubList = Array.isArray(m.list) ? m.list : [];
+          if (m.main) v.main = m.main;
+          if (v.dubSel >= 0) { sendDub(v, v.dubSel); bindDub(v); }
+        }
       } catch {}
     };
   };
   pc.ontrack = (e) => {
     let ms = e.streams && e.streams[0];
+    if (ms && v.main && ms.id !== v.main) { v.dubMs[ms.id] = ms; if (v.dubSel >= 0) bindDub(v); return; }
     if (!ms) { v.ms2 = v.ms2 || new MediaStream(); v.ms2.addTrack(e.track); ms = v.ms2; }
     attach(v, ms);
   };
@@ -477,6 +629,19 @@ SEN.live = {
     share.up = x; LS.set('sen-up', String(x)); tune(true);
   },
   stop: () => stopShare(true),
+  /* فهرست دوبله‌هایی که فرستنده اعلام کرده (برای بیننده) */
+  dubs() { const v = view; return (v && !v.dead && v.dubList) ? v.dubList : []; },
+  /* انتخاب دوبله؛ عنصر صدا را برمی‌گرداند (یا null برای صدای اصلی) */
+  pickDub(i) {
+    const v = view; if (!v) return null;
+    i = Number.isInteger(i) ? i : -1;
+    v.dubSel = i;
+    if (!v.da) { v.da = new Audio(); v.da.autoplay = true; }
+    if (i < 0) { try { v.da.pause(); v.da.srcObject = null; } catch {} sendDub(v, -1); return null; }
+    sendDub(v, i);
+    bindDub(v);
+    return v.da;
+  },
 };
 /* ───────── پیام‌های سیگنال ───────── */
 SEN.on('ws:sig', (m) => {
