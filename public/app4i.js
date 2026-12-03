@@ -24,6 +24,12 @@ const TX = {
     sh_tap: '▶ تماشا',
     sh_tapmsg: 'برای شروع تماشا و پخش صدا بزن',
     sh_stopped: 'فرستنده پخش را متوقف کرد',
+    sh_d_nopath: 'مسیر فایل این فیلم شناخته نشد؛ دوبله‌های داخل فیلم به بقیه نمی‌رسد. فیلم را دوباره با «پخش فیلم از دستگاه من» انتخاب کن.',
+    sh_d_probe: 'خواندن صداهای داخل فیلم ممکن نشد ({e}). فقط صدای اصلی پخش می‌شود.',
+    sh_d_open: 'باز کردن دوبله با ffmpeg ناموفق بود ({e})',
+    sh_d_nt: 'دوبله به دستگاه تو نرسید (مسیر صدا ساخته نشد). «صدای اصلی فیلم» را انتخاب کن و دوباره امتحان کن.',
+    sh_d_np: 'مسیر دوبله وصل شد ولی هنوز صدایی نرسیده است؛ فرستنده در حال آماده‌سازی است یا اینترنتش ضعیف است.',
+    sh_d_tr: 'ساخت مسیر دوبله برای یکی از بیننده‌ها ممکن نشد.',
   },
   en: {
     sh_src_t: 'Play a movie from my device',
@@ -42,6 +48,12 @@ const TX = {
     sh_tap: '▶ Watch',
     sh_tapmsg: 'Tap to start watching with sound',
     sh_stopped: 'The sender stopped the stream',
+    sh_d_nopath: 'The path of this movie file is unknown; the dubs inside the movie will not reach the others. Pick the movie again with "Play a movie from my device".',
+    sh_d_probe: 'Could not read the audio tracks inside the movie ({e}). Only the original audio will play.',
+    sh_d_open: 'Opening the dub with ffmpeg failed ({e})',
+    sh_d_nt: 'The dub did not reach your device (the audio track was not created). Choose "Original audio" and try again.',
+    sh_d_np: 'The dub track is connected but no sound has arrived yet; the sender is preparing it or has a weak connection.',
+    sh_d_tr: 'Could not create the dub track for one of the viewers.',
   },
   ar: {
     sh_src_t: 'تشغيل فيلم من جهازي',
@@ -60,6 +72,12 @@ const TX = {
     sh_tap: '▶ مشاهدة',
     sh_tapmsg: 'اضغط لبدء المشاهدة مع الصوت',
     sh_stopped: 'أوقف المرسل البث',
+    sh_d_nopath: 'مسار ملف هذا الفيلم غير معروف؛ لن تصل الدبلجات داخل الفيلم إلى الآخرين. اختر الفيلم من جديد عبر «تشغيل فيلم من جهازي».',
+    sh_d_probe: 'تعذرت قراءة المسارات الصوتية داخل الفيلم ({e}). سيُشغَّل الصوت الأصلي فقط.',
+    sh_d_open: 'فشل فتح الدبلجة بواسطة ffmpeg ({e})',
+    sh_d_nt: 'لم تصل الدبلجة إلى جهازك (لم يُنشأ مسار الصوت). اختر «الصوت الأصلي» وحاول مرة أخرى.',
+    sh_d_np: 'مسار الدبلجة متصل لكن لم يصل أي صوت بعد؛ المرسل يجهّزه أو اتصاله ضعيف.',
+    sh_d_tr: 'تعذر إنشاء مسار الدبلجة لأحد المشاهدين.',
   },
 };
 SEN.addI18n(TX);
@@ -161,11 +179,13 @@ async function probeDubs(f) {
     let p = '';
     try { p = f.path || ''; } catch {}
     if (!p && SA.path) { try { p = SA.path(f) || ''; } catch {} }
-    if (!p) return none;
+    if (!p) return { path: '', list: [], err: 'nopath' };
     const r = await Promise.race([SA.dubProbe({ path: p }), new Promise((x) => setTimeout(() => x(null), 8000))]);
-    if (!r || !r.ok || !r.streams || !r.streams.length) return { path: p, list: [] };
+    if (!r) return { path: p, list: [], err: 'timeout' };
+    if (!r.ok) return { path: p, list: [], err: r.err || 'x' };
+    if (!r.streams || !r.streams.length) return { path: p, list: [] };
     return { path: p, list: r.streams.slice(0, 6) };
-  } catch { return none; }
+  } catch { return { path: '', list: [], err: 'x' }; }
 }
 async function prepare(f) {
   dropPend();
@@ -178,6 +198,8 @@ async function prepare(f) {
   const ok = await new Promise((r) => { v.onloadedmetadata = () => r(true); v.onerror = () => r(false); setTimeout(() => r(false), 15000); });
   if (!ok) { destroySrc({ v, url }); SEN.toast(SEN.t('sh_badfile'), 6000); return; }
   const dd = await pp;
+  if (dd.err === 'nopath') SEN.toast(SEN.t('sh_d_nopath'), 9000);
+  else if (dd.err) SEN.toast(SEN.t('sh_d_probe', { e: dd.err }), 9000);
   const type = v.videoWidth > 0 ? 'video' : 'audio';
   pend = { f, v, url, type, name: f.name.slice(0, 160), ts: Date.now(), path: dd.path, dubs: dd.list };
   const dur = Number.isFinite(v.duration) ? Math.round(v.duration) : 0;
@@ -245,12 +267,19 @@ function dubGo(s, d) {
   a.src = d.base + '?t=' + t.toFixed(2) + '&n=' + (++d.n);
   if (run) a.play().catch(() => {});
 }
+function dubFail(s, d, e) {
+  d.fails = (d.fails || 0) + 1;
+  d.next = Date.now() + 4000;
+  SEN.toast(SEN.t('sh_d_open', { e: String(e || 'x') }), 7000);
+}
 function dubOpen(s, d) {
   if (!SA || !SA.dubOpen || d.opening || d.a) return;
+  if ((d.fails || 0) >= 3 || Date.now() < (d.next || 0)) return;
   d.opening = 1;
   SA.dubOpen({ path: s.path }, d.i).then((r) => {
     d.opening = 0;
-    if (share !== s || d.a || !dubNeed(s, d) || !r || !r.ok) return;
+    if (share !== s || d.a || !dubNeed(s, d)) return;
+    if (!r || !r.ok) { dubFail(s, d, r && r.err); return; }
     d.base = r.url;
     const a = new Audio(); a.crossOrigin = 'anonymous'; a.preload = 'auto';
     d.a = a;
@@ -261,8 +290,13 @@ function dubOpen(s, d) {
       const l = (Date.now() - d.rs) / 1000;
       d.lat = Math.min(2.5, Math.max(0.15, d.lat * 0.4 + l * 0.6));
     });
+    a.addEventListener('error', () => {
+      if (d.a !== a) return;
+      dubStop(d);
+      dubFail(s, d, 'audio');
+    });
     dubGo(s, d);
-  }).catch(() => { d.opening = 0; });
+  }).catch(() => { d.opening = 0; dubFail(s, d, 'x'); });
 }
 function dubSync(s) {
   if (!s || !s.dubs) return;
@@ -275,6 +309,7 @@ function dubSync(s) {
 function dubTickS(s) {
   const v = s.v;
   const run = !v.paused && !v.seeking && !v.ended;
+  dubSync(s);
   s.dubs.forEach((d) => {
     const a = d.a; if (!a) return;
     if (!run) { if (!a.paused) a.pause(); return; }
@@ -294,16 +329,14 @@ function sendDubs(s, p) {
     }));
   } catch {}
 }
-function setPeerDub(s, p, i) {
-  i = Number.isInteger(i) ? i : -1;
-  if (!s.dubs.some((d) => d.i === i)) i = -1;
-  p.dub = i;
+/* فعال یا غیرفعال بودن مسیر هر دوبله برای یک بیننده */
+function encDubs(s, p) {
   s.dubs.forEach(async (d) => {
     const sd = p.dsd && p.dsd[d.i]; if (!sd) return;
     try {
       const pr = sd.getParameters();
       if (!pr.encodings || !pr.encodings.length) return;
-      const on = d.i === i;
+      const on = d.i === p.dub;
       if (pr.encodings[0].active !== on) {
         pr.encodings[0].active = on;
         if (on) pr.encodings[0].maxBitrate = 56000;
@@ -311,7 +344,15 @@ function setPeerDub(s, p, i) {
       }
     } catch {}
   });
+}
+function setPeerDub(s, p, i) {
+  i = Number.isInteger(i) ? i : -1;
+  if (!s.dubs.some((d) => d.i === i)) i = -1;
+  p.dub = i;
+  if (i >= 0) { const d = s.dubs.find((x) => x.i === i); if (d) { d.fails = 0; d.next = 0; } }
+  encDubs(s, p);
   dubSync(s);
+  setTimeout(() => tune(), 400);
 }
 function bind(v) {
   if (v.__b) return; v.__b = 1;
@@ -355,7 +396,7 @@ async function startShare(media) {
     p.dubs.forEach((d) => {
       try {
         if (!g.dn[d.i]) g.dn[d.i] = g.ctx.createMediaStreamDestination();
-        dl.push({ i: d.i, codec: d.codec || '', lang: d.lang || '', ch: d.ch || '', title: d.title || '', dest: g.dn[d.i], a: null, node: null, base: '', t0: 0, n: 0, rs: 0, lat: 0.7, run0: false, lm: 0, opening: 0 });
+        dl.push({ i: d.i, codec: d.codec || '', lang: d.lang || '', ch: d.ch || '', title: d.title || '', dest: g.dn[d.i], a: null, node: null, base: '', t0: 0, n: 0, rs: 0, lat: 0.7, run0: false, lm: 0, opening: 0, fails: 0, next: 0 });
       } catch {}
     });
   }
@@ -406,18 +447,19 @@ async function addPeer(id) {
   } catch {}
   s.stream.getTracks().forEach((t) => pc.addTrack(t, s.stream));
   s.dubs.forEach((d) => {
-    try {
-      const tk = d.dest.stream.getAudioTracks()[0];
-      if (!tk) return;
-      const x = pc.addTransceiver(tk, { direction: 'sendonly', streams: [d.dest.stream], sendEncodings: [{ active: false, maxBitrate: 56000 }] });
-      p.dsd[d.i] = x.sender;
-    } catch {}
+    const tk = d.dest.stream.getAudioTracks()[0];
+    if (!tk) return;
+    let x = null;
+    try { x = pc.addTransceiver(tk, { direction: 'sendonly', streams: [d.dest.stream], sendEncodings: [{ active: false, maxBitrate: 56000 }] }); } catch {}
+    if (!x) { try { x = pc.addTransceiver(tk, { direction: 'sendonly', streams: [d.dest.stream] }); } catch {} }
+    if (x) p.dsd[d.i] = x.sender;
+    else if (!s.warnTr) { s.warnTr = 1; SEN.toast(SEN.t('sh_d_tr'), 6000); }
   });
   pc.onicecandidate = (e) => { if (e.candidate) sig(id, { k: 'ice', mid: s.mid, sid: p.sid, c: e.candidate.toJSON() }); };
   pc.onconnectionstatechange = () => {
     if (s.peers.get(id) !== p) return;
     const c = pc.connectionState;
-    if (c === 'connected') { clearTimeout(p.dt); setTimeout(() => tune(), 800); }
+    if (c === 'connected') { clearTimeout(p.dt); encDubs(s, p); setTimeout(() => tune(), 800); }
     else if (c === 'failed' || c === 'closed') closePeer(id, p);
     else if (c === 'disconnected') {
       clearTimeout(p.dt);
@@ -444,9 +486,10 @@ async function tune(force) {
   const infos = [];
   for (const p of ps) {
     let k;
+    const dubCost = p.dub >= 0 ? 60 : 0;
     if (s.q !== 'auto') k = QK[s.q] || 1200;
     else if (p.local) k = 10000;
-    else k = Math.max(120, Math.floor(budget / rem) - 64);
+    else k = Math.max(120, Math.floor(budget / rem) - 64 - dubCost);
     const h = HT(k), sc = srcH ? Math.max(1, +(srcH / h).toFixed(2)) : 1, fps = k < 900 ? 24 : 30;
     infos.push(p.local ? 'LAN' : h + 'p');
     const key = k + '|' + sc + '|' + fps;
@@ -487,7 +530,7 @@ function restartView(v) {
 }
 function startView(media) {
   detachView();
-  const v = view = { mid: media.id, owner: media.owner, media, tries: 0, q: [], pc: null, dc: null, st: null, ms: null, on: false, dead: false, sid: '', main: '', dubList: [], dubMs: {}, dubSel: -1, da: null };
+  const v = view = { mid: media.id, owner: media.owner, media, tries: 0, q: [], pc: null, dc: null, st: null, ms: null, on: false, dead: false, sid: '', main: '', dubList: [], dubMs: {}, dubSel: -1, da: null, dck: 0 };
   getIce();
   showMsg('sh_conn');
   wantLoop(v);
@@ -495,7 +538,7 @@ function startView(media) {
 function detachView() {
   const v = view; if (!v) return;
   view = null;
-  clearTimeout(v.wt); clearTimeout(v.dt); clearInterval(v.wd);
+  clearTimeout(v.wt); clearTimeout(v.dt); clearTimeout(v.dck); clearInterval(v.wd);
   if (v.da) { try { v.da.pause(); v.da.srcObject = null; } catch {} }
   if (v.pc) { try { v.pc.close(); } catch {} }
   if (!v.dead) sig(v.owner, { k: 'leave', mid: v.mid });
@@ -533,6 +576,27 @@ function bindDub(v) {
   if (v.da.srcObject !== ms) v.da.srcObject = ms;
   v.da.play().catch(() => {});
 }
+/* هفت ثانیه پس از انتخاب دوبله بررسی می‌شود صدا رسیده یا نه و در صورت خرابی پیام می‌دهد */
+function dubCheck(v, i) {
+  clearTimeout(v.dck);
+  if (i < 0) return;
+  v.dck = setTimeout(async () => {
+    if (view !== v || v.dead || v.dubSel !== i) return;
+    const x = (v.dubList || []).find((d) => d.i === i); if (!x) return;
+    const ms = v.dubMs && v.dubMs[x.sid];
+    if (!ms) { SEN.toast(SEN.t('sh_d_nt'), 9000); return; }
+    let n = 0;
+    try {
+      for (const r of v.pc.getReceivers()) {
+        if (r.track && ms.getTracks().indexOf(r.track) >= 0) {
+          const rs = await r.getStats();
+          rs.forEach((e) => { if (e.type === 'inbound-rtp') n += e.packetsReceived || 0; });
+        }
+      }
+    } catch {}
+    if (!n) SEN.toast(SEN.t('sh_d_np'), 9000);
+  }, 7000);
+}
 function onOffer(from, d) {
   const v = view;
   if (!v || v.dead || d.mid !== v.mid || from !== v.owner) return;
@@ -555,7 +619,7 @@ function onOffer(from, d) {
         else if (m.k === 'dubs') {
           v.dubList = Array.isArray(m.list) ? m.list : [];
           if (m.main) v.main = m.main;
-          if (v.dubSel >= 0) { sendDub(v, v.dubSel); bindDub(v); }
+          if (v.dubSel >= 0) { sendDub(v, v.dubSel); bindDub(v); dubCheck(v, v.dubSel); }
         }
       } catch {}
     };
@@ -642,9 +706,10 @@ SEN.live = {
     i = Number.isInteger(i) ? i : -1;
     v.dubSel = i;
     if (!v.da) { v.da = new Audio(); v.da.autoplay = true; }
-    if (i < 0) { try { v.da.pause(); v.da.srcObject = null; } catch {} sendDub(v, -1); return null; }
+    if (i < 0) { clearTimeout(v.dck); try { v.da.pause(); v.da.srcObject = null; } catch {} sendDub(v, -1); return null; }
     sendDub(v, i);
     bindDub(v);
+    dubCheck(v, i);
     return v.da;
   },
 };
@@ -678,7 +743,7 @@ SEN.on('ws:sig', (m) => {
       const v = view;
       if (v && !v.dead && d.mid === v.mid && m.from === v.owner) {
         v.dead = true;
-        clearTimeout(v.wt); clearTimeout(v.dt); clearInterval(v.wd);
+        clearTimeout(v.wt); clearTimeout(v.dt); clearTimeout(v.dck); clearInterval(v.wd);
         if (v.pc) { try { v.pc.close(); } catch {} }
         clearVid(v.ms); v.on = false;
         showMsg('sh_stopped');
