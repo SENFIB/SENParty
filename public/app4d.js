@@ -5,6 +5,7 @@ SEN.mods=SEN.mods||[]; SEN.mods.push('4d');
 function q(s,r){return (r||document).querySelector(s)}
 function LSg(k,d){try{var v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}}
 function T(k){return SEN.t?SEN.t(k):k}
+function TP(k,o){return SEN.t?SEN.t(k,o):k}
 var ISAPP=/Electron/i.test(navigator.userAgent||'');
 function TN(k){return T(ISAPP?k+'App':k)}
 function esc(s){return SEN.esc?SEN.esc(s):String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -58,7 +59,14 @@ var S={vol:Math.min(1,Math.max(0,+LSg('sen-vol',1))),muted:false,lock:false,menu
  mk:null,mkSel:null,mkScan:0,mkId:0,mkPct:0};
 var ui=null,w=null,stg=null,v=null,fill,thumb,buf,t1,t2,bar,menu,sub,warn,knob,pill,titleEl,vol,mini;
 function V(){var p=SEN.player;return p&&p.video||null}
-function dur(){var p=SEN.player,d=v&&v.duration;return (d&&isFinite(d))?d:((p&&p.media&&p.media.dur)||0)}
+/* پخش از دستگاه یک نفر (live): وضعیت را app4i می‌دهد */
+function isLive(){return !!(SEN.player&&SEN.player.mode==='live'&&SEN.live)}
+function dur(){
+  var p=SEN.player;
+  if(p&&p.mode==='live'&&SEN.live){var ls=SEN.live.state();if(ls&&ls.d)return ls.d}
+  var d=v&&v.duration;
+  return (d&&isFinite(d))?d:((p&&p.media&&p.media.dur)||0);
+}
 /* ---------- آیکن ---------- */
 var LOGO='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="slg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".5" stop-color="#f2c94c"/><stop offset="1" stop-color="#b8860b"/></linearGradient><linearGradient id="slb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#262233"/><stop offset="1" stop-color="#08080c"/></linearGradient><radialGradient id="slr" cx=".28" cy=".18" r=".8"><stop offset="0" stop-color="#f2c94c" stop-opacity=".38"/><stop offset="1" stop-color="#f2c94c" stop-opacity="0"/></radialGradient></defs><rect width="512" height="512" rx="118" fill="url(#slb)"/><rect width="512" height="512" rx="118" fill="url(#slr)"/><rect x="9" y="9" width="494" height="494" rx="110" fill="none" stroke="url(#slg)" stroke-opacity=".6" stroke-width="5"/><path d="M118 150v212l176-106z" fill="url(#slg)" stroke="url(#slg)" stroke-width="40" stroke-linejoin="round"/><path d="M342 196q40 60 0 120" fill="none" stroke="url(#slg)" stroke-width="24" stroke-linecap="round"/><path d="M380 156q70 100 0 200" fill="none" stroke="url(#slg)" stroke-opacity=".55" stroke-width="24" stroke-linecap="round"/></svg>';
 function logoUI(){
@@ -90,6 +98,9 @@ css.textContent=
 '#senUI .sc-act button:hover,#senUI .sc-needbar button:hover{background:rgba(255,215,130,.3)}'+
 '#senUI .sc-act button:active,#senUI .sc-needbar button:active{transform:scale(.95)}'+
 '#senUI.m-live .sc-act [data-c=sync],#senUI.m-live .sc-act [data-c=again],#senUI.m-live .sc-act [data-c=aud],#senUI.aud .sc-act [data-c=aud]{display:none}'+
+/* دکمه‌های پخش از دستگاه: همگام‌سازی برای بیننده؛ کیفیت و توقف فقط برای فرستنده */
+'#senUI .sc-act [data-c=lsync],#senUI .sc-act [data-c=lstop],#senUI .sc-act [data-c=lq]{display:none}'+
+'#senUI.m-live:not(.l-own) .sc-act [data-c=lsync],#senUI.m-live.l-own .sc-act [data-c=lstop],#senUI.m-live.l-own .sc-act [data-c=lq]{display:inline-flex}'+
 /* پلیر موزیک: دکمهٔ صدا/دوبله/زیرنویس وجود ندارد */
 '#senUI.aud .sc-top [data-c=menu],#senUI.aud .sc-menu,#senUI.aud .sc-sub{display:none!important}'+
 '#senUI .sc-needbar{position:absolute;left:0;right:0;bottom:18px;display:none;justify-content:center;pointer-events:none}'+
@@ -110,7 +121,7 @@ css.textContent=
 '#senUI.muted .i-vol{display:none}#senUI.muted .i-mute{display:block}'+
 '#senUI .i-xfs{display:none}#senUI.fs .i-fs{display:none}#senUI.fs .i-xfs{display:block}'+
 '#senUI .sc-vol{pointer-events:auto;width:84px;accent-color:var(--gold,#d4af37);height:4px}'+
-'#senUI.m-live .sc-seek,#senUI.m-live [data-c=b10],#senUI.m-live [data-c=f10],#senUI.m-live [data-c=prev],#senUI.m-live [data-c=next],#senUI.m-live .sc-pp,#senUI.m-live [data-c=menu]{display:none}'+
+'#senUI.m-live [data-c=prev],#senUI.m-live [data-c=next],#senUI.m-live [data-c=menu]{display:none}'+
 '#senUI .sc-big{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:0;display:none;align-items:center;justify-content:center;color:#1a1200;background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));box-shadow:0 0 0 10px rgba(212,175,55,.18),0 10px 40px rgba(0,0,0,.55);cursor:pointer;pointer-events:auto;animation:scBig 2.4s ease-in-out infinite}'+
 '#senUI .sc-big .ic{width:40px;height:40px;margin-left:4px}'+
 '#senUI.m-play:not(.playing):not(.locked):not(.aud) .sc-big{display:flex}'+
@@ -192,7 +203,7 @@ function build(){
   '<div class="sc-mini"><i></i></div>'+
   '<div class="sc-needbar"><button data-c="src">🔄 <span data-k="change_src"></span></button></div>'+
   '<div class="sc-bot">'+
-  '<div class="sc-act"><button data-c="src">🔄 <span data-k="change_src"></span></button><button data-c="sync">⏱ <span data-k="sync_now"></span></button><button data-c="again">📁 <span data-k="pick_again"></span></button><button data-c="aud">🎧 <span data-k="pl.audio"></span></button></div>'+
+  '<div class="sc-act"><button data-c="src">🔄 <span data-k="change_src"></span></button><button data-c="sync">⏱ <span data-k="sync_now"></span></button><button data-c="again">📁 <span data-k="pick_again"></span></button><button data-c="aud">🎧 <span data-k="pl.audio"></span></button><button data-c="lsync">⏱ <span data-k="sh_lsync"></span></button><button data-c="lq">📶 <span data-k="sh_lq"></span></button><button data-c="lstop">⏹ <span data-k="sh_lstop"></span></button></div>'+
   '<div class="sc-seek"><span class="sc-t1">0:00</span><div class="sc-bar" data-c="seek"><div class="sc-tr"><i class="sc-buf"></i><i class="sc-fill"></i></div><b class="sc-thumb"></b></div><span class="sc-t2">0:00</span></div>'+
   '<div class="sc-row"><button class="sc-b" data-c="prev">'+ic('prev')+'</button><button class="sc-b" data-c="b10">'+ic('b10')+'</button><button class="sc-b sc-pp" data-c="play">'+ic('play','i-play')+ic('pause','i-pause')+'</button><button class="sc-b" data-c="f10">'+ic('f10')+'</button><button class="sc-b" data-c="next">'+ic('next')+'</button><span class="sc-sp"></span><button class="sc-b" data-c="mute">'+ic('vol','i-vol')+ic('mute','i-mute')+'</button><input class="sc-vol" type="range" min="0" max="1" step="0.02"><button class="sc-b" data-c="fs">'+ic('fs','i-fs')+ic('xfs','i-xfs')+'</button></div></div>';
   stg.appendChild(ui);
@@ -216,6 +227,9 @@ function build(){
     else if(c==='src'){try{SEN.player.openSources()}catch(x){}}
     else if(c==='sync')proxy('⏱');
     else if(c==='again')proxy('📁');
+    else if(c==='lsync'){if(SEN.live)SEN.live.sync()}
+    else if(c==='lq'){S.menu?closeMenu():openMenu()}
+    else if(c==='lstop'){if(SEN.live){SEN.live.stop();try{SEN.player.openSources()}catch(x){}}}
     else if(c==='aud'){if(S.kind==='audio')return;S.menu?closeMenu():openMenu('audio')}
     else if(c==='warnx'){S.warnOff=mk(SEN.player.media);warn.hidden=true}
     show();
@@ -224,7 +238,12 @@ function build(){
   function frac(e){var r=bar.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))}
   bar.addEventListener('pointerdown',function(e){if(S.lock||!dur())return;S.drag=true;try{bar.setPointerCapture(e.pointerId)}catch(x){}S.df=frac(e);paint(S.df);show()});
   bar.addEventListener('pointermove',function(e){if(S.drag){S.df=frac(e);paint(S.df)}});
-  bar.addEventListener('pointerup',function(){if(!S.drag)return;S.drag=false;SEN.send({t:'seek',pos:S.df*dur()});show()});
+  bar.addEventListener('pointerup',function(){
+    if(!S.drag)return;S.drag=false;
+    if(isLive())SEN.live.ctl('seek',S.df*dur());
+    else SEN.send({t:'seek',pos:S.df*dur()});
+    show();
+  });
   bar.addEventListener('pointercancel',function(){S.drag=false});
   var kx=0,kd=false;
   function kmax(){return pill.clientWidth-knob.clientWidth-6}
@@ -254,8 +273,18 @@ function place(k){
 }
 /* ---------- controls ---------- */
 function pos(){return v?v.currentTime:0}
-function toggle(){if(S.lock||!v)return;if(v.paused||v.ended)SEN.send({t:'play',pos:pos()});else SEN.send({t:'pause',pos:pos()})}
-function skip(d){if(S.lock||!v)return;var m=dur()||1e9;SEN.send({t:'seek',pos:Math.max(0,Math.min(m,v.currentTime+d))})}
+function toggle(){
+  if(S.lock)return;
+  if(isLive()){var ls=SEN.live.state();SEN.live.ctl(ls&&!ls.paused?'pause':'play');return}
+  if(!v)return;
+  if(v.paused||v.ended)SEN.send({t:'play',pos:pos()});else SEN.send({t:'pause',pos:pos()});
+}
+function skip(d){
+  if(S.lock)return;
+  if(isLive()){var ls=SEN.live.state();if(!ls)return;var m2=ls.d||1e9;SEN.live.ctl('seek',Math.max(0,Math.min(m2,ls.t+d)));return}
+  if(!v)return;
+  var m=dur()||1e9;SEN.send({t:'seek',pos:Math.max(0,Math.min(m,v.currentTime+d))});
+}
 function nav(d){if(S.lock)return;var b=document.querySelector('.lbNav button[data-n="'+d+'"]');if(b)b.click();else if(SEN.toast)SEN.toast(T('pl.nonav'))}
 function proxy(em){
   if(S.lock)return;
@@ -333,7 +362,7 @@ function wake(on){try{if(on&&navigator.wakeLock&&!wl){navigator.wakeLock.request
 document.addEventListener('keydown',function(e){
   if(S.lock)return;
   var t=e.target;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;
-  if(!v||!SEN.player||SEN.player.mode!=='play')return;
+  if(!v||!SEN.player||(SEN.player.mode!=='play'&&!isLive()))return;
   if(e.key===' '&&!(t&&t.tagName==='BUTTON')){e.preventDefault();toggle()}
   else if(e.key==='ArrowRight')skip(10);else if(e.key==='ArrowLeft')skip(-10);
   else if(e.key==='f'||e.key==='F')toggleFs();else if(e.key==='m'||e.key==='M'){S.muted=!S.muted;applyVol()}
@@ -578,8 +607,21 @@ function dubTick(){
 /* ---------- menu ---------- */
 function opt(k,l,on){return '<button class="mi'+(on?' on':'')+'" data-m="'+k+'">'+(on?'✓ ':'')+esc(l)+'</button>'}
 function row(l,m1,val,m2){return '<div class="mr"><span>'+esc(l)+'</span><button data-m="'+m1+'">−</button><b>'+val+'</b><button data-m="'+m2+'">+</button></div>'}
+/* منوی کیفیت برای فرستندهٔ پخش از دستگاه */
+function liveInfo(i){return '👥 '+TP('sh_viewers',{n:i.n})+(i.txt?' · '+i.txt:'')}
+function renderLiveMenu(){
+  var L=SEN.live,i=L&&L.info();
+  var rtl=!(SEN.st&&SEN.st.lang==='en');menu.dir=rtl?'rtl':'ltr';
+  if(!i){menu.innerHTML='';return}
+  var h='<h4>'+esc(T('sh_q'))+'</h4>';
+  [['auto','sh_qa'],['low','sh_ql'],['mid','sh_qm'],['high','sh_qh'],['max','sh_qx']].forEach(function(x){h+=opt('lq:'+x[0],T(x[1]),i.q===x[0])});
+  h+=row(T('sh_up'),'up-',(+i.up.toFixed(2)),'up+');
+  h+='<p class="mh" data-li>'+esc(liveInfo(i))+'</p>';
+  menu.innerHTML=h;
+}
 function renderMenu(){
   if(!S.menu||!v)return;
+  if(SEN.player&&SEN.player.mode==='live'){renderLiveMenu();return}
   var rtl=!(SEN.st&&SEN.st.lang==='en');menu.dir=rtl?'rtl':'ltr';
   var h='<h4>'+esc(T('pl.subs'))+'</h4>',tt=v.textTracks||[],i,n;
   h+=opt('sub:off',T('pl.off'),!S.cues&&S.embIdx<0);
@@ -621,7 +663,12 @@ function closeMenu(){S.menu=false;if(menu)menu.hidden=true;show()}
 function pickFile(accept,cb){var i=document.createElement('input');i.type='file';i.accept=accept;i.onchange=function(){var f=i.files&&i.files[0];if(f)cb(f)};i.click()}
 function menuAct(a){
   var p=a.split(':'),k=p[0],x=p[1];
-  if(a==='sub:off'){S.cues=null;S.mkSel=null;S.mkScan=0;embOff()}
+  if(k==='lq'){if(SEN.live)SEN.live.setQ(x)}
+  else if(a==='up-'||a==='up+'){
+    var i0=SEN.live&&SEN.live.info();
+    if(i0){var u=i0.up,stp=u<2?.1:u<10?.5:2;u=Math.min(100,Math.max(.2,+(u+(a==='up+'?stp:-stp)).toFixed(2)));SEN.live.setUp(u)}
+  }
+  else if(a==='sub:off'){S.cues=null;S.mkSel=null;S.mkScan=0;embOff()}
   else if(k==='emb')embOn(+x);
   else if(k==='mks')startMk(+x);
   else if(k==='mka'){SEN.toast&&SEN.toast(TN('pl.mkAudNote'),8000)}
@@ -687,7 +734,18 @@ function upd(){
     if(warn.hidden===wn)warn.hidden=!wn;
     subTick();dubTick();
   }
-  if(mode==='live'&&!S.lock&&!ui.classList.contains('on'))ui.classList.add('on');
+  if(mode==='live'){
+    var L=SEN.live,ls=L?L.state():null,own=!!(L&&L.own());
+    ui.classList.toggle('l-own',own);
+    var d2=dur();
+    if(!S.drag)paint(d2&&ls?ls.t/d2:0);
+    t2.textContent=fmt(d2);buf.style.width='0%';
+    ui.classList.toggle('playing',ls?!ls.paused:true);
+    var inf=own&&L.info();
+    var full=cleanName(p.media&&p.media.name)+(inf&&inf.n?'  ·  👥 '+inf.n:'');
+    if(full!==S.title){S.title=full;titleEl.textContent=full}
+    if(S.menu&&inf){var li=menu.querySelector('[data-li]');if(li){var tx=liveInfo(inf);if(li.textContent!==tx)li.textContent=tx}}
+  }
 }
 setInterval(upd,250);
 SEN.on('player:media',function(){
@@ -706,10 +764,10 @@ SEN.on('room:leave',function(){S.curKey=null;resetTracks()});
 if(typeof SEN.sys==='function'){var _sys=SEN.sys;SEN.sys=function(k){if(Date.now()-S.lastMedia<3000&&/seek/i.test(String(k)))return;return _sys.apply(SEN,arguments)}}
 try{
   var ms=navigator.mediaSession;
-  ms.setActionHandler('play',function(){if(S.lock)return;SEN.send({t:'play',pos:pos()})});
-  ms.setActionHandler('pause',function(){if(S.lock)return;SEN.send({t:'pause',pos:pos()})});
+  ms.setActionHandler('play',function(){if(S.lock)return;if(isLive()){SEN.live.ctl('play');return}SEN.send({t:'play',pos:pos()})});
+  ms.setActionHandler('pause',function(){if(S.lock)return;if(isLive()){SEN.live.ctl('pause');return}SEN.send({t:'pause',pos:pos()})});
   ms.setActionHandler('seekbackward',function(){skip(-10)});ms.setActionHandler('seekforward',function(){skip(10)});
-  ms.setActionHandler('seekto',function(d){if(S.lock)return;SEN.send({t:'seek',pos:d.seekTime})});
+  ms.setActionHandler('seekto',function(d){if(S.lock)return;if(isLive()){SEN.live.ctl('seek',d.seekTime);return}SEN.send({t:'seek',pos:d.seekTime})});
 }catch(e){}
 SEN.ctl={show:show,isFs:isFs,enterFs:enterFs,exitFs:exitFs,lock:lock,unlock:unlock};
 /* ---------- direction fix ---------- */
