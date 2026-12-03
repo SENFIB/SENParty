@@ -84,23 +84,41 @@ const cleanTz = (z) => {
   const key = String(z.key || '');
   return /^tz_[\w-]{4,48}$/.test(key) ? { t, key } : null;
 };
-/* رتبهٔ ماندگار: pv = فیلم، pa = آهنگ */
+/* رأی‌گیری ستاره‌ای: pv = فیلم، pa = آهنگ */
+const isRate = (p) => !!p && (p.kind === 'pv' || p.kind === 'pa');
 const rankKey = (k) => (k === 'pv' ? 'rank_v' : k === 'pa' ? 'rank_a' : '');
-function rankMerge(cur, p, opt) {
+const lastKey = (k) => (k === 'pv' ? 'rank_lv' : k === 'pa' ? 'rank_la' : '');
+const rateStats = (p) => p.options.map((o) => {
+  const rs = (p.rates && p.rates[o.k]) || {};
+  let s = 0, c = 0;
+  for (const n of Object.keys(rs)) { s += rs[n]; c++; }
+  return { o, s, c, a: c ? s / c : 0 };
+}).filter((x) => x.c > 0).sort((x, y) => y.a - x.a || y.c - x.c);
+function rankMerge(cur, stats) {
   const l = cur && Array.isArray(cur.l) ? cur.l.slice() : [];
-  const id = String(opt.label).trim().toLowerCase();
-  let e = l.find((x) => String(x.n).trim().toLowerCase() === id);
-  if (!e) { e = { n: opt.label, d: '', w: 0, s: 0, c: 0 }; l.push(e); }
-  e.w = (e.w || 0) + 1;
-  e.ts = Date.now();
-  if (opt.desc) e.d = opt.desc;
-  const rs = (p.rates && p.rates[opt.k]) || {};
-  for (const n of Object.keys(rs)) { e.s = (e.s || 0) + rs[n]; e.c = (e.c || 0) + 1; }
-  if (opt.tz && opt.tz.t === 'link') e.z = opt.tz.url;
-  const av = (x) => (x.c ? x.s / x.c : 0);
-  l.sort((a, b) => (b.w || 0) - (a.w || 0) || av(b) - av(a) || (b.ts || 0) - (a.ts || 0));
+  for (const x of stats) {
+    const id = String(x.o.label).trim().toLowerCase();
+    let e = l.find((y) => String(y.n).trim().toLowerCase() === id);
+    if (!e) { e = { n: x.o.label, d: '', w: 0, s: 0, c: 0 }; l.push(e); }
+    e.w = (e.w || 0) + 1;
+    e.s = (e.s || 0) + x.s;
+    e.c = (e.c || 0) + x.c;
+    e.ts = Date.now();
+    if (x.o.desc) e.d = x.o.desc;
+    if (x.o.tz && x.o.tz.t === 'link') e.z = x.o.tz.url;
+  }
+  const av = (y) => (y.c ? y.s / y.c : 0);
+  l.sort((a, b) => av(b) - av(a) || (b.c || 0) - (a.c || 0) || (b.ts || 0) - (a.ts || 0));
   return { l: l.slice(0, 150) };
 }
+const lastRes = (stats, by) => ({
+  l: stats.map((x) => {
+    const r = { n: x.o.label, d: x.o.desc || '', a: Math.round(x.a * 100) / 100, c: x.c };
+    if (x.o.tz && x.o.tz.t === 'link') r.z = x.o.tz.url;
+    return r;
+  }),
+  ts: Date.now(), by: by || '',
+});
 const freshS = () => ({ media: null, playing: false, pos: 0, at: Date.now(), polls: {}, owner: '', ownerName: '', open: false, allow: {}, pw: '', rk: '', inv: '', dep: '', depName: '', ban: {}, areq: {} });
 class Room {
   constructor(name, data, h) {
@@ -225,6 +243,25 @@ class Room {
     const S = this.S;
     const p = S.polls[id]; if (!p) return;
     const names = new Set(this.members().map((x) => x.name.toLowerCase()));
+    /* رأی‌گیری ستاره‌ای: وقتی همه به همهٔ گزینه‌ها ستاره دادند تمام می‌شود */
+    if (isRate(p)) {
+      const all = names.size > 0 && [...names].every((n) => p.options.every((o) => p.rates && p.rates[o.k] && p.rates[o.k][n]));
+      if (!force && !all) return;
+      const st = rateStats(p);
+      this.dropTz(p);
+      delete S.polls[id];
+      if (!st.length) { this.save(); this.bc({ t: 'poll-end', id, k: null }); return; }
+      const key = rankKey(p.kind), lk = lastKey(p.kind);
+      const val = rankMerge(this.kv.get(key), st);
+      const last = lastRes(st, p.by);
+      this.kv.set(key, val); this.kv.set(lk, last);
+      this.save();
+      this.bc({ t: 'set', key, value: val, by: '', id: '' });
+      this.bc({ t: 'set', key: lk, value: last, by: '', id: '' });
+      this.bc({ t: 'poll-end', id, k: 'rank', kind: p.kind, title: p.title, n: st.length });
+      return;
+    }
+    /* رأی‌گیری بله/خیر */
     const voted = Object.keys(p.votes).filter((n) => names.has(n));
     if (!force && (names.size === 0 || voted.length < names.size)) return;
     const cnt = {};
@@ -233,12 +270,6 @@ class Room {
     if (!ent.length) { this.dropTz(p); delete S.polls[id]; this.save(); this.bc({ t: 'poll-end', id, k: null }); return; }
     if (ent.length > 1 && ent[0][1] === ent[1][1]) { p.votes = {}; this.save(); this.bc({ t: 'poll-tie', poll: p }); return; }
     const opt = p.options.find((o) => o.k === ent[0][0]);
-    const rkey = rankKey(p.kind);
-    if (rkey) {
-      const val = rankMerge(this.kv.get(rkey), p, opt);
-      this.kv.set(rkey, val);
-      this.bc({ t: 'set', key: rkey, value: val, by: '', id: '' });
-    }
     this.dropTz(p);
     delete S.polls[id];
     this.bc({ t: 'poll-end', id, k: opt.k, label: opt.label, kind: p.kind, title: p.title });
@@ -426,7 +457,7 @@ class Room {
       }
       case 'vote': {
         const p = S.polls[m.id];
-        if (!p || !p.options.some((o) => o.k === m.k)) return;
+        if (!p || isRate(p) || !p.options.some((o) => o.k === m.k)) return;
         p.votes[a.name.toLowerCase()] = m.k;
         this.save();
         this.bc({ t: 'poll', poll: p });
@@ -435,7 +466,7 @@ class Room {
       }
       case 'rate': {
         const p = S.polls[m.id];
-        if (!p || !p.options.some((o) => o.k === m.k)) return;
+        if (!p || !isRate(p) || !p.options.some((o) => o.k === m.k)) return;
         const v = Math.round(Number(m.v));
         if (!p.rates) p.rates = {};
         const r = p.rates[m.k] || (p.rates[m.k] = {});
@@ -443,9 +474,26 @@ class Room {
         if (v >= 1 && v <= 5) r[n] = v; else delete r[n];
         this.save();
         this.bc({ t: 'poll', poll: p });
+        this.resolve(p.id, false);
         break;
       }
-      case 'poll-end': this.resolve(String(m.id), true); break;
+      case 'poll-end': {
+        const p = S.polls[String(m.id)];
+        if (!p) break;
+        if (!(this.isOwner(a) || (!isRate(p) && p.by === a.name))) return;
+        this.resolve(p.id, true);
+        break;
+      }
+      case 'poll-del': {
+        if (!this.isOwner(a)) return;
+        const p = S.polls[String(m.id)];
+        if (!p) break;
+        this.dropTz(p);
+        delete S.polls[p.id];
+        this.save();
+        this.bc({ t: 'poll-end', id: p.id, k: null });
+        break;
+      }
     }
   }
   gone(ws) {
