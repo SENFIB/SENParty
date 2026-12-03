@@ -4,7 +4,6 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
-
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const hashPw = (p) => sha('sen-room|' + String(p));
 const rid = () => crypto.randomUUID().slice(0, 8);
@@ -14,7 +13,6 @@ const normRoom = (x) => { const r = String(x || '').trim().toLowerCase().slice(0
 const okName = (n) => /^[\p{L}\p{N}_.-]{3,20}$/u.test(String(n || '').trim());
 const sendS = (ws, m) => { try { if (ws.readyState === 1) ws.send(m); } catch {} };
 const sendJ = (ws, o) => sendS(ws, JSON.stringify(o));
-
 /* ───────── فایل‌های سایت: همه از داخل خود برنامه ───────── */
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -52,7 +50,6 @@ function readAsset(siteDir, fontDir, p) {
   }
   return { buf, ct };
 }
-
 /* ───────── اتاق (همان منطق سرور اصلی، در حافظه) ───────── */
 const cm = (m) => {
   if (!m || typeof m !== 'object') return null;
@@ -76,8 +73,18 @@ const cleanAct = (a) => {
   if (a.type === 'media') { const m = cm(a.media); return m && m.mode !== 'live' ? { type: 'media', media: m } : null; }
   return null;
 };
+const cleanTz = (z) => {
+  if (!z || typeof z !== 'object') return null;
+  const t = ['link', 'img', 'aud', 'vid'].includes(z.t) ? z.t : null;
+  if (!t) return null;
+  if (t === 'link') {
+    const u = String(z.url || '').trim();
+    return /^https?:\/\//i.test(u) && u.length <= 500 ? { t, url: u } : null;
+  }
+  const key = String(z.key || '');
+  return /^tz_[\w-]{4,48}$/.test(key) ? { t, key } : null;
+};
 const freshS = () => ({ media: null, playing: false, pos: 0, at: Date.now(), polls: {}, owner: '', ownerName: '', open: false, allow: {}, pw: '', rk: '', inv: '' });
-
 class Room {
   constructor(name, data, h) {
     this.name = name; this.h = h;
@@ -91,6 +98,14 @@ class Room {
   playObj() { return { playing: this.S.playing, pos: this.cur(), at: Date.now() }; }
   members() { return [...this.mem.values()].map((a) => ({ id: a.id, name: a.name })); }
   bc(o, except) { const m = JSON.stringify(o); for (const [w] of this.mem) if (w !== except) sendS(w, m); }
+  dropTz(p) {
+    for (const o of (p && p.options) || []) {
+      if (o.tz && o.tz.key) {
+        this.kv.delete(o.tz.key);
+        this.bc({ t: 'set', key: o.tz.key, value: null, by: '', id: '' });
+      }
+    }
+  }
   roomInfo() { const S = this.S; return { owner: S.ownerName || '', open: !!S.open, allow: Object.keys(S.allow || {}), locked: !!S.pw }; }
   isOwner(a) { return !!a && !!this.S.owner && a.name.toLowerCase() === this.S.owner; }
   bcRoom() {
@@ -167,9 +182,10 @@ class Room {
     const cnt = {};
     for (const n of voted) cnt[p.votes[n]] = (cnt[p.votes[n]] || 0) + 1;
     const ent = Object.entries(cnt).sort((x, y) => y[1] - x[1]);
-    if (!ent.length) { delete S.polls[id]; this.save(); this.bc({ t: 'poll-end', id, k: null }); return; }
+    if (!ent.length) { this.dropTz(p); delete S.polls[id]; this.save(); this.bc({ t: 'poll-end', id, k: null }); return; }
     if (ent.length > 1 && ent[0][1] === ent[1][1]) { p.votes = {}; this.save(); this.bc({ t: 'poll-tie', poll: p }); return; }
     const opt = p.options.find((o) => o.k === ent[0][0]);
+    this.dropTz(p);
     delete S.polls[id];
     this.bc({ t: 'poll-end', id, k: opt.k, label: opt.label, kind: p.kind, title: p.title });
     if (opt.act && opt.act.type === 'seek') {
@@ -270,11 +286,16 @@ class Room {
       }
       case 'poll-start': {
         const p = m.poll || {};
+        let nz = 0;
         const options = (Array.isArray(p.options) ? p.options : []).slice(0, 20)
-          .map((o) => ({ k: String((o && o.k) ?? '').slice(0, 40), label: String((o && o.label) ?? '').slice(0, 100), act: cleanAct(o && o.act) })).filter((o) => o.k);
+          .map((o) => {
+            let tz = cleanTz(o && o.tz);
+            if (tz && tz.key) { if (nz >= 6) tz = null; else nz++; }
+            return { k: String((o && o.k) ?? '').slice(0, 40), label: String((o && o.label) ?? '').slice(0, 100), desc: String((o && o.desc) ?? '').slice(0, 200), tz, act: cleanAct(o && o.act) };
+          }).filter((o) => o.k);
         if (options.length < 2 || Object.keys(S.polls).length >= 5) return;
         const id = rid();
-        S.polls[id] = { id, kind: String(p.kind || '').slice(0, 20), title: String(p.title || '').slice(0, 120), options, votes: {}, by: a.name, ts: Date.now() };
+        S.polls[id] = { id, kind: String(p.kind || '').slice(0, 20), title: String(p.title || '').slice(0, 120), options, votes: {}, rates: {}, by: a.name, ts: Date.now() };
         this.save();
         this.bc({ t: 'poll', poll: S.polls[id], isNew: true });
         break;
@@ -286,6 +307,18 @@ class Room {
         this.save();
         this.bc({ t: 'poll', poll: p });
         this.resolve(p.id, false);
+        break;
+      }
+      case 'rate': {
+        const p = S.polls[m.id];
+        if (!p || !p.options.some((o) => o.k === m.k)) return;
+        const v = Math.round(Number(m.v));
+        if (!p.rates) p.rates = {};
+        const r = p.rates[m.k] || (p.rates[m.k] = {});
+        const n = a.name.toLowerCase();
+        if (v >= 1 && v <= 5) r[n] = v; else delete r[n];
+        this.save();
+        this.bc({ t: 'poll', poll: p });
         break;
       }
       case 'poll-end': this.resolve(String(m.id), true); break;
@@ -300,12 +333,12 @@ class Room {
     if (!members.length) {
       const S = this.S;
       if (S.playing) { S.pos = this.cur(); S.playing = false; S.at = Date.now(); }
+      for (const p of Object.values(S.polls)) this.dropTz(p);
       S.polls = {};
       this.save();
     }
   }
 }
-
 /* ───────── سرور ───────── */
 function startLocal(opt) {
   const dir = opt.dir, siteDir = opt.siteDir, fontDir = opt.fontDir || null;
@@ -322,7 +355,6 @@ function startLocal(opt) {
   };
   const h = { save, del: (n) => { rooms.delete(n); save(); } };
   try { const o = JSON.parse(fs.readFileSync(rf, 'utf8')); for (const k in o) rooms.set(k, new Room(k, o[k], h)); } catch {}
-
   const J = (res, o, s = 200) => { res.writeHead(s, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
   const userObj = (n) => ({ name: n, exp: Date.now() + 3650 * 864e5, active: true, created: Date.now() });
   const mkTok = (n) => 'L.' + Buffer.from(n).toString('base64url');
