@@ -20,6 +20,9 @@ fa:{'pl.subs':'زیرنویس','pl.audio':'صدا و دوبله','pl.off':'خا�
 'pl.mkAudNoteApp':'این فایل چند صدا دارد، ولی برنامه فقط یکی از آن‌ها را می‌تواند پخش کند. معمولاً دوبله‌ها با کدک AC3 یا DTS هستند که پخش نمی‌شوند. فایل را یک‌بار با برنامهٔ رایگان HandBrake به MP4 با صدای AAC تبدیل کن؛ بعد از آن همهٔ صداها قابل‌انتخاب می‌شوند.',
 'pl.mkAudLost':'بعضی صداهای این فایل (معمولاً AC3 یا DTS) قابل‌پخش نیستند و در فهرست بالا نیامده‌اند. برای داشتن آن‌ها فایل را با HandBrake به صدای AAC تبدیل کن.',
 'pl.mkAudLostApp':'بعضی صداهای این فایل (معمولاً AC3 یا DTS) قابل‌پخش نیستند و در فهرست بالا نیامده‌اند. برای داشتن آن‌ها فایل را با برنامهٔ رایگان HandBrake به صدای AAC تبدیل کن.',
+'dx.prep':'در حال آماده‌سازی…','dx.cancel':'انصراف','dx.look':'در حال خواندن صداهای فیلم…',
+'dx.hint':'هر دوبله را برنامه یک‌بار از داخل فیلم جدا می‌کند (از چند ده ثانیه تا چند دقیقه) و ذخیره می‌شود. گزینه‌های ⚡دار آماده‌اند و فوری باز می‌شوند.',
+'dx.err':'جداکردن این صدا از فیلم ممکن نشد','dx.nopath':'برنامه مسیر فایل این فیلم را نمی‌شناسد؛ فیلم را دوباره با «انتخاب فایل» باز کن.','dx.none':'در این فیلم صدای قابل‌جداکردنی پیدا نشد.','dx.busy':'یک صدا در حال آماده‌سازی است؛ صبر کن یا انصراف بزن.',
 'nm.title':'شبکهٔ برنامه','nm.cur':'حالت فعلی','nm.online':'🌐 آنلاین (با اینترنت)','nm.local':'📶 شبکهٔ محلی (بدون اینترنت)',
 'nm.toLocal':'شبکهٔ محلی (بدون اینترنت)','nm.toLocalD':'فیلم را از همین دستگاه برای دوستانِ هم‌وای‌فای پخش کن؛ اینترنت لازم نیست.',
 'nm.toOnline':'آنلاین (با اینترنت)','nm.toOnlineD':'برگشت به حالت معمولی با اینترنت.',
@@ -39,6 +42,9 @@ en:{'pl.subs':'Subtitles','pl.audio':'Audio & dubbing','pl.off':'Off','pl.addSub
 'pl.mkAudNoteApp':'This file has several audio tracks, but the app can play only one of them. Dubs are usually AC3 or DTS, which cannot be played. Convert the file once with the free HandBrake to MP4 with AAC audio, then all tracks become selectable.',
 'pl.mkAudLost':'Some audio tracks in this file (usually AC3 or DTS) cannot be played and are not in the list above. Convert the file to AAC audio with HandBrake to get them.',
 'pl.mkAudLostApp':'Some audio tracks in this file (usually AC3 or DTS) cannot be played and are not in the list above. Convert the file to AAC audio with the free HandBrake to get them.',
+'dx.prep':'Preparing…','dx.cancel':'Cancel','dx.look':'Reading the movie audio tracks…',
+'dx.hint':'The app extracts each dub from the movie once (tens of seconds to a few minutes) and saves it. Items marked ⚡ are ready and open instantly.',
+'dx.err':'Could not extract this audio from the movie','dx.nopath':'The app does not know this movie file path; open the movie again with "Pick file".','dx.none':'No extractable audio was found in this movie.','dx.busy':'An audio track is being prepared; wait or press Cancel.',
 'nm.title':'App network','nm.cur':'Current mode','nm.online':'🌐 Online (internet)','nm.local':'📶 Local network (no internet)',
 'nm.toLocal':'Local network (no internet)','nm.toLocalD':'Play the movie from this device for friends on the same WiFi; no internet needed.',
 'nm.toOnline':'Online (internet)','nm.toOnlineD':'Go back to the normal mode with internet.',
@@ -58,6 +64,9 @@ ar:{'pl.subs':'الترجمة','pl.audio':'الصوت والدبلجة','pl.off'
 'pl.mkAudNoteApp':'لهذا الملف عدة مسارات صوتية لكن التطبيق يستطيع تشغيل واحد منها فقط. الدبلجات عادةً بترميز AC3 أو DTS ولا يمكن تشغيلها. حوّل الملف مرة واحدة ببرنامج HandBrake المجاني إلى MP4 بصوت AAC فتصبح كل المسارات قابلة للاختيار.',
 'pl.mkAudLost':'بعض المسارات الصوتية في هذا الملف (غالباً AC3 أو DTS) لا يمكن تشغيلها ولم تظهر في القائمة أعلاه. حوّل الملف إلى صوت AAC ببرنامج HandBrake للحصول عليها.',
 'pl.mkAudLostApp':'بعض المسارات الصوتية في هذا الملف (غالباً AC3 أو DTS) لا يمكن تشغيلها ولم تظهر في القائمة أعلاه. حوّل الملف إلى صوت AAC ببرنامج HandBrake المجاني للحصول عليها.',
+'dx.prep':'جارٍ التحضير…','dx.cancel':'إلغاء','dx.look':'جارٍ قراءة المسارات الصوتية للفيلم…',
+'dx.hint':'يستخرج التطبيق كل دبلجة من الفيلم مرة واحدة (من عشرات الثواني إلى بضع دقائق) ويحفظها. الخيارات المعلّمة بـ ⚡ جاهزة وتُفتح فوراً.',
+'dx.err':'تعذر استخراج هذا الصوت من الفيلم','dx.nopath':'التطبيق لا يعرف مسار ملف هذا الفيلم؛ افتح الفيلم من جديد بـ «اختيار ملف».','dx.none':'لم يتم العثور على صوت قابل للاستخراج في هذا الفيلم.','dx.busy':'يتم تحضير صوت الآن؛ انتظر أو اضغط إلغاء.',
 'nm.title':'شبكة التطبيق','nm.cur':'الوضع الحالي','nm.online':'🌐 أونلاين (بالإنترنت)','nm.local':'📶 شبكة محلية (بدون إنترنت)',
 'nm.toLocal':'شبكة محلية (بدون إنترنت)','nm.toLocalD':'شغّل الفيلم من هذا الجهاز لأصدقائك على نفس الواي فاي؛ لا حاجة للإنترنت.',
 'nm.toOnline':'أونلاين (بالإنترنت)','nm.toOnlineD':'العودة إلى الوضع العادي مع الإنترنت.',
@@ -92,7 +101,8 @@ function ic(n,c){return '<svg class="ic '+(c||'')+'" viewBox="0 0 24 24" fill="c
 var S={vol:Math.min(1,Math.max(0,+LSg('sen-vol',1))),muted:false,lock:false,menu:false,hideT:0,lkT:0,drag:false,df:0,
  cues:null,subName:'',subOff:0,subSize:+LSg('sen-subsz',22)||22,embIdx:-1,embText:'',shown:null,
  dub:null,dubOff:0,warnOff:'',curKey:null,kind:'',cssfs:false,lastMedia:0,mm:0,pt:'',title:'',
- mk:null,mkSel:null,mkScan:0,mkId:0,mkPct:0};
+ mk:null,mkSel:null,mkScan:0,mkId:0,mkPct:0,
+ ff:null,ffId:0,ffSrc:'',fx:null,fxId:0};
 var ui=null,w=null,stg=null,v=null,fill,thumb,buf,t1,t2,bar,menu,sub,warn,knob,pill,titleEl,vol,mini;
 function V(){var p=SEN.player;return p&&p.video||null}
 /* پخش از دستگاه یک نفر (live): وضعیت را app4i می‌دهد */
@@ -609,6 +619,7 @@ function trLabel(t){
 }
 function probe(){
   S.mk=null;
+  ffProbe();
   var f=v&&blobs[v.currentSrc];if(!f)return;
   mkvProbe(f).then(function(inf){
     if(!inf||!v||blobs[v.currentSrc]!==f)return;
@@ -630,19 +641,85 @@ function startMk(tn){
     embOff();S.cues=c;S.subName=trLabel(tr);S.subOff=0;S.mkSel=tn;renderMenu();
   }).catch(function(){if(S.mkScan===id){S.mkScan=0;SEN.toast&&SEN.toast(T('pl.mkErr'));renderMenu()}});
 }
+/* ---------- جداکردن دوبله از داخل فیلم (فقط برنامهٔ ویندوز، با ffmpeg) ---------- */
+var _ffok=null;
+function ffOk(){
+  if(_ffok===null){try{_ffok=!!(SA&&SA.dubOk&&SA.dubOk())}catch(e){_ffok=false}}
+  return _ffok;
+}
+function srcDesc(){
+  if(!v)return null;
+  var f=blobs[v.currentSrc];
+  if(f){
+    var p='';
+    try{p=f.path||''}catch(e){}
+    if(!p&&SA&&SA.path){try{p=SA.path(f)}catch(e){}}
+    return p?{path:p}:{err:'nopath'};
+  }
+  if(/^https?:\/\//i.test(v.currentSrc||''))return {url:v.currentSrc};
+  return null;
+}
+function ffProbe(){
+  if(!ffOk()||!v)return;
+  S.ffSrc=v.currentSrc||'';
+  var d=srcDesc();
+  if(!d){S.ff=null;return}
+  if(d.err){S.ff={err:d.err};renderMenu();return}
+  var id=++S.ffId;
+  SA.dubProbe(d).then(function(r){
+    if(id!==S.ffId)return;
+    S.ff=(r&&r.ok)?{src:d,streams:r.streams||[]}:{err:(r&&r.err)||'x'};
+    renderMenu();
+  }).catch(function(){if(id===S.ffId){S.ff={err:'x'};renderMenu()}});
+}
+function ffName(st){
+  var lg=String(st.lang||'').toLowerCase().split('-')[0];
+  var ln=LN[lg]!==undefined?LN[lg]:lg,nm=st.title||'',s;
+  if(nm&&ln&&nm.toLowerCase().indexOf(ln.toLowerCase())<0)s=nm+' · '+ln;else s=nm||ln||('#'+(st.i+1));
+  return s;
+}
+function ffLabel(st){
+  var inf=String(st.codec||'').toUpperCase()+(st.ch?' · '+st.ch:'');
+  return ffName(st)+(inf?' ('+inf+')':'')+(st.cached?' ⚡':'');
+}
+function ffMake(i){
+  var ff=S.ff;if(!ff||!ff.src||!SA)return;
+  if(S.fx){SEN.toast&&SEN.toast(T('dx.busy'));return}
+  var st=null;ff.streams.forEach(function(x){if(x.i===i)st=x});if(!st)return;
+  var tk=++S.fxId;S.fx={i:i,pct:0};
+  var dd=(v&&isFinite(v.duration))?v.duration:0;
+  renderMenu();
+  SA.dubMake(ff.src,i,dd).then(function(r){
+    if(tk!==S.fxId)return;
+    S.fx=null;
+    if(r&&r.ok){st.cached=true;useDubUrl(r.url,ffName(st),i)}
+    else{SEN.toast&&SEN.toast(T('dx.err')+(r&&r.err?' ('+r.err+')':'')+(r&&r.detail?' — '+String(r.detail).slice(-120):''),8000)}
+    renderMenu();
+  }).catch(function(){if(tk===S.fxId){S.fx=null;SEN.toast&&SEN.toast(T('dx.err'));renderMenu()}});
+}
+function ffCancel(){
+  if(!S.fx)return;
+  S.fxId++;S.fx=null;
+  try{SA.dubCancel()}catch(e){}
+  renderMenu();
+}
 /* ---------- dubbing ---------- */
 function clearDub(){
   if(!S.dub)return;
   try{S.dub.a.pause();URL.revokeObjectURL(S.dub.url)}catch(e){}
   S.dub=null;applyVol();
 }
-function setDub(file){
-  clearDub();var a=new Audio();a.preload='auto';var url=URL.createObjectURL(file);a.src=url;
-  S.dub={a:a,name:file.name,url:url};S.dubOff=0;applyVol();
+function useDubUrl(url,name,ix){
+  clearDub();var a=new Audio();a.preload='auto';a.src=url;
+  S.dub={a:a,name:name,url:url,ix:ix};S.dubOff=0;applyVol();
   try{a.currentTime=Math.max(0,tnow())}catch(e){}
   var L=isLive()?SEN.live.state():null;
-  if(L?!L.paused:!v.paused)a.play().catch(function(){});
+  if(L?!L.paused:(v&&!v.paused))a.play().catch(function(){});
   renderMenu();
+}
+function setDub(file){
+  var url=URL.createObjectURL(file);
+  useDubUrl(url,file.name,null);
 }
 function dubTick(){
   var d=S.dub;if(!d||!v)return;
@@ -701,23 +778,39 @@ function renderMenu(){
   if(S.cues||S.embIdx>=0){h+=row(T('pl.delay'),'so-',(S.subOff>0?'+':'')+S.subOff.toFixed(1)+'s','so+')+row(T('pl.size'),'sz-',S.subSize,'sz+')}
   h+='<p class="mh">'+esc(T('pl.subHint'))+'</p>';
   h+='<h4 data-sec="audio">'+esc(T('pl.audio'))+'</h4>';
-  var at=live?null:v.audioTracks,na=at?at.length:0;
-  if(na>1){for(i=0;i<na;i++)h+=opt('aud:'+i,audLabel(at,i),!S.dub&&at[i].enabled)}
-  else h+=opt('aud:orig',T('pl.orig'),!S.dub);
-  var mka=(S.mk&&S.mk.auds)?S.mk.auds:[];
-  if(!live&&mka.length>Math.max(1,na)){
-    h+='<h4>'+esc(T('pl.mkAud'))+'</h4>';
-    mka.forEach(function(t){h+='<p class="mh">🔈 '+esc(trLabel(t))+(t.codec?' ('+esc(t.codec)+')':'')+'</p>'});
-    h+='<p class="mh">'+esc(TN(na>1?'pl.mkAudLost':'pl.mkAudNote'))+'</p>';
-  }else if(!live&&na<=1)h+='<p class="mh">'+esc(TN('pl.noTracks'))+'</p>';
-  if(S.dub){h+=opt('dub:x',S.dub.name,true)+row(T('pl.delay'),'do-',(S.dubOff>0?'+':'')+S.dubOff.toFixed(1)+'s','do+')+'<button class="mi" data-m="dub:rm">✕ '+esc(T('pl.rm'))+'</button>'}
+  var useFF=!live&&ffOk(),at=live?null:v.audioTracks,na=at?at.length:0,mka=(S.mk&&S.mk.auds)?S.mk.auds:[];
+  if(useFF){
+    h+=opt('aud:orig',T('pl.orig'),!S.dub);
+    var ff=S.ff;
+    if(!ff){if(srcDesc())h+='<p class="mh">⏳ '+esc(T('dx.look'))+'</p>'}
+    else if(ff.err==='nopath')h+='<p class="mh">'+esc(T('dx.nopath'))+'</p>';
+    else if(ff.err)h+='<p class="mh">'+esc(T('dx.err'))+' ('+esc(ff.err)+')</p>';
+    else if(!ff.streams.length)h+='<p class="mh">'+esc(T('dx.none'))+'</p>';
+    else ff.streams.forEach(function(st){h+=opt('dx:'+st.i,ffLabel(st),!!(S.dub&&S.dub.ix===st.i))});
+    if(S.fx)h+='<p class="mh" data-dp>⏳ '+esc(T('dx.prep'))+' '+S.fx.pct+'%</p><button class="mi" data-m="dxc">✕ '+esc(T('dx.cancel'))+'</button>';
+    else if(ff&&ff.streams&&ff.streams.length)h+='<p class="mh">'+esc(T('dx.hint'))+'</p>';
+  }else{
+    if(na>1){for(i=0;i<na;i++)h+=opt('aud:'+i,audLabel(at,i),!S.dub&&at[i].enabled)}
+    else h+=opt('aud:orig',T('pl.orig'),!S.dub);
+    if(!live&&mka.length>Math.max(1,na)){
+      h+='<h4>'+esc(T('pl.mkAud'))+'</h4>';
+      mka.forEach(function(t){h+='<p class="mh">🔈 '+esc(trLabel(t))+(t.codec?' ('+esc(t.codec)+')':'')+'</p>'});
+      h+='<p class="mh">'+esc(TN(na>1?'pl.mkAudLost':'pl.mkAudNote'))+'</p>';
+    }else if(!live&&na<=1)h+='<p class="mh">'+esc(TN('pl.noTracks'))+'</p>';
+  }
+  if(S.dub){
+    if(S.dub.ix==null)h+=opt('dub:x',S.dub.name,true);
+    h+=row(T('pl.delay'),'do-',(S.dubOff>0?'+':'')+S.dubOff.toFixed(1)+'s','do+')+'<button class="mi" data-m="dub:rm">✕ '+esc(T('pl.rm'))+'</button>';
+  }
   h+='<button class="mi" data-m="adddub">＋ '+esc(T('pl.addDub'))+'</button><p class="mh">'+esc(T('pl.dubHint'))+'</p>';
   var keep=menu.scrollTop;
   menu.innerHTML=h;menu.scrollTop=keep;
 }
 function openMenu(sec){
   if(S.lock||S.kind==='audio')return;
-  S.menu=true;menu.hidden=false;renderMenu();clearTimeout(S.hideT);
+  S.menu=true;menu.hidden=false;
+  if(v&&ffOk()&&!S.ff&&S.ffSrc!==(v.currentSrc||'')&&v.readyState>=1)ffProbe();
+  renderMenu();clearTimeout(S.hideT);
   if(sec){var el=menu.querySelector('[data-sec="'+sec+'"]');if(el)menu.scrollTop=Math.max(0,el.offsetTop-10)}
 }
 function closeMenu(){S.menu=false;if(menu)menu.hidden=true;show()}
@@ -739,12 +832,19 @@ function menuAct(a){
   else if(a==='so-')S.subOff-=.5;else if(a==='so+')S.subOff+=.5;
   else if(a==='sz-'||a==='sz+'){S.subSize=Math.max(14,Math.min(44,S.subSize+(a==='sz+'?2:-2)));ui.style.setProperty('--sz',S.subSize+'px');try{localStorage.setItem('sen-subsz',S.subSize)}catch(e){}}
   else if(a==='aud:orig'||a==='dub:rm')clearDub();
+  else if(k==='dx')ffMake(+x);
+  else if(a==='dxc')ffCancel();
   else if(k==='aud'){clearDub();var at=v.audioTracks;if(at)for(var i=0;i<at.length;i++)at[i].enabled=(i===+x)}
   else if(a==='adddub')pickFile('audio/*,.mka,.m4a,.mp3,.aac,.flac,.ogg,.opus,.wav',setDub);
   else if(a==='do-')S.dubOff-=.2;else if(a==='do+')S.dubOff+=.2;
   renderMenu();
 }
-function resetTracks(){clearDub();S.cues=null;S.subOff=0;S.mk=null;S.mkSel=null;S.mkScan=0;S.mkPct=0;if(v)embOff();S.shown=null;if(sub){sub.textContent='';sub.hidden=true}if(menu&&S.menu)closeMenu()}
+function resetTracks(){
+  clearDub();S.cues=null;S.subOff=0;S.mk=null;S.mkSel=null;S.mkScan=0;S.mkPct=0;
+  S.ffId++;S.ff=null;S.ffSrc='';
+  if(S.fx){S.fxId++;S.fx=null;try{SA&&SA.dubCancel&&SA.dubCancel()}catch(e){}}
+  if(v)embOff();S.shown=null;if(sub){sub.textContent='';sub.hidden=true}if(menu&&S.menu)closeMenu();
+}
 /* ---------- video element ---------- */
 function attach(){
   var vv=V();if(!vv||v===vv)return;v=vv;
@@ -948,6 +1048,13 @@ if(SA){
   document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#setBtn'))setTimeout(renderNet,60)});
   SEN.on('lang',function(){setTimeout(renderNet,30)});
   renderNet();
+  /* پیشرفت جداکردن دوبله */
+  if(SA.dubOn)SA.dubOn(function(d){
+    if(!S.fx||!d)return;
+    S.fx.pct=d.pct|0;
+    var el=S.menu&&menu&&menu.querySelector('[data-dp]');
+    if(el)el.textContent='⏳ '+T('dx.prep')+' '+S.fx.pct+'%';
+  });
 }
 /* ---------- شخصی‌سازی ظاهر ---------- */
 (function(){var s=document.createElement('script');s.src='/app4j.js?v=5';document.head.appendChild(s)})();
