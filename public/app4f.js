@@ -5,6 +5,10 @@
   var I = {
     fa: {
       t_pv: '🎬 امشب چی ببینیم؟', t_pa: '🎵 امشب چی گوش بدیم؟',
+      add_pv: '➕ معرفی فیلم', add_pa: '➕ معرفی آهنگ',
+      add_closed: 'معرفی بسته شده است؛ فقط می‌توانی رأی بدهی',
+      ph_add: '📝 مرحلهٔ معرفی', ph_vote: '⭐ مرحلهٔ رأی',
+      ph_addh: 'هرکس می‌تواند یک یا چند مورد معرفی کند. رأی‌دادن هم از همین حالا ممکن است.',
       rs_title: 'ادامه از جایی که بودیم؟', rs_start: 'از ابتدا', rs_resume: 'ادامه از {0}',
       ph_pv: 'نام فیلم', ph_pa: 'نام آهنگ', ph_desc: 'توضیح کوتاه (اختیاری)',
       tz: '🎞 تیزر', tz_link: '🔗 لینک', tz_img: '🖼 تصویر', tz_aud: '🎧 صدا', tz_rec: '🎙 ضبط', tz_vid: '🎞 ویدیو',
@@ -12,19 +16,27 @@
       tz_big: 'حجم تیزر زیاد شد؛ فایل کوتاه‌تر انتخاب کن', tz_fail: 'ساخت تیزر ممکن نشد',
       tz_max: 'در هر رأی‌گیری حداکثر ۶ تیزر فایلی ممکن است', tz_wait: 'تیزر هنوز نرسیده است', tz_badlink: 'نشانی لینک درست نیست',
       rec_on: '● در حال ضبط…', rec_stop: '⏹ توقف و ذخیره',
-      f_add: '➕ گزینهٔ تازه', f_go: '✔ شروع رأی‌گیری', f_cancel: 'انصراف', f_min: 'دست‌کم دو گزینه با نام لازم است', f_busy: 'تیزر هنوز آماده نشده است',
-      p_end: 'پایان و ثبت نتیجه', p_del: '🗑 حذف رأی‌گیری', p_delask: 'این رأی‌گیری بدون ثبت نتیجه حذف شود؟',
+      f_add: '➕ یک مورد دیگر', f_go: '✔ شروع رأی‌گیری', f_go2: '✔ ثبت معرفی', f_cancel: 'انصراف',
+      f_min: 'دست‌کم یک نام لازم است', f_busy: 'تیزر هنوز آماده نشده است',
+      p_end: 'پایان رأی‌گیری', p_endask: 'رأی‌گیری بسته شود و نتیجه ثبت شود؟ بعد از آن هیچ‌کس نمی‌تواند رأی بدهد.',
+      p_lock: '🔒 بستن معرفی', p_lockask: 'معرفی بسته شود؟ بعد از آن کسی نمی‌تواند مورد تازه اضافه کند.',
+      p_del: '🗑 حذف رأی‌گیری', p_delask: 'این رأی‌گیری بدون ثبت نتیجه حذف شود؟',
+      o_by: 'معرفی: {0}', o_rmask: 'این مورد حذف شود؟', no_votes: 'بدون رأی',
       p_by: 'از طرف {0}', p_votes: 'رأی', p_more: 'جزئیات',
       st_low: 'کم', st_mid: 'متوسط', st_hi: 'زیاد',
-      p_done: '{0} نفر همهٔ ستاره‌ها را داده‌اند', p_left: 'برای ثبت، به همهٔ گزینه‌ها ستاره بده؛ {0} مانده', p_all: '✔ همهٔ ستاره‌ها را دادی؛ منتظر بقیه',
+      p_done: '{0} نفر به همهٔ موارد ستاره داده‌اند', p_left: '{0} مورد را هنوز ستاره نداده‌ای', p_all: '✔ به همه ستاره دادی؛ تا پایان رأی‌گیری می‌توانی تغییرش بدهی',
       newp: '🗳 رأی‌گیری تازه از {0}؛ زبانهٔ «رأی‌گیری» را باز کن', tie: 'آرا برابر شد؛ دوباره رأی بدهید', won: '🏆 انتخاب شد: {0}',
-      done: '🏆 همه ستاره دادند؛ رتبه‌بندی آماده شد',
+      done: '🏆 رأی‌گیری بسته شد؛ رتبه‌بندی آماده است', closed: '🔒 معرفی بسته شد؛ حالا فقط رأی بدهید',
       lt_v: '🏁 نتیجهٔ آخرین رأی‌گیری فیلم', lt_a: '🏁 نتیجهٔ آخرین رأی‌گیری آهنگ',
       rk_v: '🏆 رتبهٔ کلی فیلم‌ها', rk_a: '🏆 رتبهٔ کلی آهنگ‌ها', rk_empty: 'هنوز چیزی ثبت نشده',
       rk_clear: '🗑 پاک‌کردن', rk_ask: 'این فهرست‌ها برای همیشه پاک شوند؟', tab_hint: 'از زبانهٔ «رأی‌گیری» ببین'
     },
     en: {
       t_pv: '🎬 What to watch tonight?', t_pa: '🎵 What to listen to tonight?',
+      add_pv: '➕ Suggest a movie', add_pa: '➕ Suggest a song',
+      add_closed: 'Suggestions are closed; you can only vote',
+      ph_add: '📝 Suggestion stage', ph_vote: '⭐ Voting stage',
+      ph_addh: 'Anyone can suggest one or more items. You can also rate from now on.',
       rs_title: 'Continue where we left off?', rs_start: 'From the start', rs_resume: 'Resume from {0}',
       ph_pv: 'Movie name', ph_pa: 'Song name', ph_desc: 'Short description (optional)',
       tz: '🎞 Teaser', tz_link: '🔗 Link', tz_img: '🖼 Image', tz_aud: '🎧 Audio', tz_rec: '🎙 Record', tz_vid: '🎞 Video',
@@ -32,19 +44,27 @@
       tz_big: 'Teaser too large; pick a shorter file', tz_fail: 'Could not build the teaser',
       tz_max: 'At most 6 file teasers per poll', tz_wait: 'Teaser has not arrived yet', tz_badlink: 'Invalid link',
       rec_on: '● Recording…', rec_stop: '⏹ Stop and save',
-      f_add: '➕ New option', f_go: '✔ Start poll', f_cancel: 'Cancel', f_min: 'At least two named options are needed', f_busy: 'A teaser is still being prepared',
-      p_end: 'End and save result', p_del: '🗑 Delete poll', p_delask: 'Delete this poll without saving a result?',
+      f_add: '➕ Another one', f_go: '✔ Start poll', f_go2: '✔ Submit', f_cancel: 'Cancel',
+      f_min: 'At least one name is needed', f_busy: 'A teaser is still being prepared',
+      p_end: 'End poll', p_endask: 'Close the poll and save the result? Nobody can vote afterwards.',
+      p_lock: '🔒 Close suggestions', p_lockask: 'Close suggestions? Nobody can add new items afterwards.',
+      p_del: '🗑 Delete poll', p_delask: 'Delete this poll without saving a result?',
+      o_by: 'Suggested by {0}', o_rmask: 'Remove this item?', no_votes: 'No votes',
       p_by: 'by {0}', p_votes: 'votes', p_more: 'Details',
       st_low: 'Low', st_mid: 'Medium', st_hi: 'High',
-      p_done: '{0} people gave all stars', p_left: 'Rate every option to finish; {0} left', p_all: '✔ You rated everything; waiting for the others',
+      p_done: '{0} people rated everything', p_left: 'You have not rated {0} item(s) yet', p_all: '✔ You rated everything; you can change it until the poll ends',
       newp: '🗳 New poll from {0}; open the Vote tab', tie: 'Tie; please vote again', won: '🏆 Chosen: {0}',
-      done: '🏆 Everyone rated; ranking is ready',
+      done: '🏆 Poll closed; ranking is ready', closed: '🔒 Suggestions closed; now just vote',
       lt_v: '🏁 Result of the last movie poll', lt_a: '🏁 Result of the last song poll',
       rk_v: '🏆 Overall movie ranking', rk_a: '🏆 Overall song ranking', rk_empty: 'Nothing recorded yet',
       rk_clear: '🗑 Clear', rk_ask: 'Clear these lists forever?', tab_hint: 'See the Vote tab'
     },
     ar: {
       t_pv: '🎬 ماذا نشاهد الليلة؟', t_pa: '🎵 ماذا نستمع الليلة؟',
+      add_pv: '➕ اقتراح فيلم', add_pa: '➕ اقتراح أغنية',
+      add_closed: 'تم إغلاق الاقتراحات؛ يمكنك التصويت فقط',
+      ph_add: '📝 مرحلة الاقتراح', ph_vote: '⭐ مرحلة التصويت',
+      ph_addh: 'يمكن لأي شخص اقتراح عنصر أو أكثر. ويمكنك التقييم من الآن.',
       rs_title: 'نتابع من حيث توقفنا؟', rs_start: 'من البداية', rs_resume: 'المتابعة من {0}',
       ph_pv: 'اسم الفيلم', ph_pa: 'اسم الأغنية', ph_desc: 'وصف قصير (اختياري)',
       tz: '🎞 مقطع تشويقي', tz_link: '🔗 رابط', tz_img: '🖼 صورة', tz_aud: '🎧 صوت', tz_rec: '🎙 تسجيل', tz_vid: '🎞 فيديو',
@@ -52,13 +72,17 @@
       tz_big: 'حجم المقطع كبير؛ اختر ملفًا أقصر', tz_fail: 'تعذّر إنشاء المقطع',
       tz_max: 'الحد الأقصى ٦ مقاطع ملفات لكل تصويت', tz_wait: 'لم يصل المقطع بعد', tz_badlink: 'الرابط غير صحيح',
       rec_on: '● جارٍ التسجيل…', rec_stop: '⏹ إيقاف وحفظ',
-      f_add: '➕ خيار جديد', f_go: '✔ بدء التصويت', f_cancel: 'إلغاء', f_min: 'يلزم خياران على الأقل بأسماء', f_busy: 'المقطع لم يجهز بعد',
-      p_end: 'إنهاء وحفظ النتيجة', p_del: '🗑 حذف التصويت', p_delask: 'حذف هذا التصويت دون حفظ النتيجة؟',
+      f_add: '➕ عنصر آخر', f_go: '✔ بدء التصويت', f_go2: '✔ تسجيل الاقتراح', f_cancel: 'إلغاء',
+      f_min: 'يلزم اسم واحد على الأقل', f_busy: 'المقطع لم يجهز بعد',
+      p_end: 'إنهاء التصويت', p_endask: 'إغلاق التصويت وحفظ النتيجة؟ لن يستطيع أحد التصويت بعد ذلك.',
+      p_lock: '🔒 إغلاق الاقتراحات', p_lockask: 'إغلاق الاقتراحات؟ لن يستطيع أحد إضافة عناصر جديدة بعد ذلك.',
+      p_del: '🗑 حذف التصويت', p_delask: 'حذف هذا التصويت دون حفظ النتيجة؟',
+      o_by: 'اقتراح: {0}', o_rmask: 'حذف هذا العنصر؟', no_votes: 'بدون أصوات',
       p_by: 'من {0}', p_votes: 'صوت', p_more: 'التفاصيل',
       st_low: 'قليل', st_mid: 'متوسط', st_hi: 'كثير',
-      p_done: '{0} أشخاص أعطوا كل النجوم', p_left: 'قيّم كل الخيارات لإنهاء التصويت؛ بقي {0}', p_all: '✔ قيّمت كل شيء؛ بانتظار البقية',
+      p_done: '{0} أشخاص قيّموا كل العناصر', p_left: 'لم تقيّم {0} عنصرًا بعد', p_all: '✔ قيّمت كل شيء؛ يمكنك التغيير حتى نهاية التصويت',
       newp: '🗳 تصويت جديد من {0}؛ افتح تبويب التصويت', tie: 'تعادل؛ صوّتوا مرة أخرى', won: '🏆 تم اختيار: {0}',
-      done: '🏆 أعطى الجميع نجومهم؛ الترتيب جاهز',
+      done: '🏆 أُغلق التصويت؛ الترتيب جاهز', closed: '🔒 أُغلقت الاقتراحات؛ صوّتوا الآن فقط',
       lt_v: '🏁 نتيجة آخر تصويت للأفلام', lt_a: '🏁 نتيجة آخر تصويت للأغاني',
       rk_v: '🏆 الترتيب العام للأفلام', rk_a: '🏆 الترتيب العام للأغاني', rk_empty: 'لم يُسجَّل شيء بعد',
       rk_clear: '🗑 مسح', rk_ask: 'هل تريد مسح هذه القوائم نهائيًا؟', tab_hint: 'انظر تبويب التصويت'
@@ -110,6 +134,11 @@
   function isAdmin() { return !!ME && !!OWN && ME.toLowerCase() === OWN.toLowerCase(); }
   function isRate(p) { return !!p && (p.kind === 'pv' || p.kind === 'pa'); }
   function canEnd(p) { return isAdmin() || (!isRate(p) && p.by === ME); }
+  function findRate(kind) {
+    var r = null;
+    Object.keys(P).forEach(function (id) { if (!r && P[id].kind === kind) r = P[id]; });
+    return r;
+  }
   function pTitle(p) {
     return p.kind === 'pv' ? T('t_pv') : p.kind === 'pa' ? T('t_pa') : p.kind === 'resume' ? T('rs_title') : (p.title || '');
   }
@@ -145,6 +174,8 @@
       '.pvTop:hover{background:rgba(212,175,55,.24)}',
       '.pvBox{border:1px solid rgba(127,127,127,.28);background:rgba(127,127,127,.09);border-radius:14px;padding:10px;margin-bottom:10px}',
       '.pvT{font-weight:700;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}',
+      '.pvPh{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:rgba(212,175,55,.2);border:1px solid rgba(212,175,55,.5);white-space:nowrap}',
+      '.pvPh.v{background:rgba(80,200,120,.18);border-color:rgba(80,200,120,.5)}',
       '.pvIn{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.12);color:inherit;font:inherit;font-size:13px;margin-bottom:5px}',
       '.pvB{padding:7px 12px;border-radius:10px;border:1px solid rgba(127,127,127,.4);background:rgba(127,127,127,.15);color:inherit;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}',
       '.pvB:hover{background:rgba(127,127,127,.28)}',
@@ -161,8 +192,10 @@
       'button.pvV{cursor:pointer}',
       '.pvV b{display:block;font-size:14px;padding-inline-end:34px}',
       '.pvV small{display:block;opacity:.7;font-size:12px;margin-top:2px}',
+      '.pvV small.pvBy{opacity:.55;font-size:11.5px}',
       '.pvN{position:absolute;top:8px;inset-inline-end:11px;font-size:12px;opacity:.85}',
       '.pvR{position:relative;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:2px 11px 9px;font-size:12px}',
+      '.pvR .pvRm{margin-inline-start:auto;padding:4px 9px}',
       '.pvSt{display:inline-block}',
       '.pvSs{display:flex;gap:2px}',
       '.pvSs i{cursor:pointer;font-style:normal;font-size:23px;width:26px;text-align:center;line-height:1.1;opacity:.35}',
@@ -170,7 +203,7 @@
       '.pvSl{display:flex;justify-content:space-between;font-size:10.5px;opacity:.7;margin-top:1px;padding:0 2px}',
       '.pvAv{font-weight:600}',
       '.pvF{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;opacity:.95;margin-top:6px}',
-      '.pvF .pvBt{display:flex;gap:6px}',
+      '.pvF .pvBt{display:flex;gap:6px;flex-wrap:wrap}',
       '.pvMsg{font-size:12px;margin-top:6px;opacity:.9}',
       '.pvE{opacity:.6;font-size:12.5px;padding:4px 0}',
       '.pvK{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(127,127,127,.18)}',
@@ -415,10 +448,13 @@
       };
     });
   }
-  /* ───── فرم رأی‌گیری ───── */
+  /* ───── فرم: شروع رأی‌گیری یا معرفی مورد تازه ───── */
   function nr() { return { name: '', desc: '', lnk: '', tz: null, menu: 0, lk: 0, busy: 0 }; }
   function openForm(kind) {
-    F = { kind: kind === 'pa' ? 'pa' : 'pv', rows: [nr(), nr(), nr()] };
+    kind = kind === 'pa' ? 'pa' : 'pv';
+    var p = findRate(kind);
+    if (p && p.phase !== 'add') { toast(T('add_closed')); return; }
+    F = { kind: kind, pid: p ? p.id : '', rows: [nr()] };
     renderForm();
     var x = $('#pvForm .pvIn'); if (x) x.focus();
   }
@@ -426,7 +462,8 @@
     var b = $('#pvForm'); if (!b) return;
     if (!F) { b.innerHTML = ''; return; }
     var pa = F.kind === 'pa';
-    var h = ['<div class="pvBox"><div class="pvT"><span>', E(T(pa ? 't_pa' : 't_pv')), '</span></div>'];
+    var ttl = F.pid ? (pa ? 'add_pa' : 'add_pv') : (pa ? 't_pa' : 't_pv');
+    var h = ['<div class="pvBox"><div class="pvT"><span>', E(T(ttl)), '</span></div>'];
     F.rows.forEach(function (r, i) {
       h.push('<div class="pvRow"><input class="pvIn" data-f="name" data-i="', i, '" maxlength="100" placeholder="', E(T(pa ? 'ph_pa' : 'ph_pv')), '" value="', E(r.name), '">');
       h.push('<input class="pvIn" data-f="desc" data-i="', i, '" maxlength="200" placeholder="', E(T('ph_desc')), '" value="', E(r.desc), '">');
@@ -439,11 +476,11 @@
           h.push('<button class="pvB" data-a="tzs" data-i="', i, '" data-t="', t, '">', E(T('tz_' + t)), '</button>');
         });
       } else h.push('<button class="pvB" data-a="tzm" data-i="', i, '">', E(T('tz')), '</button>');
-      if (F.rows.length > 2) h.push('<button class="pvB" data-a="del" data-i="', i, '">✕</button>');
+      if (F.rows.length > 1) h.push('<button class="pvB" data-a="del" data-i="', i, '">✕</button>');
       h.push('</div></div>');
     });
-    if (F.rows.length < 20) h.push('<button class="pvB" data-a="add">', E(T('f_add')), '</button>');
-    h.push('<div class="pvAct"><button class="pvB g" data-a="go">', E(T('f_go')), '</button><button class="pvB" data-a="cancel">', E(T('f_cancel')), '</button></div></div>');
+    if (F.rows.length < 10) h.push('<button class="pvB" data-a="add">', E(T('f_add')), '</button>');
+    h.push('<div class="pvAct"><button class="pvB g" data-a="go">', E(T(F.pid ? 'f_go2' : 'f_go')), '</button><button class="pvB" data-a="cancel">', E(T('f_cancel')), '</button></div></div>');
     b.innerHTML = h.join('');
   }
   function makeTz(i, t) {
@@ -465,12 +502,12 @@
   function startForm() {
     if (!F) return;
     var rows = F.rows.filter(function (r) { return r.name.trim().length > 0; });
-    if (rows.length < 2) { toast(T('f_min')); return; }
+    if (rows.length < 1) { toast(T('f_min')); return; }
     if (rows.some(function (r) { return r.busy; })) { toast(T('f_busy')); return; }
     var nf = rows.filter(function (r) { return r.tz && r.tz.t !== 'link'; }).length;
     if (nf > 6) { toast(T('tz_max')); return; }
     var opts = rows.map(function (r, i) {
-      var o = { k: 'o' + i + rnd(4), label: r.name.trim().slice(0, 100), desc: r.desc.trim().slice(0, 200) };
+      var o = { k: 'o' + rnd(8) + i, label: r.name.trim().slice(0, 100), desc: r.desc.trim().slice(0, 200) };
       if (r.tz) {
         if (r.tz.t === 'link') o.tz = { t: 'link', url: r.tz.url };
         else {
@@ -481,28 +518,38 @@
       }
       return o;
     });
-    SEN.send({ t: 'poll-start', poll: { kind: F.kind, title: T(F.kind === 'pa' ? 't_pa' : 't_pv'), options: opts } });
+    if (F.pid) SEN.send({ t: 'poll-add', id: F.pid, options: opts });
+    else SEN.send({ t: 'poll-start', poll: { kind: F.kind, title: T(F.kind === 'pa' ? 't_pa' : 't_pv'), options: opts } });
     F = null; renderForm();
   }
   /* ───── نمایش رأی‌گیری‌ها ───── */
   function rateHtml(p) {
-    var me = myLow(), h = ['<div class="pvBox"><div class="pvT"><span>', E(pTitle(p)), '</span></div>'];
+    var me = myLow(), add = p.phase === 'add', pa = p.kind === 'pa';
+    var h = ['<div class="pvBox"><div class="pvT"><span>', E(pTitle(p)), '</span><span class="pvPh', add ? '' : ' v', '">', E(T(add ? 'ph_add' : 'ph_vote')), '</span></div>'];
+    if (add) h.push('<div class="pvMsg" style="margin:0 0 8px">', E(T('ph_addh')), '</div>');
     p.options.forEach(function (o) {
       var av = avg(p, o.k), my = ((p.rates && p.rates[o.k]) || {})[me] || 0;
       var at = ' data-id="' + p.id + '" data-k="' + E(o.k) + '"';
-      h.push('<div class="pvO"><div class="pvV"><b>', E(o.label), '</b>', o.desc ? '<small>' + E(o.desc) + '</small>' : '', '</div>');
+      var canRm = isAdmin() || (add && o.by && o.by === ME);
+      h.push('<div class="pvO"><div class="pvV"><b>', E(o.label), '</b>', o.desc ? '<small>' + E(o.desc) + '</small>' : '', o.by ? '<small class="pvBy">' + E(T('o_by', o.by)) + '</small>' : '', '</div>');
       h.push('<div class="pvR"><div class="pvSt"><div class="pvSs">');
       for (var s = 1; s <= 5; s++) h.push('<i data-a="star"', at, ' data-s="', s, '" class="', s <= my ? 'on' : '', '">★</i>');
       h.push('</div><div class="pvSl"><span>', E(T('st_low')), '</span><span>', E(T('st_mid')), '</span><span>', E(T('st_hi')), '</span></div></div>');
       if (av) h.push('<span class="pvAv">★ ', dn(av.a.toFixed(1)), ' (', nm(av.n), ')</span>');
       if (o.tz) h.push('<button class="pvB" data-a="tz"', at, '>', tzIcon(o.tz), '</button>');
+      if (canRm) h.push('<button class="pvB pvRm" data-a="orm"', at, '>✕</button>');
       h.push('</div></div>');
     });
     var left = leftFor(p, me);
     h.push('<div class="pvMsg">', left ? E(T('p_left', nm(left))) : E(T('p_all')), '</div>');
-    h.push('<div class="pvF"><span>', E(T('p_by', p.by)), ' · ', E(T('p_done', nm(doneCount(p)))), '</span>');
-    if (isAdmin()) h.push('<span class="pvBt"><button class="pvB" data-a="end" data-id="', p.id, '">', E(T('p_end')), '</button><button class="pvB" data-a="pdel" data-id="', p.id, '">', E(T('p_del')), '</button></span>');
-    h.push('</div></div>');
+    h.push('<div class="pvF"><span>', E(T('p_by', p.by)), ' · ', E(T('p_done', nm(doneCount(p)))), '</span><span class="pvBt">');
+    if (add) h.push('<button class="pvB" data-a="addto" data-kind="', p.kind, '">', E(T(pa ? 'add_pa' : 'add_pv')), '</button>');
+    if (isAdmin()) {
+      if (add) h.push('<button class="pvB" data-a="lock" data-id="', p.id, '">', E(T('p_lock')), '</button>');
+      h.push('<button class="pvB g" data-a="end" data-id="', p.id, '">', E(T('p_end')), '</button>');
+      h.push('<button class="pvB" data-a="pdel" data-id="', p.id, '">', E(T('p_del')), '</button>');
+    }
+    h.push('</span></div></div>');
     return h.join('');
   }
   function voteHtml(p) {
@@ -536,8 +583,12 @@
     if (!l.length) return '';
     var h = ['<div class="pvBox"><div class="pvT"><span>', E(T(w === 'v' ? 'lt_v' : 'lt_a')), '</span></div>'];
     l.forEach(function (e, i) {
-      h.push('<div class="pvK"><b class="pvRk', rkCls(i), '">', nm(i + 1), '</b><div class="pvKm"><div>', E(e.n), '</div>', e.d ? '<small>' + E(e.d) + '</small>' : '', '</div>');
-      h.push('<span class="pvKs">★ ', dn(Number(e.a || 0).toFixed(1)), ' (', nm(e.c || 0), ')</span>');
+      var meta = [];
+      if (e.d) meta.push(e.d);
+      if (e.u) meta.push(T('o_by', e.u));
+      h.push('<div class="pvK"><b class="pvRk', rkCls(i), '">', nm(i + 1), '</b><div class="pvKm"><div>', E(e.n), '</div>', meta.length ? '<small>' + E(meta.join(' · ')) + '</small>' : '', '</div>');
+      if (e.c) h.push('<span class="pvKs">★ ', dn(Number(e.a || 0).toFixed(1)), ' (', nm(e.c || 0), ')</span>');
+      else h.push('<span class="pvKs" style="opacity:.6">', E(T('no_votes')), '</span>');
       if (e.z) h.push('<button class="pvB" data-a="rz" data-u="', E(e.z), '">🔗</button>');
       h.push('</div>');
     });
@@ -587,11 +638,21 @@
     el.innerHTML = cardHtml(pk);
     place(el);
   }
-  function renderLive() { renderPolls(); renderRanks(); renderCard(); }
-  function renderAll() {
+  function topLabel(kind) {
+    var p = findRate(kind);
+    if (p && p.phase === 'add') return T(kind === 'pa' ? 'add_pa' : 'add_pv');
+    return T(kind === 'pa' ? 't_pa' : 't_pv');
+  }
+  function updTop() {
     var a = $('#pvB1'), b = $('#pvB2');
-    if (a) a.textContent = T('t_pv');
-    if (b) b.textContent = T('t_pa');
+    if (a) a.textContent = topLabel('pv');
+    if (b) b.textContent = topLabel('pa');
+  }
+  function renderLive() {
+    if (F && F.pid && (!P[F.pid] || P[F.pid].phase !== 'add')) { F = null; renderForm(); }
+    updTop(); renderPolls(); renderRanks(); renderCard();
+  }
+  function renderAll() {
     renderForm(); renderLive();
   }
   /* ───── رویدادها ───── */
@@ -601,8 +662,9 @@
     var a = t.getAttribute('data-a'), id = t.getAttribute('data-id'), k = t.getAttribute('data-k'), i = +t.getAttribute('data-i');
     switch (a) {
       case 'new': openForm(t.getAttribute('data-kind')); break;
-      case 'add': if (F && F.rows.length < 20) { F.rows.push(nr()); renderForm(); } break;
-      case 'del': if (F && F.rows.length > 2) { F.rows.splice(i, 1); renderForm(); } break;
+      case 'addto': openForm(t.getAttribute('data-kind')); break;
+      case 'add': if (F && F.rows.length < 10) { F.rows.push(nr()); renderForm(); } break;
+      case 'del': if (F && F.rows.length > 1) { F.rows.splice(i, 1); renderForm(); } break;
       case 'tzm': if (F && F.rows[i]) { F.rows[i].menu = 1; renderForm(); } break;
       case 'tzs': makeTz(i, t.getAttribute('data-t')); break;
       case 'tzr': if (F && F.rows[i]) { F.rows[i].tz = null; renderForm(); } break;
@@ -623,7 +685,13 @@
         break;
       }
       case 'tz': showTz(tzOf(id, k)); break;
-      case 'end': SEN.send({ t: 'poll-end', id: id }); break;
+      case 'lock': if (isAdmin() && window.confirm(T('p_lockask'))) SEN.send({ t: 'poll-lock', id: id }); break;
+      case 'orm': if (window.confirm(T('o_rmask'))) SEN.send({ t: 'poll-rm', id: id, k: k }); break;
+      case 'end': {
+        if (isRate(P[id]) && !window.confirm(T('p_endask'))) break;
+        SEN.send({ t: 'poll-end', id: id });
+        break;
+      }
       case 'pdel': if (isAdmin() && window.confirm(T('p_delask'))) SEN.send({ t: 'poll-del', id: id }); break;
       case 'dis': DIS[id] = 1; renderCard(); break;
       case 'rz': window.open(t.getAttribute('data-u'), '_blank', 'noopener'); break;
@@ -666,7 +734,7 @@
   SEN.on('ws:init', function (m) {
     if (m.you) ME = m.you.name || '';
     if (m.room) OWN = m.room.owner || '';
-    P = {}; TZ = {}; RK = { v: [], a: [], lv: [], la: [] }; DIS = {};
+    P = {}; TZ = {}; RK = { v: [], a: [], lv: [], la: [] }; DIS = {}; F = null;
     (m.polls || []).forEach(function (p) { P[p.id] = p; });
     CUR = m.media || null; CURT = Date.now();
     build(); renderAll();
@@ -674,10 +742,13 @@
   SEN.on('ws:room', function (m) { OWN = m.owner || ''; renderLive(); });
   SEN.on('ws:poll', function (m) {
     if (!m || !m.poll) return;
+    var old = P[m.poll.id];
     P[m.poll.id] = m.poll;
     if (m.isNew) {
       delete DIS[m.poll.id];
       if (m.poll.by !== ME && m.poll.kind !== 'resume') toast(T('newp', m.poll.by));
+    } else if (old && old.phase === 'add' && m.poll.phase === 'vote') {
+      toast(T('closed'));
     }
     renderLive();
   });
