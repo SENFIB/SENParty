@@ -2,17 +2,17 @@
 'use strict';
 const SEN = window.SEN;
 if (!SEN || SEN.share) return;
-SEN.share = { v: 1 };
+SEN.share = { v: 2 };
 const $ = SEN.$, st = SEN.st, LS = SEN.LS;
-
 /* ───────── متن‌ها ───────── */
 const TX = {
   fa: {
     sh_src_t: 'پخش فیلم از دستگاه من',
     sh_src_d: 'فیلم روی دستگاه تو می‌ماند و بقیه بدون دانلود تماشا می‌کنند',
-    sh_title: 'در حال پخش از دستگاه تو',
     sh_q: 'کیفیت', sh_qa: 'خودکار', sh_ql: 'کم', sh_qm: 'متوسط', sh_qh: 'بالا', sh_qx: 'حداکثر',
     sh_up: 'آپلود تو (Mbps)', sh_stop: 'توقف',
+    sh_lsync: 'همگام‌سازی', sh_lq: 'کیفیت', sh_lstop: 'توقف',
+    sh_resync: 'در حال اتصال دوباره...',
     sh_viewers: '{n} بیننده',
     sh_nosupport: 'این مرورگر نمی‌تواند فیلم را برای دیگران پخش کند. از Chrome، Edge یا برنامه‌ی ویندوز استفاده کن. آیفون فقط می‌تواند تماشا کند.',
     sh_badfile: 'این فایل در این دستگاه باز نشد؛ فرمت یا کدک آن پشتیبانی نمی‌شود.',
@@ -27,9 +27,10 @@ const TX = {
   en: {
     sh_src_t: 'Play a movie from my device',
     sh_src_d: 'The movie stays on your device; others watch without downloading',
-    sh_title: 'Streaming from your device',
     sh_q: 'Quality', sh_qa: 'Auto', sh_ql: 'Low', sh_qm: 'Medium', sh_qh: 'High', sh_qx: 'Max',
     sh_up: 'Your upload (Mbps)', sh_stop: 'Stop',
+    sh_lsync: 'Sync', sh_lq: 'Quality', sh_lstop: 'Stop',
+    sh_resync: 'Reconnecting...',
     sh_viewers: '{n} watching',
     sh_nosupport: 'This browser cannot stream a movie to others. Use Chrome, Edge or the Windows app. iPhone can only watch.',
     sh_badfile: 'This file could not be opened on this device; its format or codec is not supported.',
@@ -44,9 +45,10 @@ const TX = {
   ar: {
     sh_src_t: 'تشغيل فيلم من جهازي',
     sh_src_d: 'يبقى الفيلم على جهازك ويشاهده الآخرون دون تنزيل',
-    sh_title: 'البث من جهازك',
     sh_q: 'الجودة', sh_qa: 'تلقائي', sh_ql: 'منخفضة', sh_qm: 'متوسطة', sh_qh: 'عالية', sh_qx: 'الأقصى',
     sh_up: 'سرعة الرفع (Mbps)', sh_stop: 'إيقاف',
+    sh_lsync: 'مزامنة', sh_lq: 'الجودة', sh_lstop: 'إيقاف',
+    sh_resync: 'جارٍ إعادة الاتصال...',
     sh_viewers: '{n} يشاهدون',
     sh_nosupport: 'هذا المتصفح لا يستطيع بث الفيلم للآخرين. استخدم Chrome أو Edge أو تطبيق ويندوز. الآيفون يمكنه المشاهدة فقط.',
     sh_badfile: 'تعذر فتح هذا الملف على هذا الجهاز؛ الصيغة أو الترميز غير مدعوم.',
@@ -60,30 +62,16 @@ const TX = {
   },
 };
 SEN.addI18n(TX);
-/* نام و توضیح دکمه در فهرست منبع‌ها: خودِ متن هم کلید است تا با هر روش نمایشی کار کند */
 {
   const al = {};
   for (const l in TX) { al[l] = {}; ['sh_src_t', 'sh_src_d'].forEach((k) => { al[l][TX[l][k]] = TX[l][k]; }); }
   SEN.addI18n(al);
 }
 const H = (k) => { const f = function () { return SEN.t(k); }; f.toString = f; f.valueOf = f; return f; };
-
 /* ───────── ظاهر ───────── */
 {
   const s = document.createElement('style');
   s.textContent =
-    '#senShare{direction:ltr;text-align:left;margin:8px 0;padding:10px 12px;border-radius:14px;background:var(--card,rgba(255,255,255,.06));border:1px solid var(--line,rgba(255,255,255,.12));color:var(--text,#fff);font-size:13px;display:flex;flex-direction:column;gap:8px}' +
-    '#senShare[hidden]{display:none}' +
-    '#senShare .ssh-r{direction:ltr;display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:8px;flex-wrap:wrap}' +
-    '#senShare b{color:var(--gold,#e6c15a);white-space:nowrap;unicode-bidi:plaintext}' +
-    '#senShare .ssh-n{margin-left:auto;opacity:.85;white-space:nowrap;unicode-bidi:plaintext}' +
-    '#senShare button{white-space:nowrap;border:1px solid var(--line,rgba(255,255,255,.18));background:var(--card2,rgba(255,255,255,.08));color:inherit;border-radius:10px;padding:6px 12px;cursor:pointer;font:inherit}' +
-    '#senShare .ssh-pp{min-width:42px}' +
-    '#senShare .ssh-sk{direction:ltr;flex:1;min-width:90px;accent-color:var(--gold,#e6c15a)}' +
-    '#senShare .ssh-tm{direction:ltr;white-space:nowrap;opacity:.85;font-variant-numeric:tabular-nums}' +
-    '#senShare label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;unicode-bidi:plaintext}' +
-    '#senShare select,#senShare input[type=number]{background:var(--card2,rgba(255,255,255,.08));color:inherit;border:1px solid var(--line,rgba(255,255,255,.18));border-radius:8px;padding:5px 8px;font:inherit}' +
-    '#senShare .ssh-up{width:72px;direction:ltr}' +
     '#senLv{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:none}' +
     '#senLv[hidden]{display:none}' +
     '#senLv .lv-b{background:rgba(0,0,0,.62);color:#fff;padding:12px 18px;border-radius:14px;text-align:center;max-width:80%}' +
@@ -91,7 +79,6 @@ const H = (k) => { const f = function () { return SEN.t(k); }; f.toString = f; f
     '#senLv .lv-go[hidden]{display:none}';
   document.head.appendChild(s);
 }
-
 /* ───────── ابزارها ───────── */
 const vidEl = () => $('#vid');
 const sig = (to, data) => SEN.send({ t: 'sig', to, data });
@@ -111,11 +98,6 @@ let lastG = 0, quietUntil = 0;
 ['pointerdown', 'touchstart', 'keydown', 'mousedown'].forEach((e) => window.addEventListener(e, () => { lastG = Date.now(); }, true));
 const gest = () => Date.now() - lastG < 1500;
 const quiet = () => { quietUntil = Date.now() + 500; };
-const fm = (s) => {
-  s = Number.isFinite(+s) ? Math.max(0, Math.floor(+s)) : 0;
-  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
-  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0');
-};
 async function isLocal(pc) {
   try {
     const rs = await pc.getStats(); const m = {};
@@ -128,7 +110,6 @@ async function isLocal(pc) {
     return !!(a && b && a.candidateType === 'host' && b.candidateType === 'host');
   } catch { return false; }
 }
-
 /* ───────── پیام روی تصویر (برای بیننده) ───────── */
 function ov() {
   let e = $('#senLv'); if (e) return e;
@@ -147,67 +128,8 @@ function showMsg(k, bk, go) {
   e._go = go || null; e.hidden = false;
 }
 function hideMsg() { const e = $('#senLv'); if (e) e.hidden = true; }
-
 /* ───────── فرستنده ───────── */
 let share = null, pend = null, view = null;
-
-function panel() {
-  let p = $('#senShare'); if (p) return p;
-  p = document.createElement('div'); p.id = 'senShare'; p.hidden = true;
-  p.dir = 'ltr';
-  const nb = $('#nowBar'), sw = $('#stageWrap');
-  if (nb && nb.parentNode) nb.parentNode.insertBefore(p, nb);
-  else if (sw) sw.insertAdjacentElement('afterend', p);
-  else document.body.appendChild(p);
-  p.addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-a]'); if (!b || !share) return;
-    if (b.dataset.a === 'pp') { const v = share.v; if (v.paused) v.play().catch(() => {}); else v.pause(); }
-    else if (b.dataset.a === 'stop') stopShare(true);
-  });
-  p.addEventListener('input', (e) => {
-    if (e.target.classList.contains('ssh-sk')) {
-      e.target.__d = 1;
-      const t = p.querySelector('.ssh-tm');
-      if (t && share) t.textContent = fm(e.target.value) + ' / ' + fm(share.v.duration);
-    }
-  });
-  p.addEventListener('change', (e) => {
-    const t = e.target; if (!share) return;
-    if (t.classList.contains('ssh-sk')) { try { share.v.currentTime = +t.value; } catch {} t.__d = 0; }
-    else if (t.classList.contains('ssh-q')) { share.q = t.value; LS.set('sen-shq', t.value); tune(true); }
-    else if (t.classList.contains('ssh-up')) {
-      const x = Math.min(100, Math.max(0.2, parseFloat(t.value) || 0.77));
-      share.up = x; LS.set('sen-up', String(x)); tune(true);
-    }
-  });
-  return p;
-}
-function paint() {
-  const p = panel(), t = SEN.t;
-  p.innerHTML =
-    '<div class="ssh-r"><b>🎬 ' + t('sh_title') + '</b><span class="ssh-n"></span></div>' +
-    '<div class="ssh-r"><button type="button" class="ssh-pp" data-a="pp">⏸</button><input type="range" dir="ltr" class="ssh-sk" min="0" max="1" step="0.1" value="0"><span class="ssh-tm" dir="ltr">0:00</span></div>' +
-    '<div class="ssh-r"><label>' + t('sh_q') + ' <select class="ssh-q">' +
-    '<option value="auto">' + t('sh_qa') + '</option><option value="low">' + t('sh_ql') + '</option><option value="mid">' + t('sh_qm') + '</option><option value="high">' + t('sh_qh') + '</option><option value="max">' + t('sh_qx') + '</option>' +
-    '</select></label><label>' + t('sh_up') + ' <input type="number" class="ssh-up" min="0.2" max="100" step="0.1"></label>' +
-    '<button type="button" class="ssh-st" data-a="stop">⏹ ' + t('sh_stop') + '</button></div>';
-}
-function updPanel() {
-  const p = $('#senShare'); if (!p) return;
-  if (!share) { p.hidden = true; return; }
-  p.hidden = false;
-  const v = share.v, q = (s) => p.querySelector(s);
-  const pp = q('.ssh-pp'); if (pp) pp.textContent = v.paused ? '▶' : '⏸';
-  const d = Number.isFinite(v.duration) ? v.duration : 0;
-  const sk = q('.ssh-sk');
-  if (sk) { sk.max = d || 1; if (!sk.__d) sk.value = v.currentTime || 0; sk.disabled = !d; }
-  const tm = q('.ssh-tm'); if (tm && !(sk && sk.__d)) tm.textContent = fm(v.currentTime) + ' / ' + fm(d);
-  const n = [...share.peers.values()].filter((x) => x.pc.connectionState === 'connected').length;
-  const nn = q('.ssh-n'); if (nn) nn.textContent = '👥 ' + SEN.t('sh_viewers', { n }) + (share.info ? ' · ' + share.info : '');
-  const sel = q('.ssh-q'); if (sel && sel.value !== share.q) sel.value = share.q;
-  const up = q('.ssh-up'); if (up && document.activeElement !== up && +up.value !== share.up) up.value = share.up;
-}
-
 function pick() {
   if (!st.ws || st.ws.readyState !== 1) return;
   if (!window.RTCPeerConnection || !(HTMLMediaElement.prototype.captureStream || HTMLMediaElement.prototype.mozCaptureStream)) {
@@ -251,22 +173,48 @@ function reannounce() {
 }
 function clearVid(ms) { const vd = vidEl(); if (vd && ms && vd.srcObject === ms) vd.srcObject = null; }
 function teardown(s, keepSrc) {
-  clearInterval(s.iv);
+  clearInterval(s.iv); clearInterval(s.iv2);
   s.peers.forEach((p) => { clearTimeout(p.dt); try { p.pc.close(); } catch {} });
   s.peers.clear();
   clearVid(s.stream);
   if (share === s) share = null;
   if (!keepSrc) destroySrc(s);
-  updPanel();
 }
 function stopShare(notify) {
   const s = share; if (!s) return;
   if (notify) s.peers.forEach((p, id) => sig(id, { k: 'bye', mid: s.mid }));
   teardown(s, false);
 }
+/* وضعیت پخش را فرستنده برای همه می‌فرستد تا نوار زمان همه درست باشد */
+function pushSt(one) {
+  const s = share; if (!s) return;
+  const v = s.v;
+  const msg = JSON.stringify({
+    k: 'st', paused: !!v.paused,
+    t: +(v.currentTime || 0).toFixed(2),
+    d: Number.isFinite(v.duration) ? +v.duration.toFixed(2) : 0,
+  });
+  const f = (p) => { if (p.dc && p.dc.readyState === 'open') { try { p.dc.send(msg); } catch {} } };
+  if (one) f(one); else s.peers.forEach(f);
+}
+/* دستور هر کسی (پخش، توقف، جلو/عقب) روی فایل فرستنده اجرا می‌شود */
+function doCtl(m) {
+  const s = share; if (!s || !m) return;
+  const v = s.v;
+  try {
+    if (m.a === 'play') v.play().catch(() => {});
+    else if (m.a === 'pause') v.pause();
+    else if (m.a === 'seek') {
+      let t = Number(m.pos); if (!Number.isFinite(t)) return;
+      t = Math.max(0, t);
+      if (Number.isFinite(v.duration)) t = Math.min(t, Math.max(0, v.duration - 0.3));
+      v.currentTime = t;
+    }
+  } catch {}
+}
 function bind(v) {
   if (v.__b) return; v.__b = 1;
-  ['timeupdate', 'play', 'pause', 'ended', 'durationchange'].forEach((e) => v.addEventListener(e, updPanel));
+  ['play', 'pause', 'seeked', 'durationchange', 'ended'].forEach((e) => v.addEventListener(e, () => pushSt()));
 }
 async function startShare(media) {
   const p = pend; pend = null; if (!p) return;
@@ -301,14 +249,13 @@ async function startShare(media) {
     up: old ? old.up : (parseFloat(LS.get('sen-up', '0.77')) || 0.77),
   };
   s.iv = setInterval(() => tune(), 5000);
+  s.iv2 = setInterval(() => pushSt(), 1000);
   bind(v);
   const vd = vidEl();
   if (vd) { vd.srcObject = stream; vd.muted = false; quiet(); vd.play().catch(() => {}); }
   getIce();
-  paint(); updPanel();
   if (!old) SEN.toast(SEN.t('sh_ready'));
 }
-
 /* اتصال به هر بیننده */
 function closePeer(id, only) {
   const s = share; if (!s) return;
@@ -316,21 +263,29 @@ function closePeer(id, only) {
   clearTimeout(p.dt);
   try { p.pc.close(); } catch {}
   s.peers.delete(id);
-  updPanel();
 }
 async function addPeer(id) {
   const s = share; if (!s) return;
   closePeer(id);
   const l = await getIce(); if (share !== s) return;
   const pc = new RTCPeerConnection({ iceServers: l, bundlePolicy: 'max-bundle' });
-  const p = { id, pc, sid: rnd(), q: [], local: null, qk: '', dt: 0 };
+  const p = { id, pc, sid: rnd(), q: [], local: null, qk: '', dt: 0, dc: null };
   s.peers.set(id, p);
+  try {
+    const dc = pc.createDataChannel('c');
+    p.dc = dc;
+    dc.onopen = () => pushSt(p);
+    dc.onmessage = (ev) => {
+      if (share !== s) return;
+      try { const m = JSON.parse(ev.data); if (m && m.k === 'ctl') doCtl(m); } catch {}
+    };
+  } catch {}
   s.stream.getTracks().forEach((t) => pc.addTrack(t, s.stream));
   pc.onicecandidate = (e) => { if (e.candidate) sig(id, { k: 'ice', mid: s.mid, sid: p.sid, c: e.candidate.toJSON() }); };
   pc.onconnectionstatechange = () => {
     if (s.peers.get(id) !== p) return;
     const c = pc.connectionState;
-    if (c === 'connected') { clearTimeout(p.dt); setTimeout(() => tune(), 800); updPanel(); }
+    if (c === 'connected') { clearTimeout(p.dt); setTimeout(() => tune(), 800); }
     else if (c === 'failed' || c === 'closed') closePeer(id, p);
     else if (c === 'disconnected') {
       clearTimeout(p.dt);
@@ -378,9 +333,7 @@ async function tune(force) {
     }
   }
   s.info = [...new Set(infos)].join(' / ');
-  updPanel();
 }
-
 /* ───────── بیننده ───────── */
 function wantLoop(v) {
   if (view !== v || v.dead) return;
@@ -394,13 +347,14 @@ function restartView(v) {
   if (view !== v || v.dead) return;
   clearTimeout(v.wt); clearTimeout(v.dt);
   if (v.pc) { try { v.pc.close(); } catch {} v.pc = null; }
+  v.dc = null;
   v.on = false; v.tries = 0;
   showMsg('sh_conn');
   v.wt = setTimeout(() => wantLoop(v), 800);
 }
 function startView(media) {
   detachView();
-  const v = view = { mid: media.id, owner: media.owner, tries: 0, q: [], pc: null, ms: null, on: false, dead: false, sid: '' };
+  const v = view = { mid: media.id, owner: media.owner, media, tries: 0, q: [], pc: null, dc: null, st: null, ms: null, on: false, dead: false, sid: '' };
   getIce();
   showMsg('sh_conn');
   wantLoop(v);
@@ -440,10 +394,21 @@ function onOffer(from, d) {
   if (!v || v.dead || d.mid !== v.mid || from !== v.owner) return;
   clearTimeout(v.wt); clearTimeout(v.dt);
   if (v.pc) { try { v.pc.close(); } catch {} }
-  v.sid = d.sid; v.q = []; v.ms = null;
+  v.sid = d.sid; v.q = []; v.ms = null; v.dc = null;
   const pc = new RTCPeerConnection({ iceServers: iceNow(), bundlePolicy: 'max-bundle' });
   v.pc = pc;
   pc.onicecandidate = (e) => { if (e.candidate) sig(from, { k: 'ice', mid: v.mid, sid: d.sid, c: e.candidate.toJSON() }); };
+  pc.ondatachannel = (e) => {
+    if (view !== v || v.pc !== pc) return;
+    const ch = e.channel; v.dc = ch;
+    ch.onmessage = (ev) => {
+      if (view !== v) return;
+      try {
+        const m = JSON.parse(ev.data);
+        if (m && m.k === 'st') v.st = { paused: !!m.paused, t: +m.t || 0, d: +m.d || 0, at: Date.now() };
+      } catch {}
+    };
+  };
   pc.ontrack = (e) => {
     let ms = e.streams && e.streams[0];
     if (!ms) { v.ms2 = v.ms2 || new MediaStream(); v.ms2.addTrack(e.track); ms = v.ms2; }
@@ -465,13 +430,61 @@ function onOffer(from, d) {
     .then(() => sig(from, { k: 'answer', mid: v.mid, sid: d.sid, d: { type: 'answer', sdp: pc.localDescription.sdp } }))
     .catch(() => {});
 }
-
+/* ───────── رابط برای نوار دکمه‌های پلیر (app4d) ───────── */
+function liveState() {
+  if (share) {
+    const v = share.v;
+    return { paused: !!v.paused, t: v.currentTime || 0, d: Number.isFinite(v.duration) ? v.duration : 0 };
+  }
+  const v = view; if (!v || !v.st) return null;
+  const x = v.st; let t = x.t;
+  if (!x.paused) t += (Date.now() - x.at) / 1000;
+  if (x.d) t = Math.min(t, x.d);
+  return { paused: x.paused, t, d: x.d };
+}
+function liveCtl(a, pos) {
+  const m = { k: 'ctl', a, pos };
+  if (share) { doCtl(m); return true; }
+  const v = view; if (!v || v.dead) return false;
+  const cs = liveState();
+  if (v.st && cs) {
+    if (a === 'play' || a === 'pause') v.st = { paused: a === 'pause', t: cs.t, d: v.st.d, at: Date.now() };
+    else if (a === 'seek') v.st = { paused: v.st.paused, t: Number(pos) || 0, d: v.st.d, at: Date.now() };
+  }
+  if (v.dc && v.dc.readyState === 'open') { try { v.dc.send(JSON.stringify(m)); return true; } catch {} }
+  sig(v.owner, { k: 'ctl', mid: v.mid, a, pos });
+  return true;
+}
+SEN.live = {
+  own: () => !!share,
+  state: liveState,
+  ctl: liveCtl,
+  sync() {
+    const v = view; if (!v) return false;
+    if (v.dead) startView(v.media); else restartView(v);
+    SEN.toast(SEN.t('sh_resync'));
+    return true;
+  },
+  info() {
+    const s = share; if (!s) return null;
+    const n = [...s.peers.values()].filter((x) => x.pc.connectionState === 'connected').length;
+    return { q: s.q, up: s.up, n, txt: s.info };
+  },
+  setQ(k) { if (!share) return; share.q = k; LS.set('sen-shq', k); tune(true); },
+  setUp(x) {
+    if (!share) return;
+    x = Math.min(100, Math.max(0.2, +x || 0.77));
+    share.up = x; LS.set('sen-up', String(x)); tune(true);
+  },
+  stop: () => stopShare(true),
+};
 /* ───────── پیام‌های سیگنال ───────── */
 SEN.on('ws:sig', (m) => {
   const d = m.data; if (!d || typeof d !== 'object') return;
   switch (d.k) {
     case 'want': if (share && d.mid === share.mid) addPeer(m.from); break;
     case 'leave': if (share && d.mid === share.mid) closePeer(m.from); break;
+    case 'ctl': if (share && d.mid === share.mid) doCtl(d); break;
     case 'answer': {
       if (!share || d.mid !== share.mid) break;
       const p = share.peers.get(m.from);
@@ -504,7 +517,6 @@ SEN.on('ws:sig', (m) => {
     }
   }
 });
-
 /* ───────── تغییر منبع در اتاق ───────── */
 function onMedia(media) {
   if (!media || media.mode !== 'live') {
@@ -527,31 +539,22 @@ first('ws:state', (m) => onMedia(m.media));
 first('ws:init', (m, re) => { onMedia(m.media); if (re && share) reannounce(); });
 SEN.on('ws:play', () => { if (share) { try { share.v.play().catch(() => {}); } catch {} } });
 SEN.on('ws:pause', () => { if (share) { try { share.v.pause(); } catch {} } });
+SEN.on('ws:seek', (m) => { if (share) doCtl({ a: 'seek', pos: m.pos }); });
 SEN.on('ws:log', () => {
   const ids = new Set((st.members || []).map((x) => x.id));
   if (share) [...share.peers.keys()].forEach((id) => { if (!ids.has(id)) closePeer(id); });
   if (view && !view.dead && view.owner && !ids.has(view.owner)) showMsg('sh_off', 'sh_retry', () => { if (view) restartView(view); });
 });
 SEN.on('room:leave', () => { if (share) teardown(share, false); detachView(); dropPend(); });
-SEN.on('lang', () => { if (share) { paint(); updPanel(); } });
-
-/* دکمه‌ی توقف/پخش روی خودِ تصویر: برای فرستنده منبع را کنترل می‌کند، برای بیننده به بقیه خبر می‌دهد */
-const mineOrTheirs = (vd) => {
-  if (!vd || vd.id !== 'vid') return null;
-  if (share && vd.srcObject === share.stream) return 'mine';
-  if (view && view.on && vd.srcObject === view.ms) return 'theirs';
-  return null;
-};
+/* اگر مرورگر خودش تصویر زنده را متوقف کرد (مثلاً پس‌زمینه رفتن)، دوباره پخش می‌شود */
 document.addEventListener('pause', (e) => {
-  const vd = e.target, w = mineOrTheirs(vd); if (!w || Date.now() < quietUntil) return;
-  if (gest()) { if (w === 'mine') { try { share.v.pause(); } catch {} } else SEN.send({ t: 'pause', pos: 0 }); }
-  else setTimeout(() => { if (vd.paused && vd.srcObject && (w === 'theirs' || (share && !share.v.paused))) { quiet(); vd.play().catch(() => {}); } }, 80);
+  const vd = e.target;
+  if (!vd || vd.id !== 'vid' || !vd.srcObject || Date.now() < quietUntil) return;
+  const mine = share && vd.srcObject === share.stream;
+  const theirs = view && view.on && vd.srcObject === view.ms;
+  if (!mine && !theirs) return;
+  setTimeout(() => { if (vd.paused && vd.srcObject) { quiet(); vd.play().catch(() => {}); } }, 80);
 }, true);
-document.addEventListener('play', (e) => {
-  const vd = e.target, w = mineOrTheirs(vd); if (!w || Date.now() < quietUntil || !gest()) return;
-  if (w === 'mine') { try { share.v.play().catch(() => {}); } catch {} } else SEN.send({ t: 'play', pos: 0 });
-}, true);
-
 /* ───────── ثبت دکمه در فهرست منبع‌ها ───────── */
 const entry = { id: 'share', icon: '🎬', t: H('sh_src_t'), d: H('sh_src_d'), run: () => pick() };
 let rt = 0;
