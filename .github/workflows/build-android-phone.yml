@@ -52,8 +52,6 @@ jobs:
           cd app-android
           P=node_modules/capacitor-nodejs/android
           if [ -d "$P" ]; then
-            echo "--- cpp folder before fix ---"
-            ls -la "$P/src/main/cpp" || true
             find "$P" -path '*/libnode' -prune -o -type f \( -name '*.h' -o -name '*.hpp' \) -print | while read -r f; do
               d=$(dirname "$f")
               b=$(basename "$f")
@@ -63,11 +61,10 @@ jobs:
                 echo "copied $f -> $d/$l"
               fi
             done
-            echo "--- cpp folder after fix ---"
-            ls -la "$P/src/main/cpp" || true
           else
             echo "plugin folder not found"
           fi
+          exit 0
 
       - name: Add Android
         run: |
@@ -80,8 +77,14 @@ jobs:
       - name: Make icons
         continue-on-error: true
         run: |
-          cd app-android
-          node ../app-windows/make-icons.js android ../public/icon.svg ../app-android/android
+          mkdir -p /tmp/ic
+          cd /tmp/ic
+          npm init -y > /dev/null
+          npm install sharp@0.33.5 png-to-ico@2.1.8
+          cd "$GITHUB_WORKSPACE/app-android"
+          NODE_PATH=/tmp/ic/node_modules node ../app-windows/make-icons.js android ../public/icon.svg ../app-android/android
+          echo "--- icons made ---"
+          ls -la android/app/src/main/res/mipmap-xxxhdpi || true
 
       - name: Build APK
         run: |
@@ -98,6 +101,39 @@ jobs:
             ./gradlew clean
             ./gradlew assembleDebug
           fi
+
+      - name: Diagnostics
+        if: always()
+        continue-on-error: true
+        run: |
+          W="$GITHUB_WORKSPACE"
+          {
+            echo '## Diagnostics'
+            echo '```'
+            echo '--- plugin version'
+            grep '"version"' "$W/app-android/node_modules/capacitor-nodejs/package.json" || echo 'plugin not installed'
+            echo '--- plugin config names'
+            grep -rn "nodeDir\|startMode" "$W/app-android/node_modules/capacitor-nodejs/dist/esm/definitions.d.ts" | head -20 || true
+            echo '--- plugin java source'
+            grep -rn "nodeDir\|\"nodejs\"\|startMode" "$W/app-android/node_modules/capacitor-nodejs/android/src/main/java" | head -30 || true
+            echo '--- inside APK'
+            unzip -l "$W/app-android/android/app/build/outputs/apk/debug/app-debug.apk" | grep -E "nodejs/(index.js|package.json|localserver.js)|nodejs/node_modules/ws/package.json|nodejs/site/app4.html|libnode|native-lib|capacitor.config.json" | head -30 || true
+            echo '--- config inside project'
+            cat "$W/app-android/android/app/src/main/assets/capacitor.config.json" || true
+            echo '--- run server on runner'
+            cd "$W/app-android/www/nodejs"
+            mkdir -p /tmp/dd
+            DATADIR=/tmp/dd node index.js > /tmp/node.log 2>&1 &
+            NP=$!
+            sleep 6
+            curl -s -o /dev/null -w "HTTP %{http_code}\n" http://127.0.0.1:8787/ || echo 'curl failed'
+            curl -s http://127.0.0.1:8787/_info.json || echo 'no info'
+            echo
+            echo '--- node log'
+            head -20 /tmp/node.log
+            kill $NP || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY" 2>&1
 
       - uses: actions/upload-artifact@v4
         with:
