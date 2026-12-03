@@ -71,6 +71,7 @@ SEN.addI18n({
     e_taken: 'این نام کاربری قبلاً گرفته شده',
     e_bad_login: 'نام کاربری یا رمز اشتباه است. حساب نداری؟ ثبت‌نام کن',
     e_relogin: 'دوباره وارد شو', e_unauthorized: 'اجازه دسترسی نداری',
+    e_kicked: 'این حساب روی دستگاه دیگری وارد شد؛ از اینجا خارج شدی. هر لایسنس فقط روی یک دستگاه کار می‌کند.',
     e_bad_code: 'کد اشتباه است', e_used_code: 'این کد قبلاً استفاده شده',
     e_sub: 'اشتراکت فعال نیست', e_bad_room: 'کد اتاق باید ۲ تا ۳۲ حرف یا عدد باشد (بدون فاصله)',
     e_full: 'اتاق پر است (حداکثر ۱۰ نفر)', e_net: 'اتصال به اینترنت یا سرور برقرار نیست',
@@ -106,6 +107,7 @@ SEN.addI18n({
     e_taken: 'This username is already taken',
     e_bad_login: 'Wrong username or password. No account? Sign up',
     e_relogin: 'Please log in again', e_unauthorized: 'Not allowed',
+    e_kicked: 'This account was signed in on another device, so you were logged out here. Each license works on one device only.',
     e_bad_code: 'Invalid code', e_used_code: 'This code was already used',
     e_sub: 'Your subscription is not active', e_bad_room: 'Room code must be 2–32 letters or numbers (no spaces)',
     e_full: 'Room is full (max 10 people)', e_net: 'Cannot reach the internet or the server',
@@ -141,6 +143,7 @@ SEN.addI18n({
     e_taken: 'اسم المستخدم مأخوذ',
     e_bad_login: 'اسم المستخدم أو كلمة المرور خطأ. ليس لديك حساب؟ أنشئ حساباً',
     e_relogin: 'سجّل الدخول مرة أخرى', e_unauthorized: 'غير مسموح',
+    e_kicked: 'تم تسجيل الدخول بهذا الحساب على جهاز آخر، لذلك خرجت من هنا. كل ترخيص يعمل على جهاز واحد فقط.',
     e_bad_code: 'الرمز غير صحيح', e_used_code: 'تم استخدام هذا الرمز من قبل',
     e_sub: 'اشتراكك غير مفعّل', e_bad_room: 'رمز الغرفة من ٢ إلى ٣٢ حرفاً أو رقماً (بدون مسافات)',
     e_full: 'الغرفة ممتلئة (١٠ أشخاص كحد أقصى)', e_net: 'لا يوجد اتصال بالإنترنت أو الخادم',
@@ -197,7 +200,10 @@ async function api(path, body) {
   if (st.token) h.authorization = 'Bearer ' + st.token;
   try {
     const r = await fetch('/api/' + path, { method: body ? 'POST' : 'GET', headers: h, body: body ? JSON.stringify(body) : undefined });
-    return await r.json();
+    const j = await r.json();
+    /* لایسنس روی دستگاه دیگری وارد شده */
+    if (j && j.why === 'other') SEN.toast(SEN.t('e_kicked'), 7000);
+    return j;
   } catch { return { err: 'net' }; }
 }
 SEN.api = api;
@@ -216,7 +222,15 @@ function show(v) {
 }
 const isActive = (u) => !!(u && u.exp > Date.now());
 function setUser(u) { st.user = u; LS.set('sen-user', JSON.stringify(u)); }
-function clearSession() { st.token = ''; st.user = null; LS.del('sen-token'); LS.del('sen-user'); }
+function clearSession() { st.token = ''; st.user = null; LS.del('sen-token'); LS.del('sen-user'); LS.del('sen-lexp'); }
+/* هویت برای حالت محلی: صفحهٔ آنلاین این را به آدرس محلی می‌چسباند تا نیازی به ورود دوباره نباشد */
+SEN.localHash = () => {
+  try {
+    if (!st.token || !isActive(st.user)) return '';
+    return '#sen=' + encodeURIComponent(JSON.stringify({ n: st.user.name, e: st.user.exp }));
+  } catch { return ''; }
+};
+SEN.loggedOnline = () => !!(st.token && isActive(st.user));
 function route() {
   if (!st.token) return show('vAuth');
   if (!isActive(st.user)) { loadContact(); return show('vSub'); }
@@ -471,6 +485,7 @@ function fatal(code) {
   st.fatal = true;
   const room = st.room;
   if (code === 'relogin') { doLogout(); SEN.toast(errText('relogin')); return; }
+  if (code === 'kicked') { doLogout(); SEN.toast(errText('kicked'), 7000); return; }
   leaveRoom();
   if (code === 'no_room' || code === 'bad_room') removeRecent(room);
   if (code === 'sub') { if (st.user) st.user.exp = 0; route(); SEN.toast(errText('sub')); return; }
@@ -511,13 +526,29 @@ function onMsg(m) {
   }
   SEN.emit('ws:' + m.t, m);
 }
+/* بررسی نشست: اگر لایسنس روی دستگاه دیگری وارد شده باشد، اینجا خارج می‌شود */
+let sessBusy = false;
+async function chkSess() {
+  if (sessBusy || !st.token || document.hidden) return;
+  sessBusy = true;
+  try {
+    const r = await api('me');
+    if (r && (r.err === 'relogin' || r.err === 'unauthorized')) {
+      if (r.why !== 'other') SEN.toast(errText('relogin'));
+      doLogout();
+    } else if (r && r.user) {
+      setUser(r.user);
+    }
+  } finally { sessBusy = false; }
+}
+setInterval(chkSess, 60000);
 const kick = () => {
   if (!st.room || st.fatal || st.leaving) return;
   if (!st.ws || st.ws.readyState > 1) { clearTimeout(reT); st.retry = 0; connect(); }
   else if (st.ws.readyState === 1) SEN.send({ t: 'get-state' });
 };
-document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
-window.addEventListener('online', kick);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { kick(); chkSess(); } });
+window.addEventListener('online', () => { kick(); chkSess(); });
 /* ───────── تنظیمات ───────── */
 $('#setBtn').onclick = () => {
   $('#langSel').value = st.lang;
@@ -537,12 +568,33 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') SEN.closeAll(); });
 /* ───────── راه‌اندازی ───────── */
+/* ورودِ خودکار در حالت محلی: آدرس با #sen=... از صفحهٔ آنلاین می‌آید */
+async function importId() {
+  let h = '';
+  try { h = location.hash || ''; } catch {}
+  if (h.indexOf('#sen=') !== 0) return;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+  let d;
+  try { d = JSON.parse(decodeURIComponent(h.slice(5))); } catch { return; }
+  if (!d || !d.n || !(d.e > Date.now())) return;
+  const dbg = await api('debug');
+  if (!dbg || !dbg.local) return;
+  const r = await api('login', { username: String(d.n), password: 'local' });
+  if (r && r.token) {
+    st.token = r.token; LS.set('sen-token', r.token); setUser(r.user);
+    LS.set('sen-lexp', String(d.e));
+  }
+}
 async function boot() {
   st.lang = LS.get('sen-lang', 'fa');
   st.theme = LS.get('sen-theme', 'dark');
   setLang(st.lang); setTheme(st.theme); setSticky(LS.get('sen-sticky', '1') === '1');
   st.token = LS.get('sen-token', '');
   try { st.user = JSON.parse(LS.get('sen-user', 'null')); } catch { st.user = null; }
+  await importId();
+  /* در حالت محلی، اگر لایسنسِ منتقل‌شده تمام شده باشد دوباره ورود می‌خواهد */
+  const lx = +LS.get('sen-lexp', '0');
+  if (lx && Date.now() > lx) clearSession();
   try {
     const q = new URLSearchParams(location.search), r = q.get('r');
     if (r) st.pend = { room: r, inv: q.get('i') || '' };
