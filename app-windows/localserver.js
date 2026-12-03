@@ -84,13 +84,15 @@ const cleanTz = (z) => {
   const key = String(z.key || '');
   return /^tz_[\w-]{4,48}$/.test(key) ? { t, key } : null;
 };
-const freshS = () => ({ media: null, playing: false, pos: 0, at: Date.now(), polls: {}, owner: '', ownerName: '', open: false, allow: {}, pw: '', rk: '', inv: '' });
+const freshS = () => ({ media: null, playing: false, pos: 0, at: Date.now(), polls: {}, owner: '', ownerName: '', open: false, allow: {}, pw: '', rk: '', inv: '', dep: '', depName: '', ban: {}, areq: {} });
 class Room {
   constructor(name, data, h) {
     this.name = name; this.h = h;
     this.S = Object.assign(freshS(), (data && data.S) || {});
+    if (!this.S.ban || typeof this.S.ban !== 'object') this.S.ban = {};
+    if (!this.S.areq || typeof this.S.areq !== 'object') this.S.areq = {};
     this.kv = new Map(Object.entries((data && data.kv) || {}));
-    this.mem = new Map(); this.reqs = {};
+    this.mem = new Map(); this.reqs = {}; this.pend = new Map();
   }
   dump() { return { S: this.S, kv: Object.fromEntries(this.kv) }; }
   save() { this.h.save(); }
@@ -106,14 +108,21 @@ class Room {
       }
     }
   }
-  roomInfo() { const S = this.S; return { owner: S.ownerName || '', open: !!S.open, allow: Object.keys(S.allow || {}), locked: !!S.pw }; }
+  roomInfo() { const S = this.S; return { owner: S.ownerName || '', dep: S.depName || '', open: !!S.open, allow: Object.keys(S.allow || {}), locked: !!S.pw }; }
   isOwner(a) { return !!a && !!this.S.owner && a.name.toLowerCase() === this.S.owner; }
-  bcRoom() {
-    for (const [w, b] of this.mem) {
-      const o = { t: 'room', ...this.roomInfo() };
-      if (this.isOwner(b)) o.inv = this.S.inv;
-      sendJ(w, o);
+  isDep(a) { return !!a && !!this.S.dep && a.name.toLowerCase() === this.S.dep; }
+  priv(a) { return this.isOwner(a) || this.isDep(a); }
+  infoFor(a) {
+    const S = this.S, o = this.roomInfo();
+    if (this.isOwner(a)) o.inv = S.inv;
+    if (this.priv(a)) {
+      o.ban = Object.values(S.ban).map((x) => x.name);
+      o.areq = Object.values(S.areq).map((x) => x.name);
     }
+    return o;
+  }
+  bcRoom() {
+    for (const [w, b] of this.mem) sendJ(w, { t: 'room', ...this.infoFor(b) });
   }
   ownerOnline() { return this.members().some((x) => x.name.toLowerCase() === this.S.owner); }
   canPick(a) { const S = this.S; return this.isOwner(a) || S.open || !!S.allow[a.name.toLowerCase()] || !S.owner || !this.ownerOnline(); }
@@ -128,11 +137,32 @@ class Room {
     this.sendOwner({ t: 'perm-req', rid: r, by: a.name, name: o.name, type: o.type, mode: o.mode });
     sendJ(ws, { t: 'perm', st: 'wait', owner: this.S.ownerName });
   }
+  /* درخواست دسترسی کاربر مسدودشده */
+  reqAccess(ws, name) {
+    const S = this.S, low = name.toLowerCase();
+    const old = Object.keys(S.areq);
+    if (!S.areq[low] && old.length >= 30) delete S.areq[old[0]];
+    S.areq[low] = { name, ts: Date.now() };
+    this.pend.set(ws, low);
+    this.save();
+    sendJ(ws, { t: 'areq', st: 'sent' });
+    this.bcRoom();
+  }
+  answer(low, ok) {
+    for (const [w, l] of this.pend) if (l === low) sendJ(w, { t: 'areq', st: ok ? 'ok' : 'no' });
+  }
   join(ws, name, q) {
     const S = this.S, low = name.toLowerCase();
     const g = (k, n) => (q.get(k) || '').slice(0, n);
     const cid = g('cid', 40);
     const rej = (code, n) => { sendJ(ws, { t: 'err', code }); try { ws.close(n, code); } catch {} };
+    const areq = g('areq', 2) === '1';
+    if (areq) {
+      if (S.owner && S.owner !== low && S.ban[low]) return this.reqAccess(ws, name);
+      sendJ(ws, { t: 'areq', st: 'free' });
+      try { ws.close(1000, 'free'); } catch {}
+      return;
+    }
     if (!S.owner) {
       const rp = g('rp', 40).trim();
       S.owner = low; S.ownerName = name;
@@ -140,6 +170,7 @@ class Room {
       S.rk = tok(); S.inv = tok();
       this.save();
     } else {
+      if (S.owner !== low && S.ban[low]) return rej('banned', 4009);
       if (!S.rk) { S.rk = tok(); S.inv = tok(); this.save(); }
       if (S.pw && S.owner !== low) {
         const rp = g('rp', 40), rk = g('rk', 60), inv = g('inv', 60);
@@ -154,16 +185,16 @@ class Room {
     }
     if (!replaced && this.mem.size >= 10) return rej('full', 4003);
     const id = rid();
-    this.mem.set(ws, { id, name, cid });
-    const room = this.roomInfo();
-    if (S.owner === low) room.inv = S.inv;
-    sendJ(ws, { t: 'init', you: { id, name }, members: this.members(), media: S.media, play: this.playObj(), now: Date.now(), polls: Object.values(S.polls), room, rk: S.rk });
+    const rec = { id, name, cid };
+    this.mem.set(ws, rec);
+    sendJ(ws, { t: 'init', you: { id, name }, members: this.members(), media: S.media, play: this.playObj(), now: Date.now(), polls: Object.values(S.polls), room: this.infoFor(rec), rk: S.rk });
     for (const [k, v] of this.kv) sendJ(ws, { t: 'set', key: k, value: v, init: 1 });
     if (S.owner === low) {
       this.prune();
       for (const r of Object.values(this.reqs)) sendJ(ws, { t: 'perm-req', rid: r.rid, by: r.by, name: r.media.name, type: r.media.type, mode: r.media.mode });
     }
     if (!replaced) this.bc({ t: 'log', k: 'join', name, members: this.members() }, ws);
+    if (this.priv(rec)) this.bcRoom();
   }
   setMedia(m, byName, byId) {
     const S = this.S;
@@ -232,7 +263,10 @@ class Room {
         if (typeof m.revoke === 'string') delete S.allow[m.revoke.toLowerCase()];
         if (typeof m.owner === 'string') {
           const t = this.members().find((x) => x.name.toLowerCase() === m.owner.toLowerCase());
-          if (t) { S.owner = t.name.toLowerCase(); S.ownerName = t.name; }
+          if (t) {
+            S.owner = t.name.toLowerCase(); S.ownerName = t.name;
+            if (S.dep === S.owner) { S.dep = ''; S.depName = ''; }
+          }
         }
         if (typeof m.pass === 'string') {
           const p = m.pass.trim().slice(0, 40);
@@ -240,6 +274,69 @@ class Room {
         }
         if (m.newInv) S.inv = tok();
         this.save(); this.bcRoom();
+        break;
+      }
+      /* معاون: فقط ادمین */
+      case 'dep': {
+        if (!this.isOwner(a)) return;
+        const n = String(m.name || '').trim().toLowerCase();
+        if (!n) {
+          if (S.dep) {
+            const old = S.depName;
+            S.dep = ''; S.depName = '';
+            this.save(); this.bcRoom();
+            this.bc({ t: 'log', k: 'undep', name: old, by: a.name, members: this.members() });
+          }
+          break;
+        }
+        if (n === S.owner) return;
+        const t = this.members().find((x) => x.name.toLowerCase() === n);
+        if (!t) return;
+        S.dep = n; S.depName = t.name;
+        this.save(); this.bcRoom();
+        this.bc({ t: 'log', k: 'dep', name: t.name, by: a.name, members: this.members() });
+        break;
+      }
+      /* اخراج و مسدودکردن: ادمین (همه) و معاون (فقط اعضای عادی) */
+      case 'kick': {
+        if (!this.priv(a)) return;
+        const n = String(m.name || '').trim().toLowerCase();
+        if (!n || n === a.name.toLowerCase() || n === S.owner) return;
+        if (!this.isOwner(a) && n === S.dep) return;
+        const hit = [...this.mem].filter(([, b]) => b.name.toLowerCase() === n);
+        if (!hit.length) return;
+        const nm = hit[0][1].name;
+        const keys = Object.keys(S.ban);
+        if (!S.ban[n] && keys.length >= 100) delete S.ban[keys[0]];
+        S.ban[n] = { name: nm, ts: Date.now(), by: a.name };
+        delete S.areq[n]; delete S.allow[n];
+        if (S.dep === n) { S.dep = ''; S.depName = ''; }
+        for (const [w] of hit) {
+          sendJ(w, { t: 'err', code: 'banned' });
+          this.mem.delete(w);
+          try { w.close(4009, 'banned'); } catch {}
+        }
+        this.save();
+        this.bc({ t: 'log', k: 'kick', name: nm, by: a.name, members: this.members() });
+        this.bcRoom();
+        for (const id of Object.keys(S.polls)) this.resolve(id, false);
+        break;
+      }
+      /* اجازهٔ ورود دوباره / پاسخ به درخواست دسترسی */
+      case 'unban': case 'areq-res': {
+        if (!this.priv(a)) return;
+        const n = String(m.name || '').trim().toLowerCase();
+        if (!n) return;
+        const ok = m.t === 'unban' ? true : !!m.ok;
+        const had = S.ban[n];
+        const nm = (S.areq[n] && S.areq[n].name) || (had && had.name) || n;
+        delete S.areq[n];
+        if (ok && had) {
+          delete S.ban[n];
+          this.bc({ t: 'log', k: 'unban', name: nm, by: a.name, members: this.members() });
+        }
+        this.save(); this.bcRoom();
+        this.answer(n, ok);
         break;
       }
       case 'room-delete': {
@@ -325,6 +422,7 @@ class Room {
     }
   }
   gone(ws) {
+    this.pend.delete(ws);
     const a = this.mem.get(ws); if (!a) return;
     this.mem.delete(ws);
     const members = this.members();
@@ -425,7 +523,7 @@ function startLocal(opt) {
     if (!room) return rej('bad_room', 4004);
     let r = rooms.get(room);
     if (!r || !r.S.owner) {
-      if (q.get('create') !== '1') return rej('no_room', 4007);
+      if (q.get('create') !== '1' || q.get('areq') === '1') return rej('no_room', 4007);
       r = new Room(room, null, h); rooms.set(room, r);
     }
     ws.on('message', (d, bin) => { if (!bin) r.onMsg(ws, d.toString()); });
