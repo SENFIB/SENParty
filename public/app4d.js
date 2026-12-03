@@ -117,6 +117,14 @@ ar:{'an.addr':'عنوان الكمبيوتر (كما يظهر في تطبيق و
 'an.toLocalD':'أدخل عنوان الكمبيوتر في الإعدادات واتصل بدون إنترنت.',
 'an.chipL':'📶 محلي','an.chipO':'🌐 أونلاين'}
 });
+if(SEN.addI18n)SEN.addI18n({
+fa:{'ph.go':'📱 ساخت شبکه روی همین گوشی','ph.cfm':'شبکهٔ محلی روی همین گوشی ساخته می‌شود و دوستانت با آدرسی که پایین صفحه نشان داده می‌شود (در مرورگرشان) وارد می‌شوند. تا وقتی دوستان تماشا می‌کنند برنامه باید باز و صفحه روشن بماند. اگر صفحه باز نشد، دکمهٔ برگشت گوشی را بزن. ادامه می‌دهی؟',
+'ph.help':'این گزینه فقط وقتی کار می‌کند که برنامه با نسخهٔ «سرور گوشی» ساخته شده باشد. هات‌اسپات گوشی را روشن کن یا به وای‌فای وصل باش تا دوستان بتوانند وصل شوند.'},
+en:{'ph.go':'📱 Create network on this phone','ph.cfm':'A local network will be created on this phone. Friends open the address shown at the bottom of the page in their browser. While friends watch, the app must stay open and the screen on. If the page does not open, press the phone\'s back button. Continue?',
+'ph.help':'This works only if the app was built with the "phone server" version. Turn on the phone hotspot or connect to WiFi so friends can join.'},
+ar:{'ph.go':'📱 إنشاء شبكة على هذا الهاتف','ph.cfm':'سيتم إنشاء شبكة محلية على هذا الهاتف. يفتح أصدقاؤك العنوان الظاهر أسفل الصفحة في متصفحهم. يجب أن يبقى التطبيق مفتوحاً والشاشة مضاءة أثناء المشاهدة. إذا لم تفتح الصفحة اضغط زر الرجوع في الهاتف. هل تتابع؟',
+'ph.help':'يعمل هذا فقط إذا بُني التطبيق بنسخة «خادم الهاتف». شغّل نقطة اتصال الهاتف أو اتصل بالواي فاي ليتمكن الأصدقاء من الانضمام.'}
+});
 var VX={mp4:1,mkv:1,mov:1,avi:1,m4v:1,wmv:1,flv:1,'3gp':1,mpg:1,mpeg:1,ts:1};
 var AX={mp3:1,m4a:1,aac:1,wav:1,flac:1,oga:1,opus:1,wma:1,amr:1,mka:1};
 function extOf(s){var m=String(s||'').trim().split('?')[0].match(/\.([a-z0-9]{2,5})$/i);return m?m[1].toLowerCase():''}
@@ -1191,6 +1199,13 @@ function anGo(){
     location.href=u+'/';
   });
 }
+/* اندروید: ساخت شبکه روی خود گوشی (سرور داخل برنامه روی ۱۲۷.۰.۰.۱ است) */
+function phGo(){
+  ask(T('ph.cfm'),function(){
+    try{SEN.closeAll&&SEN.closeAll()}catch(e){}
+    location.href='http://127.0.0.1:8787/';
+  });
+}
 function anBack(){
   ask(T('an.cfmBack'),function(){
     try{SEN.closeAll&&SEN.closeAll()}catch(e){}
@@ -1222,8 +1237,9 @@ function netBox(){
     if(row&&row.parentNode)row.parentNode.insertBefore(b,row.nextSibling);
     else (m.querySelector('.box,.card,.sheet')||m.firstElementChild||m).appendChild(b);
     b.addEventListener('click',function(e){
-      var s=e.target.closest('[data-nm]'),c=e.target.closest('[data-ad]'),g=e.target.closest('[data-an-go]'),k=e.target.closest('[data-an-back]');
+      var s=e.target.closest('[data-nm]'),c=e.target.closest('[data-ad]'),g=e.target.closest('[data-an-go]'),k=e.target.closest('[data-an-back]'),ph=e.target.closest('[data-ph-go]');
       if(s)netSwitch();
+      else if(ph)phGo();
       else if(g)anGo();
       else if(k)anBack();
       else if(c){try{SA.copy(c.getAttribute('data-ad'))}catch(x){}SEN.toast&&SEN.toast(T('nm.copied'))}
@@ -1239,6 +1255,8 @@ function renderAnd(b){
     h+='<div class="nmCur">'+esc(T('an.cur'))+'</div><div class="nmAd">'+esc(location.origin)+'</div>';
     h+='<button type="button" class="nmSw" data-an-back="1">'+esc(T('an.back'))+'</button>';
   }else{
+    h+='<button type="button" class="nmSw" data-ph-go="1">'+esc(T('ph.go'))+'</button>';
+    h+='<p class="nmHelp">'+esc(T('ph.help'))+'</p>';
     h+='<div class="nmCur">'+esc(T('an.addr'))+'</div>';
     h+='<input id="anIn" class="nmIn" type="text" dir="ltr" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.5:8787">';
     h+='<button type="button" class="nmSw" data-an-go="1">'+esc(T('an.go'))+'</button>';
