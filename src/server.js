@@ -246,7 +246,26 @@ const cleanTz = (z) => {
   const key = String(z.key || '');
   return /^tz_[\w-]{4,48}$/.test(key) ? { t, key } : null;
 };
-/* رأی‌گیری ستاره‌ای: pv = فیلم، pa = آهنگ. هر عضو به همهٔ گزینه‌ها ستاره می‌دهد */
+/* پاک‌سازی گزینه‌ها؛ cur = گزینه‌های موجود (برای جلوگیری از تکرار و سقف) */
+function cleanOpts(list, cur, by, max) {
+  const out = [];
+  let nz = cur.filter((o) => o.tz && o.tz.key).length;
+  const ks = new Set(cur.map((o) => o.k));
+  const ls = new Set(cur.map((o) => String(o.label).trim().toLowerCase()));
+  for (const o of (Array.isArray(list) ? list : [])) {
+    if (cur.length + out.length >= max) break;
+    const k = String((o && o.k) ?? '').slice(0, 40);
+    const label = String((o && o.label) ?? '').slice(0, 100);
+    const lk = label.trim().toLowerCase();
+    if (!k || !lk || ks.has(k) || ls.has(lk)) continue;
+    let tz = cleanTz(o && o.tz);
+    if (tz && tz.key) { if (nz >= 6) tz = null; else nz++; }
+    ks.add(k); ls.add(lk);
+    out.push({ k, label, desc: String((o && o.desc) ?? '').slice(0, 200), tz, act: cleanAct(o && o.act), by });
+  }
+  return out;
+}
+/* رأی‌گیری ستاره‌ای: pv = فیلم، pa = آهنگ. مرحلهٔ معرفی (add) ← مرحلهٔ رأی (vote) ← پایانِ ادمین */
 const isRate = (p) => !!p && (p.kind === 'pv' || p.kind === 'pa');
 const rankKey = (k) => (k === 'pv' ? 'rank_v' : k === 'pa' ? 'rank_a' : '');
 const lastKey = (k) => (k === 'pv' ? 'rank_lv' : k === 'pa' ? 'rank_la' : '');
@@ -255,11 +274,12 @@ const rateStats = (p) => p.options.map((o) => {
   let s = 0, c = 0;
   for (const n of Object.keys(rs)) { s += rs[n]; c++; }
   return { o, s, c, a: c ? s / c : 0 };
-}).filter((x) => x.c > 0).sort((x, y) => y.a - x.a || y.c - x.c);
-/* رتبهٔ کلی ماندگار: میانگین امتیاز همهٔ رأی‌گیری‌ها */
+}).sort((x, y) => y.a - x.a || y.c - x.c);
+/* رتبهٔ کلی ماندگار: میانگین امتیاز همهٔ رأی‌گیری‌ها (موارد بدون رأی ثبت نمی‌شوند) */
 function rankMerge(cur, stats) {
   const l = cur && Array.isArray(cur.l) ? cur.l.slice() : [];
   for (const x of stats) {
+    if (!x.c) continue;
     const id = String(x.o.label).trim().toLowerCase();
     let e = l.find((y) => String(y.n).trim().toLowerCase() === id);
     if (!e) { e = { n: x.o.label, d: '', w: 0, s: 0, c: 0 }; l.push(e); }
@@ -274,10 +294,11 @@ function rankMerge(cur, stats) {
   l.sort((a, b) => av(b) - av(a) || (b.c || 0) - (a.c || 0) || (b.ts || 0) - (a.ts || 0));
   return { l: l.slice(0, 150) };
 }
-/* نتیجهٔ آخرین رأی‌گیری، مرتب از ۱ تا آخر */
+/* نتیجهٔ آخرین رأی‌گیری، مرتب از ۱ تا آخر (همهٔ گزینه‌ها) */
 const lastRes = (stats, by) => ({
   l: stats.map((x) => {
     const r = { n: x.o.label, d: x.o.desc || '', a: Math.round(x.a * 100) / 100, c: x.c };
+    if (x.o.by) r.u = x.o.by;
     if (x.o.tz && x.o.tz.t === 'link') r.z = x.o.tz.url;
     return r;
   }),
@@ -464,21 +485,21 @@ export class RoomDO {
   resolve(id, force, exId) {
     const S = this.S;
     const p = S.polls[id]; if (!p) return;
-    const names = new Set(this.members(exId).map((x) => x.name.toLowerCase()));
-    /* رأی‌گیری ستاره‌ای: وقتی همه به همهٔ گزینه‌ها ستاره دادند تمام می‌شود */
+    /* رأی‌گیری ستاره‌ای: فقط با دستور ادمین تمام می‌شود */
     if (isRate(p)) {
-      const all = names.size > 0 && [...names].every((n) => p.options.every((o) => p.rates && p.rates[o.k] && p.rates[o.k][n]));
-      if (!force && !all) return;
+      if (!force) return;
       const st = rateStats(p);
+      const has = st.some((x) => x.c > 0);
       this.dropTz(p);
       delete S.polls[id];
       this.save();
-      if (!st.length) { this.bc({ t: 'poll-end', id, k: null }); return; }
+      if (!has) { this.bc({ t: 'poll-end', id, k: null }); return; }
       this.rankAdd(p, st).catch(() => {});
       this.bc({ t: 'poll-end', id, k: 'rank', kind: p.kind, title: p.title, n: st.length });
       return;
     }
     /* رأی‌گیری بله/خیر (مثل «ادامه از جایی که بودیم؟») */
+    const names = new Set(this.members(exId).map((x) => x.name.toLowerCase()));
     const voted = Object.keys(p.votes).filter((n) => names.has(n));
     if (!force && (names.size === 0 || voted.length < names.size)) return;
     const cnt = {};
@@ -668,20 +689,58 @@ export class RoomDO {
       }
       case 'poll-start': {
         const p = m.poll || {};
-        let nz = 0;
-        const options = (Array.isArray(p.options) ? p.options : []).slice(0, 20)
-          .map((o) => {
-            let tz = cleanTz(o && o.tz);
-            if (tz && tz.key) { if (nz >= 6) tz = null; else nz++; }
-            return { k: String((o && o.k) ?? '').slice(0, 40), label: String((o && o.label) ?? '').slice(0, 100), desc: String((o && o.desc) ?? '').slice(0, 200), tz, act: cleanAct(o && o.act) };
-          }).filter((o) => o.k);
-        if (options.length < 2 || Object.keys(S.polls).length >= 5) return;
         const kind = String(p.kind || '').slice(0, 20);
+        const rk = kind === 'pv' || kind === 'pa';
+        const options = cleanOpts(p.options, [], a.name, 20);
+        if (options.length < (rk ? 1 : 2) || Object.keys(S.polls).length >= 5) return;
+        /* از هر نوع رأی‌گیری ستاره‌ای هم‌زمان فقط یکی */
+        if (rk && Object.values(S.polls).some((x) => x.kind === kind)) return;
         const title = kind === 'pv' ? '🎬 امشب چی ببینیم؟' : kind === 'pa' ? '🎵 امشب چی گوش بدیم؟' : String(p.title || '').slice(0, 120);
         const id = crypto.randomUUID().slice(0, 8);
-        S.polls[id] = { id, kind, title, options, votes: {}, rates: {}, by: a.name, ts: Date.now() };
+        S.polls[id] = { id, kind, title, options, votes: {}, rates: {}, phase: rk ? 'add' : 'vote', by: a.name, ts: Date.now() };
         this.save();
         this.bc({ t: 'poll', poll: S.polls[id], isNew: true });
+        break;
+      }
+      /* معرفی فیلم/آهنگ تازه: هر عضو، تا وقتی ادمین معرفی را نبسته */
+      case 'poll-add': {
+        const p = S.polls[String(m.id)];
+        if (!p || !isRate(p) || p.phase !== 'add') return;
+        const add = cleanOpts(m.options, p.options, a.name, 20);
+        if (!add.length) return;
+        p.options.push(...add);
+        this.save();
+        this.bc({ t: 'poll', poll: p });
+        break;
+      }
+      /* بستن مرحلهٔ معرفی: فقط ادمین */
+      case 'poll-lock': {
+        if (!this.isOwner(a)) return;
+        const p = S.polls[String(m.id)];
+        if (!p || !isRate(p) || p.phase !== 'add') return;
+        p.phase = 'vote';
+        this.save();
+        this.bc({ t: 'poll', poll: p });
+        break;
+      }
+      /* حذف یک مورد: معرفی‌کننده (تا پیش از بستن معرفی) یا ادمین */
+      case 'poll-rm': {
+        const p = S.polls[String(m.id)];
+        if (!p || !isRate(p)) return;
+        const o = p.options.find((x) => x.k === String(m.k));
+        if (!o) return;
+        if (!(this.isOwner(a) || (p.phase === 'add' && o.by === a.name))) return;
+        this.dropTz({ options: [o] });
+        p.options = p.options.filter((x) => x.k !== o.k);
+        if (p.rates) delete p.rates[o.k];
+        if (!p.options.length) {
+          delete S.polls[p.id];
+          this.save();
+          this.bc({ t: 'poll-end', id: p.id, k: null });
+          break;
+        }
+        this.save();
+        this.bc({ t: 'poll', poll: p });
         break;
       }
       case 'vote': {
@@ -703,7 +762,6 @@ export class RoomDO {
         if (v >= 1 && v <= 5) r[n] = v; else delete r[n];
         this.save();
         this.bc({ t: 'poll', poll: p });
-        this.resolve(p.id, false);
         break;
       }
       /* پایان‌دادن: رأی‌گیری ستاره‌ای فقط ادمین؛ بله/خیر ادمین یا سازنده */
@@ -736,8 +794,10 @@ export class RoomDO {
     if (!members.length) {
       const S = this.S;
       if (S.playing) { S.pos = this.cur(); S.playing = false; S.at = Date.now(); }
-      for (const p of Object.values(S.polls)) this.dropTz(p);
-      S.polls = {};
+      /* رأی‌گیری ستاره‌ای می‌ماند تا ادمین ببندد؛ فقط بله/خیرها پاک می‌شوند */
+      for (const id of Object.keys(S.polls)) {
+        if (!isRate(S.polls[id])) { this.dropTz(S.polls[id]); delete S.polls[id]; }
+      }
       this.save();
     }
   }
