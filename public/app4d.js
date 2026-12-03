@@ -83,6 +83,20 @@ ar:{'pl.subs':'الترجمة','pl.audio':'الصوت والدبلجة','pl.off'
 'nm.help':'يجب أن يكون الأصدقاء على نفس الواي فاي أو نقطة الاتصال ويفتحوا العنوان في المتصفح. إذا سأل ويندوز عن الجدار الناري اختر السماح للشبكتين الخاصة والعامة.',
 'nm.copied':'تم نسخ العنوان','nm.fail':'تعذر تغيير الوضع'}
 });
+if(SEN.addI18n)SEN.addI18n({
+fa:{'dx.ownnone':'از داخل این فیلم صدای دیگری خوانده نشد. دوبله‌های داخل فیلم فقط با برنامهٔ ویندوز خوانده می‌شود؛ می‌توانی دوبله را به‌صورت فایل جدا هم اضافه کنی.',
+'dr.title':'دوبله از دستگاه دوستان','dr.hint':'این دوبله‌ها از دستگاه دوستی می‌رسد که برنامهٔ ویندوز و همین فیلم را دارد و روی فیلم خودت پخش می‌شود. اگر صدا کمی جلو یا عقب بود از «تأخیر» استفاده کن.',
+'dr.none':'دوبلهٔ داخل فیلم وقتی در دسترس می‌شود که حداقل یک نفر در اتاق برنامهٔ ویندوز و همین فیلم را باز کرده باشد؛ فعلاً کسی نیست.',
+'dr.fail':'ارتباط دوبله با دستگاه دوست قطع شد'},
+en:{'dx.ownnone':'No other audio was read from this movie. Dubs inside a movie are read only by the Windows app; you can also add a dub as a separate file.',
+'dr.title':'Dubs from friends\' devices','dr.hint':'These dubs come from a friend who has the Windows app and the same movie, and play over your own copy. If the sound is slightly early or late, use "Delay".',
+'dr.none':'Dubs inside the movie become available when at least one person in the room has the Windows app with the same movie open; nobody does right now.',
+'dr.fail':'The dub connection to the friend\'s device was lost'},
+ar:{'dx.ownnone':'لم تتم قراءة صوت آخر من هذا الفيلم. تُقرأ الدبلجات داخل الفيلم بتطبيق ويندوز فقط؛ يمكنك أيضاً إضافة دبلجة كملف منفصل.',
+'dr.title':'دبلجات من أجهزة الأصدقاء','dr.hint':'تصل هذه الدبلجات من صديق لديه تطبيق ويندوز ونفس الفيلم وتُشغَّل فوق نسختك. إذا كان الصوت متقدماً أو متأخراً قليلاً استخدم «التأخير».',
+'dr.none':'تتوفر الدبلجات داخل الفيلم عندما يفتح شخص واحد على الأقل في الغرفة تطبيق ويندوز مع نفس الفيلم؛ لا أحد حالياً.',
+'dr.fail':'انقطع اتصال الدبلجة بجهاز الصديق'}
+});
 var VX={mp4:1,mkv:1,mov:1,avi:1,m4v:1,wmv:1,flv:1,'3gp':1,mpg:1,mpeg:1,ts:1};
 var AX={mp3:1,m4a:1,aac:1,wav:1,flac:1,oga:1,opus:1,wma:1,amr:1,mka:1};
 function extOf(s){var m=String(s||'').trim().split('?')[0].match(/\.([a-z0-9]{2,5})$/i);return m?m[1].toLowerCase():''}
@@ -108,7 +122,7 @@ var S={vol:Math.min(1,Math.max(0,+LSg('sen-vol',1))),muted:false,lock:false,menu
  cues:null,subName:'',subOff:0,subSize:+LSg('sen-subsz',22)||22,embIdx:-1,embText:'',shown:null,
  dub:null,dubOff:0,dubLat:.7,warnOff:'',curKey:null,kind:'',cssfs:false,lastMedia:0,mm:0,pt:'',title:'',
  mk:null,mkSel:null,mkScan:0,mkId:0,mkPct:0,
- ff:null,ffId:0,ffSrc:'',fx:null,fxId:0,lvn:0};
+ ff:null,ffId:0,ffSrc:'',fx:null,fxId:0,lvn:0,drSig:null};
 var ui=null,w=null,stg=null,v=null,fill,thumb,buf,t1,t2,bar,menu,sub,warn,knob,pill,titleEl,vol,mini;
 function V(){var p=SEN.player;return p&&p.video||null}
 /* پخش از دستگاه یک نفر (live): وضعیت را app4i می‌دهد */
@@ -154,8 +168,8 @@ css.textContent=
 '#senUI .sc-act button,#senUI .sc-needbar button{pointer-events:auto;font:inherit;font-size:12.5px;font-weight:600;color:#fff;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);cursor:pointer;white-space:nowrap;line-height:1.2;transition:background .15s,transform .15s}'+
 '#senUI .sc-act button:hover,#senUI .sc-needbar button:hover{background:rgba(255,215,130,.3)}'+
 '#senUI .sc-act button:active,#senUI .sc-needbar button:active{transform:scale(.95)}'+
-/* در پخش از دستگاه: دکمهٔ صدا/دوبله فقط برای بیننده‌ها هست (فرستنده کیفیت و توقف دارد) */
-'#senUI.m-live .sc-act [data-c=sync],#senUI.m-live .sc-act [data-c=again],#senUI.m-live.l-own .sc-act [data-c=aud],#senUI.aud .sc-act [data-c=aud]{display:none}'+
+/* در پخش از دستگاه: دکمهٔ صدا/دوبله برای همه (هم فرستنده، هم بیننده) هست */
+'#senUI.m-live .sc-act [data-c=sync],#senUI.m-live .sc-act [data-c=again],#senUI.aud .sc-act [data-c=aud]{display:none}'+
 /* دکمه‌های پخش از دستگاه: همگام‌سازی برای بیننده؛ کیفیت و توقف فقط برای فرستنده */
 '#senUI .sc-act [data-c=lsync],#senUI .sc-act [data-c=lstop],#senUI .sc-act [data-c=lq]{display:none}'+
 '#senUI.m-live:not(.l-own) .sc-act [data-c=lsync],#senUI.m-live.l-own .sc-act [data-c=lstop],#senUI.m-live.l-own .sc-act [data-c=lq]{display:inline-flex}'+
@@ -688,8 +702,14 @@ function ffLabel(st){
   var inf=String(st.codec||'').toUpperCase()+(st.ch?' · '+st.ch:'');
   return ffName(st)+(inf?' ('+inf+')':'');
 }
+/* فرستندهٔ پخش از دستگاه: صداهای داخل فایل خودش */
+function ownFF(){
+  if(!(isLive()&&SEN.live.own&&SEN.live.own()&&SEN.live.path))return null;
+  var p=SEN.live.path();if(!p)return null;
+  return {src:{path:p},streams:SEN.live.dubs()};
+}
 function ffMake(i){
-  var ff=S.ff;if(!ff||!ff.src||!SA)return;
+  var ff=ownFF()||S.ff;if(!ff||!ff.src||!SA)return;
   if(S.fx){SEN.toast&&SEN.toast(T('dx.busy'));return}
   var st=null;ff.streams.forEach(function(x){if(x.i===i)st=x});if(!st)return;
   var tk=++S.fxId;S.fx={i:i};
@@ -707,7 +727,8 @@ function clearDub(){
   var d=S.dub;if(!d)return;
   S.dub=null;
   try{
-    if(d.live){if(SEN.live&&SEN.live.pickDub)SEN.live.pickDub(-1)}
+    if(d.relay){if(SEN.dr&&SEN.dr.stop)SEN.dr.stop()}
+    else if(d.live){if(SEN.live&&SEN.live.pickDub)SEN.live.pickDub(-1)}
     else if(d.stream){d.a.pause();d.a.removeAttribute('src');d.a.load()}
     else{d.a.pause();URL.revokeObjectURL(d.url)}
   }catch(e){}
@@ -717,7 +738,7 @@ function clearDub(){
 function useDubStream(base,name,ix){
   clearDub();
   var a=new Audio();a.preload='auto';
-  var d=S.dub={a:a,name:name,url:'',ix:ix,stream:true,base:base,t0:0,n:0,rs:0,run0:false,lm:0};
+  var d=S.dub={a:a,name:name,url:'',ix:ix,stream:true,base:base,t0:0,n:0,rs:0,run0:false,lm:0,lw:null};
   a.addEventListener('playing',function(){
     if(S.dub!==d||!d.run0||d.lm)return;
     d.lm=1;
@@ -730,7 +751,8 @@ function useDubStream(base,name,ix){
 }
 function dubStart(){
   var d=S.dub;if(!d||!d.stream||!v)return;
-  var run=!v.paused&&!v.seeking&&!v.ended;
+  var L=isLive()?SEN.live.state():null;
+  var run=L?!L.paused:(!v.paused&&!v.seeking&&!v.ended);
   var t=Math.max(0,tnow()+S.dubOff+(run?S.dubLat:0));
   d.t0=t;d.rs=Date.now();d.run0=run;d.lm=0;
   d.a.src=d.base+'?t='+t.toFixed(2)+'&n='+(++d.n);
@@ -755,6 +777,17 @@ function useLiveDub(i){
   S.dub={a:a,name:ffName(st),url:'',ix:'L'+i,live:true};S.dubOff=0;applyVol();
   renderMenu();
 }
+/* دوبله از دستگاه دوستی که برنامهٔ ویندوز و همین فیلم را دارد (برای مرورگر) */
+function useRelay(from,i){
+  if(!SEN.dr)return;
+  var x0=null;
+  SEN.dr.offers().forEach(function(o){if(o.from===from)(o.list||[]).forEach(function(x){if(x.i===i)x0=x})});
+  if(!x0)return;
+  clearDub();
+  var a=SEN.dr.pick(from,i);if(!a)return;
+  S.dub={a:a,name:ffName(x0),url:'',ix:'R'+from+':'+i,live:true,relay:true};S.dubOff=0;applyVol();
+  renderMenu();
+}
 function setDub(file){
   var url=URL.createObjectURL(file);
   useDubUrl(url,file.name,null);
@@ -768,6 +801,8 @@ function dubTick(){
   if(d.stream){
     if(!run){if(!a.paused)a.pause();return}
     if(a.paused&&a.readyState>=2)a.play().catch(function(){});
+    /* پرش ناگهانی زمان فیلم (جلو/عقب زدن) در حالت فرستنده: صدا از نقطهٔ تازه شروع شود */
+    if(L){if(d.lw!=null&&Math.abs(want-d.lw)>1.2){d.lw=want;dubStart();return}d.lw=want}
     var since=Date.now()-d.rs,diff=want-(d.t0+a.currentTime);
     if((a.currentTime>.3||since>6000)&&since>2500&&Math.abs(diff)>.4){dubStart();return}
     a.playbackRate=pr*(1+((a.currentTime>.3&&Math.abs(diff)>.06)?Math.max(-.06,Math.min(.06,diff*.4)):0));
@@ -785,7 +820,7 @@ function dubTick(){
 /* ---------- menu ---------- */
 function opt(k,l,on){return '<button class="mi'+(on?' on':'')+'" data-m="'+k+'">'+(on?'✓ ':'')+esc(l)+'</button>'}
 function row(l,m1,val,m2){return '<div class="mr"><span>'+esc(l)+'</span><button data-m="'+m1+'">−</button><b>'+val+'</b><button data-m="'+m2+'">+</button></div>'}
-/* منوی کیفیت برای فرستندهٔ پخش از دستگاه */
+/* منوی کیفیت و صدا برای فرستندهٔ پخش از دستگاه */
 function liveInfo(i){return '👥 '+TP('sh_viewers',{n:i.n})+(i.txt?' · '+i.txt:'')}
 function renderLiveMenu(){
   var L=SEN.live,i=L&&L.info();
@@ -795,7 +830,23 @@ function renderLiveMenu(){
   [['auto','sh_qa'],['low','sh_ql'],['mid','sh_qm'],['high','sh_qh'],['max','sh_qx']].forEach(function(x){h+=opt('lq:'+x[0],T(x[1]),i.q===x[0])});
   h+=row(T('sh_up'),'up-',(+i.up.toFixed(2)),'up+');
   h+='<p class="mh" data-li>'+esc(liveInfo(i))+'</p>';
-  menu.innerHTML=h;
+  /* صدای خودِ فرستنده */
+  h+='<h4 data-sec="audio">'+esc(T('pl.audio'))+'</h4>';
+  h+=opt('aud:orig',T('pl.orig'),!S.dub);
+  var od=(L.dubs?L.dubs():[]);
+  if(ffOk()&&od.length){
+    od.forEach(function(x){h+=opt('dx:'+x.i,ffLabel(x),!!(S.dub&&S.dub.stream&&S.dub.ix===x.i))});
+    if(S.fx)h+='<p class="mh">⏳ '+esc(T('dx.open'))+'</p>';
+    else h+='<p class="mh">'+esc(T('dx.hint'))+'</p>';
+  }else h+='<p class="mh">'+esc(T('dx.ownnone'))+'</p>';
+  if(S.dub){
+    if(S.dub.ix==null)h+=opt('dub:x',S.dub.name,true);
+    h+=row(T('pl.delay'),'do-',(S.dubOff>0?'+':'')+S.dubOff.toFixed(1)+'s','do+');
+    h+='<button class="mi" data-m="dub:rm">✕ '+esc(T('pl.rm'))+'</button>';
+  }
+  h+='<button class="mi" data-m="adddub">＋ '+esc(T('pl.addDub'))+'</button><p class="mh">'+esc(T('pl.dubHint'))+'</p>';
+  var keep=menu.scrollTop;
+  menu.innerHTML=h;menu.scrollTop=keep;
 }
 function audLabel(at,i){
   var mka=S.mk&&S.mk.auds?S.mk.auds:null;
@@ -849,10 +900,21 @@ function renderMenu(){
       mka.forEach(function(t){h+='<p class="mh">🔈 '+esc(trLabel(t))+(t.codec?' ('+esc(t.codec)+')':'')+'</p>'});
       h+='<p class="mh">'+esc(TN(na>1?'pl.mkAudLost':'pl.mkAudNote'))+'</p>';
     }else if(na<=1)h+='<p class="mh">'+esc(TN('pl.noTracks'))+'</p>';
+    /* دوبله از دستگاه دوستانی که برنامهٔ ویندوز و همین فیلم را دارند */
+    if(na<=1){
+      var rl=(SEN.dr&&SEN.dr.offers)?SEN.dr.offers():[];
+      if(rl.length){
+        h+='<h4>'+esc(T('dr.title'))+'</h4>';
+        rl.forEach(function(o){(o.list||[]).forEach(function(x){
+          h+=opt('rl:'+encodeURIComponent(o.from)+':'+x.i,(o.name?o.name+' · ':'')+ffLabel(x),!!(S.dub&&S.dub.relay&&S.dub.ix==='R'+o.from+':'+x.i));
+        })});
+        h+='<p class="mh">'+esc(T('dr.hint'))+'</p>';
+      }else h+='<p class="mh">'+esc(T('dr.none'))+'</p>';
+    }
   }
   if(S.dub){
     if(S.dub.ix==null)h+=opt('dub:x',S.dub.name,true);
-    if(!S.dub.live)h+=row(T('pl.delay'),'do-',(S.dubOff>0?'+':'')+S.dubOff.toFixed(1)+'s','do+');
+    if(!S.dub.live||S.dub.relay)h+=row(T('pl.delay'),'do-',(S.dubOff>0?'+':'')+S.dubOff.toFixed(1)+'s','do+');
     h+='<button class="mi" data-m="dub:rm">✕ '+esc(T('pl.rm'))+'</button>';
   }
   h+='<button class="mi" data-m="adddub">＋ '+esc(T('pl.addDub'))+'</button><p class="mh">'+esc(T('pl.dubHint'))+'</p>';
@@ -887,9 +949,13 @@ function menuAct(a){
   else if(a==='aud:orig'||a==='dub:rm')clearDub();
   else if(k==='dx')ffMake(+x);
   else if(k==='lv')useLiveDub(+x);
+  else if(k==='rl')useRelay(decodeURIComponent(x),+p[2]);
   else if(k==='aud'){clearDub();var at=v.audioTracks;if(at)for(var i=0;i<at.length;i++)at[i].enabled=(i===+x)}
   else if(a==='adddub')pickFile('audio/*,.mka,.m4a,.mp3,.aac,.flac,.ogg,.opus,.wav',setDub);
-  else if(a==='do-'){S.dubOff-=.2;dubRe()}else if(a==='do+'){S.dubOff+=.2;dubRe()}
+  else if(a==='do-'||a==='do+'){
+    S.dubOff+=(a==='do+'?.2:-.2);
+    if(S.dub&&S.dub.relay){if(SEN.dr)SEN.dr.off(S.dubOff)}else dubRe();
+  }
   renderMenu();
 }
 function resetTracks(){
@@ -937,6 +1003,8 @@ function upd(){
   var mode=p.mode;
   ui.classList.toggle('m-play',mode==='play');ui.classList.toggle('m-live',mode==='live');ui.classList.toggle('m-need',mode==='need');
   labels();dedupe();
+  /* اگر دوبله فعال است و تصویر دوباره بی‌صدا نشده (مثلاً بعد از اتصال دوبارهٔ پخش)، بی‌صدا شود تا صدا دوتا نشود */
+  if(S.dub&&!v.muted)applyVol();
   var ag=q('.sc-act [data-c=again]',ui);if(ag){var hh=!(p.media&&p.media.mode==='file');if(ag.hidden!==hh)ag.hidden=hh}
   var k=applyKind();
   if(mode==='play'){
@@ -950,6 +1018,11 @@ function upd(){
     var wn=k==='video'&&v.readyState>=2&&v.videoWidth===0&&!v.paused&&v.currentTime>1&&S.warnOff!==mk(p.media);
     if(warn.hidden===wn)warn.hidden=!wn;
     subTick();dubTick();
+    /* فهرست دوبله‌هایی که دوستان اعلام می‌کنند تازه شد */
+    if(S.menu&&SEN.dr&&!ffOk()){
+      var sg=SEN.dr.offers().map(function(o){return o.from+'#'+o.list.length}).join(',');
+      if(sg!==S.drSig){S.drSig=sg;renderMenu()}
+    }
   }
   if(mode==='live'){
     var L=SEN.live,ls=L?L.state():null,own=!!(L&&L.own());
@@ -980,6 +1053,8 @@ SEN.on('player:media',function(){
 });
 SEN.on('room:enter',function(){S.curKey=null});
 SEN.on('room:leave',function(){S.curKey=null;resetTracks()});
+/* اتصال دوبله با دستگاه دوست قطع شد */
+SEN.on('dr:end',function(){if(S.dub&&S.dub.relay){clearDub();renderMenu()}});
 if(typeof SEN.sys==='function'){var _sys=SEN.sys;SEN.sys=function(k){if(Date.now()-S.lastMedia<3000&&/seek/i.test(String(k)))return;return _sys.apply(SEN,arguments)}}
 try{
   var ms=navigator.mediaSession;
@@ -989,6 +1064,14 @@ try{
   ms.setActionHandler('seekto',function(d){if(S.lock)return;if(isLive()){SEN.live.ctl('seek',d.seekTime);return}SEN.send({t:'seek',pos:d.seekTime})});
 }catch(e){}
 SEN.ctl={show:show,isFs:isFs,enterFs:enterFs,exitFs:exitFs,lock:lock,unlock:unlock};
+/* اطلاعات دوبله‌های این دستگاه (برای ارسال به دوستانِ مرورگر؛ فقط وقتی برنامهٔ ویندوز و ffmpeg هست) */
+SEN.dubInfo=function(){
+  var p=SEN.player;
+  if(!p||p.mode!=='play'||!p.media||!ffOk())return null;
+  var f=S.ff;
+  if(!f||f.err||!f.src||!f.streams||!f.streams.length)return null;
+  return {key:mk(p.media),src:f.src,streams:f.streams};
+};
 /* ---------- direction fix ---------- */
 function fixDir(r){
   if(!r||!r.querySelectorAll)return;
@@ -1106,6 +1189,9 @@ if(SA){
   SEN.on('lang',function(){setTimeout(renderNet,30)});
   renderNet();
 }
-/* ---------- شخصی‌سازی ظاهر ---------- */
-(function(){var s=document.createElement('script');s.src='/app4j.js?v=5';document.head.appendChild(s)})();
+/* ---------- شخصی‌سازی ظاهر و دوبلهٔ دوستان ---------- */
+(function(){
+  var s=document.createElement('script');s.src='/app4j.js?v=5';document.head.appendChild(s);
+  var s2=document.createElement('script');s2.src='/app4n.js?v=5';document.head.appendChild(s2);
+})();
 })();
