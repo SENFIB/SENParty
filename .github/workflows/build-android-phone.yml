@@ -40,7 +40,38 @@ jobs:
         run: |
           cd app-android
           npm install
-          npm install capacitor-nodejs --legacy-peer-deps
+          cat > /tmp/pick.js <<'EOF'
+          let s='';
+          process.stdin.on('data',d=>s+=d).on('end',()=>{
+            let a=[];
+            try{a=JSON.parse(s)}catch(e){}
+            if(!Array.isArray(a))a=[a];
+            a=a.filter(v=>typeof v==='string'&&!/^0\./.test(v));
+            console.log(a[a.length-1]||'');
+          });
+          EOF
+          echo "--- plugin dist-tags"
+          npm view capacitor-nodejs dist-tags --json || true
+          echo "--- plugin versions"
+          npm view capacitor-nodejs versions --json || true
+          V=$(npm view capacitor-nodejs versions --json | node /tmp/pick.js)
+          echo "chosen npm version: [$V]"
+          if [ -n "$V" ]; then
+            npm install "capacitor-nodejs@$V" --legacy-peer-deps
+          else
+            ok=0
+            for n in 9 8 7 6 5 4 3 2 1; do
+              echo "trying github beta.$n"
+              if npm install "https://github.com/hampoelz/Capacitor-NodeJS/releases/download/v1.0.0-beta.$n/capacitor-nodejs.tgz" --legacy-peer-deps; then
+                ok=1
+                break
+              fi
+            done
+            if [ "$ok" != "1" ]; then
+              npm install capacitor-nodejs --legacy-peer-deps
+            fi
+          fi
+          grep '"version"' node_modules/capacitor-nodejs/package.json
 
       - name: Warning if plugin failed
         if: steps.plugin.outcome == 'failure'
@@ -80,11 +111,34 @@ jobs:
           mkdir -p /tmp/ic
           cd /tmp/ic
           npm init -y > /dev/null
-          npm install sharp@0.33.5 png-to-ico@2.1.8
+          npm install sharp@0.33.5
+          cat > /tmp/ic/mk.js <<'EOF'
+          const sharp=require('sharp');
+          const fs=require('fs');
+          const path=require('path');
+          const res=process.argv[2];
+          const svg=fs.readFileSync(process.argv[3]);
+          const sz={mdpi:48,hdpi:72,xhdpi:96,xxhdpi:144,xxxhdpi:192};
+          (async()=>{
+            for(const [d,s] of Object.entries(sz)){
+              const dir=path.join(res,'mipmap-'+d);
+              fs.mkdirSync(dir,{recursive:true});
+              const png=await sharp(svg,{density:384}).resize(s,s).png().toBuffer();
+              fs.writeFileSync(path.join(dir,'ic_launcher.png'),png);
+              fs.writeFileSync(path.join(dir,'ic_launcher_foreground.png'),png);
+              const mask=Buffer.from('<svg width="'+s+'" height="'+s+'"><circle cx="'+(s/2)+'" cy="'+(s/2)+'" r="'+(s/2)+'"/></svg>');
+              const round=await sharp(png).composite([{input:mask,blend:'dest-in'}]).png().toBuffer();
+              fs.writeFileSync(path.join(dir,'ic_launcher_round.png'),round);
+            }
+            console.log('icons ok');
+          })().catch(e=>{console.error(e);process.exit(1)});
+          EOF
           cd "$GITHUB_WORKSPACE/app-android"
-          NODE_PATH=/tmp/ic/node_modules node ../app-windows/make-icons.js android ../public/icon.svg ../app-android/android
+          RES="android/app/src/main/res"
+          NODE_PATH=/tmp/ic/node_modules node /tmp/ic/mk.js "$RES" ../public/icon.svg
+          rm -f "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
           echo "--- icons made ---"
-          ls -la android/app/src/main/res/mipmap-xxxhdpi || true
+          ls -la "$RES/mipmap-xxxhdpi" || true
 
       - name: Build APK
         run: |
@@ -107,17 +161,23 @@ jobs:
         continue-on-error: true
         run: |
           W="$GITHUB_WORKSPACE"
+          PL="$W/app-android/node_modules/capacitor-nodejs"
           {
             echo '## Diagnostics'
             echo '```'
+            echo '--- npm dist-tags'
+            (cd "$W/app-android" && npm view capacitor-nodejs dist-tags --json) || true
+            echo '--- npm versions'
+            (cd "$W/app-android" && npm view capacitor-nodejs versions --json | tr -d '\n ') || true
+            echo
             echo '--- plugin version'
-            grep '"version"' "$W/app-android/node_modules/capacitor-nodejs/package.json" || echo 'plugin not installed'
-            echo '--- plugin config names'
-            grep -rn "nodeDir\|startMode" "$W/app-android/node_modules/capacitor-nodejs/dist/esm/definitions.d.ts" | head -20 || true
+            grep '"version"' "$PL/package.json" || echo 'plugin not installed'
+            echo '--- files that mention startMode'
+            grep -rl "startMode" "$PL" --include=*.java --include=*.ts --include=*.js --include=*.md 2>/dev/null | head -10 || true
             echo '--- plugin java source'
-            grep -rn "nodeDir\|\"nodejs\"\|startMode" "$W/app-android/node_modules/capacitor-nodejs/android/src/main/java" | head -30 || true
+            grep -rn "nodeDir\|startMode" "$PL/android/src/main/java" 2>/dev/null | head -20 || true
             echo '--- inside APK'
-            unzip -l "$W/app-android/android/app/build/outputs/apk/debug/app-debug.apk" | grep -E "nodejs/(index.js|package.json|localserver.js)|nodejs/node_modules/ws/package.json|nodejs/site/app4.html|libnode|native-lib|capacitor.config.json" | head -30 || true
+            unzip -l "$W/app-android/android/app/build/outputs/apk/debug/app-debug.apk" | grep -E "nodejs/(index.js|package.json|localserver.js)|nodejs/site/app4.html|libnode|native-lib|mipmap-xxxhdpi/ic_launcher" | head -30 || true
             echo '--- config inside project'
             cat "$W/app-android/android/app/src/main/assets/capacitor.config.json" || true
             echo '--- run server on runner'
@@ -127,13 +187,10 @@ jobs:
             NP=$!
             sleep 6
             curl -s -o /dev/null -w "HTTP %{http_code}\n" http://127.0.0.1:8787/ || echo 'curl failed'
-            curl -s http://127.0.0.1:8787/_info.json || echo 'no info'
-            echo
-            echo '--- node log'
-            head -20 /tmp/node.log
             kill $NP || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY" 2>&1
+          exit 0
 
       - uses: actions/upload-artifact@v4
         with:
