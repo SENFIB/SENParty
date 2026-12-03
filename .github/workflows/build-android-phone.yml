@@ -40,38 +40,7 @@ jobs:
         run: |
           cd app-android
           npm install
-          cat > /tmp/pick.js <<'EOF'
-          let s='';
-          process.stdin.on('data',d=>s+=d).on('end',()=>{
-            let a=[];
-            try{a=JSON.parse(s)}catch(e){}
-            if(!Array.isArray(a))a=[a];
-            a=a.filter(v=>typeof v==='string'&&!/^0\./.test(v));
-            console.log(a[a.length-1]||'');
-          });
-          EOF
-          echo "--- plugin dist-tags"
-          npm view capacitor-nodejs dist-tags --json || true
-          echo "--- plugin versions"
-          npm view capacitor-nodejs versions --json || true
-          V=$(npm view capacitor-nodejs versions --json | node /tmp/pick.js)
-          echo "chosen npm version: [$V]"
-          if [ -n "$V" ]; then
-            npm install "capacitor-nodejs@$V" --legacy-peer-deps
-          else
-            ok=0
-            for n in 9 8 7 6 5 4 3 2 1; do
-              echo "trying github beta.$n"
-              if npm install "https://github.com/hampoelz/Capacitor-NodeJS/releases/download/v1.0.0-beta.$n/capacitor-nodejs.tgz" --legacy-peer-deps; then
-                ok=1
-                break
-              fi
-            done
-            if [ "$ok" != "1" ]; then
-              npm install capacitor-nodejs --legacy-peer-deps
-            fi
-          fi
-          grep '"version"' node_modules/capacitor-nodejs/package.json
+          npm install capacitor-nodejs --legacy-peer-deps
 
       - name: Warning if plugin failed
         if: steps.plugin.outcome == 'failure'
@@ -95,6 +64,32 @@ jobs:
           else
             echo "plugin folder not found"
           fi
+          exit 0
+
+      - name: Plugin info
+        if: always()
+        continue-on-error: true
+        run: |
+          PL="$GITHUB_WORKSPACE/app-android/node_modules/capacitor-nodejs"
+          {
+            echo '## Plugin info'
+            echo '```'
+            grep '"version"' "$PL/package.json" || echo 'plugin not installed'
+            echo '--- files'
+            find "$PL" -path '*/libnode' -prune -o -path '*/.cxx' -prune -o -path '*/node_modules' -prune -o -type f -print 2>/dev/null | head -80
+            echo '--- definitions.d.ts'
+            head -90 "$PL/dist/esm/definitions.d.ts" 2>/dev/null
+            echo '--- NodeJS.java'
+            head -140 "$PL/android/src/main/java/net/hampoelz/capacitor/nodejs/NodeJS.java" 2>/dev/null
+            echo '--- plugin class'
+            for f in $(find "$PL/android/src/main/java" -name '*Plugin*.java' 2>/dev/null); do
+              echo "# $f"
+              head -100 "$f"
+            done
+            echo '--- README'
+            grep -n -i -B2 -A6 "start\|nodeDir\|main" "$PL/README.md" 2>/dev/null | head -80
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY" 2>&1
           exit 0
 
       - name: Add Android
@@ -146,7 +141,19 @@ jobs:
           npx cap sync android
           cd android
           chmod +x gradlew
-          if ! ./gradlew assembleDebug; then
+          set +e
+          ./gradlew assembleDebug 2>&1 | tee /tmp/g1.log
+          R=${PIPESTATUS[0]}
+          set -e
+          if [ "$R" != "0" ]; then
+            {
+              echo '## First build FAILED (with plugin)'
+              echo '```'
+              grep -n -A30 "What went wrong" /tmp/g1.log | head -70
+              echo '--- FAILED / error lines'
+              grep -n "FAILED\|error:" /tmp/g1.log | head -20
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
             echo "::warning::Build with Node plugin FAILED. Building APK without phone server."
             cd ..
             npm uninstall capacitor-nodejs --legacy-peer-deps
@@ -161,33 +168,15 @@ jobs:
         continue-on-error: true
         run: |
           W="$GITHUB_WORKSPACE"
-          PL="$W/app-android/node_modules/capacitor-nodejs"
           {
             echo '## Diagnostics'
             echo '```'
-            echo '--- npm dist-tags'
-            (cd "$W/app-android" && npm view capacitor-nodejs dist-tags --json) || true
-            echo '--- npm versions'
-            (cd "$W/app-android" && npm view capacitor-nodejs versions --json | tr -d '\n ') || true
-            echo
-            echo '--- plugin version'
-            grep '"version"' "$PL/package.json" || echo 'plugin not installed'
-            echo '--- files that mention startMode'
-            grep -rl "startMode" "$PL" --include=*.java --include=*.ts --include=*.js --include=*.md 2>/dev/null | head -10 || true
-            echo '--- plugin java source'
-            grep -rn "nodeDir\|startMode" "$PL/android/src/main/java" 2>/dev/null | head -20 || true
             echo '--- inside APK'
-            unzip -l "$W/app-android/android/app/build/outputs/apk/debug/app-debug.apk" | grep -E "nodejs/(index.js|package.json|localserver.js)|nodejs/site/app4.html|libnode|native-lib|mipmap-xxxhdpi/ic_launcher" | head -30 || true
+            unzip -l "$W/app-android/android/app/build/outputs/apk/debug/app-debug.apk" | grep -E "nodejs/(index.js|package.json|localserver.js)|nodejs/site/app4.html|libnode|native-lib" | head -30 || true
+            echo '--- icon files in APK'
+            unzip -l "$W/app-android/android/app/build/outputs/apk/debug/app-debug.apk" | grep -c "ic_launcher" || true
             echo '--- config inside project'
             cat "$W/app-android/android/app/src/main/assets/capacitor.config.json" || true
-            echo '--- run server on runner'
-            cd "$W/app-android/www/nodejs"
-            mkdir -p /tmp/dd
-            DATADIR=/tmp/dd node index.js > /tmp/node.log 2>&1 &
-            NP=$!
-            sleep 6
-            curl -s -o /dev/null -w "HTTP %{http_code}\n" http://127.0.0.1:8787/ || echo 'curl failed'
-            kill $NP || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY" 2>&1
           exit 0
