@@ -629,8 +629,13 @@ SEN.live = {
     share.up = x; LS.set('sen-up', String(x)); tune(true);
   },
   stop: () => stopShare(true),
-  /* فهرست دوبله‌هایی که فرستنده اعلام کرده (برای بیننده) */
-  dubs() { const v = view; return (v && !v.dead && v.dubList) ? v.dubList : []; },
+  /* فهرست دوبله‌ها: برای بیننده، آنچه فرستنده اعلام کرده؛ برای خودِ فرستنده، صداهای داخل فایل خودش */
+  dubs() {
+    if (share) return (share.dubs || []).map((d) => ({ i: d.i, codec: d.codec, lang: d.lang, ch: d.ch, title: d.title }));
+    const v = view; return (v && !v.dead && v.dubList) ? v.dubList : [];
+  },
+  /* مسیر فایل روی دستگاه فرستنده (فقط برای خودِ فرستنده؛ برای خواندن صدا با ffmpeg) */
+  path() { return share ? (share.path || '') : ''; },
   /* انتخاب دوبله؛ عنصر صدا را برمی‌گرداند (یا null برای صدای اصلی) */
   pickDub(i) {
     const v = view; if (!v) return null;
