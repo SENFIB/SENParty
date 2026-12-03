@@ -13,16 +13,18 @@ if(SEN.addI18n)SEN.addI18n({
 fa:{'pl.subs':'زیرنویس','pl.audio':'صدا و دوبله','pl.off':'خاموش','pl.addSub':'افزودن فایل زیرنویس (srt / vtt / ass)','pl.addDub':'افزودن فایل صدای دوبله','pl.orig':'صدای اصلی فیلم','pl.delay':'تأخیر','pl.size':'اندازهٔ متن','pl.unlock':'برای باز کردن به راست بکشید','pl.embSub':'داخل فایل','pl.rm':'حذف','pl.nonav':'برای رفتن به مورد بعد، ابتدا از تب کتابخانه فهرست «امشب» را بسازید.','pl.badSub':'این فایل زیرنویس قابل‌خواندن نبود.',
 'pl.codec':'این فایل تصویر قابل‌نمایش ندارد؛ مرورگر کدک تصویر آن (معمولاً H.265 / HEVC) را پشتیبانی نمی‌کند و فقط صدا پخش می‌شود. راه‌حل: فایل را با برنامهٔ رایگان HandBrake به MP4 (H.264) تبدیل کنید.',
 'pl.subHint':'زیرنویس فقط روی دستگاه شما بارگذاری می‌شود و برای دیگران فرستاده نمی‌شود؛ هر دوست می‌تواند زیرنویس خودش را بگذارد.','pl.dubHint':'هر دوست می‌تواند دوبلهٔ دلخواه خودش را بگذارد؛ این صدا فقط روی دستگاه خودش پخش می‌شود.',
-'pl.noTracks':'اگر فیلم چند صدا دارد و اینجا فقط یک گزینه می‌بینی: از برنامهٔ ویندوز استفاده کن، یا در Chrome آدرس chrome://flags را باز کن، گزینهٔ «Experimental Web Platform features» را روی Enabled بگذار و مرورگر را ببند و دوباره باز کن. یا صدای دوبله را به‌صورت فایل جدا اضافه کن.',
+'pl.noTracks':'اگر فیلم چند صدا دارد و اینجا فقط یک گزینه می‌بینی: مرورگر نمی‌تواند دوبلهٔ داخل فیلم (AC3 یا DTS) را پخش کند. از برنامهٔ ویندوز استفاده کن، یا از دوستی که برنامهٔ ویندوز دارد بخواه فیلم را با «پخش فیلم از دستگاه من» پخش کند تا دوبله‌ها برای تو هم بیاید. یا دوبله را به‌صورت فایل جدا اضافه کن.',
 'pl.noTracksApp':'این فایل صدای قابل‌تعویض دیگری ندارد. اگر فیلم چند صدا دارد، صدای دوبله را می‌توانی به‌صورت فایل جدا اضافه کنی.',
 'pl.mkSub':'زیرنویس‌های داخل فایل فیلم','pl.mkBusy':'در حال خواندن زیرنویس از داخل فایل','pl.mkImg':'تصویری؛ قابل‌نمایش نیست','pl.mkErr':'خواندن این زیرنویس ممکن نشد','pl.mkAud':'صداهای داخل این فایل',
-'pl.mkAudNote':'این فایل چند صدا دارد، ولی مرورگر اجازهٔ تعویض آن را نمی‌دهد. برای انتخاب دوبله از برنامهٔ ویندوز استفاده کن، یا در Chrome آدرس chrome://flags را باز کن، «Experimental Web Platform features» را Enabled کن و مرورگر را دوباره باز کن.',
+'pl.mkAudNote':'این فایل چند صدا دارد، ولی مرورگر نمی‌تواند آن‌ها را پخش کند (دوبله‌ها معمولاً AC3 یا DTS هستند). از برنامهٔ ویندوز استفاده کن، یا از دوستی که برنامهٔ ویندوز دارد بخواه فیلم را با «پخش فیلم از دستگاه من» پخش کند.',
 'pl.mkAudNoteApp':'این فایل چند صدا دارد، ولی برنامه فقط یکی از آن‌ها را می‌تواند پخش کند. معمولاً دوبله‌ها با کدک AC3 یا DTS هستند که پخش نمی‌شوند. فایل را یک‌بار با برنامهٔ رایگان HandBrake به MP4 با صدای AAC تبدیل کن؛ بعد از آن همهٔ صداها قابل‌انتخاب می‌شوند.',
-'pl.mkAudLost':'بعضی صداهای این فایل (معمولاً AC3 یا DTS) قابل‌پخش نیستند و در فهرست بالا نیامده‌اند. برای داشتن آن‌ها فایل را با HandBrake به صدای AAC تبدیل کن.',
+'pl.mkAudLost':'بعضی صداهای این فایل (معمولاً AC3 یا DTS) قابل‌پخش نیستند و در فهرست بالا نیامده‌اند. برای داشتن آن‌ها از برنامهٔ ویندوز استفاده کن یا فایل را با HandBrake به صدای AAC تبدیل کن.',
 'pl.mkAudLostApp':'بعضی صداهای این فایل (معمولاً AC3 یا DTS) قابل‌پخش نیستند و در فهرست بالا نیامده‌اند. برای داشتن آن‌ها فایل را با برنامهٔ رایگان HandBrake به صدای AAC تبدیل کن.',
-'dx.prep':'در حال آماده‌سازی…','dx.cancel':'انصراف','dx.look':'در حال خواندن صداهای فیلم…',
-'dx.hint':'هر دوبله را برنامه یک‌بار از داخل فیلم جدا می‌کند (از چند ده ثانیه تا چند دقیقه) و ذخیره می‌شود. گزینه‌های ⚡دار آماده‌اند و فوری باز می‌شوند.',
-'dx.err':'جداکردن این صدا از فیلم ممکن نشد','dx.nopath':'برنامه مسیر فایل این فیلم را نمی‌شناسد؛ فیلم را دوباره با «انتخاب فایل» باز کن.','dx.none':'در این فیلم صدای قابل‌جداکردنی پیدا نشد.','dx.busy':'یک صدا در حال آماده‌سازی است؛ صبر کن یا انصراف بزن.',
+'dx.look':'در حال خواندن صداهای فیلم…','dx.open':'در حال باز کردن صدا…',
+'dx.hint':'دوبله از داخل فیلم و بی‌درنگ پخش می‌شود؛ منتظر آماده‌سازی نمی‌مانی و چیزی ذخیره نمی‌شود.',
+'dx.lvhint':'این صداها از دستگاه پخش‌کننده می‌رسند؛ فقط صدای انتخابی تو اینترنت مصرف می‌کند.',
+'dx.lvnone':'فرستنده دوبله‌ای اعلام نکرده است. دوبله‌ها فقط وقتی می‌آیند که فرستنده برنامهٔ ویندوز داشته باشد و فیلم چند صدا داشته باشد.',
+'dx.err':'باز کردن این صدا از فیلم ممکن نشد','dx.nopath':'برنامه مسیر فایل این فیلم را نمی‌شناسد؛ فیلم را دوباره با «انتخاب فایل» باز کن.','dx.none':'در این فیلم صدای قابل‌جداکردنی پیدا نشد.','dx.busy':'صدا در حال باز شدن است؛ لحظه‌ای صبر کن.',
 'nm.title':'شبکهٔ برنامه','nm.cur':'حالت فعلی','nm.online':'🌐 آنلاین (با اینترنت)','nm.local':'📶 شبکهٔ محلی (بدون اینترنت)',
 'nm.toLocal':'شبکهٔ محلی (بدون اینترنت)','nm.toLocalD':'فیلم را از همین دستگاه برای دوستانِ هم‌وای‌فای پخش کن؛ اینترنت لازم نیست.',
 'nm.toOnline':'آنلاین (با اینترنت)','nm.toOnlineD':'برگشت به حالت معمولی با اینترنت.',
@@ -35,16 +37,18 @@ fa:{'pl.subs':'زیرنویس','pl.audio':'صدا و دوبله','pl.off':'خا�
 en:{'pl.subs':'Subtitles','pl.audio':'Audio & dubbing','pl.off':'Off','pl.addSub':'Add subtitle file (srt / vtt / ass)','pl.addDub':'Add dubbing audio file','pl.orig':'Original audio','pl.delay':'Delay','pl.size':'Text size','pl.unlock':'Swipe right to unlock','pl.embSub':'embedded','pl.rm':'Remove','pl.nonav':'Build the "Tonight" list in the Library tab first.','pl.badSub':'Could not read this subtitle file.',
 'pl.codec':'No picture can be shown: the browser does not support this video codec (usually H.265 / HEVC), so only sound plays. Fix: convert to MP4 (H.264) with the free HandBrake.',
 'pl.subHint':'Subtitles are loaded only on your device and are not sent to others; each friend can use their own.','pl.dubHint':'Each friend can add their own dubbing; the audio plays only on their device.',
-'pl.noTracks':'If the movie has several audio tracks but you see only one option: use the Windows app, or open chrome://flags in Chrome, set "Experimental Web Platform features" to Enabled and restart the browser. Or add the dub as a separate audio file.',
+'pl.noTracks':'If the movie has several audio tracks but you see only one option: browsers cannot play dubs inside the movie (AC3 or DTS). Use the Windows app, or ask a friend with the Windows app to share the movie with "Play a movie from my device" so the dubs reach you too. Or add the dub as a separate audio file.',
 'pl.noTracksApp':'This file has no other switchable audio. If the movie has several audio tracks, you can add the dub as a separate audio file.',
 'pl.mkSub':'Subtitles inside the movie file','pl.mkBusy':'Reading subtitles from the file','pl.mkImg':'image-based; cannot be shown','pl.mkErr':'Could not read this subtitle','pl.mkAud':'Audio tracks in this file',
-'pl.mkAudNote':'This file has several audio tracks, but the browser does not allow switching them. Use the Windows app, or in Chrome open chrome://flags, set "Experimental Web Platform features" to Enabled and restart.',
+'pl.mkAudNote':'This file has several audio tracks, but the browser cannot play them (dubs are usually AC3 or DTS). Use the Windows app, or ask a friend with the Windows app to share the movie with "Play a movie from my device".',
 'pl.mkAudNoteApp':'This file has several audio tracks, but the app can play only one of them. Dubs are usually AC3 or DTS, which cannot be played. Convert the file once with the free HandBrake to MP4 with AAC audio, then all tracks become selectable.',
-'pl.mkAudLost':'Some audio tracks in this file (usually AC3 or DTS) cannot be played and are not in the list above. Convert the file to AAC audio with HandBrake to get them.',
+'pl.mkAudLost':'Some audio tracks in this file (usually AC3 or DTS) cannot be played and are not in the list above. To get them use the Windows app or convert the file to AAC audio with HandBrake.',
 'pl.mkAudLostApp':'Some audio tracks in this file (usually AC3 or DTS) cannot be played and are not in the list above. Convert the file to AAC audio with the free HandBrake to get them.',
-'dx.prep':'Preparing…','dx.cancel':'Cancel','dx.look':'Reading the movie audio tracks…',
-'dx.hint':'The app extracts each dub from the movie once (tens of seconds to a few minutes) and saves it. Items marked ⚡ are ready and open instantly.',
-'dx.err':'Could not extract this audio from the movie','dx.nopath':'The app does not know this movie file path; open the movie again with "Pick file".','dx.none':'No extractable audio was found in this movie.','dx.busy':'An audio track is being prepared; wait or press Cancel.',
+'dx.look':'Reading the movie audio tracks…','dx.open':'Opening the audio…',
+'dx.hint':'The dub plays instantly from inside the movie; no waiting and nothing is saved.',
+'dx.lvhint':'These tracks come from the sender device; only the one you choose uses internet.',
+'dx.lvnone':'The sender has not offered any dub. Dubs appear only when the sender uses the Windows app and the movie has several audio tracks.',
+'dx.err':'Could not open this audio from the movie','dx.nopath':'The app does not know this movie file path; open the movie again with "Pick file".','dx.none':'No extractable audio was found in this movie.','dx.busy':'The audio is opening; wait a moment.',
 'nm.title':'App network','nm.cur':'Current mode','nm.online':'🌐 Online (internet)','nm.local':'📶 Local network (no internet)',
 'nm.toLocal':'Local network (no internet)','nm.toLocalD':'Play the movie from this device for friends on the same WiFi; no internet needed.',
 'nm.toOnline':'Online (internet)','nm.toOnlineD':'Go back to the normal mode with internet.',
@@ -57,16 +61,18 @@ en:{'pl.subs':'Subtitles','pl.audio':'Audio & dubbing','pl.off':'Off','pl.addSub
 ar:{'pl.subs':'الترجمة','pl.audio':'الصوت والدبلجة','pl.off':'إيقاف','pl.addSub':'إضافة ملف ترجمة (srt / vtt / ass)','pl.addDub':'إضافة ملف صوت الدبلجة','pl.orig':'الصوت الأصلي','pl.delay':'التأخير','pl.size':'حجم النص','pl.unlock':'اسحب لليمين لفتح القفل','pl.embSub':'داخل الملف','pl.rm':'حذف','pl.nonav':'أنشئ قائمة «الليلة» من تبويب المكتبة أولاً.','pl.badSub':'تعذرت قراءة ملف الترجمة.',
 'pl.codec':'لا يمكن عرض الصورة: المتصفح لا يدعم ترميز الفيديو (غالباً H.265 / HEVC) فيُشغَّل الصوت فقط. الحل: حوّل الملف إلى MP4 (H.264) ببرنامج HandBrake المجاني.',
 'pl.subHint':'تُحمَّل الترجمة على جهازك فقط ولا تُرسل للآخرين؛ لكل صديق ترجمته.','pl.dubHint':'يمكن لكل صديق إضافة دبلجته؛ يُشغَّل الصوت على جهازه فقط.',
-'pl.noTracks':'إذا كان للفيلم عدة مسارات صوتية وترى خياراً واحداً فقط: استخدم تطبيق ويندوز، أو افتح chrome://flags في كروم، فعّل «Experimental Web Platform features» ثم أعد تشغيل المتصفح. أو أضف الدبلجة كملف صوتي منفصل.',
+'pl.noTracks':'إذا كان للفيلم عدة مسارات صوتية وترى خياراً واحداً فقط: لا تستطيع المتصفحات تشغيل الدبلجة داخل الفيلم (AC3 أو DTS). استخدم تطبيق ويندوز، أو اطلب من صديق لديه تطبيق ويندوز بث الفيلم عبر «تشغيل فيلم من جهازي» لتصلك الدبلجات أيضاً. أو أضف الدبلجة كملف صوتي منفصل.',
 'pl.noTracksApp':'لا يحتوي هذا الملف على صوت آخر قابل للتبديل. إذا كان للفيلم عدة مسارات صوتية يمكنك إضافة الدبلجة كملف صوتي منفصل.',
 'pl.mkSub':'الترجمات داخل ملف الفيلم','pl.mkBusy':'جارٍ قراءة الترجمة من الملف','pl.mkImg':'صورية؛ لا يمكن عرضها','pl.mkErr':'تعذرت قراءة هذه الترجمة','pl.mkAud':'المسارات الصوتية في هذا الملف',
-'pl.mkAudNote':'لهذا الملف عدة مسارات صوتية لكن المتصفح لا يسمح بتبديلها. استخدم تطبيق ويندوز، أو في كروم افتح chrome://flags وفعّل «Experimental Web Platform features» ثم أعد تشغيل المتصفح.',
+'pl.mkAudNote':'لهذا الملف عدة مسارات صوتية لكن المتصفح لا يستطيع تشغيلها (الدبلجات عادةً AC3 أو DTS). استخدم تطبيق ويندوز، أو اطلب من صديق لديه تطبيق ويندوز بث الفيلم عبر «تشغيل فيلم من جهازي».',
 'pl.mkAudNoteApp':'لهذا الملف عدة مسارات صوتية لكن التطبيق يستطيع تشغيل واحد منها فقط. الدبلجات عادةً بترميز AC3 أو DTS ولا يمكن تشغيلها. حوّل الملف مرة واحدة ببرنامج HandBrake المجاني إلى MP4 بصوت AAC فتصبح كل المسارات قابلة للاختيار.',
-'pl.mkAudLost':'بعض المسارات الصوتية في هذا الملف (غالباً AC3 أو DTS) لا يمكن تشغيلها ولم تظهر في القائمة أعلاه. حوّل الملف إلى صوت AAC ببرنامج HandBrake للحصول عليها.',
+'pl.mkAudLost':'بعض المسارات الصوتية في هذا الملف (غالباً AC3 أو DTS) لا يمكن تشغيلها ولم تظهر في القائمة أعلاه. للحصول عليها استخدم تطبيق ويندوز أو حوّل الملف إلى صوت AAC ببرنامج HandBrake.',
 'pl.mkAudLostApp':'بعض المسارات الصوتية في هذا الملف (غالباً AC3 أو DTS) لا يمكن تشغيلها ولم تظهر في القائمة أعلاه. حوّل الملف إلى صوت AAC ببرنامج HandBrake المجاني للحصول عليها.',
-'dx.prep':'جارٍ التحضير…','dx.cancel':'إلغاء','dx.look':'جارٍ قراءة المسارات الصوتية للفيلم…',
-'dx.hint':'يستخرج التطبيق كل دبلجة من الفيلم مرة واحدة (من عشرات الثواني إلى بضع دقائق) ويحفظها. الخيارات المعلّمة بـ ⚡ جاهزة وتُفتح فوراً.',
-'dx.err':'تعذر استخراج هذا الصوت من الفيلم','dx.nopath':'التطبيق لا يعرف مسار ملف هذا الفيلم؛ افتح الفيلم من جديد بـ «اختيار ملف».','dx.none':'لم يتم العثور على صوت قابل للاستخراج في هذا الفيلم.','dx.busy':'يتم تحضير صوت الآن؛ انتظر أو اضغط إلغاء.',
+'dx.look':'جارٍ قراءة المسارات الصوتية للفيلم…','dx.open':'جارٍ فتح الصوت…',
+'dx.hint':'تُشغَّل الدبلجة فوراً من داخل الفيلم؛ لا انتظار ولا حفظ.',
+'dx.lvhint':'تصل هذه الأصوات من جهاز المرسل؛ الصوت الذي تختاره فقط يستهلك الإنترنت.',
+'dx.lvnone':'لم يعرض المرسل أي دبلجة. تظهر الدبلجات فقط إذا كان المرسل يستخدم تطبيق ويندوز وللفيلم عدة مسارات صوتية.',
+'dx.err':'تعذر فتح هذا الصوت من الفيلم','dx.nopath':'التطبيق لا يعرف مسار ملف هذا الفيلم؛ افتح الفيلم من جديد بـ «اختيار ملف».','dx.none':'لم يتم العثور على صوت قابل للاستخراج في هذا الفيلم.','dx.busy':'يتم فتح الصوت؛ انتظر لحظة.',
 'nm.title':'شبكة التطبيق','nm.cur':'الوضع الحالي','nm.online':'🌐 أونلاين (بالإنترنت)','nm.local':'📶 شبكة محلية (بدون إنترنت)',
 'nm.toLocal':'شبكة محلية (بدون إنترنت)','nm.toLocalD':'شغّل الفيلم من هذا الجهاز لأصدقائك على نفس الواي فاي؛ لا حاجة للإنترنت.',
 'nm.toOnline':'أونلاين (بالإنترنت)','nm.toOnlineD':'العودة إلى الوضع العادي مع الإنترنت.',
@@ -100,9 +106,9 @@ f10:'<g transform="translate(24 0) scale(-1 1)" fill="none" stroke="currentColor
 function ic(n,c){return '<svg class="ic '+(c||'')+'" viewBox="0 0 24 24" fill="currentColor">'+P_[n]+'</svg>'}
 var S={vol:Math.min(1,Math.max(0,+LSg('sen-vol',1))),muted:false,lock:false,menu:false,hideT:0,lkT:0,drag:false,df:0,
  cues:null,subName:'',subOff:0,subSize:+LSg('sen-subsz',22)||22,embIdx:-1,embText:'',shown:null,
- dub:null,dubOff:0,warnOff:'',curKey:null,kind:'',cssfs:false,lastMedia:0,mm:0,pt:'',title:'',
+ dub:null,dubOff:0,dubLat:.7,warnOff:'',curKey:null,kind:'',cssfs:false,lastMedia:0,mm:0,pt:'',title:'',
  mk:null,mkSel:null,mkScan:0,mkId:0,mkPct:0,
- ff:null,ffId:0,ffSrc:'',fx:null,fxId:0};
+ ff:null,ffId:0,ffSrc:'',fx:null,fxId:0,lvn:0};
 var ui=null,w=null,stg=null,v=null,fill,thumb,buf,t1,t2,bar,menu,sub,warn,knob,pill,titleEl,vol,mini;
 function V(){var p=SEN.player;return p&&p.video||null}
 /* پخش از دستگاه یک نفر (live): وضعیت را app4i می‌دهد */
@@ -641,7 +647,7 @@ function startMk(tn){
     embOff();S.cues=c;S.subName=trLabel(tr);S.subOff=0;S.mkSel=tn;renderMenu();
   }).catch(function(){if(S.mkScan===id){S.mkScan=0;SEN.toast&&SEN.toast(T('pl.mkErr'));renderMenu()}});
 }
-/* ---------- جداکردن دوبله از داخل فیلم (فقط برنامهٔ ویندوز، با ffmpeg) ---------- */
+/* ---------- دوبلهٔ داخل فیلم (برنامهٔ ویندوز، با ffmpeg، پخش زنده و بی‌درنگ) ---------- */
 var _ffok=null;
 function ffOk(){
   if(_ffok===null){try{_ffok=!!(SA&&SA.dubOk&&SA.dubOk())}catch(e){_ffok=false}}
@@ -680,35 +686,57 @@ function ffName(st){
 }
 function ffLabel(st){
   var inf=String(st.codec||'').toUpperCase()+(st.ch?' · '+st.ch:'');
-  return ffName(st)+(inf?' ('+inf+')':'')+(st.cached?' ⚡':'');
+  return ffName(st)+(inf?' ('+inf+')':'');
 }
 function ffMake(i){
   var ff=S.ff;if(!ff||!ff.src||!SA)return;
   if(S.fx){SEN.toast&&SEN.toast(T('dx.busy'));return}
   var st=null;ff.streams.forEach(function(x){if(x.i===i)st=x});if(!st)return;
-  var tk=++S.fxId;S.fx={i:i,pct:0};
-  var dd=(v&&isFinite(v.duration))?v.duration:0;
+  var tk=++S.fxId;S.fx={i:i};
   renderMenu();
-  SA.dubMake(ff.src,i,dd).then(function(r){
+  SA.dubOpen(ff.src,i).then(function(r){
     if(tk!==S.fxId)return;
     S.fx=null;
-    if(r&&r.ok){st.cached=true;useDubUrl(r.url,ffName(st),i)}
-    else{SEN.toast&&SEN.toast(T('dx.err')+(r&&r.err?' ('+r.err+')':'')+(r&&r.detail?' — '+String(r.detail).slice(-120):''),8000)}
+    if(r&&r.ok)useDubStream(r.url,ffName(st),i);
+    else SEN.toast&&SEN.toast(T('dx.err')+(r&&r.err?' ('+r.err+')':''),8000);
     renderMenu();
   }).catch(function(){if(tk===S.fxId){S.fx=null;SEN.toast&&SEN.toast(T('dx.err'));renderMenu()}});
 }
-function ffCancel(){
-  if(!S.fx)return;
-  S.fxId++;S.fx=null;
-  try{SA.dubCancel()}catch(e){}
-  renderMenu();
-}
 /* ---------- dubbing ---------- */
 function clearDub(){
-  if(!S.dub)return;
-  try{S.dub.a.pause();URL.revokeObjectURL(S.dub.url)}catch(e){}
-  S.dub=null;applyVol();
+  var d=S.dub;if(!d)return;
+  S.dub=null;
+  try{
+    if(d.live){if(SEN.live&&SEN.live.pickDub)SEN.live.pickDub(-1)}
+    else if(d.stream){d.a.pause();d.a.removeAttribute('src');d.a.load()}
+    else{d.a.pause();URL.revokeObjectURL(d.url)}
+  }catch(e){}
+  applyVol();
 }
+/* دوبلهٔ زنده از ffmpeg: همیشه از نقطهٔ فعلی فیلم شروع می‌شود */
+function useDubStream(base,name,ix){
+  clearDub();
+  var a=new Audio();a.preload='auto';
+  var d=S.dub={a:a,name:name,url:'',ix:ix,stream:true,base:base,t0:0,n:0,rs:0,run0:false,lm:0};
+  a.addEventListener('playing',function(){
+    if(S.dub!==d||!d.run0||d.lm)return;
+    d.lm=1;
+    var l=(Date.now()-d.rs)/1000;
+    S.dubLat=Math.min(2.5,Math.max(.15,S.dubLat*.4+l*.6));
+  });
+  S.dubOff=0;applyVol();
+  dubStart();
+  renderMenu();
+}
+function dubStart(){
+  var d=S.dub;if(!d||!d.stream||!v)return;
+  var run=!v.paused&&!v.seeking&&!v.ended;
+  var t=Math.max(0,tnow()+S.dubOff+(run?S.dubLat:0));
+  d.t0=t;d.rs=Date.now();d.run0=run;d.lm=0;
+  d.a.src=d.base+'?t='+t.toFixed(2)+'&n='+(++d.n);
+  if(run)d.a.play().catch(function(){});
+}
+function dubRe(){if(S.dub&&S.dub.stream)dubStart()}
 function useDubUrl(url,name,ix){
   clearDub();var a=new Audio();a.preload='auto';a.src=url;
   S.dub={a:a,name:name,url:url,ix:ix};S.dubOff=0;applyVol();
@@ -717,16 +745,35 @@ function useDubUrl(url,name,ix){
   if(L?!L.paused:(v&&!v.paused))a.play().catch(function(){});
   renderMenu();
 }
+/* دوبلهٔ فرستنده برای بیننده (از راه اتصال زنده) */
+function useLiveDub(i){
+  var l=(SEN.live&&SEN.live.dubs)?SEN.live.dubs():[],st=null;
+  l.forEach(function(x){if(x.i===i)st=x});
+  if(!st)return;
+  clearDub();
+  var a=SEN.live.pickDub(i);if(!a)return;
+  S.dub={a:a,name:ffName(st),url:'',ix:'L'+i,live:true};S.dubOff=0;applyVol();
+  renderMenu();
+}
 function setDub(file){
   var url=URL.createObjectURL(file);
   useDubUrl(url,file.name,null);
 }
 function dubTick(){
-  var d=S.dub;if(!d||!v)return;
+  var d=S.dub;if(!d||!v||d.live)return;
   var a=d.a,L=isLive()?SEN.live.state():null;
   var want=(L?L.t:v.currentTime)+S.dubOff;
-  var run=L?!L.paused:(!v.paused&&!v.seeking);
-  a.playbackRate=L?1:(v.playbackRate||1);
+  var run=L?!L.paused:(!v.paused&&!v.seeking&&!v.ended);
+  var pr=L?1:(v.playbackRate||1);
+  if(d.stream){
+    if(!run){if(!a.paused)a.pause();return}
+    if(a.paused&&a.readyState>=2)a.play().catch(function(){});
+    var since=Date.now()-d.rs,diff=want-(d.t0+a.currentTime);
+    if((a.currentTime>.3||since>6000)&&since>2500&&Math.abs(diff)>.4){dubStart();return}
+    a.playbackRate=pr*(1+((a.currentTime>.3&&Math.abs(diff)>.06)?Math.max(-.06,Math.min(.06,diff*.4)):0));
+    return;
+  }
+  a.playbackRate=pr;
   if(run){
     if(a.paused)a.play().catch(function(){});
     if(Math.abs(a.currentTime-want)>.3)try{a.currentTime=want}catch(e){}
@@ -779,28 +826,34 @@ function renderMenu(){
   h+='<p class="mh">'+esc(T('pl.subHint'))+'</p>';
   h+='<h4 data-sec="audio">'+esc(T('pl.audio'))+'</h4>';
   var useFF=!live&&ffOk(),at=live?null:v.audioTracks,na=at?at.length:0,mka=(S.mk&&S.mk.auds)?S.mk.auds:[];
-  if(useFF){
+  if(live){
+    h+=opt('aud:orig',T('pl.orig'),!S.dub);
+    var ld=(SEN.live&&SEN.live.dubs)?SEN.live.dubs():[];
+    ld.forEach(function(x){h+=opt('lv:'+x.i,ffLabel(x),!!(S.dub&&S.dub.live&&S.dub.ix==='L'+x.i))});
+    h+='<p class="mh">'+esc(T(ld.length?'dx.lvhint':'dx.lvnone'))+'</p>';
+  }else if(useFF){
     h+=opt('aud:orig',T('pl.orig'),!S.dub);
     var ff=S.ff;
     if(!ff){if(srcDesc())h+='<p class="mh">⏳ '+esc(T('dx.look'))+'</p>'}
     else if(ff.err==='nopath')h+='<p class="mh">'+esc(T('dx.nopath'))+'</p>';
     else if(ff.err)h+='<p class="mh">'+esc(T('dx.err'))+' ('+esc(ff.err)+')</p>';
     else if(!ff.streams.length)h+='<p class="mh">'+esc(T('dx.none'))+'</p>';
-    else ff.streams.forEach(function(st){h+=opt('dx:'+st.i,ffLabel(st),!!(S.dub&&S.dub.ix===st.i))});
-    if(S.fx)h+='<p class="mh" data-dp>⏳ '+esc(T('dx.prep'))+' '+S.fx.pct+'%</p><button class="mi" data-m="dxc">✕ '+esc(T('dx.cancel'))+'</button>';
+    else ff.streams.forEach(function(st){h+=opt('dx:'+st.i,ffLabel(st),!!(S.dub&&S.dub.stream&&S.dub.ix===st.i))});
+    if(S.fx)h+='<p class="mh">⏳ '+esc(T('dx.open'))+'</p>';
     else if(ff&&ff.streams&&ff.streams.length)h+='<p class="mh">'+esc(T('dx.hint'))+'</p>';
   }else{
     if(na>1){for(i=0;i<na;i++)h+=opt('aud:'+i,audLabel(at,i),!S.dub&&at[i].enabled)}
     else h+=opt('aud:orig',T('pl.orig'),!S.dub);
-    if(!live&&mka.length>Math.max(1,na)){
+    if(mka.length>Math.max(1,na)){
       h+='<h4>'+esc(T('pl.mkAud'))+'</h4>';
       mka.forEach(function(t){h+='<p class="mh">🔈 '+esc(trLabel(t))+(t.codec?' ('+esc(t.codec)+')':'')+'</p>'});
       h+='<p class="mh">'+esc(TN(na>1?'pl.mkAudLost':'pl.mkAudNote'))+'</p>';
-    }else if(!live&&na<=1)h+='<p class="mh">'+esc(TN('pl.noTracks'))+'</p>';
+    }else if(na<=1)h+='<p class="mh">'+esc(TN('pl.noTracks'))+'</p>';
   }
   if(S.dub){
     if(S.dub.ix==null)h+=opt('dub:x',S.dub.name,true);
-    h+=row(T('pl.delay'),'do-',(S.dubOff>0?'+':'')+S.dubOff.toFixed(1)+'s','do+')+'<button class="mi" data-m="dub:rm">✕ '+esc(T('pl.rm'))+'</button>';
+    if(!S.dub.live)h+=row(T('pl.delay'),'do-',(S.dubOff>0?'+':'')+S.dubOff.toFixed(1)+'s','do+');
+    h+='<button class="mi" data-m="dub:rm">✕ '+esc(T('pl.rm'))+'</button>';
   }
   h+='<button class="mi" data-m="adddub">＋ '+esc(T('pl.addDub'))+'</button><p class="mh">'+esc(T('pl.dubHint'))+'</p>';
   var keep=menu.scrollTop;
@@ -833,16 +886,15 @@ function menuAct(a){
   else if(a==='sz-'||a==='sz+'){S.subSize=Math.max(14,Math.min(44,S.subSize+(a==='sz+'?2:-2)));ui.style.setProperty('--sz',S.subSize+'px');try{localStorage.setItem('sen-subsz',S.subSize)}catch(e){}}
   else if(a==='aud:orig'||a==='dub:rm')clearDub();
   else if(k==='dx')ffMake(+x);
-  else if(a==='dxc')ffCancel();
+  else if(k==='lv')useLiveDub(+x);
   else if(k==='aud'){clearDub();var at=v.audioTracks;if(at)for(var i=0;i<at.length;i++)at[i].enabled=(i===+x)}
   else if(a==='adddub')pickFile('audio/*,.mka,.m4a,.mp3,.aac,.flac,.ogg,.opus,.wav',setDub);
-  else if(a==='do-')S.dubOff-=.2;else if(a==='do+')S.dubOff+=.2;
+  else if(a==='do-'){S.dubOff-=.2;dubRe()}else if(a==='do+'){S.dubOff+=.2;dubRe()}
   renderMenu();
 }
 function resetTracks(){
   clearDub();S.cues=null;S.subOff=0;S.mk=null;S.mkSel=null;S.mkScan=0;S.mkPct=0;
-  S.ffId++;S.ff=null;S.ffSrc='';
-  if(S.fx){S.fxId++;S.fx=null;try{SA&&SA.dubCancel&&SA.dubCancel()}catch(e){}}
+  S.ffId++;S.ff=null;S.ffSrc='';S.fxId++;S.fx=null;
   if(v)embOff();S.shown=null;if(sub){sub.textContent='';sub.hidden=true}if(menu&&S.menu)closeMenu();
 }
 /* ---------- video element ---------- */
@@ -851,8 +903,12 @@ function attach(){
   v.controls=false;v.removeAttribute('controls');v.setAttribute('playsinline','');
   v.addEventListener('play',function(){if(S.dub&&S.dub.a.paused)S.dub.a.play().catch(function(){});wake(true);show()});
   v.addEventListener('playing',function(){ui.classList.remove('wait')});
-  v.addEventListener('pause',function(){if(S.dub)S.dub.a.pause();wake(false);show()});
-  v.addEventListener('seeked',function(){if(S.dub)try{S.dub.a.currentTime=tnow()+S.dubOff}catch(e){}});
+  v.addEventListener('pause',function(){if(S.dub&&!S.dub.live)S.dub.a.pause();wake(false);show()});
+  v.addEventListener('seeked',function(){
+    var d=S.dub;if(!d||d.live)return;
+    if(d.stream)dubStart();
+    else try{d.a.currentTime=tnow()+S.dubOff}catch(e){}
+  });
   v.addEventListener('waiting',function(){ui.classList.add('wait')});
   v.addEventListener('canplay',function(){ui.classList.remove('wait')});
   v.addEventListener('loadedmetadata',function(){applyKind();probe()});
@@ -906,6 +962,7 @@ function upd(){
     var full=cleanName(p.media&&p.media.name)+(inf&&inf.n?'  ·  👥 '+inf.n:'');
     if(full!==S.title){S.title=full;titleEl.textContent=full}
     if(S.menu&&inf){var li=menu.querySelector('[data-li]');if(li){var tx=liveInfo(inf);if(li.textContent!==tx)li.textContent=tx}}
+    if(!own&&S.menu){var ln=(L&&L.dubs)?L.dubs().length:0;if(ln!==S.lvn){S.lvn=ln;renderMenu()}}
     subTick();dubTick();
   }
 }
@@ -1048,13 +1105,6 @@ if(SA){
   document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#setBtn'))setTimeout(renderNet,60)});
   SEN.on('lang',function(){setTimeout(renderNet,30)});
   renderNet();
-  /* پیشرفت جداکردن دوبله */
-  if(SA.dubOn)SA.dubOn(function(d){
-    if(!S.fx||!d)return;
-    S.fx.pct=d.pct|0;
-    var el=S.menu&&menu&&menu.querySelector('[data-dp]');
-    if(el)el.textContent='⏳ '+T('dx.prep')+' '+S.fx.pct+'%';
-  });
 }
 /* ---------- شخصی‌سازی ظاهر ---------- */
 (function(){var s=document.createElement('script');s.src='/app4j.js?v=5';document.head.appendChild(s)})();
