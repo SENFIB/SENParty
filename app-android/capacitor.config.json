@@ -8,9 +8,8 @@
     "allowNavigation": ["*"]
   },
   "plugins": {
-    "CapacitorNodeJS": {
-      "nodeDir": "nodejs",
-      "startMode": "auto"
+    "NodeJS": {
+      "nodeDir": "nodejs"
     }
   }
 }
