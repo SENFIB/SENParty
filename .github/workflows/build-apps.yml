@@ -5,6 +5,7 @@ on:
     paths:
       - 'app-windows/**'
       - 'app-android/**'
+      - 'public/**'
       - '.github/workflows/**'
   workflow_dispatch:
 jobs:
