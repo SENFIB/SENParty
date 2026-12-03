@@ -7,8 +7,8 @@ const safeEq = (a, b) => { a = String(a); b = String(b); if (a.length !== b.leng
 const randTok = () => b64u(crypto.getRandomValues(new Uint8Array(12)));
 const hashPw = async (p) => b64u(await crypto.subtle.digest('SHA-256', E.encode('sen-room|' + String(p))));
 const hmacKey = (env) => crypto.subtle.importKey('raw', E.encode('sen4|' + (env.ADMIN_KEY || 'dev')), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
-async function makeToken(env, u) {
-  const p = b64u(E.encode(JSON.stringify({ u, i: Date.now() })));
+async function makeToken(env, u, s) {
+  const p = b64u(E.encode(JSON.stringify({ u, i: Date.now(), s: s || '' })));
   const sig = b64u(await crypto.subtle.sign('HMAC', await hmacKey(env), E.encode(p)));
   return p + '.' + sig;
 }
@@ -19,7 +19,8 @@ async function readToken(env, t) {
     if (!(await crypto.subtle.verify('HMAC', await hmacKey(env), unb64u(s), E.encode(p)))) return null;
     const o = JSON.parse(D.decode(unb64u(p)));
     if (Date.now() - o.i > 120 * 864e5) return null;
-    return o.u || null;
+    if (!o.u) return null;
+    return { u: o.u, s: o.s || '' };
   } catch { return null; }
 }
 const rpc = async (env, body) => {
@@ -51,13 +52,14 @@ async function api(req, env, url) {
   if (p === '/api/register' || p === '/api/login') {
     const r = await rpc(env, { op: p.slice(5), u: body.username, p: body.password });
     if (r.err) return json(r, 400);
-    return json({ token: await makeToken(env, r.user.name), user: r.user });
+    return json({ token: await makeToken(env, r.user.name, r.sv), user: r.user });
   }
   const bearer = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '') || url.searchParams.get('token');
-  const uname = await readToken(env, bearer);
-  if (!uname) return json({ err: 'relogin' }, 401);
-  if (p === '/api/me') { const r = await rpc(env, { op: 'me', u: uname }); return json(r, r.err ? 401 : 200); }
-  if (p === '/api/redeem') { const r = await rpc(env, { op: 'redeem', u: uname, code: body.code }); return json(r, r.err ? 400 : 200); }
+  const tk = await readToken(env, bearer);
+  if (!tk) return json({ err: 'relogin' }, 401);
+  const uname = tk.u;
+  if (p === '/api/me') { const r = await rpc(env, { op: 'me', u: uname, s: tk.s }); return json(r, r.err ? 401 : 200); }
+  if (p === '/api/redeem') { const r = await rpc(env, { op: 'redeem', u: uname, s: tk.s, code: body.code }); return json(r, r.err ? (r.err === 'relogin' ? 401 : 400) : 200); }
   if (p === '/api/ice') return json({ iceServers: ice(env) });
   if (p === '/api/room-info') {
     const room = normRoom(body.room);
@@ -73,10 +75,11 @@ async function wsEntry(req, env, url) {
   const pair = new WebSocketPair();
   const [c, s] = Object.values(pair);
   const fail = (code, n) => { s.accept(); s.send(JSON.stringify({ t: 'err', code })); s.close(n, code); return new Response(null, { status: 101, webSocket: c }); };
-  const u = await readToken(env, url.searchParams.get('token'));
-  if (!u) return fail('relogin', 4001);
-  const me = await rpc(env, { op: 'me', u });
-  if (me.err) return fail('relogin', 4001);
+  const tk = await readToken(env, url.searchParams.get('token'));
+  if (!tk) return fail('relogin', 4001);
+  const u = tk.u;
+  const me = await rpc(env, { op: 'me', u, s: tk.s });
+  if (me.err) return fail(me.why === 'other' ? 'kicked' : 'relogin', 4001);
   if (!me.user.active) return fail('sub', 4002);
   const room = normRoom(url.searchParams.get('room'));
   if (!room) return fail('bad_room', 4004);
@@ -115,6 +118,9 @@ export class AuthDO {
     const now = Date.now();
     const key = (n) => 'a:' + String(n || '').trim().toLowerCase();
     const pub = (u) => ({ name: u.name, exp: u.exp, active: u.exp > now, created: u.created });
+    const newSv = () => b64u(crypto.getRandomValues(new Uint8Array(9)));
+    /* نشست دیگری جای این نشست را گرفته؟ (هر لایسنس فقط یک دستگاه) */
+    const other = (u) => !!(u.sv && String(b.s || '') !== u.sv);
     const check = (n, p) => {
       if (!/^[\p{L}\p{N}_.-]{3,20}$/u.test(String(n || '').trim())) return 'bad_username';
       if (String(p || '').length < 6) return 'short_pass';
@@ -130,26 +136,33 @@ export class AuthDO {
       case 'register': {
         const e = check(b.u, b.p); if (e) return { err: e };
         if (await st.get(key(b.u))) return { err: 'taken' };
-        return { ok: 1, user: pub(await make(b.u, b.p, 0)) };
+        const u = await make(b.u, b.p, 0);
+        u.sv = newSv();
+        await st.put(key(b.u), u);
+        return { ok: 1, user: pub(u), sv: u.sv };
       }
       case 'login': {
         const u = await st.get(key(b.u));
         if (!u) return { err: 'bad_login' };
         if ((await this.hash(String(b.p || ''), unb64u(u.salt))) !== u.hash) return { err: 'bad_login' };
-        return { ok: 1, user: pub(u) };
+        u.sv = newSv();
+        await st.put(key(b.u), u);
+        return { ok: 1, user: pub(u), sv: u.sv };
       }
       case 'me': {
         const u = await st.get(key(b.u));
         if (!u) return { err: 'relogin' };
+        if (other(u)) return { err: 'relogin', why: 'other' };
         return { ok: 1, user: pub(u) };
       }
       case 'redeem': {
         const code = String(b.code || '').trim().toUpperCase();
+        const u = await st.get(key(b.u));
+        if (!u) return { err: 'relogin' };
+        if (other(u)) return { err: 'relogin', why: 'other' };
         const c = await st.get('k:' + code);
         if (!c) return { err: 'bad_code' };
         if (c.used) return { err: 'used_code' };
-        const u = await st.get(key(b.u));
-        if (!u) return { err: 'relogin' };
         u.exp = Math.max(u.exp, now) + c.days * 864e5;
         c.used = { by: u.name, at: now };
         await st.put(key(b.u), u);
