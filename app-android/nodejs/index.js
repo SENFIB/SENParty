@@ -48,13 +48,11 @@
     }
   } catch (e) {}
 })();
-
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const dgram = require('dgram');
 const http = require('http');
-
 const errs = [];
 const logs = [];
 function add(s) {
@@ -73,10 +71,8 @@ function note(e) {
 }
 process.on('uncaughtException', note);
 process.on('unhandledRejection', note);
-
 const PORT = 8787;
 const SITE = path.join(__dirname, 'site');
-
 function dump() {
   return 'node ' + process.version + '\n' +
     'dir: ' + __dirname + '\n' +
@@ -84,7 +80,6 @@ function dump() {
     'REQUESTS (old to new):\n' + logs.join('\n') + '\n\n' +
     'ERRORS:\n' + (errs.length ? errs.join('\n---\n') : 'none');
 }
-
 // ---- log every request, and answer 500 instead of hanging on a crash ----
 (function () {
   try {
@@ -130,33 +125,6 @@ function dump() {
     };
   } catch (e) {}
 })();
-
-// ---- small debug button shown inside the page ----
-function dbgBtn() {
-  if (location.hostname !== '127.0.0.1' && location.hostname !== 'localhost') return;
-  var b = document.createElement('div');
-  b.textContent = '🐞';
-  b.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;width:34px;height:34px;border-radius:50%;background:#222;color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;opacity:.85';
-  function show(t) {
-    var o = document.createElement('div');
-    o.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;background:rgba(0,0,0,.93);color:#eee;padding:10px;overflow:auto;direction:ltr;text-align:left';
-    var c = document.createElement('button');
-    c.textContent = 'X';
-    c.style.cssText = 'font-size:18px;padding:6px 16px';
-    c.onclick = function () { o.parentNode.removeChild(o); };
-    var p = document.createElement('pre');
-    p.style.cssText = 'white-space:pre-wrap;word-break:break-all;font:11px monospace';
-    p.textContent = 'navigator.onLine=' + navigator.onLine + '\n' + location.href + '\n\n' + t;
-    o.appendChild(c);
-    o.appendChild(p);
-    document.body.appendChild(o);
-  }
-  b.onclick = function () {
-    fetch('/_log').then(function (r) { return r.text(); }).then(show).catch(function (e) { show('fetch failed: ' + e); });
-  };
-  document.body.appendChild(b);
-}
-
 function pickDir() {
   const list = [];
   if (process.env.DATADIR) list.push(path.join(process.env.DATADIR, 'sen-local'));
@@ -172,21 +140,17 @@ function pickDir() {
   }
   return list[list.length - 1];
 }
-
 function patchHtml() {
   try {
     const f = path.join(SITE, 'app4.html');
-    let h = fs.readFileSync(f, 'utf8');
-    let add2 = '';
-    if (h.indexOf('/app4o.js') < 0) add2 += '<script src="/app4o.js"></script>';
-    if (h.indexOf('data-sen-dbg') < 0) add2 += '<script data-sen-dbg="1">(' + dbgBtn.toString() + ')();</script>';
-    if (add2) {
-      h = h.replace('</body>', add2 + '</body>');
-      fs.writeFileSync(f, h);
-    }
+    const orig = fs.readFileSync(f, 'utf8');
+    let h = orig;
+    // remove the old debug button if an earlier run left it in the file
+    h = h.replace(/<script data-sen-dbg="1">[\s\S]*?<\/script>/g, '');
+    if (h.indexOf('/app4o.js') < 0) h = h.replace('</body>', '<script src="/app4o.js"></script></body>');
+    if (h !== orig) fs.writeFileSync(f, h);
   } catch (e) { note(e); }
 }
-
 function rank(a) {
   if (/^192\.168\./.test(a)) return 0;
   const m = /^172\.(\d+)\./.exec(a);
@@ -194,7 +158,6 @@ function rank(a) {
   if (/^10\./.test(a)) return 2;
   return 3;
 }
-
 function fromIfaces() {
   const r = [];
   try {
@@ -209,7 +172,6 @@ function fromIfaces() {
   } catch (e) {}
   return r;
 }
-
 function probe(host) {
   return new Promise(function (res) {
     let done = false;
@@ -233,7 +195,6 @@ function probe(host) {
     } catch (e) { fin(null); }
   });
 }
-
 async function ips() {
   let all = fromIfaces();
   const hosts = ['8.8.8.8', '192.168.43.1', '192.168.1.1', '192.168.0.1', '192.168.137.1', '172.20.10.1', '10.0.0.1'];
@@ -248,22 +209,18 @@ async function ips() {
   all.sort(function (a, b) { return rank(a) - rank(b); });
   return all.slice(0, 4);
 }
-
 function write(o) {
   try { fs.writeFileSync(path.join(SITE, '_info.json'), JSON.stringify(o)); } catch (e) {}
 }
-
 async function refresh(port) {
   try {
     const a = await ips();
     write({ ok: 1, port: port, addrs: a.map(function (x) { return 'http://' + x + ':' + port; }), ts: Date.now() });
   } catch (e) { note(e); }
 }
-
 function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 }
-
 function fallback(err) {
   note(err);
   write({ ok: 0, err: String((err && err.message) || err) });
@@ -275,7 +232,6 @@ function fallback(err) {
       '<pre style="white-space:pre-wrap;word-break:break-all">' + esc(dump()) + '</pre></body>');
   }).on('error', note).listen(PORT, '0.0.0.0');
 }
-
 (async function () {
   patchHtml();
   try {
