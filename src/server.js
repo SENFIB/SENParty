@@ -1,4 +1,4 @@
-// SENParty server v4.4 — Cloudflare Worker + Durable Objects
+// SENParty server v4.5 — Cloudflare Worker + Durable Objects (roles: admin / deputy / ban / access request)
 const E = new TextEncoder();
 const D = new TextDecoder();
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -247,27 +247,36 @@ const cleanTz = (z) => {
   const key = String(z.key || '');
   return /^tz_[\w-]{4,48}$/.test(key) ? { t, key } : null;
 };
-const freshS = () => ({ media: null, playing: false, pos: 0, at: Date.now(), polls: {}, owner: '', ownerName: '', open: false, allow: {}, pw: '', rk: '', inv: '' });
+const freshS = () => ({ media: null, playing: false, pos: 0, at: Date.now(), polls: {}, owner: '', ownerName: '', open: false, allow: {}, pw: '', rk: '', inv: '', dep: '', depName: '', ban: {}, areq: {} });
 export class RoomDO {
   constructor(ctx, env) {
     this.ctx = ctx; this.env = env;
     this.S = freshS();
     this.reqs = {};
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+    ctx.blockConcurrencyhWhile ? 0 : 0;
     ctx.blockConcurrencyWhile(async () => {
       const s = await ctx.storage.get('S');
       if (s) this.S = Object.assign(freshS(), s);
+      if (!this.S.ban || typeof this.S.ban !== 'object') this.S.ban = {};
+      if (!this.S.areq || typeof this.S.areq !== 'object') this.S.areq = {};
     });
   }
   save() { this.ctx.storage.put('S', this.S); }
   cur() { const S = this.S; return S.playing ? S.pos + (Date.now() - S.at) / 1000 : S.pos; }
   playObj() { return { playing: this.S.playing, pos: this.cur(), at: Date.now() }; }
+  /* اتصال عضو واقعی: id دارد، اخراج نشده و از نوع «درخواست دسترسی» نیست */
+  live(a) { return !!a && !!a.id && !a.kicked && !a.areq; }
   members(exId) {
-    return this.ctx.getWebSockets().map((w) => w.deserializeAttachment()).filter((a) => a && a.id !== exId).map((a) => ({ id: a.id, name: a.name }));
+    return this.ctx.getWebSockets().map((w) => w.deserializeAttachment()).filter((a) => this.live(a) && a.id !== exId).map((a) => ({ id: a.id, name: a.name }));
   }
   bc(o, except) {
     const m = JSON.stringify(o);
-    for (const w of this.ctx.getWebSockets()) if (w !== except) { try { w.send(m); } catch {} }
+    for (const w of this.ctx.getWebSockets()) {
+      if (w === except) continue;
+      if (!this.live(w.deserializeAttachment())) continue;
+      try { w.send(m); } catch {}
+    }
   }
   /* پاک‌کردن تیزرهای یک نظرسنجی تمام‌شده */
   dropTz(p) {
@@ -278,26 +287,47 @@ export class RoomDO {
       }
     }
   }
-  /* ادمین و اجازه‌ها */
-  roomInfo() { const S = this.S; return { owner: S.ownerName || '', open: !!S.open, allow: Object.keys(S.allow || {}), locked: !!S.pw }; }
+  /* ادمین، معاون و اجازه‌ها */
+  roomInfo() { const S = this.S; return { owner: S.ownerName || '', dep: S.depName || '', open: !!S.open, allow: Object.keys(S.allow || {}), locked: !!S.pw }; }
+  isOwner(a) { return !!a && !!a.name && !!this.S.owner && a.name.toLowerCase() === this.S.owner; }
+  isDep(a) { return !!a && !!a.name && !!this.S.dep && a.name.toLowerCase() === this.S.dep; }
+  priv(a) { return this.live(a) && (this.isOwner(a) || this.isDep(a)); }
+  infoFor(a) {
+    const S = this.S, o = this.roomInfo();
+    if (this.isOwner(a)) o.inv = S.inv;
+    if (this.priv(a)) {
+      o.ban = Object.values(S.ban).map((x) => x.name);
+      o.areq = Object.values(S.areq).map((x) => x.name);
+    }
+    return o;
+  }
   bcRoom() {
     for (const w of this.ctx.getWebSockets()) {
-      const b = w.deserializeAttachment(); if (!b) continue;
-      const o = { t: 'room', ...this.roomInfo() };
-      if (this.isOwner(b)) o.inv = this.S.inv;
-      try { w.send(JSON.stringify(o)); } catch {}
+      const b = w.deserializeAttachment();
+      if (!this.live(b)) continue;
+      try { w.send(JSON.stringify({ t: 'room', ...this.infoFor(b) })); } catch {}
     }
   }
-  isOwner(a) { return !!a && !!this.S.owner && a.name.toLowerCase() === this.S.owner; }
   ownerOnline() { return this.members().some((x) => x.name.toLowerCase() === this.S.owner); }
   canPick(a) { const S = this.S; return this.isOwner(a) || S.open || !!S.allow[a.name.toLowerCase()] || !S.owner || !this.ownerOnline(); }
   findById(id) {
-    for (const w of this.ctx.getWebSockets()) { const b = w.deserializeAttachment(); if (b && b.id === id) return w; }
+    for (const w of this.ctx.getWebSockets()) { const b = w.deserializeAttachment(); if (this.live(b) && b.id === id) return w; }
     return null;
   }
   sendOwner(o) {
     const m = JSON.stringify(o);
-    for (const w of this.ctx.getWebSockets()) { const b = w.deserializeAttachment(); if (b && this.isOwner(b)) { try { w.send(m); } catch {} } }
+    for (const w of this.ctx.getWebSockets()) { const b = w.deserializeAttachment(); if (this.live(b) && this.isOwner(b)) { try { w.send(m); } catch {} } }
+  }
+  /* پاسخ به کاربر مسدودی که درخواست دسترسی داده */
+  answer(low, ok) {
+    const m = JSON.stringify({ t: 'areq', st: ok ? 'ok' : 'no' });
+    for (const w of this.ctx.getWebSockets()) {
+      const b = w.deserializeAttachment();
+      if (b && b.areq && b.low === low) {
+        try { w.send(m); } catch {}
+        try { w.close(1000, 'done'); } catch {}
+      }
+    }
   }
   prune() { const n = Date.now(); for (const k of Object.keys(this.reqs)) if (n - this.reqs[k].ts > 300000) delete this.reqs[k]; }
   request(ws, a, o) {
@@ -319,6 +349,25 @@ export class RoomDO {
     const pair = new WebSocketPair();
     const [c, s] = Object.values(pair);
     const rej = (code, n) => { s.accept(); s.send(JSON.stringify({ t: 'err', code })); s.close(n, code); return new Response(null, { status: 101, webSocket: c }); };
+    /* اتصال ویژهٔ «درخواست دسترسی» برای کاربر مسدود */
+    if (q('areq', 2) === '1') {
+      if (!S.owner) return rej('no_room', 4007);
+      if (S.owner !== low && S.ban[low]) {
+        const old = Object.keys(S.areq);
+        if (!S.areq[low] && old.length >= 30) delete S.areq[old[0]];
+        S.areq[low] = { name, ts: Date.now() };
+        this.ctx.acceptWebSocket(s);
+        s.serializeAttachment({ areq: 1, low, name });
+        s.send(JSON.stringify({ t: 'areq', st: 'sent' }));
+        this.save();
+        this.bcRoom();
+        return new Response(null, { status: 101, webSocket: c });
+      }
+      s.accept();
+      s.send(JSON.stringify({ t: 'areq', st: 'free' }));
+      s.close(1000, 'free');
+      return new Response(null, { status: 101, webSocket: c });
+    }
     if (!S.owner) {
       if (q('create', 2) !== '1') return rej('no_room', 4007);
       const rp = q('rp', 40).trim();
@@ -327,6 +376,7 @@ export class RoomDO {
       S.rk = randTok(); S.inv = randTok();
       this.save();
     } else {
+      if (S.owner !== low && S.ban[low]) return rej('banned', 4009);
       if (!S.rk) { S.rk = randTok(); S.inv = randTok(); this.save(); }
       if (S.pw && S.owner !== low) {
         const rp = q('rp', 40), rk = q('rk', 60), inv = q('inv', 60);
@@ -338,15 +388,14 @@ export class RoomDO {
     let replaced = false;
     for (const w of this.ctx.getWebSockets()) {
       const a = w.deserializeAttachment();
-      if (a && cid && a.cid === cid && a.name === name) { replaced = true; try { w.close(4005, 'replaced'); } catch {} }
+      if (this.live(a) && cid && a.cid === cid && a.name === name) { replaced = true; try { w.close(4005, 'replaced'); } catch {} }
     }
     if (!replaced && this.members().length >= 10) return rej('full', 4003);
     const id = crypto.randomUUID().slice(0, 8);
+    const rec = { id, name, cid };
     this.ctx.acceptWebSocket(s);
-    s.serializeAttachment({ id, name, cid });
-    const room = this.roomInfo();
-    if (S.owner === low) room.inv = S.inv;
-    s.send(JSON.stringify({ t: 'init', you: { id, name }, members: this.members(), media: S.media, play: this.playObj(), now: Date.now(), polls: Object.values(S.polls), room, rk: S.rk }));
+    s.serializeAttachment(rec);
+    s.send(JSON.stringify({ t: 'init', you: { id, name }, members: this.members(), media: S.media, play: this.playObj(), now: Date.now(), polls: Object.values(S.polls), room: this.infoFor(rec), rk: S.rk }));
     const kv = await this.ctx.storage.list({ prefix: 'kv:' });
     for (const [k, v] of kv) s.send(JSON.stringify({ t: 'set', key: k.slice(3), value: v, init: 1 }));
     if (S.owner === low) {
@@ -354,6 +403,7 @@ export class RoomDO {
       for (const r of Object.values(this.reqs)) s.send(JSON.stringify({ t: 'perm-req', rid: r.rid, by: r.by, name: r.media.name, type: r.media.type, mode: r.media.mode }));
     }
     if (!replaced) this.bc({ t: 'log', k: 'join', name, members: this.members() }, s);
+    if (this.priv(rec)) this.bcRoom();
     return new Response(null, { status: 101, webSocket: c });
   }
   setMedia(m, byName, byId) {
@@ -389,7 +439,7 @@ export class RoomDO {
   async webSocketMessage(ws, raw) {
     if (typeof raw !== 'string' || raw.length > 900000) return;
     let m; try { m = JSON.parse(raw); } catch { return; }
-    const a = ws.deserializeAttachment(); if (!a) return;
+    const a = ws.deserializeAttachment(); if (!this.live(a)) return;
     const S = this.S;
     switch (m.t) {
       case 'time': ws.send(JSON.stringify({ t: 'time', c: m.c, s: Date.now() })); break;
@@ -424,7 +474,10 @@ export class RoomDO {
         if (typeof m.revoke === 'string') delete S.allow[m.revoke.toLowerCase()];
         if (typeof m.owner === 'string') {
           const t = this.members().find((x) => x.name.toLowerCase() === m.owner.toLowerCase());
-          if (t) { S.owner = t.name.toLowerCase(); S.ownerName = t.name; }
+          if (t) {
+            S.owner = t.name.toLowerCase(); S.ownerName = t.name;
+            if (S.dep === S.owner) { S.dep = ''; S.depName = ''; }
+          }
         }
         if (typeof m.pass === 'string') {
           const p = m.pass.trim().slice(0, 40);
@@ -436,6 +489,73 @@ export class RoomDO {
         }
         if (m.newInv) S.inv = randTok();
         this.save(); this.bcRoom();
+        break;
+      }
+      /* معاون: فقط ادمین تعیین و برکنار می‌کند */
+      case 'dep': {
+        if (!this.isOwner(a)) return;
+        const n = String(m.name || '').trim().toLowerCase();
+        if (!n) {
+          if (S.dep) {
+            const old = S.depName;
+            S.dep = ''; S.depName = '';
+            this.save(); this.bcRoom();
+            this.bc({ t: 'log', k: 'undep', name: old, by: a.name, members: this.members() });
+          }
+          break;
+        }
+        if (n === S.owner) return;
+        const t = this.members().find((x) => x.name.toLowerCase() === n);
+        if (!t) return;
+        S.dep = n; S.depName = t.name;
+        this.save(); this.bcRoom();
+        this.bc({ t: 'log', k: 'dep', name: t.name, by: a.name, members: this.members() });
+        break;
+      }
+      /* اخراج و مسدودکردن: ادمین (همه) و معاون (فقط اعضای عادی) */
+      case 'kick': {
+        if (!this.priv(a)) return;
+        const n = String(m.name || '').trim().toLowerCase();
+        if (!n || n === a.name.toLowerCase() || n === S.owner) return;
+        if (!this.isOwner(a) && n === S.dep) return;
+        const hit = [];
+        for (const w of this.ctx.getWebSockets()) {
+          const b = w.deserializeAttachment();
+          if (this.live(b) && b.name.toLowerCase() === n) hit.push([w, b]);
+        }
+        if (!hit.length) return;
+        const nm = hit[0][1].name;
+        const keys = Object.keys(S.ban);
+        if (!S.ban[n] && keys.length >= 100) delete S.ban[keys[0]];
+        S.ban[n] = { name: nm, ts: Date.now(), by: a.name };
+        delete S.areq[n]; delete S.allow[n];
+        if (S.dep === n) { S.dep = ''; S.depName = ''; }
+        for (const [w, b] of hit) {
+          try { w.serializeAttachment({ ...b, kicked: 1 }); } catch {}
+          try { w.send(JSON.stringify({ t: 'err', code: 'banned' })); } catch {}
+          try { w.close(4009, 'banned'); } catch {}
+        }
+        this.save();
+        this.bc({ t: 'log', k: 'kick', name: nm, by: a.name, members: this.members() });
+        this.bcRoom();
+        for (const id of Object.keys(S.polls)) this.resolve(id, false);
+        break;
+      }
+      /* اجازهٔ ورود دوباره / پاسخ به درخواست دسترسی */
+      case 'unban': case 'areq-res': {
+        if (!this.priv(a)) return;
+        const n = String(m.name || '').trim().toLowerCase();
+        if (!n) return;
+        const ok = m.t === 'unban' ? true : !!m.ok;
+        const had = S.ban[n];
+        const nm = (S.areq[n] && S.areq[n].name) || (had && had.name) || n;
+        delete S.areq[n];
+        if (ok && had) {
+          delete S.ban[n];
+          this.bc({ t: 'log', k: 'unban', name: nm, by: a.name, members: this.members() });
+        }
+        this.save(); this.bcRoom();
+        this.answer(n, ok);
         break;
       }
       case 'room-delete': {
@@ -467,7 +587,7 @@ export class RoomDO {
       case 'sig': {
         for (const w of this.ctx.getWebSockets()) {
           const b = w.deserializeAttachment();
-          if (b && b.id === m.to) { try { w.send(JSON.stringify({ t: 'sig', from: a.id, data: m.data })); } catch {} }
+          if (this.live(b) && b.id === m.to) { try { w.send(JSON.stringify({ t: 'sig', from: a.id, data: m.data })); } catch {} }
         }
         break;
       }
@@ -525,7 +645,7 @@ export class RoomDO {
   }
   gone(ws, code) {
     const a = ws.deserializeAttachment();
-    if (!a || code === 4005 || code === 4006) return;
+    if (!this.live(a) || code === 4005 || code === 4006) return;
     const members = this.members(a.id);
     this.bc({ t: 'log', k: 'leave', name: a.name, members }, ws);
     for (const id of Object.keys(this.S.polls)) this.resolve(id, false, a.id);
