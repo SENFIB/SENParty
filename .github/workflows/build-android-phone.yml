@@ -66,32 +66,6 @@ jobs:
           fi
           exit 0
 
-      - name: Plugin info
-        if: always()
-        continue-on-error: true
-        run: |
-          PL="$GITHUB_WORKSPACE/app-android/node_modules/capacitor-nodejs"
-          {
-            echo '## Plugin info'
-            echo '```'
-            grep '"version"' "$PL/package.json" || echo 'plugin not installed'
-            echo '--- files'
-            find "$PL" -path '*/libnode' -prune -o -path '*/.cxx' -prune -o -path '*/node_modules' -prune -o -type f -print 2>/dev/null | head -80
-            echo '--- definitions.d.ts'
-            head -90 "$PL/dist/esm/definitions.d.ts" 2>/dev/null
-            echo '--- NodeJS.java'
-            head -140 "$PL/android/src/main/java/net/hampoelz/capacitor/nodejs/NodeJS.java" 2>/dev/null
-            echo '--- plugin class'
-            for f in $(find "$PL/android/src/main/java" -name '*Plugin*.java' 2>/dev/null); do
-              echo "# $f"
-              head -100 "$f"
-            done
-            echo '--- README'
-            grep -n -i -B2 -A6 "start\|nodeDir\|main" "$PL/README.md" 2>/dev/null | head -80
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY" 2>&1
-          exit 0
-
       - name: Add Android
         run: |
           cd app-android
@@ -163,6 +137,52 @@ jobs:
             ./gradlew assembleDebug
           fi
 
+      - name: Old Node test
+        if: always()
+        continue-on-error: true
+        run: |
+          W="$GITHUB_WORKSPACE"
+          PL="$W/app-android/node_modules/capacitor-nodejs"
+          H="$PL/android/libnode/include/node/node_version.h"
+          {
+            echo '## Old Node test'
+            echo '```'
+            if [ -f "$H" ]; then
+              grep -E "define NODE_(MAJOR|MINOR|PATCH)_VERSION" "$H"
+            else
+              echo 'node_version.h not found'
+              find "$PL/android/libnode" -maxdepth 3 2>/dev/null | head -20
+            fi
+            MAJ=$(grep -E "define NODE_MAJOR_VERSION" "$H" 2>/dev/null | awk '{print $3}')
+            echo "major: [$MAJ]"
+            if [ -n "$MAJ" ]; then
+              mkdir -p /tmp/nt
+              cd /tmp/nt
+              npm init -y > /dev/null 2>&1
+              npm install "node@$MAJ" > /tmp/nt/inst.log 2>&1 || tail -8 /tmp/nt/inst.log
+              OLD=/tmp/nt/node_modules/node/bin/node
+              "$OLD" -v || echo 'old node not available'
+              rm -rf /tmp/t12
+              cp -r "$W/app-android/www/nodejs" /tmp/t12
+              rm -f /tmp/t12/site/_info.json
+              cd /tmp/t12
+              DATADIR=/tmp/dd12 "$OLD" index.js > /tmp/node12.log 2>&1 &
+              NP=$!
+              sleep 8
+              echo '--- page on old node (first 700 chars)'
+              curl -s -m 5 http://127.0.0.1:8787/ | head -c 700 || echo 'curl failed'
+              echo
+              echo '--- info'
+              curl -s -m 5 http://127.0.0.1:8787/_info.json || true
+              echo
+              echo '--- node log'
+              head -30 /tmp/node12.log
+              kill $NP || true
+            fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY" 2>&1
+          exit 0
+
       - name: Diagnostics
         if: always()
         continue-on-error: true
@@ -172,9 +192,7 @@ jobs:
             echo '## Diagnostics'
             echo '```'
             echo '--- inside APK'
-            unzip -l "$W/app-android/android/app/build/outputs/apk/debug/app-debug.apk" | grep -E "nodejs/(index.js|package.json|localserver.js)|nodejs/site/app4.html|libnode|native-lib" | head -30 || true
-            echo '--- icon files in APK'
-            unzip -l "$W/app-android/android/app/build/outputs/apk/debug/app-debug.apk" | grep -c "ic_launcher" || true
+            unzip -l "$W/app-android/android/app/build/outputs/apk/debug/app-debug.apk" | grep -E "nodejs/(index.js|package.json|localserver.js)|nodejs/site/app4.html|nodejs/node_modules/ws/package.json|libnode|native-lib" | head -30 || true
             echo '--- config inside project'
             cat "$W/app-android/android/app/src/main/assets/capacitor.config.json" || true
             echo '```'
