@@ -1,3 +1,54 @@
+// ---- compatibility for old Node 12 inside the phone plugin ----
+(function () {
+  try {
+    if (!String.prototype.replaceAll) {
+      Object.defineProperty(String.prototype, 'replaceAll', {
+        configurable: true,
+        writable: true,
+        value: function (a, b) {
+          if (a instanceof RegExp) return this.replace(a, b);
+          var re = new RegExp(String(a).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+          return this.replace(re, b);
+        }
+      });
+    }
+    var atFn = function (n) {
+      n = Math.trunc(n) || 0;
+      if (n < 0) n += this.length;
+      if (n < 0 || n >= this.length) return undefined;
+      return this[n];
+    };
+    [Array.prototype, String.prototype, Uint8Array.prototype].forEach(function (p) {
+      if (!p.at) Object.defineProperty(p, 'at', { configurable: true, writable: true, value: atFn });
+    });
+    if (!Object.hasOwn) {
+      Object.hasOwn = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+    }
+    var _ts = Buffer.prototype.toString;
+    Buffer.prototype.toString = function (enc, s, e) {
+      if (enc === 'base64url') {
+        return _ts.call(this, 'base64', s, e).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+      return _ts.apply(this, arguments);
+    };
+    var _from = Buffer.from;
+    Buffer.from = function () {
+      if (arguments[1] === 'base64url') arguments[1] = 'base64';
+      return _from.apply(Buffer, arguments);
+    };
+    var crypto = require('crypto');
+    if (!crypto.randomUUID) {
+      crypto.randomUUID = function () {
+        var b = crypto.randomBytes(16);
+        b[6] = (b[6] & 15) | 64;
+        b[8] = (b[8] & 63) | 128;
+        var h = b.toString('hex');
+        return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+      };
+    }
+  } catch (e) {}
+})();
+
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
