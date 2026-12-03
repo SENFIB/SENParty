@@ -126,6 +126,33 @@ function startL() {
     fontDir: path.join(__dirname, 'node_modules', 'vazirmatn'),
   });
 }
+/* عنوان پنجره همیشه حالت را نشان می‌دهد */
+function setT() {
+  if (!win || win.isDestroyed()) return;
+  win.setTitle('SENParty — ' + (local ? '📶 محلی (بدون اینترنت)' : '🌐 آنلاین'));
+}
+let switching = false;
+async function switchMode(m) {
+  if (switching) return { err: 'busy' };
+  switching = true;
+  try {
+    if (m === 'local') {
+      if (!local) local = await startL();
+      saveMode('local'); buildMenu(); setT();
+      win.loadURL('http://localhost:' + local.port);
+    } else {
+      saveMode('online');
+      if (local) { try { local.close(); } catch {} local = null; }
+      buildMenu(); setT();
+      win.loadURL(SITE_URL);
+    }
+    return { ok: 1 };
+  } catch (x) {
+    return { err: String((x && x.message) || x) };
+  } finally {
+    switching = false;
+  }
+}
 async function showAddr() {
   if (!local) return;
   const list = addrList();
@@ -164,13 +191,22 @@ async function showFF() {
   });
 }
 function buildMenu() {
+  const go = (m) => () => {
+    switchMode(m).then((r) => {
+      if (r && r.err && r.err !== 'busy') dialog.showErrorBox('SENParty', 'تغییر حالت ناموفق بود: ' + r.err);
+    });
+  };
   const base = [
+    { label: local ? '📶 حالت فعلی: محلی' : '🌐 حالت فعلی: آنلاین', enabled: false },
+    local
+      ? { label: '🌐 رفتن به حالت آنلاین', click: go('online') }
+      : { label: '📶 رفتن به حالت محلی (بدون اینترنت)', click: go('local') },
     { label: '🔄 تازه‌سازی', role: 'reload' },
     { label: '♻️ تازه‌سازی کامل', role: 'forcereload' },
     { label: '⛶ تمام‌صفحه', role: 'togglefullscreen' },
     { label: '🎧 وضعیت دوبله', click: showFF },
   ];
-  if (local) base.unshift({ label: '📶 آدرس شبکه محلی', click: showAddr }, { label: '🔧 تشخیص', click: showDiag });
+  if (local) base.push({ label: '📶 آدرس شبکه محلی', click: showAddr }, { label: '🔧 تشخیص', click: showDiag });
   Menu.setApplicationMenu(Menu.buildFromTemplate(base));
 }
 function makeWindow(url) {
@@ -182,9 +218,11 @@ function makeWindow(url) {
   const ic = path.join(__dirname, 'icon.png');
   if (fs.existsSync(ic)) opts.icon = ic;
   win = new BrowserWindow(opts);
+  win.on('page-title-updated', (e) => { e.preventDefault(); setT(); });
   win.webContents.on('did-fail-load', (e, code, desc, u, isMain) => {
     if (isMain) dialog.showErrorBox('SENParty', 'صفحه باز نشد: ' + desc + ' (' + code + ')\n' + u);
   });
+  setT();
   win.loadURL(url);
 }
 const okSender = (e) => {
@@ -220,19 +258,7 @@ ipcMain.handle('sen:dubopen', async (e, src, idx) => {
 });
 ipcMain.handle('sen:mode', async (e, m) => {
   if (!okSender(e)) return { err: 'denied' };
-  try {
-    if (m === 'local') {
-      if (!local) local = await startL();
-      saveMode('local'); buildMenu();
-      win.loadURL('http://localhost:' + local.port);
-    } else {
-      saveMode('online');
-      if (local) { try { local.close(); } catch {} local = null; }
-      buildMenu();
-      win.loadURL(SITE_URL);
-    }
-    return { ok: 1 };
-  } catch (x) { return { err: String((x && x.message) || x) }; }
+  return switchMode(m === 'local' ? 'local' : 'online');
 });
 app.whenReady().then(async () => {
   if (loadMode() === 'local') {
