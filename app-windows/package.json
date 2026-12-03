@@ -10,7 +10,8 @@
     "ws": "^8.18.0"
   },
   "optionalDependencies": {
-    "vazirmatn": "33.0.3"
+    "vazirmatn": "33.0.3",
+    "ffmpeg-static": "^5.2.0"
   },
   "devDependencies": {
     "electron": "^31.0.0"
