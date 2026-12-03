@@ -1,254 +1,711 @@
-(() => {
-'use strict';
-const SEN = window.SEN; if (!SEN || !SEN.player) return;
-const { $, $$, LS, st } = SEN;
-const P = SEN.player, video = P.video;
-SEN.addI18n({
-  fa: {
-    rs_start: 'از ابتدا', rs_resume: 'ادامه از {time}', pt_resume: 'قبلاً تا {time} پیش رفته‌ایم. از کجا ادامه بدهیم؟',
-    v_new: 'رأی‌گیری جدید', v_title: 'موضوع رأی‌گیری', v_opts: 'گزینه‌ها؛ هر خط یک گزینه. اگر خواستی بعد از علامت | یک جمله یا توضیح کوتاه بنویس. مثال: آواتار | فیلمی دربارهٔ یک سیاره',
-    v_start: 'شروع رأی‌گیری',
-    v_none: 'الان رأی‌گیری فعالی نیست', v_wait: '{n} از {m} نفر رأی داده‌اند', v_close: 'پایان و اعلام نتیجه',
-    v_new_toast: '{name} یک رأی‌گیری ساخت', v_result: 'نتیجه: «{label}»', v_tie: 'رأی‌ها مساوی شد؛ دوباره رأی بدهید',
-    v_min: 'حداقل ۲ گزینه لازم است', v_p1: '🎬 امشب چی ببینیم؟', v_p2: '🎵 چی گوش بدیم؟', v_cancel: 'انصراف',
-    v_g_video: '🎬 رأی‌گیری فیلم', v_g_audio: '🎵 رأی‌گیری موزیک', v_hint: 'نوع رأی‌گیری را انتخاب کن:',
-  },
-  en: {
-    rs_start: 'From the start', rs_resume: 'Continue from {time}', pt_resume: 'We got to {time} last time. Where should we continue?',
-    v_new: 'New poll', v_title: 'Poll topic', v_opts: 'Options, one per line. Optionally add a short sentence after the | sign. Example: Avatar | A film about a planet',
-    v_start: 'Start poll',
-    v_none: 'No active polls right now', v_wait: '{n} of {m} voted', v_close: 'End and show result',
-    v_new_toast: '{name} started a poll', v_result: 'Result: "{label}"', v_tie: "It's a tie; vote again",
-    v_min: 'At least 2 options are needed', v_p1: '🎬 What should we watch tonight?', v_p2: '🎵 What should we listen to?', v_cancel: 'Cancel',
-    v_g_video: '🎬 Movie polls', v_g_audio: '🎵 Music polls', v_hint: 'Choose the poll type:',
-  },
-  ar: {
-    rs_start: 'من البداية', rs_resume: 'المتابعة من {time}', pt_resume: 'وصلنا سابقاً إلى {time}. من أين نتابع؟',
-    v_new: 'تصويت جديد', v_title: 'موضوع التصويت', v_opts: 'الخيارات، كل سطر خيار. يمكنك كتابة جملة قصيرة بعد علامة |. مثال: أفاتار | فيلم عن كوكب',
-    v_start: 'بدء التصويت',
-    v_none: 'لا يوجد تصويت نشط الآن', v_wait: 'صوّت {n} من {m}', v_close: 'إنهاء وإعلان النتيجة',
-    v_new_toast: '{name} بدأ تصويتاً', v_result: 'النتيجة: «{label}»', v_tie: 'تعادلت الأصوات؛ صوّتوا مرة أخرى',
-    v_min: 'يلزم خياران على الأقل', v_p1: '🎬 ماذا نشاهد الليلة؟', v_p2: '🎵 ماذا نسمع؟', v_cancel: 'إلغاء',
-    v_g_video: '🎬 تصويتات الأفلام', v_g_audio: '🎵 تصويتات الموسيقى', v_hint: 'اختر نوع التصويت:',
-  },
-});
-SEN.addCss(`
-textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;outline:none;font:inherit;color:inherit;resize:vertical;min-height:90px}
-textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d4af3722}
-.vwrap{padding:12px;display:flex;flex-direction:column;gap:12px}
-#vForm{display:flex;flex-direction:column;gap:10px}
-#vForm .chip.on{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1a1200;border-color:transparent}
-.vg{margin:6px 2px 0;font-size:13px;font-weight:800;color:var(--gold2)}
-.poll{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}
-.ph{font-weight:800;font-size:15px;padding-inline-end:30px;line-height:1.6}
-.po{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 14px;cursor:pointer;text-align:start;font-weight:700}
-.po i{position:absolute;inset-block:0;inset-inline-start:0;background:#d4af3733;transition:width .3s}
-.po span,.po b{position:relative}
-.po .pl{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
-.po .ps{font-weight:400;opacity:.7;font-size:12px;line-height:1.6}
-.po.me{border-color:var(--gold)}
-.pf{text-align:center}
-#pollCard{position:fixed;z-index:140;inset-inline:0;margin-inline:auto;bottom:76px;width:min(430px,94vw);height:fit-content;border-radius:20px;padding:14px;background:var(--card);border:1px solid var(--gold3);box-shadow:0 14px 50px #000a;animation:pop .22s ease-out;transition:opacity .5s,transform .5s}
-#pollCard .poll{background:transparent;border:0;padding:0}
-#pollCard.out{opacity:0;transform:translateY(14px)}
-#pollX{position:absolute;top:8px;inset-inline-end:8px;width:30px;height:30px;border-radius:10px}
-`);
-/* ───────── ابزارها ───────── */
-const same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
-const myName = () => (st.user && st.user.name) || '';
-const polls = {};
-const myVote = (p) => (p.votes || {})[myName().toLowerCase()];
-const memberCount = () => new Set((st.members || []).map((x) => String(x.name).toLowerCase())).size;
-const optLabel = (p, o) => (p.kind === 'resume' ? (o.k === 'start' ? SEN.t('rs_start') : SEN.t('rs_resume', { time: SEN.fmtTime(+o.label) })) : o.label);
-const titleOf = (p) => {
-  if (p.kind === 'resume') { const r = p.options.find((o) => o.k === 'resume'); return SEN.t('pt_resume', { time: SEN.fmtTime(r ? +r.label : 0) }); }
-  return p.title || '🗳️';
-};
-/* نوع رأی‌گیری از شکلک ابتدای عنوان فهمیده می‌شود */
-const ptype = (p) => {
-  if (p.kind === 'resume') return P.media && P.media.type === 'audio' ? 'audio' : 'video';
-  const t = String(p.title || '');
-  return t.startsWith('🎵') ? 'audio' : 'video';
-};
-SEN.startPoll = (kind, title, options) => SEN.send({ t: 'poll-start', poll: { kind, title, options } });
-/* ───────── حافظه‌ی ادامه ───────── */
-const RK = 'sen-resume';
-let R = {};
-try { R = JSON.parse(LS.get(RK, '{}')) || {}; } catch { R = {}; }
-const mkey = (m) => (m.mode === 'url' ? 'u:' + m.url : m.mode === 'file' ? 'f:' + m.key : null);
-function saveR() {
-  const keys = Object.keys(R);
-  if (keys.length > 150) keys.sort((a, b) => R[a].ts - R[b].ts).slice(0, keys.length - 150).forEach((k) => delete R[k]);
-  LS.set(RK, JSON.stringify(R));
-}
-function tick() {
-  const m = P.media;
-  if (!m || P.mode !== 'play' || video.paused || !isFinite(video.duration) || !video.duration) return;
-  const k = mkey(m); if (!k) return;
-  const t = video.currentTime, d = video.duration;
-  if (d - t < 20) delete R[k];
-  else if (t > 20) R[k] = { pos: Math.floor(t), dur: Math.floor(d), ts: Date.now() };
-  saveR();
-}
-setInterval(tick, 5000);
-window.addEventListener('pagehide', tick);
-document.addEventListener('visibilitychange', () => { if (document.hidden) tick(); });
-SEN.on('ws:media', (m) => {
-  if (!m.media || m.media.mode === 'live' || !same(m.by, myName())) return;
-  Object.values(polls).filter((p) => p.kind === 'resume').forEach((p) => SEN.send({ t: 'poll-end', id: p.id }));
-  const k = mkey(m.media), r = k && R[k];
-  if (!r || r.pos < 20) return;
-  SEN.startPoll('resume', 'resume', [
-    { k: 'start', label: '0', act: { type: 'seek', pos: 0 } },
-    { k: 'resume', label: String(r.pos), act: { type: 'seek', pos: r.pos } },
-  ]);
-});
-/* ───────── ساخت کارت رأی ───────── */
-function pollEl(p, compact) {
-  const el = document.createElement('div'); el.className = 'poll';
-  const h = document.createElement('div'); h.className = 'ph'; h.textContent = titleOf(p); h.dir = 'auto';
-  el.appendChild(h);
-  const votes = p.votes || {}, tot = Object.keys(votes).length, mine = myVote(p), cnt = {};
-  Object.values(votes).forEach((k) => { cnt[k] = (cnt[k] || 0) + 1; });
-  p.options.forEach((o) => {
-    const b = document.createElement('button'); b.className = 'po' + (mine === o.k ? ' me' : '');
-    const bar = document.createElement('i'); bar.style.width = (tot ? (cnt[o.k] || 0) / tot * 100 : 0) + '%';
-    const parts = String(optLabel(p, o)).split('|');
-    const name = parts.shift().trim(), sentence = parts.join('|').trim();
-    const l = document.createElement('span'); l.className = 'pl';
-    const a = document.createElement('span'); a.className = 'pn'; a.textContent = name; a.dir = 'auto';
-    l.appendChild(a);
-    if (sentence) { const s = document.createElement('small'); s.className = 'ps'; s.textContent = sentence; s.dir = 'auto'; l.appendChild(s); }
-    const n = document.createElement('b'); n.textContent = SEN.num(cnt[o.k] || 0);
-    b.append(bar, l, n);
-    b.onclick = () => SEN.send({ t: 'vote', id: p.id, k: o.k });
-    el.appendChild(b);
+(function () {
+  'use strict';
+  var SEN = window.SEN;
+  if (!SEN) return;
+
+  var I = {
+    fa: {
+      t_pv: '🎬 امشب چی ببینیم؟', t_pa: '🎵 امشب چی گوش بدیم؟',
+      rs_title: 'ادامه از جایی که بودیم؟', rs_start: 'از ابتدا', rs_resume: 'ادامه از {0}',
+      ph_pv: 'نام فیلم', ph_pa: 'نام آهنگ', ph_desc: 'توضیح کوتاه (اختیاری)',
+      tz: '🎞 تیزر', tz_link: '🔗 لینک', tz_img: '🖼 تصویر', tz_aud: '🎧 صدا', tz_rec: '🎙 ضبط', tz_vid: '🎞 ویدیو',
+      tz_rm: 'حذف تیزر', tz_has: 'تیزر آماده است', tz_busy: '⏳ در حال ساخت تیزر…', tz_ph: 'https://…',
+      tz_big: 'حجم تیزر زیاد شد؛ فایل کوتاه‌تر انتخاب کن', tz_fail: 'ساخت تیزر ممکن نشد',
+      tz_max: 'در هر رأی‌گیری حداکثر ۶ تیزر فایلی ممکن است', tz_wait: 'تیزر هنوز نرسیده است', tz_badlink: 'نشانی لینک درست نیست',
+      rec_on: '● در حال ضبط…', rec_stop: '⏹ توقف و ذخیره',
+      f_add: '➕ گزینهٔ تازه', f_go: '✔ شروع رأی‌گیری', f_cancel: 'انصراف', f_min: 'دست‌کم دو گزینه با نام لازم است', f_busy: 'تیزر هنوز آماده نشده است',
+      p_end: 'پایان رأی‌گیری', p_by: 'از طرف {0}', p_votes: 'رأی', p_more: 'جزئیات',
+      newp: '🗳 رأی‌گیری تازه از {0}', tie: 'آرا برابر شد؛ دوباره رأی بدهید', won: '🏆 انتخاب شد: {0}',
+      rk_v: '🏆 رتبهٔ فیلم‌ها', rk_a: '🏆 رتبهٔ آهنگ‌ها', rk_empty: 'هنوز چیزی انتخاب نشده',
+      rk_clear: '🗑 پاک‌کردن', rk_ask: 'این فهرست برای همیشه پاک شود؟', tab_hint: 'از زبانهٔ «رأی‌گیری» ببین'
+    },
+    en: {
+      t_pv: '🎬 What to watch tonight?', t_pa: '🎵 What to listen to tonight?',
+      rs_title: 'Continue where we left off?', rs_start: 'From the start', rs_resume: 'Resume from {0}',
+      ph_pv: 'Movie name', ph_pa: 'Song name', ph_desc: 'Short description (optional)',
+      tz: '🎞 Teaser', tz_link: '🔗 Link', tz_img: '🖼 Image', tz_aud: '🎧 Audio', tz_rec: '🎙 Record', tz_vid: '🎞 Video',
+      tz_rm: 'Remove teaser', tz_has: 'Teaser ready', tz_busy: '⏳ Preparing teaser…', tz_ph: 'https://…',
+      tz_big: 'Teaser too large; pick a shorter file', tz_fail: 'Could not build the teaser',
+      tz_max: 'At most 6 file teasers per poll', tz_wait: 'Teaser has not arrived yet', tz_badlink: 'Invalid link',
+      rec_on: '● Recording…', rec_stop: '⏹ Stop and save',
+      f_add: '➕ New option', f_go: '✔ Start poll', f_cancel: 'Cancel', f_min: 'At least two named options are needed', f_busy: 'A teaser is still being prepared',
+      p_end: 'End poll', p_by: 'by {0}', p_votes: 'votes', p_more: 'Details',
+      newp: '🗳 New poll from {0}', tie: 'Tie; please vote again', won: '🏆 Chosen: {0}',
+      rk_v: '🏆 Movie ranking', rk_a: '🏆 Song ranking', rk_empty: 'Nothing chosen yet',
+      rk_clear: '🗑 Clear', rk_ask: 'Clear this list forever?', tab_hint: 'See the Vote tab'
+    },
+    ar: {
+      t_pv: '🎬 ماذا نشاهد الليلة؟', t_pa: '🎵 ماذا نستمع الليلة؟',
+      rs_title: 'نتابع من حيث توقفنا؟', rs_start: 'من البداية', rs_resume: 'المتابعة من {0}',
+      ph_pv: 'اسم الفيلم', ph_pa: 'اسم الأغنية', ph_desc: 'وصف قصير (اختياري)',
+      tz: '🎞 مقطع تشويقي', tz_link: '🔗 رابط', tz_img: '🖼 صورة', tz_aud: '🎧 صوت', tz_rec: '🎙 تسجيل', tz_vid: '🎞 فيديو',
+      tz_rm: 'حذف المقطع', tz_has: 'المقطع جاهز', tz_busy: '⏳ جارٍ تجهيز المقطع…', tz_ph: 'https://…',
+      tz_big: 'حجم المقطع كبير؛ اختر ملفًا أقصر', tz_fail: 'تعذّر إنشاء المقطع',
+      tz_max: 'الحد الأقصى ٦ مقاطع ملفات لكل تصويت', tz_wait: 'لم يصل المقطع بعد', tz_badlink: 'الرابط غير صحيح',
+      rec_on: '● جارٍ التسجيل…', rec_stop: '⏹ إيقاف وحفظ',
+      f_add: '➕ خيار جديد', f_go: '✔ بدء التصويت', f_cancel: 'إلغاء', f_min: 'يلزم خياران على الأقل بأسماء', f_busy: 'المقطع لم يجهز بعد',
+      p_end: 'إنهاء التصويت', p_by: 'من {0}', p_votes: 'صوت', p_more: 'التفاصيل',
+      newp: '🗳 تصويت جديد من {0}', tie: 'تعادل؛ صوّتوا مرة أخرى', won: '🏆 تم اختيار: {0}',
+      rk_v: '🏆 ترتيب الأفلام', rk_a: '🏆 ترتيب الأغاني', rk_empty: 'لم يتم اختيار شيء بعد',
+      rk_clear: '🗑 مسح', rk_ask: 'هل تريد مسح هذه القائمة نهائيًا؟', tab_hint: 'انظر تبويب التصويت'
+    }
+  };
+
+  function lang() {
+    var l = '';
+    try { l = localStorage.getItem('sen-lang') || ''; } catch (e) {}
+    l = String(l).replace(/"/g, '');
+    if (!l) l = document.documentElement.lang || 'fa';
+    return (l === 'en' || l === 'ar') ? l : 'fa';
+  }
+  var CL = lang();
+  function T(k) {
+    var d = I[CL] || I.fa, s = d[k];
+    if (s == null) s = I.fa[k];
+    if (s == null) return k;
+    for (var i = 1; i < arguments.length; i++) s = s.replace('{' + (i - 1) + '}', arguments[i]);
+    return s;
+  }
+  function nm(x) {
+    var s = String(x);
+    if (CL === 'en') return s;
+    var b = CL === 'ar' ? 0x660 : 0x6F0;
+    return s.replace(/\d/g, function (d) { return String.fromCharCode(b + (+d)); });
+  }
+  function dn(x) { var s = nm(x); return CL === 'en' ? s : s.replace('.', '٫'); }
+  function E(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function $(s) { return document.querySelector(s); }
+  function toast(m) { try { SEN.toast(m); } catch (e) {} }
+  function rnd(n) {
+    var s = '', c = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    for (var i = 0; i < n; i++) s += c.charAt(Math.floor(Math.random() * c.length));
+    return s;
+  }
+  function mmss(s) {
+    s = Math.max(0, Math.floor(s));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return nm((h ? h + ':' + p(m) : m) + ':' + p(x));
+  }
+
+  /* ───── وضعیت ───── */
+  var P = {}, TZ = {}, RK = { v: [], a: [] }, ME = '', OWN = '', DIS = {}, F = null, CUR = null, CURT = 0;
+  function myLow() { return (ME || '').toLowerCase(); }
+  function isAdmin() { return !!ME && !!OWN && ME.toLowerCase() === OWN.toLowerCase(); }
+  function pTitle(p) {
+    return p.kind === 'pv' ? T('t_pv') : p.kind === 'pa' ? T('t_pa') : p.kind === 'resume' ? T('rs_title') : (p.title || '');
+  }
+  function tzIcon(z) { return z.t === 'link' ? '🔗' : z.t === 'img' ? '🖼' : z.t === 'aud' ? '🎧' : '🎞'; }
+  function avg(p, k) {
+    var r = (p.rates && p.rates[k]) || {}, v = Object.keys(r).map(function (n) { return r[n]; });
+    if (!v.length) return null;
+    var s = 0; v.forEach(function (x) { s += x; });
+    return { a: s / v.length, n: v.length };
+  }
+
+  /* ───── استایل ───── */
+  function css() {
+    if (document.getElementById('pvCss')) return;
+    var st = document.createElement('style');
+    st.id = 'pvCss';
+    st.textContent = [
+      '#pVote{padding:10px}',
+      '.pvBar{display:flex;gap:6px;margin-bottom:10px}',
+      '.pvTop{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:10px 6px;border-radius:12px;border:1px solid rgba(212,175,55,.5);background:rgba(212,175,55,.12);color:inherit;font:inherit;font-size:13px;cursor:pointer}',
+      '.pvTop:hover{background:rgba(212,175,55,.24)}',
+      '.pvBox{border:1px solid rgba(127,127,127,.28);background:rgba(127,127,127,.09);border-radius:14px;padding:10px;margin-bottom:10px}',
+      '.pvT{font-weight:700;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}',
+      '.pvIn{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.12);color:inherit;font:inherit;font-size:13px;margin-bottom:5px}',
+      '.pvB{padding:7px 12px;border-radius:10px;border:1px solid rgba(127,127,127,.4);background:rgba(127,127,127,.15);color:inherit;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}',
+      '.pvB:hover{background:rgba(127,127,127,.28)}',
+      '.pvB.g{background:linear-gradient(135deg,#d4af37,#f1d77a);color:#1a1405;border-color:transparent;font-weight:700}',
+      '.pvRow{border-bottom:1px dashed rgba(127,127,127,.3);padding-bottom:8px;margin-bottom:8px}',
+      '.pvTr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}',
+      '.pvTr .pvIn{flex:1;min-width:120px;margin:0}',
+      '.pvW{font-size:12px;opacity:.85}',
+      '.pvAct{display:flex;gap:8px;margin-top:8px}',
+      '.pvO{position:relative;border:1px solid rgba(127,127,127,.28);border-radius:12px;margin-bottom:7px;overflow:hidden;background:rgba(127,127,127,.07)}',
+      '.pvO.on{border-color:#d4af37}',
+      '.pvBF{position:absolute;top:0;bottom:0;inset-inline-start:0;background:rgba(212,175,55,.16);pointer-events:none;transition:width .3s}',
+      '.pvV{position:relative;display:block;width:100%;text-align:start;background:none;border:0;color:inherit;font:inherit;padding:9px 11px 4px;cursor:pointer}',
+      '.pvV b{display:block;font-size:14px;padding-inline-end:34px}',
+      '.pvV small{display:block;opacity:.7;font-size:12px;margin-top:2px}',
+      '.pvN{position:absolute;top:8px;inset-inline-end:11px;font-size:12px;opacity:.85}',
+      '.pvR{position:relative;display:flex;align-items:center;gap:8px;padding:2px 11px 8px;font-size:12px}',
+      '.pvS i{cursor:pointer;font-style:normal;font-size:18px;opacity:.35}',
+      '.pvS i.on{opacity:1;color:#d4af37}',
+      '.pvF{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;opacity:.9;margin-top:4px}',
+      '.pvE{opacity:.6;font-size:12.5px;padding:4px 0}',
+      '.pvK{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(127,127,127,.18)}',
+      '.pvRk{min-width:26px;text-align:center;font-size:16px}',
+      '.pvKm{flex:1;min-width:0}',
+      '.pvKm div{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.pvKm small{opacity:.65;font-size:11.5px}',
+      '.pvKs{font-size:12px;white-space:nowrap;opacity:.9}',
+      '#pollCard{position:fixed;z-index:2147483000;left:50%;bottom:14%;transform:translateX(-50%);width:min(380px,92vw);max-height:70vh;overflow:auto;box-sizing:border-box;background:rgba(18,19,28,.95);color:#f3f3f6;border:1px solid rgba(212,175,55,.55);border-radius:16px;padding:12px;box-shadow:0 12px 40px rgba(0,0,0,.55);backdrop-filter:blur(12px)}',
+      '#pollCard .pcH{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;margin-bottom:8px}',
+      '#pollCard .pcR{display:flex;gap:6px;margin-bottom:6px}',
+      '#pollCard .pcO{flex:1;min-width:0;text-align:start;padding:9px 11px;border-radius:11px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:inherit;font:inherit;font-size:13.5px;cursor:pointer}',
+      '#pollCard .pcO:hover{background:rgba(212,175,55,.25)}',
+      '#pollCard .pcO small{display:block;opacity:.7;font-size:11.5px}',
+      '#pollCard .pcT{padding:0 10px;border-radius:11px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:inherit;font-size:16px;cursor:pointer}',
+      '#pollCard .pcX{background:none;border:0;color:inherit;font-size:16px;cursor:pointer;opacity:.8}',
+      '#pollCard .pcM{background:none;border:0;color:#f1d77a;font:inherit;font-size:12px;cursor:pointer;padding:2px 0}',
+      '.pvOv{position:fixed;inset:0;z-index:2147483100;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px}',
+      '.pvOc{position:relative;max-width:min(560px,94vw);max-height:88vh;background:rgba(18,19,28,.97);color:#f3f3f6;border:1px solid rgba(212,175,55,.5);border-radius:16px;padding:34px 14px 14px;text-align:center}',
+      '.pvX{position:absolute;top:6px;inset-inline-end:8px;background:none;border:0;color:#fff;font-size:18px;cursor:pointer}',
+      '.pvM{max-width:100%;max-height:70vh;border-radius:10px}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  /* ───── جاگذاری (حالت تمام‌صفحه) ───── */
+  function host() {
+    var h = document.fullscreenElement || document.webkitFullscreenElement;
+    return (h && h.tagName !== 'VIDEO' && h.appendChild) ? h : document.body;
+  }
+  function place(el) { var h = host(); if (el && el.parentNode !== h) h.appendChild(el); }
+  var OV = null;
+  function closeOv() {
+    if (!OV) return;
+    try { OV.querySelectorAll('audio,video').forEach(function (x) { x.pause(); }); } catch (e) {}
+    try { OV.remove(); } catch (e) {}
+    OV = null;
+  }
+  function openOv(inner) {
+    closeOv();
+    var d = document.createElement('div');
+    d.className = 'pvOv';
+    d.innerHTML = '<div class="pvOc"><button class="pvX" data-ov="x">✕</button><div class="pvBody">' + (inner || '') + '</div></div>';
+    d.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t === d || (t.getAttribute && t.getAttribute('data-ov') === 'x')) closeOv();
+    });
+    host().appendChild(d);
+    OV = d;
+    return d;
+  }
+  function onFs() {
+    var c = document.getElementById('pollCard'); if (c) place(c);
+    if (OV) place(OV);
+  }
+  document.addEventListener('fullscreenchange', onFs);
+  document.addEventListener('webkitfullscreenchange', onFs);
+
+  /* ───── نمایش تیزر ───── */
+  function showTz(z) {
+    if (!z) return;
+    if (z.t === 'link') { window.open(z.url, '_blank', 'noopener'); return; }
+    var v = TZ[z.key];
+    if (!v || typeof v.d !== 'string' || v.d.indexOf('data:') !== 0) { toast(T('tz_wait')); return; }
+    var o = openOv(''), body = o.querySelector('.pvBody'), el;
+    if (v.t === 'img') el = document.createElement('img');
+    else if (v.t === 'aud') { el = document.createElement('audio'); el.controls = true; el.autoplay = true; }
+    else { el = document.createElement('video'); el.controls = true; el.autoplay = true; el.playsInline = true; }
+    el.className = 'pvM';
+    el.src = v.d;
+    body.appendChild(el);
+  }
+  function tzOf(id, k) {
+    var p = P[id]; if (!p) return null;
+    for (var i = 0; i < p.options.length; i++) if (p.options[i].k === k) return p.options[i].tz || null;
+    return null;
+  }
+
+  /* ───── ساخت تیزر در مرورگر (کمتر از ۶۰۰ کیلوبایت) ───── */
+  function rd(blob) {
+    return new Promise(function (ok, no) {
+      var r = new FileReader();
+      r.onload = function () { ok(r.result); };
+      r.onerror = no;
+      r.readAsDataURL(blob);
+    });
+  }
+  function pick(accept) {
+    return new Promise(function (ok) {
+      var i = document.createElement('input');
+      i.type = 'file'; i.accept = accept;
+      i.onchange = function () { ok((i.files && i.files[0]) || null); };
+      i.click();
+    });
+  }
+  function mime(list) {
+    if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
+    for (var i = 0; i < list.length; i++) if (MediaRecorder.isTypeSupported(list[i])) return list[i];
+    return '';
+  }
+  var AUDM = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4'];
+  var VIDM = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+  function chk(t) {
+    return function (d) {
+      if (typeof d !== 'string' || d.length > 570000) throw 'big';
+      return { t: t, d: d };
+    };
+  }
+  function mkImg(f) {
+    return new Promise(function (ok, no) {
+      var u = URL.createObjectURL(f), im = new Image();
+      im.onload = function () {
+        URL.revokeObjectURL(u);
+        var w = im.naturalWidth, h = im.naturalHeight, out = null, mx = [600, 440, 320, 220];
+        for (var i = 0; i < mx.length && !out; i++) {
+          var s = Math.min(1, mx[i] / Math.max(w, h));
+          var c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          for (var q = 0.8; q >= 0.35; q -= 0.15) {
+            var d = c.toDataURL('image/jpeg', q);
+            if (d.length <= 520000) { out = d; break; }
+          }
+        }
+        if (out) ok({ t: 'img', d: out }); else no('big');
+      };
+      im.onerror = function () { no('x'); };
+      im.src = u;
+    });
+  }
+  function recBuf(buf, st, len, mt) {
+    return new Promise(function (ok, no) {
+      var AC = window.AudioContext || window.webkitAudioContext, ctx = new AC();
+      try { if (ctx.resume) ctx.resume(); } catch (e) {}
+      var dest = ctx.createMediaStreamDestination(), src = ctx.createBufferSource();
+      src.buffer = buf; src.connect(dest);
+      var rec, ch = [];
+      try { rec = new MediaRecorder(dest.stream, { mimeType: mt, audioBitsPerSecond: 28000 }); } catch (e) { no('x'); return; }
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) ch.push(e.data); };
+      rec.onstop = function () {
+        try { ctx.close(); } catch (e) {}
+        rd(new Blob(ch, { type: rec.mimeType || 'audio/webm' })).then(ok, no);
+      };
+      rec.start();
+      src.start(0, st, len);
+      setTimeout(function () { try { rec.stop(); } catch (e) {} try { src.stop(); } catch (e) {} }, len * 1000 + 250);
+    });
+  }
+  function wavR(buf, st, len) {
+    return new Promise(function (ok, no) {
+      var OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      var oc = new OC(1, Math.floor(11025 * len), 11025), s = oc.createBufferSource();
+      s.buffer = buf; s.connect(oc.destination); s.start(0, st, len);
+      oc.oncomplete = function (e) { ok(e.renderedBuffer); };
+      var pr = oc.startRendering();
+      if (pr && pr.then) pr.then(ok, no);
+    });
+  }
+  function toWav(ab) {
+    var d = ab.getChannelData(0), n = d.length, o = new DataView(new ArrayBuffer(44 + n * 2));
+    function w(p, s) { for (var i = 0; i < s.length; i++) o.setUint8(p + i, s.charCodeAt(i)); }
+    w(0, 'RIFF'); o.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); o.setUint32(16, 16, true);
+    o.setUint16(20, 1, true); o.setUint16(22, 1, true); o.setUint32(24, 11025, true); o.setUint32(28, 22050, true);
+    o.setUint16(32, 2, true); o.setUint16(34, 16, true); w(36, 'data'); o.setUint32(40, n * 2, true);
+    for (var i = 0; i < n; i++) { var x = Math.max(-1, Math.min(1, d[i])); o.setInt16(44 + i * 2, x < 0 ? x * 32768 : x * 32767, true); }
+    return new Blob([o], { type: 'audio/wav' });
+  }
+  function encAudio(buf) {
+    var du = buf.duration, st = du > 60 ? Math.min(45, du * 0.3) : 0, len = Math.min(20, du - st);
+    if (!(len > 0)) return Promise.reject('x');
+    var mt = mime(AUDM);
+    if (!mt) {
+      len = Math.min(len, 14);
+      return wavR(buf, st, len).then(function (ab) { return rd(toWav(ab)); }).then(chk('aud'));
+    }
+    return recBuf(buf, st, len, mt).then(chk('aud'));
+  }
+  function mkAud(f) {
+    return f.arrayBuffer().then(function (ab) {
+      var AC = window.AudioContext || window.webkitAudioContext, ctx = new AC();
+      return new Promise(function (ok, no) { ctx.decodeAudioData(ab, ok, no); }).then(function (buf) {
+        try { ctx.close(); } catch (e) {}
+        return encAudio(buf);
+      });
+    });
+  }
+  function mkMic() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) return Promise.reject('x');
+    return navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      return new Promise(function (ok, no) {
+        var mt = mime(AUDM), rec, ch = [], done = false, tm = 0;
+        try { rec = new MediaRecorder(stream, mt ? { mimeType: mt, audioBitsPerSecond: 28000 } : { audioBitsPerSecond: 28000 }); } catch (e) { stream.getTracks().forEach(function (t) { t.stop(); }); no('x'); return; }
+        var ov = openOv('<div style="margin:6px 0 12px">' + E(T('rec_on')) + '</div><button class="pvB g" data-ov="stop">' + E(T('rec_stop')) + '</button>');
+        function stop() { if (done) return; done = true; clearTimeout(tm); try { rec.stop(); } catch (e) {} }
+        ov.addEventListener('click', function (e) { if (e.target.getAttribute && e.target.getAttribute('data-ov') === 'stop') stop(); });
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) ch.push(e.data); };
+        rec.onstop = function () {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          closeOv();
+          rd(new Blob(ch, { type: rec.mimeType || 'audio/webm' })).then(chk('aud')).then(ok, no);
+        };
+        rec.start();
+        tm = setTimeout(stop, 20000);
+      });
+    });
+  }
+  function mkVid(f) {
+    return new Promise(function (ok, no) {
+      var u = URL.createObjectURL(f), v = document.createElement('video');
+      v.src = u; v.playsInline = true; v.preload = 'auto'; v.volume = 0.05;
+      v.onerror = function () { URL.revokeObjectURL(u); no('x'); };
+      v.onloadedmetadata = function () {
+        var w = v.videoWidth, h = v.videoHeight;
+        if (!w || !h || !window.MediaRecorder) { URL.revokeObjectURL(u); no('x'); return; }
+        var s = Math.min(1, 320 / w), c = document.createElement('canvas');
+        c.width = Math.max(2, Math.round(w * s) & ~1); c.height = Math.max(2, Math.round(h * s) & ~1);
+        var g = c.getContext('2d'), cs = c.captureStream ? c.captureStream(12) : null;
+        if (!cs) { URL.revokeObjectURL(u); no('x'); return; }
+        try {
+          var ms = v.captureStream ? v.captureStream() : (v.mozCaptureStream ? v.mozCaptureStream() : null);
+          var at = ms && ms.getAudioTracks()[0];
+          if (at) cs.addTrack(at);
+        } catch (e) {}
+        var mt = mime(VIDM), rec, ch = [];
+        try { rec = new MediaRecorder(cs, mt ? { mimeType: mt, videoBitsPerSecond: 140000, audioBitsPerSecond: 24000 } : { videoBitsPerSecond: 140000 }); } catch (e) { URL.revokeObjectURL(u); no('x'); return; }
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) ch.push(e.data); };
+        var du = v.duration || 0, st = du > 40 ? Math.min(60, du * 0.2) : 0, len = Math.min(10, du ? du - st : 10), iv = 0;
+        rec.onstop = function () {
+          clearInterval(iv);
+          try { v.pause(); } catch (e) {}
+          URL.revokeObjectURL(u);
+          rd(new Blob(ch, { type: rec.mimeType || 'video/webm' })).then(chk('vid')).then(ok, no);
+        };
+        v.onseeked = function () {
+          v.onseeked = null;
+          rec.start();
+          var pl = v.play();
+          if (pl && pl.catch) pl.catch(function () {});
+          iv = setInterval(function () { try { g.drawImage(v, 0, 0, c.width, c.height); } catch (e) {} }, 80);
+          setTimeout(function () { try { rec.stop(); } catch (e) {} }, len * 1000 + 200);
+        };
+        if (st > 0) v.currentTime = st; else v.onseeked && v.onseeked();
+        if (st <= 0) { /* از ابتدا */ }
+      };
+    });
+  }
+
+  /* ───── فرم رأی‌گیری ───── */
+  function nr() { return { name: '', desc: '', lnk: '', tz: null, menu: 0, lk: 0, busy: 0 }; }
+  function openForm(kind) {
+    F = { kind: kind === 'pa' ? 'pa' : 'pv', rows: [nr(), nr(), nr()] };
+    renderForm();
+    var x = $('#pvForm .pvIn'); if (x) x.focus();
+  }
+  function renderForm() {
+    var b = $('#pvForm'); if (!b) return;
+    if (!F) { b.innerHTML = ''; return; }
+    var pa = F.kind === 'pa';
+    var h = ['<div class="pvBox"><div class="pvT"><span>', E(T(pa ? 't_pa' : 't_pv')), '</span></div>'];
+    F.rows.forEach(function (r, i) {
+      h.push('<div class="pvRow"><input class="pvIn" data-f="name" data-i="', i, '" maxlength="100" placeholder="', E(T(pa ? 'ph_pa' : 'ph_pv')), '" value="', E(r.name), '">');
+      h.push('<input class="pvIn" data-f="desc" data-i="', i, '" maxlength="200" placeholder="', E(T('ph_desc')), '" value="', E(r.desc), '">');
+      h.push('<div class="pvTr">');
+      if (r.busy) h.push('<span class="pvW">', E(T('tz_busy')), '</span>');
+      else if (r.lk) h.push('<input class="pvIn" data-f="lnk" data-i="', i, '" placeholder="', E(T('tz_ph')), '" value="', E(r.lnk), '"><button class="pvB" data-a="tzl" data-i="', i, '">✓</button>');
+      else if (r.tz) h.push('<span class="pvW">', tzIcon(r.tz), ' ', E(T('tz_has')), '</span><button class="pvB" data-a="tzr" data-i="', i, '">', E(T('tz_rm')), '</button>');
+      else if (r.menu) {
+        ['link', 'img', 'aud', 'rec', 'vid'].forEach(function (t) {
+          h.push('<button class="pvB" data-a="tzs" data-i="', i, '" data-t="', t, '">', E(T('tz_' + t)), '</button>');
+        });
+      } else h.push('<button class="pvB" data-a="tzm" data-i="', i, '">', E(T('tz')), '</button>');
+      if (F.rows.length > 2) h.push('<button class="pvB" data-a="del" data-i="', i, '">✕</button>');
+      h.push('</div></div>');
+    });
+    if (F.rows.length < 20) h.push('<button class="pvB" data-a="add">', E(T('f_add')), '</button>');
+    h.push('<div class="pvAct"><button class="pvB g" data-a="go">', E(T('f_go')), '</button><button class="pvB" data-a="cancel">', E(T('f_cancel')), '</button></div></div>');
+    b.innerHTML = h.join('');
+  }
+  function makeTz(i, t) {
+    var r = F && F.rows[i]; if (!r) return;
+    r.menu = 0;
+    if (t === 'link') { r.lk = 1; renderForm(); return; }
+    var job;
+    if (t === 'rec') job = Promise.resolve().then(mkMic).then(function (z) { return z; });
+    else {
+      job = pick(t === 'img' ? 'image/*' : t === 'aud' ? 'audio/*' : 'video/*').then(function (f) {
+        if (!f) return null;
+        r.busy = 1; renderForm();
+        return t === 'img' ? mkImg(f) : t === 'aud' ? mkAud(f) : mkVid(f);
+      });
+    }
+    job.then(function (z) { r.busy = 0; if (z) r.tz = z; renderForm(); })
+      .catch(function (er) { r.busy = 0; toast(er === 'big' ? T('tz_big') : T('tz_fail')); renderForm(); });
+  }
+  function startForm() {
+    if (!F) return;
+    var rows = F.rows.filter(function (r) { return r.name.trim().length > 0; });
+    if (rows.length < 2) { toast(T('f_min')); return; }
+    if (rows.some(function (r) { return r.busy; })) { toast(T('f_busy')); return; }
+    var nf = rows.filter(function (r) { return r.tz && r.tz.t !== 'link'; }).length;
+    if (nf > 6) { toast(T('tz_max')); return; }
+    var opts = rows.map(function (r, i) {
+      var o = { k: 'o' + i + rnd(4), label: r.name.trim().slice(0, 100), desc: r.desc.trim().slice(0, 200) };
+      if (r.tz) {
+        if (r.tz.t === 'link') o.tz = { t: 'link', url: r.tz.url };
+        else {
+          var key = 'tz_' + rnd(10);
+          SEN.send({ t: 'set', key: key, value: { t: r.tz.t, d: r.tz.d } });
+          o.tz = { t: r.tz.t, key: key };
+        }
+      }
+      return o;
+    });
+    SEN.send({ t: 'poll-start', poll: { kind: F.kind, title: T(F.kind === 'pa' ? 't_pa' : 't_pv'), options: opts } });
+    F = null; renderForm();
+  }
+
+  /* ───── نمایش رأی‌گیری‌ها ───── */
+  function pollHtml(p) {
+    var votes = p.votes || {}, tot = Object.keys(votes).length, mine = votes[myLow()];
+    var h = ['<div class="pvBox"><div class="pvT"><span>', E(pTitle(p)), '</span></div>'];
+    p.options.forEach(function (o) {
+      var c = 0; for (var n in votes) if (votes[n] === o.k) c++;
+      var pc = tot ? Math.round(c * 100 / tot) : 0;
+      var av = avg(p, o.k), my = ((p.rates && p.rates[o.k]) || {})[myLow()] || 0;
+      var at = ' data-id="' + p.id + '" data-k="' + E(o.k) + '"';
+      h.push('<div class="pvO', mine === o.k ? ' on' : '', '"><i class="pvBF" style="width:', pc, '%"></i>');
+      h.push('<button class="pvV" data-a="vote"', at, '><b>', E(o.label), '</b>', o.desc ? '<small>' + E(o.desc) + '</small>' : '', '<span class="pvN">', nm(c), '</span></button>');
+      h.push('<div class="pvR"><span class="pvS">');
+      for (var s = 1; s <= 5; s++) h.push('<i data-a="star"', at, ' data-s="', s, '" class="', s <= my ? 'on' : '', '">★</i>');
+      h.push('</span>');
+      if (av) h.push('<span>', dn(av.a.toFixed(1)), ' (', nm(av.n), ')</span>');
+      if (o.tz) h.push('<button class="pvB" data-a="tz"', at, '>', tzIcon(o.tz), '</button>');
+      h.push('</div></div>');
+    });
+    h.push('<div class="pvF"><span>', E(T('p_by', p.by)), ' · ', nm(tot), ' ', E(T('p_votes')), '</span><button class="pvB" data-a="end" data-id="', p.id, '">', E(T('p_end')), '</button></div></div>');
+    return h.join('');
+  }
+  function renderPolls() {
+    var b = $('#pvPolls'); if (!b) return;
+    b.innerHTML = Object.keys(P).map(function (id) { return pollHtml(P[id]); }).join('');
+  }
+  function cmp(a, b) {
+    var av = function (x) { return x.c ? x.s / x.c : 0; };
+    return (b.w || 0) - (a.w || 0) || av(b) - av(a) || (b.ts || 0) - (a.ts || 0);
+  }
+  function rankHtml(w) {
+    var all = RK[w], l = all.slice().sort(cmp).slice(0, 30), medal = ['🥇', '🥈', '🥉'];
+    var h = ['<div class="pvBox"><div class="pvT"><span>', E(T(w === 'v' ? 'rk_v' : 'rk_a')), '</span>'];
+    if (isAdmin() && all.length) h.push('<button class="pvB" data-a="rclr" data-w="', w, '">', E(T('rk_clear')), '</button>');
+    h.push('</div>');
+    if (!l.length) h.push('<div class="pvE">', E(T('rk_empty')), '</div>');
+    l.forEach(function (e, i) {
+      h.push('<div class="pvK"><b class="pvRk">', i < 3 ? medal[i] : nm(i + 1), '</b><div class="pvKm"><div>', E(e.n), '</div>', e.d ? '<small>' + E(e.d) + '</small>' : '', '</div>');
+      h.push('<span class="pvKs">', e.c ? '★ ' + dn((e.s / e.c).toFixed(1)) + ' · ' : '', '🏆 ', nm(e.w || 1), '</span>');
+      if (e.z) h.push('<button class="pvB" data-a="rz" data-u="', E(e.z), '">🔗</button>');
+      if (isAdmin()) h.push('<button class="pvB" data-a="rdel" data-w="', w, '" data-n="', E(e.n), '">✕</button>');
+      h.push('</div>');
+    });
+    h.push('</div>');
+    return h.join('');
+  }
+  function renderRanks() {
+    var b = $('#pvRanks'); if (!b) return;
+    b.innerHTML = rankHtml('v') + rankHtml('a');
+  }
+
+  /* ───── کارت شناور ───── */
+  function cardHtml(p) {
+    var h = ['<div class="pcH"><span>', E(pTitle(p)), '</span><button class="pcX" data-a="dis" data-id="', p.id, '">✕</button></div>'];
+    p.options.forEach(function (o) {
+      var at = ' data-id="' + p.id + '" data-k="' + E(o.k) + '"';
+      h.push('<div class="pcR"><button class="pcO" data-a="vote"', at, '>', E(o.label), o.desc ? '<small>' + E(o.desc) + '</small>' : '', '</button>');
+      if (o.tz) h.push('<button class="pcT" data-a="tz"', at, '>', tzIcon(o.tz), '</button>');
+      h.push('</div>');
+    });
+    if (p.kind === 'pv' || p.kind === 'pa') h.push('<button class="pcM" data-a="more">', E(T('p_more')), ' ›</button>');
+    return h.join('');
+  }
+  function renderCard() {
+    var pk = null;
+    Object.keys(P).forEach(function (id) {
+      var p = P[id];
+      if (!pk && !DIS[id] && !(p.votes && p.votes[myLow()])) pk = p;
+    });
+    var el = document.getElementById('pollCard');
+    if (!pk) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'pollCard'; el.addEventListener('click', act); }
+    el.innerHTML = cardHtml(pk);
+    place(el);
+  }
+  function goTab() {
+    var sel = ['[data-tab="vote"]', '[data-t="vote"]', '[data-p="vote"]', '[data-panel="vote"]', '[data-panel="pVote"]', '[data-target="pVote"]', '[data-tab="pVote"]'];
+    for (var i = 0; i < sel.length; i++) {
+      var b = document.querySelector('#side ' + sel[i]) || document.querySelector(sel[i]);
+      if (b) { b.click(); return; }
+    }
+    toast(T('tab_hint'));
+  }
+  function renderLive() { renderPolls(); renderRanks(); renderCard(); }
+  function renderAll() {
+    var a = $('#pvB1'), b = $('#pvB2');
+    if (a) a.textContent = T('t_pv');
+    if (b) b.textContent = T('t_pa');
+    renderForm(); renderLive();
+  }
+
+  /* ───── رویدادها ───── */
+  function act(e) {
+    var t = e.target.closest ? e.target.closest('[data-a]') : null;
+    if (!t) return;
+    var a = t.getAttribute('data-a'), id = t.getAttribute('data-id'), k = t.getAttribute('data-k'), i = +t.getAttribute('data-i');
+    switch (a) {
+      case 'new': openForm(t.getAttribute('data-kind')); break;
+      case 'add': if (F && F.rows.length < 20) { F.rows.push(nr()); renderForm(); } break;
+      case 'del': if (F && F.rows.length > 2) { F.rows.splice(i, 1); renderForm(); } break;
+      case 'tzm': if (F && F.rows[i]) { F.rows[i].menu = 1; renderForm(); } break;
+      case 'tzs': makeTz(i, t.getAttribute('data-t')); break;
+      case 'tzr': if (F && F.rows[i]) { F.rows[i].tz = null; renderForm(); } break;
+      case 'tzl': {
+        var r = F && F.rows[i]; if (!r) break;
+        var u = String(r.lnk || '').trim();
+        if (!/^https?:\/\//i.test(u) || u.length > 500) { toast(T('tz_badlink')); break; }
+        r.tz = { t: 'link', url: u }; r.lk = 0; renderForm();
+        break;
+      }
+      case 'go': startForm(); break;
+      case 'cancel': F = null; renderForm(); break;
+      case 'vote': SEN.send({ t: 'vote', id: id, k: k }); break;
+      case 'star': {
+        var s = +t.getAttribute('data-s'), p = P[id];
+        var my = p && p.rates && p.rates[k] ? p.rates[k][myLow()] : 0;
+        SEN.send({ t: 'rate', id: id, k: k, v: my === s ? 0 : s });
+        break;
+      }
+      case 'tz': showTz(tzOf(id, k)); break;
+      case 'end': SEN.send({ t: 'poll-end', id: id }); break;
+      case 'dis': DIS[id] = 1; renderCard(); break;
+      case 'more': goTab(); break;
+      case 'rz': window.open(t.getAttribute('data-u'), '_blank', 'noopener'); break;
+      case 'rclr': {
+        if (!isAdmin()) break;
+        if (window.confirm(T('rk_ask'))) SEN.send({ t: 'set', key: t.getAttribute('data-w') === 'a' ? 'rank_a' : 'rank_v', value: null });
+        break;
+      }
+      case 'rdel': {
+        if (!isAdmin()) break;
+        var w = t.getAttribute('data-w'), n = t.getAttribute('data-n');
+        var l = RK[w].filter(function (x) { return x.n !== n; });
+        SEN.send({ t: 'set', key: w === 'a' ? 'rank_a' : 'rank_v', value: l.length ? { l: l } : null });
+        break;
+      }
+    }
+  }
+  function onIn(e) {
+    var t = e.target, f = t.getAttribute && t.getAttribute('data-f');
+    if (!f || !F) return;
+    var r = F.rows[+t.getAttribute('data-i')];
+    if (r) r[f] = t.value;
+  }
+  function build() {
+    var p = document.getElementById('pVote');
+    if (!p) return false;
+    if (p.getAttribute('data-pv')) return true;
+    css();
+    p.setAttribute('data-pv', '1');
+    p.innerHTML = '<div class="pvBar"><button class="pvTop" id="pvB1" data-a="new" data-kind="pv"></button><button class="pvTop" id="pvB2" data-a="new" data-kind="pa"></button></div><div id="pvForm"></div><div id="pvPolls"></div><div id="pvRanks"></div>';
+    p.addEventListener('click', act);
+    p.addEventListener('input', onIn);
+    renderAll();
+    return true;
+  }
+
+  SEN.on('ws:init', function (m) {
+    if (m.you) ME = m.you.name || '';
+    if (m.room) OWN = m.room.owner || '';
+    P = {}; TZ = {}; RK = { v: [], a: [] }; DIS = {};
+    (m.polls || []).forEach(function (p) { P[p.id] = p; });
+    CUR = m.media || null; CURT = Date.now();
+    build(); renderAll();
   });
-  const f = document.createElement('div'); f.className = 'pf muted small';
-  f.textContent = SEN.t('v_wait', { n: SEN.num(tot), m: SEN.num(memberCount()) });
-  el.appendChild(f);
-  if (!compact && p.kind !== 'resume') {
-    const c = document.createElement('button'); c.className = 'btn ghost sm'; c.textContent = SEN.t('v_close');
-    c.onclick = () => SEN.send({ t: 'poll-end', id: p.id });
-    el.appendChild(c);
-  }
-  return el;
-}
-/* ───────── کارت شناور ───────── */
-const card = document.createElement('div');
-card.id = 'pollCard'; card.hidden = true;
-document.body.appendChild(card);
-let floatId = null;
-const dismissed = {};
-function placeCard() {
-  const host = document.fullscreenElement || document.webkitFullscreenElement || document.querySelector('#stage.fs,#music.fs') || document.body;
-  if (card.parentNode !== host) host.appendChild(card);
-}
-function renderFloat() {
-  const p = polls[floatId];
-  if (!p) { card.hidden = true; return; }
-  card.textContent = '';
-  card.appendChild(pollEl(p, true));
-  const x = document.createElement('button'); x.id = 'pollX'; x.className = 'ib'; x.setAttribute('aria-label', 'close');
-  x.innerHTML = '<svg class="s sm"><use href="#i-x"/></svg>';
-  x.onclick = () => { dismissed[p.id] = true; card.hidden = true; };
-  card.appendChild(x);
-  card.classList.remove('out'); card.hidden = false; placeCard();
-}
-function showFloat(id) { floatId = id; delete dismissed[id]; renderFloat(); }
-function hideFloat() {
-  if (card.hidden) return;
-  card.classList.add('out');
-  setTimeout(() => { card.hidden = true; card.classList.remove('out'); }, 520);
-}
-document.addEventListener('fullscreenchange', () => setTimeout(placeCard, 30));
-document.addEventListener('webkitfullscreenchange', () => setTimeout(placeCard, 30));
-/* ───────── تب رأی‌گیری ───────── */
-const pv = $('#pVote');
-pv.textContent = '';
-pv.innerHTML = '<div class="vwrap"><button class="btn wide" id="vNew"></button>'
-  + '<div id="vForm" hidden><div class="muted small" id="vHint"></div><div class="chips"><button class="chip on" id="vP1" type="button"></button><button class="chip" id="vP2" type="button"></button></div>'
-  + '<input id="vTitle" maxlength="110"><textarea id="vOpts"></textarea><div class="err" id="vErr"></div>'
-  + '<button class="btn wide" id="vGo"></button><button class="btn ghost wide" id="vCancel" type="button"></button></div>'
-  + '<div id="vList" style="display:flex;flex-direction:column;gap:12px"></div></div>';
-let vType = 'video';
-function vLabels() {
-  $('#vNew').textContent = '🗳️ ' + SEN.t('v_new');
-  $('#vTitle').placeholder = SEN.t('v_title');
-  $('#vOpts').placeholder = SEN.t('v_opts');
-  $('#vGo').textContent = SEN.t('v_start');
-  $('#vCancel').textContent = SEN.t('v_cancel');
-  $('#vHint').textContent = SEN.t('v_hint');
-  $('#vP1').textContent = SEN.t('v_p1'); $('#vP2').textContent = SEN.t('v_p2');
-}
-function setType(t) {
-  vType = t;
-  $('#vP1').classList.toggle('on', t === 'video');
-  $('#vP2').classList.toggle('on', t === 'audio');
-}
-function renderList() {
-  const box = $('#vList'); box.textContent = '';
-  const arr = Object.values(polls);
-  if (!arr.length) { const p = document.createElement('p'); p.className = 'muted soon'; p.textContent = SEN.t('v_none'); box.appendChild(p); return; }
-  [['video', 'v_g_video'], ['audio', 'v_g_audio']].forEach(([type, key]) => {
-    const g = arr.filter((p) => ptype(p) === type);
-    if (!g.length) return;
-    const hd = document.createElement('div'); hd.className = 'vg'; hd.textContent = SEN.t(key);
-    box.appendChild(hd);
-    g.forEach((p) => box.appendChild(pollEl(p, false)));
+  SEN.on('ws:room', function (m) { OWN = m.owner || ''; renderRanks(); });
+  SEN.on('ws:poll', function (m) {
+    if (!m || !m.poll) return;
+    P[m.poll.id] = m.poll;
+    if (m.isNew) {
+      delete DIS[m.poll.id];
+      if (m.poll.by !== ME && m.poll.kind !== 'resume') toast(T('newp', m.poll.by));
+    }
+    renderLive();
   });
-}
-function renderAll() { renderList(); if (floatId && polls[floatId] && !card.hidden) renderFloat(); }
-$('#vNew').onclick = () => { $('#vForm').hidden = !$('#vForm').hidden; $('#vErr').textContent = ''; };
-$('#vCancel').onclick = () => { $('#vForm').hidden = true; };
-$('#vP1').onclick = () => setType('video');
-$('#vP2').onclick = () => setType('audio');
-$('#vGo').onclick = () => {
-  const emoji = vType === 'audio' ? '🎵 ' : '🎬 ';
-  let title = $('#vTitle').value.trim().replace(/^[🎬🎵]\s*/u, '').slice(0, 110);
-  if (!title) title = SEN.t(vType === 'audio' ? 'v_p2' : 'v_p1').replace(/^\S+\s/, '');
-  title = emoji + title;
-  const list = [...new Set($('#vOpts').value.split('\n').map((s) => s.trim()).filter(Boolean))].slice(0, 12);
-  if (list.length < 2) { $('#vErr').textContent = SEN.t('v_min'); return; }
-  const options = list.map((l, i) => ({ k: 'o' + i, label: l.slice(0, 100) }));
-  if (!SEN.startPoll('tonight', title, options)) { SEN.toast(SEN.t('offline')); return; }
-  $('#vTitle').value = ''; $('#vOpts').value = ''; $('#vForm').hidden = true;
-};
-SEN.on('lang', () => { vLabels(); renderAll(); });
-vLabels(); renderList();
-/* ───────── پیام‌های سرور ───────── */
-const clear = () => { Object.keys(polls).forEach((k) => delete polls[k]); floatId = null; card.hidden = true; renderList(); };
-SEN.on('room:enter', clear);
-SEN.on('room:leave', clear);
-SEN.on('ws:init', (m) => {
-  Object.keys(polls).forEach((k) => delete polls[k]);
-  (m.polls || []).forEach((p) => { polls[p.id] = p; });
-  renderList();
-  const r = Object.values(polls).find((p) => p.kind === 'resume' && !myVote(p));
-  if (r) showFloat(r.id);
-});
-SEN.on('ws:poll', (m) => {
-  const p = m.poll; if (!p) return;
-  polls[p.id] = p;
-  if (m.isNew) {
-    if (p.kind === 'resume') showFloat(p.id);
-    else if (!same(p.by, myName())) SEN.toast(SEN.t('v_new_toast', { name: p.by }), 3500);
+  SEN.on('ws:poll-tie', function (m) {
+    if (m && m.poll) { P[m.poll.id] = m.poll; delete DIS[m.poll.id]; }
+    toast(T('tie'));
+    renderLive();
+  });
+  SEN.on('ws:poll-end', function (m) {
+    delete P[m.id];
+    if (m.k != null && m.label) toast(T('won', m.label));
+    renderLive();
+  });
+  SEN.on('ws:set', function (m) {
+    var key = String(m.key || '');
+    if (key.indexOf('tz_') === 0) {
+      if (m.value && typeof m.value === 'object') TZ[key] = m.value; else delete TZ[key];
+    } else if (key === 'rank_v' || key === 'rank_a') {
+      var w = key === 'rank_v' ? 'v' : 'a';
+      RK[w] = m.value && Array.isArray(m.value.l) ? m.value.l : [];
+      renderRanks();
+    }
+  });
+
+  /* ───── ادامهٔ فیلم از جای قبلی ───── */
+  var RS = {};
+  try { RS = JSON.parse(localStorage.getItem('sen-resume') || '{}') || {}; } catch (e) { RS = {}; }
+  function rkey(m) { return m.mode === 'url' ? String(m.url || '') : (m.name || '') + '|' + (m.size || 0); }
+  function saveRS() {
+    var ks = Object.keys(RS);
+    if (ks.length > 150) {
+      ks.sort(function (a, b) { return ((RS[a] && RS[a].t) || 0) - ((RS[b] && RS[b].t) || 0); });
+      for (var i = 0; i < ks.length - 150; i++) delete RS[ks[i]];
+    }
+    try { localStorage.setItem('sen-resume', JSON.stringify(RS)); } catch (e) {}
   }
-  renderAll();
-});
-SEN.on('ws:poll-tie', (m) => {
-  if (!m.poll) return;
-  polls[m.poll.id] = m.poll;
-  SEN.toast(SEN.t('v_tie'), 3500);
-  renderList(); showFloat(m.poll.id);
-});
-SEN.on('ws:poll-end', (m) => {
-  delete polls[m.id];
-  if (floatId === m.id) { hideFloat(); floatId = null; }
-  if (m.k && m.kind !== 'resume') {
-    const label = String(m.label || '').split('|')[0].trim();
-    SEN.toast(SEN.t('v_result', { label }), 4500);
+  function tick() {
+    var pl = SEN.player, m = CUR;
+    if (!pl || !pl.video || !m || m.mode === 'live' || m.type === 'audio') return;
+    if (Date.now() - CURT < 6000) return;
+    var v = pl.video;
+    if (v.paused || !(v.currentTime > 0)) return;
+    var cur = v.currentTime, du = isFinite(v.duration) ? v.duration : (m.dur || 0), k = rkey(m);
+    if (!k) return;
+    if (du && cur > du - 20) delete RS[k];
+    else RS[k] = { p: Math.floor(cur), d: Math.floor(du || 0), t: Date.now() };
+    saveRS();
   }
-  renderList();
-});
+  setInterval(tick, 5000);
+  SEN.on('ws:media', function (m) {
+    var md = m && m.media;
+    CUR = md || null; CURT = Date.now();
+    if (!md || md.mode === 'live' || md.type === 'audio') return;
+    var by = md.by || m.by;
+    if (!ME || by !== ME) return;
+    var r = RS[rkey(md)];
+    if (!r || typeof r.p !== 'number' || r.p <= 20) return;
+    var d = r.d || md.dur || 0;
+    if (d && r.p > d - 20) return;
+    SEN.send({
+      t: 'poll-start',
+      poll: {
+        kind: 'resume', title: T('rs_title'), options: [
+          { k: 'start', label: T('rs_start'), desc: '', act: { type: 'seek', pos: 0 } },
+          { k: 'resume', label: T('rs_resume', mmss(r.p)), desc: '', act: { type: 'seek', pos: r.p } }
+        ]
+      }
+    });
+  });
+
+  /* برای بخش‌های دیگر (مثل «پلی‌لیست امشب») */
+  SEN.startPoll = function (kind, title, options) {
+    SEN.send({ t: 'poll-start', poll: { kind: kind, title: title, options: options } });
+  };
+
+  /* تغییر زبان و ساخت پنل */
+  setInterval(function () {
+    var l = lang();
+    if (l !== CL) { CL = l; renderAll(); }
+    if (!document.getElementById('pVote') || !document.getElementById('pVote').getAttribute('data-pv')) build();
+  }, 1500);
+  build();
 })();
