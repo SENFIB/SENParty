@@ -13,24 +13,60 @@ if(SEN.addI18n)SEN.addI18n({
 fa:{'pl.subs':'زیرنویس','pl.audio':'صدا و دوبله','pl.off':'خاموش','pl.addSub':'افزودن فایل زیرنویس (srt / vtt / ass)','pl.addDub':'افزودن فایل صدای دوبله','pl.orig':'صدای اصلی فیلم','pl.delay':'تأخیر','pl.size':'اندازهٔ متن','pl.unlock':'برای باز کردن به راست بکشید','pl.embSub':'داخل فایل','pl.rm':'حذف','pl.nonav':'برای رفتن به مورد بعد، ابتدا از تب کتابخانه فهرست «امشب» را بسازید.','pl.badSub':'این فایل زیرنویس قابل‌خواندن نبود.',
 'pl.codec':'این فایل تصویر قابل‌نمایش ندارد؛ مرورگر کدک تصویر آن (معمولاً H.265 / HEVC) را پشتیبانی نمی‌کند و فقط صدا پخش می‌شود. راه‌حل: فایل را با برنامهٔ رایگان HandBrake به MP4 (H.264) تبدیل کنید.',
 'pl.subHint':'زیرنویس فقط روی دستگاه شما بارگذاری می‌شود و برای دیگران فرستاده نمی‌شود؛ هر دوست می‌تواند زیرنویس خودش را بگذارد.','pl.dubHint':'هر دوست می‌تواند دوبلهٔ دلخواه خودش را بگذارد؛ این صدا فقط روی دستگاه خودش پخش می‌شود.',
-'pl.noTracks':'اگر فیلم چند صدا دارد و اینجا فقط یک گزینه می‌بینی: در Chrome آدرس chrome://flags را باز کن، گزینهٔ «Experimental Web Platform features» را روی Enabled بگذار و مرورگر را ببند و دوباره باز کن. یا صدای دوبله را به‌صورت فایل جدا اضافه کن.',
+'pl.noTracks':'اگر فیلم چند صدا دارد و اینجا فقط یک گزینه می‌بینی: از برنامهٔ ویندوز استفاده کن، یا در Chrome آدرس chrome://flags را باز کن، گزینهٔ «Experimental Web Platform features» را روی Enabled بگذار و مرورگر را ببند و دوباره باز کن. یا صدای دوبله را به‌صورت فایل جدا اضافه کن.',
 'pl.noTracksApp':'این فایل صدای قابل‌تعویض دیگری ندارد. اگر فیلم چند صدا دارد، صدای دوبله را می‌توانی به‌صورت فایل جدا اضافه کنی.',
-'pl.mkSub':'زیرنویس‌های داخل فایل فیلم','pl.mkBusy':'در حال خواندن زیرنویس از داخل فایل','pl.mkImg':'تصویری؛ قابل‌نمایش نیست','pl.mkErr':'خواندن این زیرنویس ممکن نشد','pl.mkAud':'صداهای داخل این فایل','pl.mkAudNote':'این فایل چند صدا دارد، ولی مرورگر اجازهٔ تعویض آن را نمی‌دهد. راه اول: در Chrome آدرس chrome://flags را باز کن، «Experimental Web Platform features» را Enabled کن و مرورگر را دوباره باز کن. راه دوم: قرار است در برنامهٔ ویندوز این کار به‌طور کامل انجام شود.',
-'pl.mkAudNoteApp':'این فایل چند صدا دارد، ولی تعویض صدای داخل فایل در این نسخه هنوز فعال نشده و در به‌روزرسانی بعدی برنامه اضافه می‌شود. تا آن زمان می‌توانی دوبله را به‌صورت فایل صدای جدا اضافه کنی.'},
+'pl.mkSub':'زیرنویس‌های داخل فایل فیلم','pl.mkBusy':'در حال خواندن زیرنویس از داخل فایل','pl.mkImg':'تصویری؛ قابل‌نمایش نیست','pl.mkErr':'خواندن این زیرنویس ممکن نشد','pl.mkAud':'صداهای داخل این فایل',
+'pl.mkAudNote':'این فایل چند صدا دارد، ولی مرورگر اجازهٔ تعویض آن را نمی‌دهد. برای انتخاب دوبله از برنامهٔ ویندوز استفاده کن، یا در Chrome آدرس chrome://flags را باز کن، «Experimental Web Platform features» را Enabled کن و مرورگر را دوباره باز کن.',
+'pl.mkAudNoteApp':'این فایل چند صدا دارد، ولی برنامه فقط یکی از آن‌ها را می‌تواند پخش کند. معمولاً دوبله‌ها با کدک AC3 یا DTS هستند که پخش نمی‌شوند. فایل را یک‌بار با برنامهٔ رایگان HandBrake به MP4 با صدای AAC تبدیل کن؛ بعد از آن همهٔ صداها قابل‌انتخاب می‌شوند.',
+'pl.mkAudLost':'بعضی صداهای این فایل (معمولاً AC3 یا DTS) قابل‌پخش نیستند و در فهرست بالا نیامده‌اند. برای داشتن آن‌ها فایل را با HandBrake به صدای AAC تبدیل کن.',
+'pl.mkAudLostApp':'بعضی صداهای این فایل (معمولاً AC3 یا DTS) قابل‌پخش نیستند و در فهرست بالا نیامده‌اند. برای داشتن آن‌ها فایل را با برنامهٔ رایگان HandBrake به صدای AAC تبدیل کن.',
+'nm.title':'شبکهٔ برنامه','nm.cur':'حالت فعلی','nm.online':'🌐 آنلاین (با اینترنت)','nm.local':'📶 شبکهٔ محلی (بدون اینترنت)',
+'nm.toLocal':'شبکهٔ محلی (بدون اینترنت)','nm.toLocalD':'فیلم را از همین دستگاه برای دوستانِ هم‌وای‌فای پخش کن؛ اینترنت لازم نیست.',
+'nm.toOnline':'آنلاین (با اینترنت)','nm.toOnlineD':'برگشت به حالت معمولی با اینترنت.',
+'nm.cfmLocal':'برنامه به حالت «شبکهٔ محلی» می‌رود. حساب و اتاق‌های این حالت جدا از حالت آنلاین است و هر نام و رمزی پذیرفته می‌شود. ادامه می‌دهی؟',
+'nm.cfmOnline':'به حالت آنلاین برمی‌گردی و دوستانی که به این دستگاه وصل‌اند قطع می‌شوند. ادامه می‌دهی؟',
+'nm.go':'ادامه','nm.no':'انصراف',
+'nm.addr':'آدرس برای دوستان (با ضربه کپی می‌شود)','nm.noaddr':'به هیچ شبکه‌ای وصل نیستی. وای‌فای را وصل کن یا هات‌اسپات ویندوز را روشن کن.',
+'nm.help':'دوستان باید به همین وای‌فای یا هات‌اسپات وصل باشند و آدرس را در مرورگر باز کنند. اگر ویندوز دربارهٔ فایروال پرسید، «اجازه بده» را برای Private و Public بزن.',
+'nm.copied':'آدرس کپی شد','nm.fail':'تغییر حالت ناموفق بود'},
 en:{'pl.subs':'Subtitles','pl.audio':'Audio & dubbing','pl.off':'Off','pl.addSub':'Add subtitle file (srt / vtt / ass)','pl.addDub':'Add dubbing audio file','pl.orig':'Original audio','pl.delay':'Delay','pl.size':'Text size','pl.unlock':'Swipe right to unlock','pl.embSub':'embedded','pl.rm':'Remove','pl.nonav':'Build the "Tonight" list in the Library tab first.','pl.badSub':'Could not read this subtitle file.',
 'pl.codec':'No picture can be shown: the browser does not support this video codec (usually H.265 / HEVC), so only sound plays. Fix: convert to MP4 (H.264) with the free HandBrake.',
 'pl.subHint':'Subtitles are loaded only on your device and are not sent to others; each friend can use their own.','pl.dubHint':'Each friend can add their own dubbing; the audio plays only on their device.',
-'pl.noTracks':'If the movie has several audio tracks but you see only one option: open chrome://flags in Chrome, set "Experimental Web Platform features" to Enabled and restart the browser. Or add the dub as a separate audio file.',
+'pl.noTracks':'If the movie has several audio tracks but you see only one option: use the Windows app, or open chrome://flags in Chrome, set "Experimental Web Platform features" to Enabled and restart the browser. Or add the dub as a separate audio file.',
 'pl.noTracksApp':'This file has no other switchable audio. If the movie has several audio tracks, you can add the dub as a separate audio file.',
-'pl.mkSub':'Subtitles inside the movie file','pl.mkBusy':'Reading subtitles from the file','pl.mkImg':'image-based; cannot be shown','pl.mkErr':'Could not read this subtitle','pl.mkAud':'Audio tracks in this file','pl.mkAudNote':'This file has several audio tracks, but the browser does not allow switching them. Option 1: in Chrome open chrome://flags, set "Experimental Web Platform features" to Enabled and restart. Option 2: the Windows app is planned to do this fully.',
-'pl.mkAudNoteApp':'This file has several audio tracks, but switching them is not enabled in this version yet and will come in the next app update. Meanwhile you can add the dub as a separate audio file.'},
+'pl.mkSub':'Subtitles inside the movie file','pl.mkBusy':'Reading subtitles from the file','pl.mkImg':'image-based; cannot be shown','pl.mkErr':'Could not read this subtitle','pl.mkAud':'Audio tracks in this file',
+'pl.mkAudNote':'This file has several audio tracks, but the browser does not allow switching them. Use the Windows app, or in Chrome open chrome://flags, set "Experimental Web Platform features" to Enabled and restart.',
+'pl.mkAudNoteApp':'This file has several audio tracks, but the app can play only one of them. Dubs are usually AC3 or DTS, which cannot be played. Convert the file once with the free HandBrake to MP4 with AAC audio, then all tracks become selectable.',
+'pl.mkAudLost':'Some audio tracks in this file (usually AC3 or DTS) cannot be played and are not in the list above. Convert the file to AAC audio with HandBrake to get them.',
+'pl.mkAudLostApp':'Some audio tracks in this file (usually AC3 or DTS) cannot be played and are not in the list above. Convert the file to AAC audio with the free HandBrake to get them.',
+'nm.title':'App network','nm.cur':'Current mode','nm.online':'🌐 Online (internet)','nm.local':'📶 Local network (no internet)',
+'nm.toLocal':'Local network (no internet)','nm.toLocalD':'Play the movie from this device for friends on the same WiFi; no internet needed.',
+'nm.toOnline':'Online (internet)','nm.toOnlineD':'Go back to the normal mode with internet.',
+'nm.cfmLocal':'The app will switch to Local network mode. Accounts and rooms here are separate from Online mode and any name and password are accepted. Continue?',
+'nm.cfmOnline':'You will go back to Online mode and friends connected to this device will be disconnected. Continue?',
+'nm.go':'Continue','nm.no':'Cancel',
+'nm.addr':'Address for friends (tap to copy)','nm.noaddr':'You are not connected to any network. Connect to WiFi or turn on the Windows hotspot.',
+'nm.help':'Friends must be on the same WiFi or hotspot and open the address in a browser. If Windows asks about the firewall, choose Allow for both Private and Public.',
+'nm.copied':'Address copied','nm.fail':'Could not switch mode'},
 ar:{'pl.subs':'الترجمة','pl.audio':'الصوت والدبلجة','pl.off':'إيقاف','pl.addSub':'إضافة ملف ترجمة (srt / vtt / ass)','pl.addDub':'إضافة ملف صوت الدبلجة','pl.orig':'الصوت الأصلي','pl.delay':'التأخير','pl.size':'حجم النص','pl.unlock':'اسحب لليمين لفتح القفل','pl.embSub':'داخل الملف','pl.rm':'حذف','pl.nonav':'أنشئ قائمة «الليلة» من تبويب المكتبة أولاً.','pl.badSub':'تعذرت قراءة ملف الترجمة.',
 'pl.codec':'لا يمكن عرض الصورة: المتصفح لا يدعم ترميز الفيديو (غالباً H.265 / HEVC) فيُشغَّل الصوت فقط. الحل: حوّل الملف إلى MP4 (H.264) ببرنامج HandBrake المجاني.',
 'pl.subHint':'تُحمَّل الترجمة على جهازك فقط ولا تُرسل للآخرين؛ لكل صديق ترجمته.','pl.dubHint':'يمكن لكل صديق إضافة دبلجته؛ يُشغَّل الصوت على جهازه فقط.',
-'pl.noTracks':'إذا كان للفيلم عدة مسارات صوتية وترى خياراً واحداً فقط: افتح chrome://flags في كروم، فعّل «Experimental Web Platform features» ثم أعد تشغيل المتصفح. أو أضف الدبلجة كملف صوتي منفصل.',
+'pl.noTracks':'إذا كان للفيلم عدة مسارات صوتية وترى خياراً واحداً فقط: استخدم تطبيق ويندوز، أو افتح chrome://flags في كروم، فعّل «Experimental Web Platform features» ثم أعد تشغيل المتصفح. أو أضف الدبلجة كملف صوتي منفصل.',
 'pl.noTracksApp':'لا يحتوي هذا الملف على صوت آخر قابل للتبديل. إذا كان للفيلم عدة مسارات صوتية يمكنك إضافة الدبلجة كملف صوتي منفصل.',
-'pl.mkSub':'الترجمات داخل ملف الفيلم','pl.mkBusy':'جارٍ قراءة الترجمة من الملف','pl.mkImg':'صورية؛ لا يمكن عرضها','pl.mkErr':'تعذرت قراءة هذه الترجمة','pl.mkAud':'المسارات الصوتية في هذا الملف','pl.mkAudNote':'لهذا الملف عدة مسارات صوتية لكن المتصفح لا يسمح بتبديلها. الحل الأول: في كروم افتح chrome://flags وفعّل «Experimental Web Platform features» ثم أعد تشغيل المتصفح. الحل الثاني: من المخطط أن يتم ذلك بالكامل في تطبيق ويندوز.',
-'pl.mkAudNoteApp':'لهذا الملف عدة مسارات صوتية لكن تبديلها غير مفعّل في هذه النسخة بعد وسيُضاف في التحديث القادم. يمكنك في الوقت الحالي إضافة الدبلجة كملف صوتي منفصل.'}
+'pl.mkSub':'الترجمات داخل ملف الفيلم','pl.mkBusy':'جارٍ قراءة الترجمة من الملف','pl.mkImg':'صورية؛ لا يمكن عرضها','pl.mkErr':'تعذرت قراءة هذه الترجمة','pl.mkAud':'المسارات الصوتية في هذا الملف',
+'pl.mkAudNote':'لهذا الملف عدة مسارات صوتية لكن المتصفح لا يسمح بتبديلها. استخدم تطبيق ويندوز، أو في كروم افتح chrome://flags وفعّل «Experimental Web Platform features» ثم أعد تشغيل المتصفح.',
+'pl.mkAudNoteApp':'لهذا الملف عدة مسارات صوتية لكن التطبيق يستطيع تشغيل واحد منها فقط. الدبلجات عادةً بترميز AC3 أو DTS ولا يمكن تشغيلها. حوّل الملف مرة واحدة ببرنامج HandBrake المجاني إلى MP4 بصوت AAC فتصبح كل المسارات قابلة للاختيار.',
+'pl.mkAudLost':'بعض المسارات الصوتية في هذا الملف (غالباً AC3 أو DTS) لا يمكن تشغيلها ولم تظهر في القائمة أعلاه. حوّل الملف إلى صوت AAC ببرنامج HandBrake للحصول عليها.',
+'pl.mkAudLostApp':'بعض المسارات الصوتية في هذا الملف (غالباً AC3 أو DTS) لا يمكن تشغيلها ولم تظهر في القائمة أعلاه. حوّل الملف إلى صوت AAC ببرنامج HandBrake المجاني للحصول عليها.',
+'nm.title':'شبكة التطبيق','nm.cur':'الوضع الحالي','nm.online':'🌐 أونلاين (بالإنترنت)','nm.local':'📶 شبكة محلية (بدون إنترنت)',
+'nm.toLocal':'شبكة محلية (بدون إنترنت)','nm.toLocalD':'شغّل الفيلم من هذا الجهاز لأصدقائك على نفس الواي فاي؛ لا حاجة للإنترنت.',
+'nm.toOnline':'أونلاين (بالإنترنت)','nm.toOnlineD':'العودة إلى الوضع العادي مع الإنترنت.',
+'nm.cfmLocal':'سينتقل التطبيق إلى وضع الشبكة المحلية. الحسابات والغرف هنا منفصلة عن وضع الأونلاين ويُقبل أي اسم وكلمة مرور. هل تتابع؟',
+'nm.cfmOnline':'ستعود إلى وضع الأونلاين وسيُقطع اتصال الأصدقاء المتصلين بهذا الجهاز. هل تتابع؟',
+'nm.go':'متابعة','nm.no':'إلغاء',
+'nm.addr':'العنوان للأصدقاء (اضغط للنسخ)','nm.noaddr':'أنت غير متصل بأي شبكة. اتصل بالواي فاي أو شغّل نقطة اتصال ويندوز.',
+'nm.help':'يجب أن يكون الأصدقاء على نفس الواي فاي أو نقطة الاتصال ويفتحوا العنوان في المتصفح. إذا سأل ويندوز عن الجدار الناري اختر السماح للشبكتين الخاصة والعامة.',
+'nm.copied':'تم نسخ العنوان','nm.fail':'تعذر تغيير الوضع'}
 });
 var VX={mp4:1,mkv:1,mov:1,avi:1,m4v:1,wmv:1,flv:1,'3gp':1,mpg:1,mpeg:1,ts:1};
 var AX={mp3:1,m4a:1,aac:1,wav:1,flac:1,oga:1,opus:1,wma:1,amr:1,mka:1};
@@ -67,6 +103,11 @@ function dur(){
   var d=v&&v.duration;
   return (d&&isFinite(d))?d:((p&&p.media&&p.media.dur)||0);
 }
+/* زمان فیلم: در پخش از دستگاه، زمان فیلم از فرستنده می‌آید نه از خود ویدئو */
+function tnow(){
+  if(isLive()){var l=SEN.live.state();return l?l.t:0}
+  return v?v.currentTime:0;
+}
 /* ---------- آیکن ---------- */
 var LOGO='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="slg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".5" stop-color="#f2c94c"/><stop offset="1" stop-color="#b8860b"/></linearGradient><linearGradient id="slb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#262233"/><stop offset="1" stop-color="#08080c"/></linearGradient><radialGradient id="slr" cx=".28" cy=".18" r=".8"><stop offset="0" stop-color="#f2c94c" stop-opacity=".38"/><stop offset="1" stop-color="#f2c94c" stop-opacity="0"/></radialGradient></defs><rect width="512" height="512" rx="118" fill="url(#slb)"/><rect width="512" height="512" rx="118" fill="url(#slr)"/><rect x="9" y="9" width="494" height="494" rx="110" fill="none" stroke="url(#slg)" stroke-opacity=".6" stroke-width="5"/><path d="M118 150v212l176-106z" fill="url(#slg)" stroke="url(#slg)" stroke-width="40" stroke-linejoin="round"/><path d="M342 196q40 60 0 120" fill="none" stroke="url(#slg)" stroke-width="24" stroke-linecap="round"/><path d="M380 156q70 100 0 200" fill="none" stroke="url(#slg)" stroke-opacity=".55" stroke-width="24" stroke-linecap="round"/></svg>';
 function logoUI(){
@@ -97,7 +138,8 @@ css.textContent=
 '#senUI .sc-act button,#senUI .sc-needbar button{pointer-events:auto;font:inherit;font-size:12.5px;font-weight:600;color:#fff;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);cursor:pointer;white-space:nowrap;line-height:1.2;transition:background .15s,transform .15s}'+
 '#senUI .sc-act button:hover,#senUI .sc-needbar button:hover{background:rgba(255,215,130,.3)}'+
 '#senUI .sc-act button:active,#senUI .sc-needbar button:active{transform:scale(.95)}'+
-'#senUI.m-live .sc-act [data-c=sync],#senUI.m-live .sc-act [data-c=again],#senUI.m-live .sc-act [data-c=aud],#senUI.aud .sc-act [data-c=aud]{display:none}'+
+/* در پخش از دستگاه: دکمهٔ صدا/دوبله فقط برای بیننده‌ها هست (فرستنده کیفیت و توقف دارد) */
+'#senUI.m-live .sc-act [data-c=sync],#senUI.m-live .sc-act [data-c=again],#senUI.m-live.l-own .sc-act [data-c=aud],#senUI.aud .sc-act [data-c=aud]{display:none}'+
 /* دکمه‌های پخش از دستگاه: همگام‌سازی برای بیننده؛ کیفیت و توقف فقط برای فرستنده */
 '#senUI .sc-act [data-c=lsync],#senUI .sc-act [data-c=lstop],#senUI .sc-act [data-c=lq]{display:none}'+
 '#senUI.m-live:not(.l-own) .sc-act [data-c=lsync],#senUI.m-live.l-own .sc-act [data-c=lstop],#senUI.m-live.l-own .sc-act [data-c=lq]{display:inline-flex}'+
@@ -121,7 +163,7 @@ css.textContent=
 '#senUI.muted .i-vol{display:none}#senUI.muted .i-mute{display:block}'+
 '#senUI .i-xfs{display:none}#senUI.fs .i-fs{display:none}#senUI.fs .i-xfs{display:block}'+
 '#senUI .sc-vol{pointer-events:auto;width:84px;accent-color:var(--gold,#d4af37);height:4px}'+
-'#senUI.m-live [data-c=prev],#senUI.m-live [data-c=next],#senUI.m-live [data-c=menu]{display:none}'+
+'#senUI.m-live [data-c=prev],#senUI.m-live [data-c=next],#senUI.m-live.l-own [data-c=menu]{display:none}'+
 '#senUI .sc-big{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:0;display:none;align-items:center;justify-content:center;color:#1a1200;background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));box-shadow:0 0 0 10px rgba(212,175,55,.18),0 10px 40px rgba(0,0,0,.55);cursor:pointer;pointer-events:auto;animation:scBig 2.4s ease-in-out infinite}'+
 '#senUI .sc-big .ic{width:40px;height:40px;margin-left:4px}'+
 '#senUI.m-play:not(.playing):not(.locked):not(.aud) .sc-big{display:flex}'+
@@ -182,6 +224,14 @@ css.textContent=
 '#logoBtn{display:flex;align-items:center;justify-content:center;padding:0;background:none;border:0;cursor:pointer}'+
 '#logoBtn svg{width:38px;height:38px;display:block;filter:drop-shadow(0 2px 8px rgba(212,175,55,.45));transition:transform .2s}'+
 '#logoBtn:hover svg{transform:scale(1.08) rotate(-3deg)}'+
+/* نسخهٔ ویندوز: کادر شبکه در تنظیمات */
+'#netBox{margin:14px 0;padding:12px;border-radius:14px;border:1px solid var(--line,rgba(255,255,255,.14));background:var(--card2,rgba(255,255,255,.04))}'+
+'#netBox h4{margin:0 0 8px;color:var(--gold2,#f5d77a);font-size:14px}'+
+'#netBox .nmCur{margin:6px 0;font-size:13px}'+
+'#netBox button{display:block;width:100%;margin:6px 0;padding:9px 12px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.18));background:rgba(255,255,255,.07);color:inherit;font:inherit;font-size:13px;cursor:pointer}'+
+'#netBox .nmSw{background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));color:#1a1200;font-weight:700;border:0}'+
+'#netBox .nmAd{direction:ltr;text-align:center;font-family:monospace}'+
+'#netBox .nmHelp{margin:6px 0 0;opacity:.7;font-size:12px;line-height:1.8}'+
 '#msgs{scrollbar-width:thin}';
 document.head.appendChild(css);
 /* ---------- build ---------- */
@@ -426,7 +476,7 @@ function embOn(i){
 }
 function subTick(){
   var t='';
-  if(S.cues&&v){var x=v.currentTime-S.subOff;for(var i=0;i<S.cues.length;i++){var c=S.cues[i];if(c.s>x)break;if(x<c.e)t+=(t?'\n':'')+c.t}}
+  if(S.cues&&v){var x=tnow()-S.subOff;for(var i=0;i<S.cues.length;i++){var c=S.cues[i];if(c.s>x)break;if(x<c.e)t+=(t?'\n':'')+c.t}}
   else if(S.embIdx>=0)t=S.embText;
   if(t!==S.shown){S.shown=t;sub.textContent=t;sub.hidden=!t}
 }
@@ -589,14 +639,18 @@ function clearDub(){
 function setDub(file){
   clearDub();var a=new Audio();a.preload='auto';var url=URL.createObjectURL(file);a.src=url;
   S.dub={a:a,name:file.name,url:url};S.dubOff=0;applyVol();
-  try{a.currentTime=Math.max(0,v.currentTime)}catch(e){}
-  if(!v.paused)a.play().catch(function(){});
+  try{a.currentTime=Math.max(0,tnow())}catch(e){}
+  var L=isLive()?SEN.live.state():null;
+  if(L?!L.paused:!v.paused)a.play().catch(function(){});
   renderMenu();
 }
 function dubTick(){
-  var d=S.dub;if(!d||!v)return;var a=d.a,want=v.currentTime+S.dubOff;
-  a.playbackRate=v.playbackRate||1;
-  if(!v.paused&&!v.seeking){
+  var d=S.dub;if(!d||!v)return;
+  var a=d.a,L=isLive()?SEN.live.state():null;
+  var want=(L?L.t:v.currentTime)+S.dubOff;
+  var run=L?!L.paused:(!v.paused&&!v.seeking);
+  a.playbackRate=L?1:(v.playbackRate||1);
+  if(run){
     if(a.paused)a.play().catch(function(){});
     if(Math.abs(a.currentTime-want)>.3)try{a.currentTime=want}catch(e){}
   }else{
@@ -619,9 +673,17 @@ function renderLiveMenu(){
   h+='<p class="mh" data-li>'+esc(liveInfo(i))+'</p>';
   menu.innerHTML=h;
 }
+function audLabel(at,i){
+  var mka=S.mk&&S.mk.auds?S.mk.auds:null;
+  if(mka&&mka.length===at.length)return trLabel(mka[i])+(mka[i].codec?' ('+mka[i].codec+')':'');
+  var lg=at[i].language||'';if(LN[lg]!==undefined)lg=LN[lg];
+  var s=[at[i].label,lg].filter(Boolean).join(' · ');
+  return s||('#'+(i+1));
+}
 function renderMenu(){
   if(!S.menu||!v)return;
-  if(SEN.player&&SEN.player.mode==='live'){renderLiveMenu();return}
+  var live=!!(SEN.player&&SEN.player.mode==='live');
+  if(live&&SEN.live&&SEN.live.own()){renderLiveMenu();return}
   var rtl=!(SEN.st&&SEN.st.lang==='en');menu.dir=rtl?'rtl':'ltr';
   var h='<h4>'+esc(T('pl.subs'))+'</h4>',tt=v.textTracks||[],i,n;
   h+=opt('sub:off',T('pl.off'),!S.cues&&S.embIdx<0);
@@ -639,16 +701,15 @@ function renderMenu(){
   if(S.cues||S.embIdx>=0){h+=row(T('pl.delay'),'so-',(S.subOff>0?'+':'')+S.subOff.toFixed(1)+'s','so+')+row(T('pl.size'),'sz-',S.subSize,'sz+')}
   h+='<p class="mh">'+esc(T('pl.subHint'))+'</p>';
   h+='<h4 data-sec="audio">'+esc(T('pl.audio'))+'</h4>';
-  var at=v.audioTracks;
-  if(at&&at.length>1){for(i=0;i<at.length;i++)h+=opt('aud:'+i,at[i].label||at[i].language||('#'+(i+1)),!S.dub&&at[i].enabled)}
-  else{
-    h+=opt('aud:orig',T('pl.orig'),!S.dub);
-    if(S.mk&&S.mk.auds&&S.mk.auds.length>1){
-      h+='<h4>'+esc(T('pl.mkAud'))+'</h4>';
-      S.mk.auds.forEach(function(t,ix){h+='<button class="mi" data-m="mka:'+ix+'">🔈 '+esc(trLabel(t))+' ('+esc(t.codec||'')+')</button>'});
-      h+='<p class="mh">'+esc(TN('pl.mkAudNote'))+'</p>';
-    }else h+='<p class="mh">'+esc(TN('pl.noTracks'))+'</p>';
-  }
+  var at=live?null:v.audioTracks,na=at?at.length:0;
+  if(na>1){for(i=0;i<na;i++)h+=opt('aud:'+i,audLabel(at,i),!S.dub&&at[i].enabled)}
+  else h+=opt('aud:orig',T('pl.orig'),!S.dub);
+  var mka=(S.mk&&S.mk.auds)?S.mk.auds:[];
+  if(!live&&mka.length>Math.max(1,na)){
+    h+='<h4>'+esc(T('pl.mkAud'))+'</h4>';
+    mka.forEach(function(t){h+='<p class="mh">🔈 '+esc(trLabel(t))+(t.codec?' ('+esc(t.codec)+')':'')+'</p>'});
+    h+='<p class="mh">'+esc(TN(na>1?'pl.mkAudLost':'pl.mkAudNote'))+'</p>';
+  }else if(!live&&na<=1)h+='<p class="mh">'+esc(TN('pl.noTracks'))+'</p>';
   if(S.dub){h+=opt('dub:x',S.dub.name,true)+row(T('pl.delay'),'do-',(S.dubOff>0?'+':'')+S.dubOff.toFixed(1)+'s','do+')+'<button class="mi" data-m="dub:rm">✕ '+esc(T('pl.rm'))+'</button>'}
   h+='<button class="mi" data-m="adddub">＋ '+esc(T('pl.addDub'))+'</button><p class="mh">'+esc(T('pl.dubHint'))+'</p>';
   var keep=menu.scrollTop;
@@ -678,7 +739,7 @@ function menuAct(a){
   else if(a==='so-')S.subOff-=.5;else if(a==='so+')S.subOff+=.5;
   else if(a==='sz-'||a==='sz+'){S.subSize=Math.max(14,Math.min(44,S.subSize+(a==='sz+'?2:-2)));ui.style.setProperty('--sz',S.subSize+'px');try{localStorage.setItem('sen-subsz',S.subSize)}catch(e){}}
   else if(a==='aud:orig'||a==='dub:rm')clearDub();
-  else if(k==='aud'){clearDub();var at=v.audioTracks;for(var i=0;i<at.length;i++)at[i].enabled=(i===+x)}
+  else if(k==='aud'){clearDub();var at=v.audioTracks;if(at)for(var i=0;i<at.length;i++)at[i].enabled=(i===+x)}
   else if(a==='adddub')pickFile('audio/*,.mka,.m4a,.mp3,.aac,.flac,.ogg,.opus,.wav',setDub);
   else if(a==='do-')S.dubOff-=.2;else if(a==='do+')S.dubOff+=.2;
   renderMenu();
@@ -691,7 +752,7 @@ function attach(){
   v.addEventListener('play',function(){if(S.dub&&S.dub.a.paused)S.dub.a.play().catch(function(){});wake(true);show()});
   v.addEventListener('playing',function(){ui.classList.remove('wait')});
   v.addEventListener('pause',function(){if(S.dub)S.dub.a.pause();wake(false);show()});
-  v.addEventListener('seeked',function(){if(S.dub)try{S.dub.a.currentTime=v.currentTime+S.dubOff}catch(e){}});
+  v.addEventListener('seeked',function(){if(S.dub)try{S.dub.a.currentTime=tnow()+S.dubOff}catch(e){}});
   v.addEventListener('waiting',function(){ui.classList.add('wait')});
   v.addEventListener('canplay',function(){ui.classList.remove('wait')});
   v.addEventListener('loadedmetadata',function(){applyKind();probe()});
@@ -745,6 +806,7 @@ function upd(){
     var full=cleanName(p.media&&p.media.name)+(inf&&inf.n?'  ·  👥 '+inf.n:'');
     if(full!==S.title){S.title=full;titleEl.textContent=full}
     if(S.menu&&inf){var li=menu.querySelector('[data-li]');if(li){var tx=liveInfo(inf);if(li.textContent!==tx)li.textContent=tx}}
+    subTick();dubTick();
   }
 }
 setInterval(upd,250);
@@ -815,6 +877,78 @@ function langUI(){
 }
 langUI();
 logoUI();
+/* ---------- نسخهٔ ویندوز: آنلاین / شبکهٔ محلی از داخل برنامه ---------- */
+var SA=(ISAPP&&window.senApp)?window.senApp:null;
+function netInfo(){try{return SA.info()||{mode:'online',addrs:[]}}catch(e){return {mode:'online',addrs:[]}}}
+var NM=SA?netInfo().mode:'online';
+function ask(msg,yes){
+  var o=document.createElement('div');
+  o.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+  var rtl=!(SEN.st&&SEN.st.lang==='en');
+  o.innerHTML='<div dir="'+(rtl?'rtl':'ltr')+'" style="max-width:420px;width:100%;background:#17140d;border:1px solid rgba(255,215,130,.4);border-radius:18px;padding:18px;color:#fff;line-height:1.9;font-size:14px;font-family:inherit"><p style="margin:0 0 14px" data-p></p><div style="display:flex;gap:8px;justify-content:flex-end"><button data-n style="font:inherit;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 16px;cursor:pointer"></button><button data-y style="font:inherit;color:#1a1200;font-weight:700;background:linear-gradient(135deg,#f5d77a,#d4af37);border:0;border-radius:12px;padding:8px 16px;cursor:pointer"></button></div></div>';
+  o.querySelector('[data-p]').textContent=msg;
+  o.querySelector('[data-n]').textContent=T('nm.no');
+  o.querySelector('[data-y]').textContent=T('nm.go');
+  o.addEventListener('click',function(e){
+    if(e.target.closest('[data-y]')){o.remove();yes()}
+    else if(e.target.closest('[data-n]')||e.target===o)o.remove();
+  });
+  document.body.appendChild(o);
+}
+function netSwitch(){
+  if(!SA)return;
+  var toLocal=NM!=='local';
+  ask(T(toLocal?'nm.cfmLocal':'nm.cfmOnline'),function(){
+    try{SEN.closeAll&&SEN.closeAll()}catch(e){}
+    SA.setMode(toLocal?'local':'online').then(function(r){if(r&&r.err)SEN.toast(T('nm.fail')+': '+r.err)}).catch(function(){SEN.toast(T('nm.fail'))});
+  });
+}
+/* گزینهٔ چهارم در پنجرهٔ «منبع» */
+function regNet(){
+  if(!SA||!SEN.sources)return;
+  if(SEN.sources.some(function(x){return x&&x.id==='netmode'}))return;
+  var o={id:'netmode',run:function(){try{SEN.closeModal&&SEN.closeModal('mSrc')}catch(e){}netSwitch()}};
+  Object.defineProperty(o,'icon',{enumerable:true,get:function(){return NM==='local'?'🌐':'📶'}});
+  Object.defineProperty(o,'t',{enumerable:true,get:function(){return T(NM==='local'?'nm.toOnline':'nm.toLocal')}});
+  Object.defineProperty(o,'d',{enumerable:true,get:function(){return T(NM==='local'?'nm.toOnlineD':'nm.toLocalD')}});
+  SEN.sources.push(o);
+}
+/* کادر شبکه در تنظیمات */
+function netBox(){
+  var m=document.getElementById('mSet');if(!SA||!m)return null;
+  var b=document.getElementById('netBox');
+  if(!b){
+    b=document.createElement('div');b.id='netBox';
+    var a=document.getElementById('stickyChk'),row=a&&(a.closest('label')||a.parentElement);
+    if(row&&row.parentNode)row.parentNode.insertBefore(b,row.nextSibling);
+    else (m.querySelector('.box,.card,.sheet')||m.firstElementChild||m).appendChild(b);
+    b.addEventListener('click',function(e){
+      var s=e.target.closest('[data-nm]'),c=e.target.closest('[data-ad]');
+      if(s)netSwitch();
+      else if(c){try{SA.copy(c.getAttribute('data-ad'))}catch(x){}SEN.toast&&SEN.toast(T('nm.copied'))}
+    });
+  }
+  return b;
+}
+function renderNet(){
+  var b=netBox();if(!b)return;
+  var i=netInfo(),loc=i.mode==='local';
+  var h='<h4>'+esc(T('nm.title'))+'</h4><div class="nmCur">'+esc(T('nm.cur'))+': <b>'+esc(T(loc?'nm.local':'nm.online'))+'</b></div>';
+  h+='<button type="button" class="nmSw" data-nm="1">'+esc(T(loc?'nm.toOnline':'nm.toLocal'))+'</button>';
+  if(loc){
+    h+='<div class="nmCur">'+esc(T('nm.addr'))+'</div>';
+    if(i.addrs&&i.addrs.length)i.addrs.forEach(function(a){h+='<button type="button" class="nmAd" data-ad="'+esc(a)+'">'+esc(a)+'</button>'});
+    else h+='<p class="nmHelp">'+esc(T('nm.noaddr'))+'</p>';
+    h+='<p class="nmHelp">'+esc(T('nm.help'))+'</p>';
+  }
+  b.innerHTML=h;
+}
+if(SA){
+  setInterval(regNet,1500);regNet();
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#setBtn'))setTimeout(renderNet,60)});
+  SEN.on('lang',function(){setTimeout(renderNet,30)});
+  renderNet();
+}
 /* ---------- شخصی‌سازی ظاهر ---------- */
 (function(){var s=document.createElement('script');s.src='/app4j.js?v=5';document.head.appendChild(s)})();
 })();
