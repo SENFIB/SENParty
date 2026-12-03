@@ -6,8 +6,11 @@ const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const hashPw = (p) => sha('sen-room|' + String(p));
-const rid = () => crypto.randomUUID().slice(0, 8);
-const tok = () => crypto.randomBytes(9).toString('base64url');
+/* بدون وابستگی به امکانات تازهٔ Node (روی گوشی Node 12 است) */
+const b64u = (buf) => Buffer.from(buf).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = (s) => Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+const rid = () => crypto.randomBytes(4).toString('hex');
+const tok = () => b64u(crypto.randomBytes(9));
 const safeEq = (a, b) => { const A = Buffer.from(String(a)), B = Buffer.from(String(b)); return A.length === B.length && crypto.timingSafeEqual(A, B); };
 const normRoom = (x) => { const r = String(x || '').trim().toLowerCase().slice(0, 32); return /^[\p{L}\p{N}_-]{2,32}$/u.test(r) ? r : null; };
 const okName = (n) => /^[\p{L}\p{N}_.-]{3,20}$/u.test(String(n || '').trim());
@@ -589,10 +592,10 @@ function startLocal(opt) {
   try { const o = JSON.parse(fs.readFileSync(rf, 'utf8')); for (const k in o) rooms.set(k, new Room(k, o[k], h)); } catch {}
   const J = (res, o, s = 200) => { res.writeHead(s, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
   const userObj = (n) => ({ name: n, exp: Date.now() + 3650 * 864e5, active: true, created: Date.now() });
-  const mkTok = (n) => 'L.' + Buffer.from(n).toString('base64url');
+  const mkTok = (n) => 'L.' + b64u(Buffer.from(n, 'utf8'));
   const rdTok = (t) => {
     t = String(t || ''); if (!t.startsWith('L.')) return null;
-    try { const n = Buffer.from(t.slice(2), 'base64url').toString(); return okName(n) ? n : null; } catch { return null; }
+    try { const n = unb64u(t.slice(2)).toString('utf8'); return okName(n) ? n : null; } catch { return null; }
   };
   const readBody = (req) => new Promise((ok) => {
     let d = '';
@@ -626,10 +629,11 @@ function startLocal(opt) {
   }
   const noSite = '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><body style="font-family:sans-serif;background:#07080d;color:#fff;padding:30px;direction:rtl"><h2>SENParty</h2><p>این نسخه‌ی برنامه فایل‌های سایت را همراه خود ندارد. نسخه‌ی جدید برنامه را از GitHub Actions دانلود کن.</p>';
   const srv = http.createServer(async (req, res) => {
+    let isApi = false;
     try {
       const u = new URL(req.url, 'http://x');
       const p = u.pathname;
-      if (p.startsWith('/api/')) return await api(req, res, u);
+      if (p.startsWith('/api/')) { isApi = true; return await api(req, res, u); }
       if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
       if (p.startsWith('/admin')) { res.writeHead(404); return res.end('local mode'); }
       const a = readAsset(siteDir, fontDir, p);
@@ -639,7 +643,12 @@ function startLocal(opt) {
       }
       res.writeHead(200, { 'content-type': a.ct, 'cache-control': 'no-cache' });
       res.end(req.method === 'HEAD' ? undefined : a.buf);
-    } catch { try { res.writeHead(500); res.end('error'); } catch {} }
+    } catch (e) {
+      try {
+        if (isApi) { res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' }); res.end('{"err":"server"}'); }
+        else { res.writeHead(500); res.end('error'); }
+      } catch {}
+    }
   });
   const wss = new WebSocketServer({ noServer: true, maxPayload: 1000000 });
   srv.on('upgrade', (req, sock, head) => {
