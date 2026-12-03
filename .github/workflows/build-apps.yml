@@ -1,5 +1,4 @@
 name: Build SENParty Apps
-
 on:
   push:
     branches: [main]
@@ -8,7 +7,6 @@ on:
       - 'app-android/**'
       - '.github/workflows/**'
   workflow_dispatch:
-
 jobs:
   windows:
     runs-on: windows-latest
@@ -20,14 +18,26 @@ jobs:
       - name: Install
         working-directory: app-windows
         run: npm install
+      - name: Make icon
+        continue-on-error: true
+        shell: bash
+        run: |
+          mkdir iconwork
+          cd iconwork
+          npm init -y
+          npm install sharp@0.33.5 png-to-ico@2.1.8
+          node ../app-windows/make-icons.js win ../public/icon.svg ../app-windows
       - name: Package
         working-directory: app-windows
-        run: npx @electron/packager . SENParty --platform=win32 --arch=x64 --out=out --overwrite
+        shell: bash
+        run: |
+          ICON=""
+          if [ -f icon.ico ]; then ICON="--icon=icon.ico"; fi
+          npx @electron/packager . SENParty --platform=win32 --arch=x64 --out=out --overwrite $ICON
       - uses: actions/upload-artifact@v4
         with:
           name: SENParty-windows
           path: app-windows/out/SENParty-win32-x64
-
   android:
     runs-on: ubuntu-latest
     steps:
@@ -39,11 +49,22 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Build APK
+      - name: Add Android
         working-directory: app-android
         run: |
           npm install
           npx cap add android
+      - name: Make icons
+        continue-on-error: true
+        run: |
+          mkdir iconwork
+          cd iconwork
+          npm init -y
+          npm install sharp@0.33.5
+          node ../app-windows/make-icons.js android ../public/icon.svg ../app-android/android
+      - name: Build APK
+        working-directory: app-android
+        run: |
           npx cap sync android
           cd android
           chmod +x gradlew
