@@ -112,6 +112,30 @@ function startDubSrv() {
 const cfgFile = () => path.join(app.getPath('userData'), 'mode.json');
 const loadMode = () => { try { return JSON.parse(fs.readFileSync(cfgFile(), 'utf8')).mode === 'local' ? 'local' : 'online'; } catch { return 'online'; } };
 const saveMode = (m) => { try { fs.writeFileSync(cfgFile(), JSON.stringify({ mode: m })); } catch {} };
+/* ───────── هویتِ ورود آنلاین: برای رفتن به حالت محلی بدون ورود دوباره ───────── */
+const idFile = () => path.join(app.getPath('userData'), 'identity.json');
+const loadId = () => {
+  try {
+    const o = JSON.parse(fs.readFileSync(idFile(), 'utf8'));
+    return o && o.n && o.e > Date.now() ? { n: String(o.n), e: Number(o.e) } : null;
+  } catch { return null; }
+};
+const saveId = (o) => { try { fs.writeFileSync(idFile(), JSON.stringify({ n: o.n, e: o.e })); } catch {} };
+async function readId() {
+  try {
+    if (!win || win.isDestroyed()) return null;
+    if (!win.webContents.getURL().startsWith(SITE_URL)) return null;
+    const r = await win.webContents.executeJavaScript(
+      "(function(){try{var t=localStorage.getItem('sen-token'),u=JSON.parse(localStorage.getItem('sen-user')||'null');return t&&u&&u.name?{n:u.name,e:u.exp}:null}catch(e){return null}})()"
+    );
+    return r && r.n && r.e > Date.now() ? { n: String(r.n), e: Number(r.e) } : null;
+  } catch { return null; }
+}
+async function recordId() {
+  const r = await readId();
+  if (r) saveId(r);
+}
+const idHash = (o) => (o ? '/#sen=' + encodeURIComponent(JSON.stringify({ n: o.n, e: o.e })) : '');
 const lanIPs = () => {
   const out = [];
   const n = os.networkInterfaces();
@@ -137,9 +161,19 @@ async function switchMode(m) {
   switching = true;
   try {
     if (m === 'local') {
+      let id = await readId();
+      if (id) saveId(id); else id = loadId();
+      if (!id) {
+        const r = await dialog.showMessageBox(win, {
+          type: 'info', title: 'SENParty', buttons: ['ادامه به‌عنوان مهمان', 'انصراف'], defaultId: 1, cancelId: 1,
+          message: 'اول یک بار آنلاین وارد شو و لایسنس را فعال کن',
+          detail: 'بعد از آن، حالت محلی بدون ورود دوباره کار می‌کند. اگر فقط مهمان هستی، «ادامه» را بزن و یک نام بنویس.',
+        });
+        if (r.response === 1) return { ok: 1 };
+      }
       if (!local) local = await startL();
       saveMode('local'); buildMenu(); setT();
-      win.loadURL('http://localhost:' + local.port);
+      win.loadURL('http://localhost:' + local.port + idHash(id));
     } else {
       saveMode('online');
       if (local) { try { local.close(); } catch {} local = null; }
@@ -222,6 +256,7 @@ function makeWindow(url) {
   win.webContents.on('did-fail-load', (e, code, desc, u, isMain) => {
     if (isMain) dialog.showErrorBox('SENParty', 'صفحه باز نشد: ' + desc + ' (' + code + ')\n' + u);
   });
+  win.webContents.on('did-finish-load', () => { recordId(); });
   setT();
   win.loadURL(url);
 }
@@ -266,7 +301,8 @@ app.whenReady().then(async () => {
     catch (e) { dialog.showErrorBox('SENParty', 'راه‌اندازی شبکه محلی ناموفق بود: ' + e.message); local = null; saveMode('online'); }
   }
   buildMenu();
-  makeWindow(local ? 'http://localhost:' + local.port : SITE_URL);
+  makeWindow(local ? 'http://localhost:' + local.port + idHash(loadId()) : SITE_URL);
+  setInterval(recordId, 30000);
 });
 app.on('window-all-closed', () => {
   killProcs();
