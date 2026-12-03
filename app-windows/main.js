@@ -1,22 +1,19 @@
 const { app, BrowserWindow, dialog, clipboard, Menu } = require('electron');
 const os = require('os');
+const fs = require('fs');
 const path = require('path');
 const { startLocal } = require('./localserver');
-
 const SITE_URL = 'https://senparty.efmfib-1373.workers.dev';
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.commandLine.appendSwitch('disable-features', 'WebRtcHideLocalIpsWithMdns');
-
 let win = null;
 let local = null;
-
 const lanIPs = () => {
   const out = [];
   const n = os.networkInterfaces();
   for (const k in n) for (const i of n[k] || []) if (i.family === 'IPv4' && !i.internal) out.push(i.address);
   return out;
 };
-
 async function showAddr() {
   if (!local) return;
   const list = lanIPs().map((ip) => 'http://' + ip + ':' + local.port);
@@ -33,7 +30,6 @@ async function showAddr() {
     detail: list.join('\n') + '\n\n(اولین آدرس کپی شد.)\nدوستانت باید به همین وای‌فای یا هات‌اسپات وصل باشند و این آدرس را در مرورگر گوشی یا لپ‌تاپ باز کنند.\nاگر ویندوز درباره‌ی فایروال پرسید، «اجازه بده» (Allow) را بزن، هم برای Private و هم برای Public.\nبعد از آن هر نامی و هر رمزی بنویسند، نیازی به کد اشتراک نیست.',
   });
 }
-
 async function showDiag() {
   if (!local) return;
   const s = local.stat();
@@ -49,18 +45,19 @@ async function showDiag() {
       'آدرس‌ها:\n' + (ips.join('\n') || 'هیچ شبکه‌ای وصل نیست'),
   });
 }
-
 function makeWindow(url) {
-  win = new BrowserWindow({
+  const opts = {
     width: 1250, height: 820, title: 'SENParty',
     autoHideMenuBar: true, backgroundColor: '#07080d',
-  });
+  };
+  const ic = path.join(__dirname, 'icon.png');
+  if (fs.existsSync(ic)) opts.icon = ic;
+  win = new BrowserWindow(opts);
   win.webContents.on('did-fail-load', (e, code, desc, u, isMain) => {
     if (isMain) dialog.showErrorBox('SENParty', 'صفحه باز نشد: ' + desc + ' (' + code + ')\n' + u);
   });
   win.loadURL(url);
 }
-
 app.whenReady().then(async () => {
   const dir = path.join(app.getPath('userData'), 'local');
   const r = await dialog.showMessageBox({
@@ -90,7 +87,6 @@ app.whenReady().then(async () => {
     win.webContents.once('did-finish-load', showAddr);
   } else makeWindow(SITE_URL);
 });
-
 app.on('window-all-closed', () => {
   if (local) local.close();
   app.quit();
