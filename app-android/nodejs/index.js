@@ -2,9 +2,14 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const dgram = require('dgram');
+const http = require('http');
 
-process.on('uncaughtException', function () {});
-process.on('unhandledRejection', function () {});
+const errs = [];
+function note(e) {
+  try { errs.push(String((e && e.stack) || e)); } catch (x) {}
+}
+process.on('uncaughtException', note);
+process.on('unhandledRejection', note);
 
 const PORT = 8787;
 const SITE = path.join(__dirname, 'site');
@@ -14,7 +19,8 @@ function pickDir() {
   if (process.env.DATADIR) list.push(path.join(process.env.DATADIR, 'sen-local'));
   list.push(path.join(__dirname, 'data'));
   list.push(path.join(os.tmpdir(), 'sen-local'));
-  for (const d of list) {
+  for (let i = 0; i < list.length; i++) {
+    const d = list[i];
     try {
       fs.mkdirSync(d, { recursive: true });
       fs.accessSync(d, fs.constants.W_OK);
@@ -32,7 +38,7 @@ function patchHtml() {
       h = h.replace('</body>', '<script src="/app4o.js"></script></body>');
       fs.writeFileSync(f, h);
     }
-  } catch (e) {}
+  } catch (e) { note(e); }
 }
 
 function rank(a) {
@@ -48,7 +54,9 @@ function fromIfaces() {
   try {
     const n = os.networkInterfaces();
     for (const k in n) {
-      for (const i of n[k] || []) {
+      const arr = n[k] || [];
+      for (let j = 0; j < arr.length; j++) {
+        const i = arr[j];
         if (i && (i.family === 'IPv4' || i.family === 4) && !i.internal) r.push(i.address);
       }
     }
@@ -84,7 +92,7 @@ async function ips() {
   let all = fromIfaces();
   const hosts = ['8.8.8.8', '192.168.43.1', '192.168.1.1', '192.168.0.1', '192.168.137.1', '172.20.10.1', '10.0.0.1'];
   const got = await Promise.all(hosts.map(probe));
-  for (const g of got) if (g) all.push(g);
+  for (let i = 0; i < got.length; i++) if (got[i]) all.push(got[i]);
   const seen = {};
   all = all.filter(function (a) {
     if (!a || seen[a]) return false;
@@ -103,7 +111,32 @@ async function refresh(port) {
   try {
     const a = await ips();
     write({ ok: 1, port: port, addrs: a.map(function (x) { return 'http://' + x + ':' + port; }), ts: Date.now() });
-  } catch (e) {}
+  } catch (e) { note(e); }
+}
+
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+}
+
+function fallback(err) {
+  note(err);
+  write({ ok: 0, err: String((err && err.message) || err) });
+  http.createServer(function (q, r) {
+    let files = '';
+    let site = '';
+    try { files = fs.readdirSync(__dirname).join(', '); } catch (e) { files = String(e); }
+    try { site = fs.readdirSync(SITE).slice(0, 20).join(', '); } catch (e) { site = String(e); }
+    const txt = 'node ' + process.version + '\n' +
+      'dir: ' + __dirname + '\n\n' +
+      'files: ' + files + '\n\n' +
+      'site: ' + site + '\n\n' +
+      'ERRORS:\n' + errs.join('\n---\n');
+    r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    r.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<body style="font:13px monospace;padding:14px;background:#111;color:#eee">' +
+      '<h3>SENParty phone server: DIAGNOSTIC</h3>' +
+      '<pre style="white-space:pre-wrap;word-break:break-all">' + esc(txt) + '</pre></body>');
+  }).on('error', note).listen(PORT, '0.0.0.0');
 }
 
 (async function () {
@@ -120,6 +153,6 @@ async function refresh(port) {
     refresh(port);
     setInterval(function () { refresh(port); }, 8000);
   } catch (e) {
-    write({ ok: 0, err: String((e && e.message) || e) });
+    fallback(e);
   }
 })();
