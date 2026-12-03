@@ -2,7 +2,6 @@
   'use strict';
   var SEN = window.SEN;
   if (!SEN) return;
-
   var I = {
     fa: {
       t_pv: '🎬 امشب چی ببینیم؟', t_pa: '🎵 امشب چی گوش بدیم؟',
@@ -14,10 +13,15 @@
       tz_max: 'در هر رأی‌گیری حداکثر ۶ تیزر فایلی ممکن است', tz_wait: 'تیزر هنوز نرسیده است', tz_badlink: 'نشانی لینک درست نیست',
       rec_on: '● در حال ضبط…', rec_stop: '⏹ توقف و ذخیره',
       f_add: '➕ گزینهٔ تازه', f_go: '✔ شروع رأی‌گیری', f_cancel: 'انصراف', f_min: 'دست‌کم دو گزینه با نام لازم است', f_busy: 'تیزر هنوز آماده نشده است',
-      p_end: 'پایان رأی‌گیری', p_by: 'از طرف {0}', p_votes: 'رأی', p_more: 'جزئیات',
-      newp: '🗳 رأی‌گیری تازه از {0}', tie: 'آرا برابر شد؛ دوباره رأی بدهید', won: '🏆 انتخاب شد: {0}',
-      rk_v: '🏆 رتبهٔ فیلم‌ها', rk_a: '🏆 رتبهٔ آهنگ‌ها', rk_empty: 'هنوز چیزی انتخاب نشده',
-      rk_clear: '🗑 پاک‌کردن', rk_ask: 'این فهرست برای همیشه پاک شود؟', tab_hint: 'از زبانهٔ «رأی‌گیری» ببین'
+      p_end: 'پایان و ثبت نتیجه', p_del: '🗑 حذف رأی‌گیری', p_delask: 'این رأی‌گیری بدون ثبت نتیجه حذف شود؟',
+      p_by: 'از طرف {0}', p_votes: 'رأی', p_more: 'جزئیات',
+      st_low: 'کم', st_mid: 'متوسط', st_hi: 'زیاد',
+      p_done: '{0} نفر همهٔ ستاره‌ها را داده‌اند', p_left: 'برای ثبت، به همهٔ گزینه‌ها ستاره بده؛ {0} مانده', p_all: '✔ همهٔ ستاره‌ها را دادی؛ منتظر بقیه',
+      newp: '🗳 رأی‌گیری تازه از {0}؛ زبانهٔ «رأی‌گیری» را باز کن', tie: 'آرا برابر شد؛ دوباره رأی بدهید', won: '🏆 انتخاب شد: {0}',
+      done: '🏆 همه ستاره دادند؛ رتبه‌بندی آماده شد',
+      lt_v: '🏁 نتیجهٔ آخرین رأی‌گیری فیلم', lt_a: '🏁 نتیجهٔ آخرین رأی‌گیری آهنگ',
+      rk_v: '🏆 رتبهٔ کلی فیلم‌ها', rk_a: '🏆 رتبهٔ کلی آهنگ‌ها', rk_empty: 'هنوز چیزی ثبت نشده',
+      rk_clear: '🗑 پاک‌کردن', rk_ask: 'این فهرست‌ها برای همیشه پاک شوند؟', tab_hint: 'از زبانهٔ «رأی‌گیری» ببین'
     },
     en: {
       t_pv: '🎬 What to watch tonight?', t_pa: '🎵 What to listen to tonight?',
@@ -29,10 +33,15 @@
       tz_max: 'At most 6 file teasers per poll', tz_wait: 'Teaser has not arrived yet', tz_badlink: 'Invalid link',
       rec_on: '● Recording…', rec_stop: '⏹ Stop and save',
       f_add: '➕ New option', f_go: '✔ Start poll', f_cancel: 'Cancel', f_min: 'At least two named options are needed', f_busy: 'A teaser is still being prepared',
-      p_end: 'End poll', p_by: 'by {0}', p_votes: 'votes', p_more: 'Details',
-      newp: '🗳 New poll from {0}', tie: 'Tie; please vote again', won: '🏆 Chosen: {0}',
-      rk_v: '🏆 Movie ranking', rk_a: '🏆 Song ranking', rk_empty: 'Nothing chosen yet',
-      rk_clear: '🗑 Clear', rk_ask: 'Clear this list forever?', tab_hint: 'See the Vote tab'
+      p_end: 'End and save result', p_del: '🗑 Delete poll', p_delask: 'Delete this poll without saving a result?',
+      p_by: 'by {0}', p_votes: 'votes', p_more: 'Details',
+      st_low: 'Low', st_mid: 'Medium', st_hi: 'High',
+      p_done: '{0} people gave all stars', p_left: 'Rate every option to finish; {0} left', p_all: '✔ You rated everything; waiting for the others',
+      newp: '🗳 New poll from {0}; open the Vote tab', tie: 'Tie; please vote again', won: '🏆 Chosen: {0}',
+      done: '🏆 Everyone rated; ranking is ready',
+      lt_v: '🏁 Result of the last movie poll', lt_a: '🏁 Result of the last song poll',
+      rk_v: '🏆 Overall movie ranking', rk_a: '🏆 Overall song ranking', rk_empty: 'Nothing recorded yet',
+      rk_clear: '🗑 Clear', rk_ask: 'Clear these lists forever?', tab_hint: 'See the Vote tab'
     },
     ar: {
       t_pv: '🎬 ماذا نشاهد الليلة؟', t_pa: '🎵 ماذا نستمع الليلة؟',
@@ -44,13 +53,17 @@
       tz_max: 'الحد الأقصى ٦ مقاطع ملفات لكل تصويت', tz_wait: 'لم يصل المقطع بعد', tz_badlink: 'الرابط غير صحيح',
       rec_on: '● جارٍ التسجيل…', rec_stop: '⏹ إيقاف وحفظ',
       f_add: '➕ خيار جديد', f_go: '✔ بدء التصويت', f_cancel: 'إلغاء', f_min: 'يلزم خياران على الأقل بأسماء', f_busy: 'المقطع لم يجهز بعد',
-      p_end: 'إنهاء التصويت', p_by: 'من {0}', p_votes: 'صوت', p_more: 'التفاصيل',
-      newp: '🗳 تصويت جديد من {0}', tie: 'تعادل؛ صوّتوا مرة أخرى', won: '🏆 تم اختيار: {0}',
-      rk_v: '🏆 ترتيب الأفلام', rk_a: '🏆 ترتيب الأغاني', rk_empty: 'لم يتم اختيار شيء بعد',
-      rk_clear: '🗑 مسح', rk_ask: 'هل تريد مسح هذه القائمة نهائيًا؟', tab_hint: 'انظر تبويب التصويت'
+      p_end: 'إنهاء وحفظ النتيجة', p_del: '🗑 حذف التصويت', p_delask: 'حذف هذا التصويت دون حفظ النتيجة؟',
+      p_by: 'من {0}', p_votes: 'صوت', p_more: 'التفاصيل',
+      st_low: 'قليل', st_mid: 'متوسط', st_hi: 'كثير',
+      p_done: '{0} أشخاص أعطوا كل النجوم', p_left: 'قيّم كل الخيارات لإنهاء التصويت؛ بقي {0}', p_all: '✔ قيّمت كل شيء؛ بانتظار البقية',
+      newp: '🗳 تصويت جديد من {0}؛ افتح تبويب التصويت', tie: 'تعادل؛ صوّتوا مرة أخرى', won: '🏆 تم اختيار: {0}',
+      done: '🏆 أعطى الجميع نجومهم؛ الترتيب جاهز',
+      lt_v: '🏁 نتيجة آخر تصويت للأفلام', lt_a: '🏁 نتيجة آخر تصويت للأغاني',
+      rk_v: '🏆 الترتيب العام للأفلام', rk_a: '🏆 الترتيب العام للأغاني', rk_empty: 'لم يُسجَّل شيء بعد',
+      rk_clear: '🗑 مسح', rk_ask: 'هل تريد مسح هذه القوائم نهائيًا؟', tab_hint: 'انظر تبويب التصويت'
     }
   };
-
   function lang() {
     var l = '';
     try { l = localStorage.getItem('sen-lang') || ''; } catch (e) {}
@@ -91,11 +104,12 @@
     var p = function (n) { return (n < 10 ? '0' : '') + n; };
     return nm((h ? h + ':' + p(m) : m) + ':' + p(x));
   }
-
   /* ───── وضعیت ───── */
-  var P = {}, TZ = {}, RK = { v: [], a: [] }, ME = '', OWN = '', DIS = {}, F = null, CUR = null, CURT = 0;
+  var P = {}, TZ = {}, RK = { v: [], a: [], lv: [], la: [] }, ME = '', OWN = '', DIS = {}, F = null, CUR = null, CURT = 0;
   function myLow() { return (ME || '').toLowerCase(); }
   function isAdmin() { return !!ME && !!OWN && ME.toLowerCase() === OWN.toLowerCase(); }
+  function isRate(p) { return !!p && (p.kind === 'pv' || p.kind === 'pa'); }
+  function canEnd(p) { return isAdmin() || (!isRate(p) && p.by === ME); }
   function pTitle(p) {
     return p.kind === 'pv' ? T('t_pv') : p.kind === 'pa' ? T('t_pa') : p.kind === 'resume' ? T('rs_title') : (p.title || '');
   }
@@ -106,7 +120,19 @@
     var s = 0; v.forEach(function (x) { s += x; });
     return { a: s / v.length, n: v.length };
   }
-
+  function doneCount(p) {
+    var rs = p.rates || {}, names = {}, c = 0;
+    Object.keys(rs).forEach(function (k) { Object.keys(rs[k]).forEach(function (n) { names[n] = 1; }); });
+    Object.keys(names).forEach(function (n) {
+      if (p.options.every(function (o) { return rs[o.k] && rs[o.k][n]; })) c++;
+    });
+    return c;
+  }
+  function leftFor(p, n) {
+    var rs = p.rates || {}, c = 0;
+    p.options.forEach(function (o) { if (!(rs[o.k] && rs[o.k][n])) c++; });
+    return c;
+  }
   /* ───── استایل ───── */
   function css() {
     if (document.getElementById('pvCss')) return;
@@ -131,21 +157,31 @@
       '.pvO{position:relative;border:1px solid rgba(127,127,127,.28);border-radius:12px;margin-bottom:7px;overflow:hidden;background:rgba(127,127,127,.07)}',
       '.pvO.on{border-color:#d4af37}',
       '.pvBF{position:absolute;top:0;bottom:0;inset-inline-start:0;background:rgba(212,175,55,.16);pointer-events:none;transition:width .3s}',
-      '.pvV{position:relative;display:block;width:100%;text-align:start;background:none;border:0;color:inherit;font:inherit;padding:9px 11px 4px;cursor:pointer}',
+      '.pvV{position:relative;display:block;width:100%;text-align:start;background:none;border:0;color:inherit;font:inherit;padding:9px 11px 6px;box-sizing:border-box}',
+      'button.pvV{cursor:pointer}',
       '.pvV b{display:block;font-size:14px;padding-inline-end:34px}',
       '.pvV small{display:block;opacity:.7;font-size:12px;margin-top:2px}',
       '.pvN{position:absolute;top:8px;inset-inline-end:11px;font-size:12px;opacity:.85}',
-      '.pvR{position:relative;display:flex;align-items:center;gap:8px;padding:2px 11px 8px;font-size:12px}',
-      '.pvS i{cursor:pointer;font-style:normal;font-size:18px;opacity:.35}',
-      '.pvS i.on{opacity:1;color:#d4af37}',
-      '.pvF{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;opacity:.9;margin-top:4px}',
+      '.pvR{position:relative;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:2px 11px 9px;font-size:12px}',
+      '.pvSt{display:inline-block}',
+      '.pvSs{display:flex;gap:2px}',
+      '.pvSs i{cursor:pointer;font-style:normal;font-size:23px;width:26px;text-align:center;line-height:1.1;opacity:.35}',
+      '.pvSs i.on{opacity:1;color:#d4af37}',
+      '.pvSl{display:flex;justify-content:space-between;font-size:10.5px;opacity:.7;margin-top:1px;padding:0 2px}',
+      '.pvAv{font-weight:600}',
+      '.pvF{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;opacity:.95;margin-top:6px}',
+      '.pvF .pvBt{display:flex;gap:6px}',
+      '.pvMsg{font-size:12px;margin-top:6px;opacity:.9}',
       '.pvE{opacity:.6;font-size:12.5px;padding:4px 0}',
       '.pvK{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(127,127,127,.18)}',
-      '.pvRk{min-width:26px;text-align:center;font-size:16px}',
+      '.pvRk{min-width:26px;height:26px;line-height:26px;border-radius:50%;text-align:center;font-size:13px;background:rgba(127,127,127,.22);flex:none}',
+      '.pvRk.r1{background:linear-gradient(135deg,#d4af37,#f1d77a);color:#1a1405;font-weight:700}',
+      '.pvRk.r2{background:linear-gradient(135deg,#aeb4bd,#e3e6ea);color:#14161a;font-weight:700}',
+      '.pvRk.r3{background:linear-gradient(135deg,#b87333,#e0a672);color:#1a1005;font-weight:700}',
       '.pvKm{flex:1;min-width:0}',
       '.pvKm div{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '.pvKm small{opacity:.65;font-size:11.5px}',
-      '.pvKs{font-size:12px;white-space:nowrap;opacity:.9}',
+      '.pvKs{font-size:12px;white-space:nowrap;opacity:.95}',
       '#pollCard{position:fixed;z-index:2147483000;left:50%;bottom:14%;transform:translateX(-50%);width:min(380px,92vw);max-height:70vh;overflow:auto;box-sizing:border-box;background:rgba(18,19,28,.95);color:#f3f3f6;border:1px solid rgba(212,175,55,.55);border-radius:16px;padding:12px;box-shadow:0 12px 40px rgba(0,0,0,.55);backdrop-filter:blur(12px)}',
       '#pollCard .pcH{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;margin-bottom:8px}',
       '#pollCard .pcR{display:flex;gap:6px;margin-bottom:6px}',
@@ -154,7 +190,6 @@
       '#pollCard .pcO small{display:block;opacity:.7;font-size:11.5px}',
       '#pollCard .pcT{padding:0 10px;border-radius:11px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:inherit;font-size:16px;cursor:pointer}',
       '#pollCard .pcX{background:none;border:0;color:inherit;font-size:16px;cursor:pointer;opacity:.8}',
-      '#pollCard .pcM{background:none;border:0;color:#f1d77a;font:inherit;font-size:12px;cursor:pointer;padding:2px 0}',
       '.pvOv{position:fixed;inset:0;z-index:2147483100;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px}',
       '.pvOc{position:relative;max-width:min(560px,94vw);max-height:88vh;background:rgba(18,19,28,.97);color:#f3f3f6;border:1px solid rgba(212,175,55,.5);border-radius:16px;padding:34px 14px 14px;text-align:center}',
       '.pvX{position:absolute;top:6px;inset-inline-end:8px;background:none;border:0;color:#fff;font-size:18px;cursor:pointer}',
@@ -162,7 +197,6 @@
     ].join('');
     document.head.appendChild(st);
   }
-
   /* ───── جاگذاری (حالت تمام‌صفحه) ───── */
   function host() {
     var h = document.fullscreenElement || document.webkitFullscreenElement;
@@ -195,7 +229,6 @@
   }
   document.addEventListener('fullscreenchange', onFs);
   document.addEventListener('webkitfullscreenchange', onFs);
-
   /* ───── نمایش تیزر ───── */
   function showTz(z) {
     if (!z) return;
@@ -215,7 +248,6 @@
     for (var i = 0; i < p.options.length; i++) if (p.options[i].k === k) return p.options[i].tz || null;
     return null;
   }
-
   /* ───── ساخت تیزر در مرورگر (کمتر از ۶۰۰ کیلوبایت) ───── */
   function rd(blob) {
     return new Promise(function (ok, no) {
@@ -380,11 +412,9 @@
           setTimeout(function () { try { rec.stop(); } catch (e) {} }, len * 1000 + 200);
         };
         if (st > 0) v.currentTime = st; else v.onseeked && v.onseeked();
-        if (st <= 0) { /* از ابتدا */ }
       };
     });
   }
-
   /* ───── فرم رأی‌گیری ───── */
   function nr() { return { name: '', desc: '', lnk: '', tz: null, menu: 0, lk: 0, busy: 0 }; }
   function openForm(kind) {
@@ -454,45 +484,75 @@
     SEN.send({ t: 'poll-start', poll: { kind: F.kind, title: T(F.kind === 'pa' ? 't_pa' : 't_pv'), options: opts } });
     F = null; renderForm();
   }
-
   /* ───── نمایش رأی‌گیری‌ها ───── */
-  function pollHtml(p) {
+  function rateHtml(p) {
+    var me = myLow(), h = ['<div class="pvBox"><div class="pvT"><span>', E(pTitle(p)), '</span></div>'];
+    p.options.forEach(function (o) {
+      var av = avg(p, o.k), my = ((p.rates && p.rates[o.k]) || {})[me] || 0;
+      var at = ' data-id="' + p.id + '" data-k="' + E(o.k) + '"';
+      h.push('<div class="pvO"><div class="pvV"><b>', E(o.label), '</b>', o.desc ? '<small>' + E(o.desc) + '</small>' : '', '</div>');
+      h.push('<div class="pvR"><div class="pvSt"><div class="pvSs">');
+      for (var s = 1; s <= 5; s++) h.push('<i data-a="star"', at, ' data-s="', s, '" class="', s <= my ? 'on' : '', '">★</i>');
+      h.push('</div><div class="pvSl"><span>', E(T('st_low')), '</span><span>', E(T('st_mid')), '</span><span>', E(T('st_hi')), '</span></div></div>');
+      if (av) h.push('<span class="pvAv">★ ', dn(av.a.toFixed(1)), ' (', nm(av.n), ')</span>');
+      if (o.tz) h.push('<button class="pvB" data-a="tz"', at, '>', tzIcon(o.tz), '</button>');
+      h.push('</div></div>');
+    });
+    var left = leftFor(p, me);
+    h.push('<div class="pvMsg">', left ? E(T('p_left', nm(left))) : E(T('p_all')), '</div>');
+    h.push('<div class="pvF"><span>', E(T('p_by', p.by)), ' · ', E(T('p_done', nm(doneCount(p)))), '</span>');
+    if (isAdmin()) h.push('<span class="pvBt"><button class="pvB" data-a="end" data-id="', p.id, '">', E(T('p_end')), '</button><button class="pvB" data-a="pdel" data-id="', p.id, '">', E(T('p_del')), '</button></span>');
+    h.push('</div></div>');
+    return h.join('');
+  }
+  function voteHtml(p) {
     var votes = p.votes || {}, tot = Object.keys(votes).length, mine = votes[myLow()];
     var h = ['<div class="pvBox"><div class="pvT"><span>', E(pTitle(p)), '</span></div>'];
     p.options.forEach(function (o) {
       var c = 0; for (var n in votes) if (votes[n] === o.k) c++;
       var pc = tot ? Math.round(c * 100 / tot) : 0;
-      var av = avg(p, o.k), my = ((p.rates && p.rates[o.k]) || {})[myLow()] || 0;
       var at = ' data-id="' + p.id + '" data-k="' + E(o.k) + '"';
       h.push('<div class="pvO', mine === o.k ? ' on' : '', '"><i class="pvBF" style="width:', pc, '%"></i>');
       h.push('<button class="pvV" data-a="vote"', at, '><b>', E(o.label), '</b>', o.desc ? '<small>' + E(o.desc) + '</small>' : '', '<span class="pvN">', nm(c), '</span></button>');
-      h.push('<div class="pvR"><span class="pvS">');
-      for (var s = 1; s <= 5; s++) h.push('<i data-a="star"', at, ' data-s="', s, '" class="', s <= my ? 'on' : '', '">★</i>');
-      h.push('</span>');
-      if (av) h.push('<span>', dn(av.a.toFixed(1)), ' (', nm(av.n), ')</span>');
-      if (o.tz) h.push('<button class="pvB" data-a="tz"', at, '>', tzIcon(o.tz), '</button>');
-      h.push('</div></div>');
+      if (o.tz) h.push('<div class="pvR"><button class="pvB" data-a="tz"', at, '>', tzIcon(o.tz), '</button></div>');
+      h.push('</div>');
     });
-    h.push('<div class="pvF"><span>', E(T('p_by', p.by)), ' · ', nm(tot), ' ', E(T('p_votes')), '</span><button class="pvB" data-a="end" data-id="', p.id, '">', E(T('p_end')), '</button></div></div>');
+    h.push('<div class="pvF"><span>', E(T('p_by', p.by)), ' · ', nm(tot), ' ', E(T('p_votes')), '</span>');
+    if (canEnd(p)) h.push('<span class="pvBt"><button class="pvB" data-a="end" data-id="', p.id, '">', E(T('p_end')), '</button></span>');
+    h.push('</div></div>');
     return h.join('');
   }
   function renderPolls() {
     var b = $('#pvPolls'); if (!b) return;
-    b.innerHTML = Object.keys(P).map(function (id) { return pollHtml(P[id]); }).join('');
+    b.innerHTML = Object.keys(P).map(function (id) { return isRate(P[id]) ? rateHtml(P[id]) : voteHtml(P[id]); }).join('');
   }
   function cmp(a, b) {
     var av = function (x) { return x.c ? x.s / x.c : 0; };
-    return (b.w || 0) - (a.w || 0) || av(b) - av(a) || (b.ts || 0) - (a.ts || 0);
+    return av(b) - av(a) || (b.c || 0) - (a.c || 0) || (b.ts || 0) - (a.ts || 0);
+  }
+  function rkCls(i) { return i < 3 ? ' r' + (i + 1) : ''; }
+  function lastHtml(w) {
+    var l = RK[w === 'v' ? 'lv' : 'la'];
+    if (!l.length) return '';
+    var h = ['<div class="pvBox"><div class="pvT"><span>', E(T(w === 'v' ? 'lt_v' : 'lt_a')), '</span></div>'];
+    l.forEach(function (e, i) {
+      h.push('<div class="pvK"><b class="pvRk', rkCls(i), '">', nm(i + 1), '</b><div class="pvKm"><div>', E(e.n), '</div>', e.d ? '<small>' + E(e.d) + '</small>' : '', '</div>');
+      h.push('<span class="pvKs">★ ', dn(Number(e.a || 0).toFixed(1)), ' (', nm(e.c || 0), ')</span>');
+      if (e.z) h.push('<button class="pvB" data-a="rz" data-u="', E(e.z), '">🔗</button>');
+      h.push('</div>');
+    });
+    h.push('</div>');
+    return h.join('');
   }
   function rankHtml(w) {
-    var all = RK[w], l = all.slice().sort(cmp).slice(0, 30), medal = ['🥇', '🥈', '🥉'];
+    var all = RK[w], l = all.slice().sort(cmp).slice(0, 30);
     var h = ['<div class="pvBox"><div class="pvT"><span>', E(T(w === 'v' ? 'rk_v' : 'rk_a')), '</span>'];
-    if (isAdmin() && all.length) h.push('<button class="pvB" data-a="rclr" data-w="', w, '">', E(T('rk_clear')), '</button>');
+    if (isAdmin() && (all.length || RK[w === 'v' ? 'lv' : 'la'].length)) h.push('<button class="pvB" data-a="rclr" data-w="', w, '">', E(T('rk_clear')), '</button>');
     h.push('</div>');
     if (!l.length) h.push('<div class="pvE">', E(T('rk_empty')), '</div>');
     l.forEach(function (e, i) {
-      h.push('<div class="pvK"><b class="pvRk">', i < 3 ? medal[i] : nm(i + 1), '</b><div class="pvKm"><div>', E(e.n), '</div>', e.d ? '<small>' + E(e.d) + '</small>' : '', '</div>');
-      h.push('<span class="pvKs">', e.c ? '★ ' + dn((e.s / e.c).toFixed(1)) + ' · ' : '', '🏆 ', nm(e.w || 1), '</span>');
+      h.push('<div class="pvK"><b class="pvRk', rkCls(i), '">', nm(i + 1), '</b><div class="pvKm"><div>', E(e.n), '</div>', e.d ? '<small>' + E(e.d) + '</small>' : '', '</div>');
+      h.push('<span class="pvKs">', e.c ? '★ ' + dn((e.s / e.c).toFixed(1)) + ' (' + nm(e.c) + ')' : '', '</span>');
       if (e.z) h.push('<button class="pvB" data-a="rz" data-u="', E(e.z), '">🔗</button>');
       if (isAdmin()) h.push('<button class="pvB" data-a="rdel" data-w="', w, '" data-n="', E(e.n), '">✕</button>');
       h.push('</div>');
@@ -502,10 +562,9 @@
   }
   function renderRanks() {
     var b = $('#pvRanks'); if (!b) return;
-    b.innerHTML = rankHtml('v') + rankHtml('a');
+    b.innerHTML = lastHtml('v') + rankHtml('v') + lastHtml('a') + rankHtml('a');
   }
-
-  /* ───── کارت شناور ───── */
+  /* ───── کارت شناور (فقط رأی‌گیری‌های بله/خیر؛ نه ستاره‌ای) ───── */
   function cardHtml(p) {
     var h = ['<div class="pcH"><span>', E(pTitle(p)), '</span><button class="pcX" data-a="dis" data-id="', p.id, '">✕</button></div>'];
     p.options.forEach(function (o) {
@@ -514,28 +573,19 @@
       if (o.tz) h.push('<button class="pcT" data-a="tz"', at, '>', tzIcon(o.tz), '</button>');
       h.push('</div>');
     });
-    if (p.kind === 'pv' || p.kind === 'pa') h.push('<button class="pcM" data-a="more">', E(T('p_more')), ' ›</button>');
     return h.join('');
   }
   function renderCard() {
     var pk = null;
     Object.keys(P).forEach(function (id) {
       var p = P[id];
-      if (!pk && !DIS[id] && !(p.votes && p.votes[myLow()])) pk = p;
+      if (!pk && !isRate(p) && !DIS[id] && !(p.votes && p.votes[myLow()])) pk = p;
     });
     var el = document.getElementById('pollCard');
     if (!pk) { if (el) el.remove(); return; }
     if (!el) { el = document.createElement('div'); el.id = 'pollCard'; el.addEventListener('click', act); }
     el.innerHTML = cardHtml(pk);
     place(el);
-  }
-  function goTab() {
-    var sel = ['[data-tab="vote"]', '[data-t="vote"]', '[data-p="vote"]', '[data-panel="vote"]', '[data-panel="pVote"]', '[data-target="pVote"]', '[data-tab="pVote"]'];
-    for (var i = 0; i < sel.length; i++) {
-      var b = document.querySelector('#side ' + sel[i]) || document.querySelector(sel[i]);
-      if (b) { b.click(); return; }
-    }
-    toast(T('tab_hint'));
   }
   function renderLive() { renderPolls(); renderRanks(); renderCard(); }
   function renderAll() {
@@ -544,7 +594,6 @@
     if (b) b.textContent = T('t_pa');
     renderForm(); renderLive();
   }
-
   /* ───── رویدادها ───── */
   function act(e) {
     var t = e.target.closest ? e.target.closest('[data-a]') : null;
@@ -575,12 +624,16 @@
       }
       case 'tz': showTz(tzOf(id, k)); break;
       case 'end': SEN.send({ t: 'poll-end', id: id }); break;
+      case 'pdel': if (isAdmin() && window.confirm(T('p_delask'))) SEN.send({ t: 'poll-del', id: id }); break;
       case 'dis': DIS[id] = 1; renderCard(); break;
-      case 'more': goTab(); break;
       case 'rz': window.open(t.getAttribute('data-u'), '_blank', 'noopener'); break;
       case 'rclr': {
         if (!isAdmin()) break;
-        if (window.confirm(T('rk_ask'))) SEN.send({ t: 'set', key: t.getAttribute('data-w') === 'a' ? 'rank_a' : 'rank_v', value: null });
+        if (window.confirm(T('rk_ask'))) {
+          var wv = t.getAttribute('data-w') === 'a';
+          SEN.send({ t: 'set', key: wv ? 'rank_a' : 'rank_v', value: null });
+          SEN.send({ t: 'set', key: wv ? 'rank_la' : 'rank_lv', value: null });
+        }
         break;
       }
       case 'rdel': {
@@ -610,16 +663,15 @@
     renderAll();
     return true;
   }
-
   SEN.on('ws:init', function (m) {
     if (m.you) ME = m.you.name || '';
     if (m.room) OWN = m.room.owner || '';
-    P = {}; TZ = {}; RK = { v: [], a: [] }; DIS = {};
+    P = {}; TZ = {}; RK = { v: [], a: [], lv: [], la: [] }; DIS = {};
     (m.polls || []).forEach(function (p) { P[p.id] = p; });
     CUR = m.media || null; CURT = Date.now();
     build(); renderAll();
   });
-  SEN.on('ws:room', function (m) { OWN = m.owner || ''; renderRanks(); });
+  SEN.on('ws:room', function (m) { OWN = m.owner || ''; renderLive(); });
   SEN.on('ws:poll', function (m) {
     if (!m || !m.poll) return;
     P[m.poll.id] = m.poll;
@@ -636,20 +688,20 @@
   });
   SEN.on('ws:poll-end', function (m) {
     delete P[m.id];
-    if (m.k != null && m.label) toast(T('won', m.label));
+    if (m.k === 'rank') toast(T('done'));
+    else if (m.k != null && m.label) toast(T('won', m.label));
     renderLive();
   });
   SEN.on('ws:set', function (m) {
     var key = String(m.key || '');
     if (key.indexOf('tz_') === 0) {
       if (m.value && typeof m.value === 'object') TZ[key] = m.value; else delete TZ[key];
-    } else if (key === 'rank_v' || key === 'rank_a') {
-      var w = key === 'rank_v' ? 'v' : 'a';
+    } else if (key === 'rank_v' || key === 'rank_a' || key === 'rank_lv' || key === 'rank_la') {
+      var w = key.slice(5);
       RK[w] = m.value && Array.isArray(m.value.l) ? m.value.l : [];
       renderRanks();
     }
   });
-
   /* ───── ادامهٔ فیلم از جای قبلی ───── */
   var RS = {};
   try { RS = JSON.parse(localStorage.getItem('sen-resume') || '{}') || {}; } catch (e) { RS = {}; }
@@ -695,12 +747,10 @@
       }
     });
   });
-
   /* برای بخش‌های دیگر (مثل «پلی‌لیست امشب») */
   SEN.startPoll = function (kind, title, options) {
     SEN.send({ t: 'poll-start', poll: { kind: kind, title: title, options: options } });
   };
-
   /* تغییر زبان و ساخت پنل */
   setInterval(function () {
     var l = lang();
