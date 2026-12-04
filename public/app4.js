@@ -154,10 +154,23 @@ SEN.addI18n({
 });
 /* متن‌های ورود در حالت محلی (فقط نام، بدون رمز) */
 SEN.addI18n({
-  fa: { 'ln.title': 'اسمت چیست؟', 'ln.desc': 'حالت محلی (بدون اینترنت) حساب و رمز لازم ندارد. فقط یک نام بنویس.', 'ln.go': 'ورود', 'ln.bad': 'نام باید ۳ تا ۲۰ حرف باشد (حروف، عدد و _ . -)' },
-  en: { 'ln.title': 'What is your name?', 'ln.desc': 'Local mode (no internet) needs no account or password. Just type a name.', 'ln.go': 'Enter', 'ln.bad': 'Name must be 3–20 characters (letters, numbers, _ . -)' },
-  ar: { 'ln.title': 'ما اسمك؟', 'ln.desc': 'الوضع المحلي (بدون إنترنت) لا يحتاج إلى حساب أو كلمة مرور. اكتب اسماً فقط.', 'ln.go': 'دخول', 'ln.bad': 'الاسم من ٣ إلى ٢٠ حرفاً (حروف وأرقام و _ . -)' },
+  fa: { 'ln.title': 'اسمت چیست؟', 'ln.desc': 'حالت محلی (بدون اینترنت) حساب و رمز لازم ندارد. فقط یک نام بنویس.', 'ln.go': 'ورود', 'ln.bad': 'نام باید ۳ تا ۲۰ حرف باشد (حروف، عدد و _ . -)', 'ln.rej': 'سرور محلی ورود شما را نپذیرفت. برنامه یا سرور محلی را ببند و دوباره باز کن.' },
+  en: { 'ln.title': 'What is your name?', 'ln.desc': 'Local mode (no internet) needs no account or password. Just type a name.', 'ln.go': 'Enter', 'ln.bad': 'Name must be 3–20 characters (letters, numbers, _ . -)', 'ln.rej': 'The local server did not accept your sign-in. Close and reopen the app or local server.' },
+  ar: { 'ln.title': 'ما اسمك؟', 'ln.desc': 'الوضع المحلي (بدون إنترنت) لا يحتاج إلى حساب أو كلمة مرور. اكتب اسماً فقط.', 'ln.go': 'دخول', 'ln.bad': 'الاسم من ٣ إلى ٢٠ حرفاً (حروف وأرقام و _ . -)', 'ln.rej': 'لم يقبل الخادم المحلي تسجيل دخولك. أغلق التطبيق أو الخادم المحلي وافتحه من جديد.' },
 });
+/* نام پایین صفحه («قدرت گرفته از …») از فایل config.js خوانده می‌شود */
+(() => {
+  const g = (k, d) => { const v = window[k]; return typeof v === 'string' && v.trim() ? v.trim() : d; };
+  const has = typeof window.SEN_BRAND === 'string' && window.SEN_BRAND.trim() !== '';
+  const fa = g('SEN_BRAND', 'اسماعیل');
+  const en = g('SEN_BRAND_EN', has ? fa : 'Ismail');
+  const ar = g('SEN_BRAND_AR', has ? fa : 'إسماعيل');
+  SEN.addI18n({
+    fa: { power: 'قدرت گرفته از ' + fa },
+    en: { power: 'Powered by ' + en },
+    ar: { power: 'مدعوم من ' + ar },
+  });
+})();
 /* ظاهر فهرست اتاق‌های اخیر */
 (() => {
   const s = document.createElement('style');
@@ -202,19 +215,26 @@ function setSticky(on) {
 }
 SEN.setLang = setLang; SEN.setTheme = setTheme;
 /* ───────── ارتباط با سرور ───────── */
-async function api(path, body) {
+async function api(path, body, again) {
   const h = { 'content-type': 'application/json' };
   if (st.token) h.authorization = 'Bearer ' + st.token;
   try {
     const r = await fetch('/api/' + path, { method: body ? 'POST' : 'GET', headers: h, body: body ? JSON.stringify(body) : undefined });
     const j = await r.json();
+    /* حالت محلی: اگر سرور توکن را نپذیرفت، یک بار با همان نام توکن تازه می‌گیریم */
+    if (LOCAL && j && j.err === 'relogin' && !again && path !== 'login' && path !== 'register') {
+      if (await healLocal()) return api(path, body, true);
+    }
     /* لایسنس روی دستگاه دیگری وارد شده */
     if (j && j.why === 'other') SEN.toast(SEN.t('e_kicked'), 7000);
     return j;
   } catch { return { err: 'net' }; }
 }
 SEN.api = api;
-const errText = (code) => { const k = 'e_' + code; const s = SEN.t(k); return s === k ? SEN.t('e_server') : s; };
+const errText = (code) => {
+  if (LOCAL && code === 'relogin') return SEN.t('ln.rej');
+  const k = 'e_' + code; const s = SEN.t(k); return s === k ? SEN.t('e_server') : s;
+};
 SEN.errText = errText;
 /* ───────── حالت محلی: ورود فقط با نام، بدون هیچ درخواستی به سرور ───────── */
 const LOCALHOST = /^(\d{1,3}\.){3}\d{1,3}$|^localhost$|\.local$/i.test(location.hostname);
@@ -228,6 +248,26 @@ function localLogin(name, exp) {
   LS.set('sen-token', st.token);
   setUser({ name: n, exp: exp || Date.now() + 3650 * 864e5, active: true, created: Date.now() });
   if (exp) LS.set('sen-lexp', String(exp)); else LS.del('sen-lexp');
+}
+/* ترمیم خودکار: توکن را از خود سرور محلی با همان نام می‌گیرد */
+let healing = null;
+function healLocal() {
+  if (healing) return healing;
+  const p = (async () => {
+    try {
+      const nm = st.user && st.user.name;
+      if (!nm) return false;
+      for (const path of ['login', 'register']) {
+        const r = await fetch('/api/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: nm, password: 'local' }) });
+        const j = await r.json();
+        if (j && j.token) { st.token = j.token; LS.set('sen-token', j.token); return true; }
+      }
+    } catch {}
+    return false;
+  })();
+  healing = p;
+  p.then(() => { healing = null; });
+  return p;
 }
 function fillLocalName() {
   const o = $('#localName'); if (!o) return;
@@ -350,7 +390,7 @@ async function redeem() {
   const r = await api('redeem', { code });
   btn.disabled = false;
   if (r.user) { setUser(r.user); $('#codeIn').value = ''; SEN.toast(SEN.t('redeemed')); route(); }
-  else if (r.err === 'relogin') doLogout();
+  else if (r.err === 'relogin' && !LOCAL) doLogout();
   else $('#serr').textContent = errText(r.err);
 }
 $('#redeemBtn').onclick = redeem;
@@ -463,7 +503,7 @@ async function tryJoin(raw, errEl = '#jerr', opts) {
   if (!room) { $(errEl).textContent = SEN.t('e_bad_room'); return false; }
   $(errEl).textContent = '';
   const r = await api('room-info', { room });
-  if (r.err === 'relogin') { doLogout(); return false; }
+  if (r.err === 'relogin' && !LOCAL) { doLogout(); return false; }
   if (r.err) { $(errEl).textContent = errText(r.err); return false; }
   if (!r.exists) { askCreate(room); return false; }
   joinRoom(room, opts);
@@ -478,7 +518,7 @@ async function changeRoom() {
   if (!room) { $('#rerr').textContent = SEN.t('e_bad_room'); return; }
   if (room === st.room) { SEN.closeModal('mRoom'); return; }
   const r = await api('room-info', { room });
-  if (r.err === 'relogin') { SEN.closeModal('mRoom'); doLogout(); return; }
+  if (r.err === 'relogin' && !LOCAL) { SEN.closeModal('mRoom'); doLogout(); return; }
   if (r.err) { $('#rerr').textContent = errText(r.err); return; }
   SEN.closeModal('mRoom');
   if (!r.exists) { askCreate(room); return; }
@@ -492,7 +532,7 @@ let pingT = 0, dogT = 0, reT = 0, lastRx = 0;
 const setDot = () => { $('#conn').classList.toggle('on', st.connected); SEN.emit('conn', st.connected); };
 const setCount = () => { $('#mcount').textContent = st.members.length; };
 function joinRoom(room, opts) {
-  st.room = room; st.fatal = false; st.leaving = false; st.hadInit = false; st.retry = 0;
+  st.room = room; st.fatal = false; st.leaving = false; st.hadInit = false; st.retry = 0; st.healed = false;
   st.opts = opts || null;
   $('#roomName').textContent = room;
   st.members = []; setCount();
@@ -557,6 +597,18 @@ function lost() {
 function fatal(code) {
   st.fatal = true;
   const room = st.room;
+  /* حالت محلی: هرگز به صفحهٔ اسم برنمی‌گردیم؛ یک بار ترمیم، بعد پیام خطا */
+  if (code === 'relogin' && LOCAL) {
+    const fail = () => { leaveRoom(); route(); const e = $('#jerr'); if (e) e.textContent = errText('relogin'); };
+    if (!st.healed) {
+      st.healed = true;
+      healLocal().then((ok) => {
+        if (ok && st.room === room) { st.fatal = false; st.leaving = false; connect(); }
+        else fail();
+      });
+    } else fail();
+    return;
+  }
   if (code === 'relogin') { doLogout(); SEN.toast(errText('relogin')); return; }
   if (code === 'kicked') { doLogout(); SEN.toast(errText('kicked'), 7000); return; }
   leaveRoom();
@@ -579,7 +631,7 @@ function onMsg(m) {
     case 'init': {
       st.me = m.you; st.members = m.members || []; setCount();
       st.connected = true; st.retry = 0; setDot();
-      st.opts = null;
+      st.opts = null; st.healed = false;
       if (m.rk) LS.set('sen-rk:' + st.room, m.rk);
       addRecent(st.room);
       const re = st.hadInit; st.hadInit = true;
@@ -599,10 +651,10 @@ function onMsg(m) {
   }
   SEN.emit('ws:' + m.t, m);
 }
-/* بررسی نشست: اگر لایسنس روی دستگاه دیگری وارد شده باشد، اینجا خارج می‌شود */
+/* بررسی نشست: اگر لایسنس روی دستگاه دیگری وارد شده باشد، اینجا خارج می‌شود (فقط آنلاین) */
 let sessBusy = false;
 async function chkSess() {
-  if (sessBusy || !st.token || document.hidden) return;
+  if (LOCAL || sessBusy || !st.token || document.hidden) return;
   sessBusy = true;
   try {
     const r = await api('me');
@@ -658,7 +710,10 @@ async function boot() {
   if (!st.token) { route(); return; }
   if (st.user) route();
   const r = await api('me');
-  if (r.err === 'relogin' || r.err === 'unauthorized') { clearSession(); if (st.view !== 'vRoom') route(); return; }
+  if (r.err === 'relogin' || r.err === 'unauthorized') {
+    if (LOCAL) { if (st.view !== 'vRoom') route(); return; }
+    clearSession(); if (st.view !== 'vRoom') route(); return;
+  }
   if (r.err) { if (!st.user) show('vAuth'); return; }
   if (r.user) { setUser(r.user); if (st.view !== 'vRoom') route(); }
 }
