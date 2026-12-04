@@ -9,33 +9,36 @@ fa:{'lib.tonight':'امشب','lib.mine':'کتابخانهٔ من','lib.friends':
 'lib.pollNeed':'برای رای‌گیری دست‌کم دو آیتم در لیست لازم است.','lib.pollNew':'رای‌گیری تازه','lib.end':'پایان رای‌گیری','lib.win':'برنده','lib.tie':'(تساوی؛ به‌صورت تصادفی انتخاب شد)',
 'lib.addDir':'افزودن پوشه','lib.addFiles':'افزودن فایل‌ها','lib.rescan':'به‌روزرسانی','lib.perm':'فعال‌سازی دسترسی','lib.noDirs':'هنوز پوشه‌ای اضافه نشده است.',
 'lib.noFriends':'هنوز دوستی کتابخانه‌ای به اشتراک نگذاشته است.',
-'lib.hint':'تیک کنار هر پوشه یا فایل یعنی دوستان آن را در فهرست خود می‌بینند. خود فایل‌ها هرگز آپلود نمی‌شوند؛ فقط نامشان دیده می‌شود.',
+'lib.hint':'پوشه را باز کنید و فقط فایل‌های دلخواه را تیک بزنید؛ دوستان فقط فایل‌های تیک‌دار را در فهرست خود می‌بینند. خود فایل‌ها هرگز آپلود نمی‌شوند؛ فقط نامشان دیده می‌شود.',
 'lib.hintMob':'این مرورگر از پوشهٔ دائمی پشتیبانی نمی‌کند؛ فایل‌های انتخاب‌شده تا بستن برنامه می‌مانند. برای پوشهٔ دائمی از Chrome یا Edge رایانه یا برنامهٔ ویندوز استفاده کنید.',
 'lib.noNext':'آیتم بعدی در لیست امشب نیست.','lib.noPrev':'آیتم قبلی در لیست امشب نیست.','lib.noCur':'ابتدا چیزی را پخش کنید.',
 'lib.dup':'این مورد قبلاً در لیست هست.','lib.added':'به لیست امشب اضافه شد.','lib.scanning':'در حال بررسی پوشه‌ها…',
-'lib.needperm':'برای پخش خودکار از کتابخانه، در بخش «کتابخانهٔ من» دسترسی را فعال کنید.','lib.session':'فایل‌های این نشست'},
+'lib.needperm':'برای پخش خودکار از کتابخانه، در بخش «کتابخانهٔ من» دسترسی را فعال کنید.','lib.session':'فایل‌های این نشست',
+'lib.shared':'برای دوستان قابل‌مشاهده','lib.all':'انتخاب همه','lib.none':'برداشتن همه'},
 en:{'lib.tonight':'Tonight','lib.mine':'My library','lib.friends':'Friends','lib.movies':'Movies','lib.music':'Music',
 'lib.empty':'The list is empty. Add items from "My library" or "Friends".','lib.addLink':'Add link','lib.linkName':'Name (optional)','lib.add':'Add',
 'lib.badLink':'The link must start with http or https.','lib.poll':'Poll from this list','lib.pollV':'What do we watch tonight?','lib.pollM':'What do we listen to tonight?',
 'lib.pollNeed':'You need at least two items in the list for a poll.','lib.pollNew':'New poll','lib.end':'End poll','lib.win':'Winner','lib.tie':'(tie; picked randomly)',
 'lib.addDir':'Add folder','lib.addFiles':'Add files','lib.rescan':'Refresh','lib.perm':'Enable access','lib.noDirs':'No folders added yet.',
 'lib.noFriends':'No friend has shared a library yet.',
-'lib.hint':'A checked folder or file is visible to friends in their list. Files are never uploaded; only names are shown.',
+'lib.hint':'Open a folder and tick only the files you want; friends see only the ticked files in their list. Files are never uploaded; only names are shown.',
 'lib.hintMob':'This browser has no persistent folder support; picked files last until you close the app. Use desktop Chrome/Edge or the Windows app for permanent folders.',
 'lib.noNext':'No next item in tonight list.','lib.noPrev':'No previous item in tonight list.','lib.noCur':'Play something first.',
 'lib.dup':'Already in the list.','lib.added':'Added to tonight list.','lib.scanning':'Scanning folders…',
-'lib.needperm':'For auto-play from your library, enable access in "My library".','lib.session':'Files this session'},
+'lib.needperm':'For auto-play from your library, enable access in "My library".','lib.session':'Files this session',
+'lib.shared':'visible to friends','lib.all':'Select all','lib.none':'Clear all'},
 ar:{'lib.tonight':'الليلة','lib.mine':'مكتبتي','lib.friends':'الأصدقاء','lib.movies':'الأفلام','lib.music':'الموسيقى',
 'lib.empty':'القائمة فارغة. أضف عناصر من «مكتبتي» أو «الأصدقاء».','lib.addLink':'إضافة رابط','lib.linkName':'الاسم (اختياري)','lib.add':'إضافة',
 'lib.badLink':'يجب أن يبدأ الرابط بـ http أو https.','lib.poll':'تصويت من هذه القائمة','lib.pollV':'ماذا نشاهد الليلة؟','lib.pollM':'ماذا نسمع الليلة؟',
 'lib.pollNeed':'يلزم عنصران على الأقل في القائمة للتصويت.','lib.pollNew':'تصويت جديد','lib.end':'إنهاء التصويت','lib.win':'الفائز','lib.tie':'(تعادل؛ اختير عشوائياً)',
 'lib.addDir':'إضافة مجلد','lib.addFiles':'إضافة ملفات','lib.rescan':'تحديث','lib.perm':'تفعيل الوصول','lib.noDirs':'لم تتم إضافة مجلدات بعد.',
 'lib.noFriends':'لم يشارك أي صديق مكتبة بعد.',
-'lib.hint':'العنصر المحدد يراه الأصدقاء في قائمتهم. لا يتم رفع الملفات أبداً؛ تظهر الأسماء فقط.',
+'lib.hint':'افتح المجلد وحدّد الملفات المطلوبة فقط؛ يرى الأصدقاء الملفات المحددة فقط. لا يتم رفع الملفات أبداً؛ تظهر الأسماء فقط.',
 'lib.hintMob':'هذا المتصفح لا يدعم المجلدات الدائمة؛ الملفات المختارة تبقى حتى إغلاق التطبيق.',
 'lib.noNext':'لا يوجد عنصر تالٍ في قائمة الليلة.','lib.noPrev':'لا يوجد عنصر سابق في قائمة الليلة.','lib.noCur':'شغّل شيئاً أولاً.',
 'lib.dup':'موجود في القائمة.','lib.added':'تمت الإضافة إلى قائمة الليلة.','lib.scanning':'جارٍ فحص المجلدات…',
-'lib.needperm':'للتشغيل التلقائي من مكتبتك، فعّل الوصول في «مكتبتي».','lib.session':'ملفات هذه الجلسة'}
+'lib.needperm':'للتشغيل التلقائي من مكتبتك، فعّل الوصول في «مكتبتي».','lib.session':'ملفات هذه الجلسة',
+'lib.shared':'ظاهر للأصدقاء','lib.all':'تحديد الكل','lib.none':'إلغاء الكل'}
 });
 var T=function(k){return SEN.t(k)};
 /* ---------- state ---------- */
@@ -130,6 +133,12 @@ function setShare(d,path,val){
   var pre=path===''?d+'|':d+'|'+path+'/';
   Object.keys(shares).forEach(function(k){if(k!==d+'|'+path&&k.indexOf(pre)===0)delete shares[k]});
   shares[d+'|'+path]=val;saveShares();publishLib();
+}
+/* انتخاب یا برداشتن همهٔ فایل‌های همین نوع (فیلم یا آهنگ) در یک پوشه */
+function selectAll(did,val){
+  var d=allDirs().filter(function(x){return x.id===did})[0];if(!d)return;
+  (d.files||[]).forEach(function(f){if(f.ty===seg)shares[did+'|'+fileFull(f)]=!!val});
+  saveShares();publishLib();render();
 }
 var pubT=0,lastPub='';
 function publishLib(){
@@ -337,8 +346,12 @@ function mineHTML(){
   ds.forEach(function(d){
     var k='D|'+d.id,op=openSet.has(k);
     var fl=(d.files||[]).filter(function(f){return f.ty===seg});
-    h+='<details class="lbRoot" data-k="'+esc(k)+'"'+(op?' open':'')+'><summary><input type="checkbox" data-sh="1" data-d="'+esc(d.id)+'" data-p=""'+(eff(d.id,'')?' checked':'')+'> 💽 '+esc(d.name)+(d.state==='prompt'?' 🔒':'')+'<small>'+fl.length+'</small><button class="sm" data-a="rmdir" data-d="'+esc(d.id)+'">✕</button></summary>';
-    if(op)h+=treeHTML(buildTree(fl),k,'','mine',d.id);
+    var cnt=fl.filter(function(f){return eff(d.id,fileFull(f))}).length;
+    h+='<details class="lbRoot" data-k="'+esc(k)+'"'+(op?' open':'')+'><summary><input type="checkbox" data-sh="1" data-d="'+esc(d.id)+'" data-p=""'+(eff(d.id,'')?' checked':'')+'> 💽 '+esc(d.name)+(d.state==='prompt'?' 🔒':'')+'<small>'+cnt+' / '+fl.length+'</small><button class="sm" data-a="rmdir" data-d="'+esc(d.id)+'">✕</button></summary>';
+    if(op){
+      h+='<div class="lbSel"><span>✔ '+cnt+' / '+fl.length+' '+T('lib.shared')+'</span><button class="sm" data-a="selall" data-d="'+esc(d.id)+'">'+T('lib.all')+'</button><button class="sm" data-a="selnone" data-d="'+esc(d.id)+'">'+T('lib.none')+'</button></div>';
+      h+=treeHTML(buildTree(fl),k,'','mine',d.id);
+    }
     h+='</details>';
   });
   return h;
@@ -387,6 +400,7 @@ function css(){
   '.lb .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb small{color:var(--muted);margin-inline-start:6px}'+
   '.lbHint{color:var(--muted);font-size:12.5px;line-height:1.8;margin:0}.lb summary{cursor:pointer;display:flex;align-items:center;gap:6px;padding:6px 2px}'+
   '.lb summary small{margin-inline-start:auto}.lb details details{margin-inline-start:14px}.lbRoot{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 10px}'+
+  '.lbSel{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 2px 6px;color:var(--muted);font-size:12.5px}.lbSel span{flex:1;min-width:0}'+
   '.lbF{margin:4px 0;background:transparent;border-color:transparent;padding:4px 2px}.lb input[type=text],.lbLink input{width:100%;box-sizing:border-box;margin:4px 0;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit}'+
   '.lb input[type=checkbox]{accent-color:var(--gold);width:17px;height:17px}.lbNav{margin-inline-start:8px;display:inline-flex;gap:4px}'+
   '.lbNav button{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:8px;cursor:pointer;padding:1px 7px}'+
@@ -423,6 +437,8 @@ function init(){
     else if(a==='addFiles')pickInput(false);
     else if(a==='rescan')scan(false);
     else if(a==='perm')scan(true);
+    else if(a==='selall')selectAll(b.getAttribute('data-d'),true);
+    else if(a==='selnone')selectAll(b.getAttribute('data-d'),false);
     else if(a==='rmdir'){
       e.preventDefault();var did=b.getAttribute('data-d');
       dirs=dirs.filter(function(d){return d.id!==did});memDirs=memDirs.filter(function(d){return d.id!==did});
