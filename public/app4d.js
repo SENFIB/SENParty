@@ -244,13 +244,15 @@ css.textContent=
 '#senUI.locked .sc-shield{display:block}'+
 '#stageWrap.lockW *{pointer-events:none!important}'+
 '#stageWrap.lockW #senUI .sc-shield{pointer-events:auto!important}'+
-'#stageWrap.lockW #senUI.lk .sc-lk,#stageWrap.lockW #senUI.lk .sc-lk *{pointer-events:auto!important}'+
+'#stageWrap.lockW #senUI.lkOn .sc-lk,#stageWrap.lockW #senUI.lkOn .sc-lk *{pointer-events:auto!important}'+
 '#senUI .sc-mini{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.15);display:none;pointer-events:none}'+
 '#senUI .sc-mini i{display:block;height:100%;width:0;background:var(--gold2,#f5d77a)}'+
 '#senUI.locked .sc-mini{display:block}'+
-'#senUI .sc-lk{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity .3s;z-index:5}'+
-'#senUI.lk .sc-lk{opacity:1;pointer-events:auto}'+
-'#senUI .sc-pill{position:relative;width:230px;height:46px;border-radius:30px;background:rgba(16,13,8,.88);border:1px solid rgba(255,215,130,.4);display:flex;align-items:center;justify-content:center;font-size:12px;padding-left:44px}'+
+'#senUI .sc-lk{position:absolute;left:50%;bottom:34px;width:230px;height:46px;transform:translateX(-50%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility .3s;z-index:5}'+
+'#senUI.lkOn .sc-lk{opacity:1;visibility:visible;pointer-events:auto}'+
+/* لایهٔ کنترل و ظرف نوار قفل هرگز پس‌زمینه، تاری یا سایه نداشته باشند */
+'#senUI,#senUI .sc-lk{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;outline:0!important}'+
+'#senUI .sc-pill{position:relative;width:230px;height:46px;border-radius:30px;background:rgba(16,13,8,.88);border:1px solid rgba(255,215,130,.4);display:flex;align-items:center;justify-content:center;font-size:12px;padding-left:44px;box-sizing:border-box}'+
 '#senUI .sc-knob{position:absolute;left:3px;top:3px;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));color:#1a1200;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}'+
 '#senUI .sc-knob .ic{width:18px;height:18px}'+
 '#senUI .sc-sub{position:absolute;left:8%;right:8%;bottom:26px;text-align:center;font-size:var(--sz);line-height:1.7;color:#fff;white-space:pre-line;text-shadow:0 0 4px #000,0 2px 8px #000,0 0 2px #000;pointer-events:none;transition:bottom .3s;unicode-bidi:plaintext}'+
@@ -420,7 +422,7 @@ function applyVol(){
 }
 function show(){
   if(!ui)return;
-  if(S.lock){ui.classList.add('lk');clearTimeout(S.lkT);S.lkT=setTimeout(function(){ui.classList.remove('lk')},2500);return}
+  if(S.lock){ui.classList.add('lkOn');clearTimeout(S.lkT);S.lkT=setTimeout(function(){ui.classList.remove('lkOn')},2500);return}
   ui.classList.add('on');clearTimeout(S.hideT);
   if(v&&!v.paused&&!S.menu&&!S.drag&&S.kind!=='audio')S.hideT=setTimeout(hide,3500);
 }
@@ -429,10 +431,15 @@ function hide(){if(S.menu||S.drag||S.kind==='audio')return;ui.classList.remove('
 function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||null}
 function isFs(){return fsEl()===w||S.cssfs}
 /* برنامهٔ اندروید (Capacitor): قفل چرخش صفحه با افزونهٔ بومی؛ در مرورگر و ویندوز کاری نمی‌کند */
+var _oriP=null;
 function natOri(on){
   try{
-    var C=window.Capacitor,P=C&&C.Plugins&&C.Plugins.ScreenOrientation;
+    var C=window.Capacitor;
+    if(!C)return false;
+    var P=_oriP||(C.Plugins&&C.Plugins.ScreenOrientation)||null;
+    if(!P&&C.registerPlugin){try{P=C.registerPlugin('ScreenOrientation')}catch(e){P=null}}
     if(!P)return false;
+    _oriP=P;
     var r=on?P.lock({orientation:'landscape'}):P.unlock();
     if(r&&r.catch)r.catch(function(){});
     return true;
@@ -459,7 +466,8 @@ function onFs(){
   var f=isFs(),tc=document.getElementById('toasts');
   w.classList.toggle('senFs',f);ui.classList.toggle('fs',f);
   if(tc){if(f)w.appendChild(tc);else if(tc.parentNode!==document.body)document.body.appendChild(tc)}
-  natOri(f);
+  var nat=natOri(f);
+  if(f&&!nat){try{if(matchMedia('(pointer:coarse)').matches&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}catch(e){}}
   if(!f){try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}if(S.lock)unlock()}
   show();
 }
@@ -472,7 +480,7 @@ function lock(){
   show();
 }
 function unlock(){
-  S.lock=false;ui.classList.remove('locked','lk');w.classList.remove('lockW');knob.style.transform='';show();
+  S.lock=false;ui.classList.remove('locked','lkOn');w.classList.remove('lockW');knob.style.transform='';show();
 }
 var wl=null;
 function wake(on){try{if(on&&navigator.wakeLock&&!wl){navigator.wakeLock.request('screen').then(function(l){wl=l;l.addEventListener('release',function(){wl=null})}).catch(function(){})}else if(!on&&wl){wl.release();wl=null}}catch(e){}}
