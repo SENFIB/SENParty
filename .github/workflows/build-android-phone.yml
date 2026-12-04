@@ -13,6 +13,18 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Check signing secrets exist
+        env:
+          K1: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          K2: ${{ secrets.ANDROID_KEY_ALIAS }}
+          K3: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          K4: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          [ -n "$K1" ] || { echo "::error::Secret ANDROID_KEYSTORE_BASE64 is missing or empty"; exit 1; }
+          [ -n "$K2" ] || { echo "::error::Secret ANDROID_KEY_ALIAS is missing or empty"; exit 1; }
+          [ -n "$K3" ] || { echo "::error::Secret ANDROID_STORE_PASSWORD is missing or empty"; exit 1; }
+          [ -n "$K4" ] || { echo "::error::Secret ANDROID_KEY_PASSWORD is missing or empty"; exit 1; }
+          echo "all 4 signing secrets are present"
       - name: Phone server files
         run: |
           cd app-android
@@ -88,6 +100,40 @@ jobs:
           npx cap add android
           sed -i 's/minSdkVersion = .*/minSdkVersion = 24/' android/variables.gradle
           sed -i '/defaultConfig {/a\        ndk { abiFilters "arm64-v8a" }' android/app/build.gradle
+      - name: Decode keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        run: |
+          cd app-android/android/app
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > release.jks
+          if [ ! -s release.jks ]; then
+            echo "::error::release.jks is empty. ANDROID_KEYSTORE_BASE64 is not valid Base64."
+            exit 1
+          fi
+          if ! keytool -list -keystore release.jks -storetype PKCS12 -storepass:env ANDROID_STORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" > /tmp/kt.log 2>&1; then
+            echo "::error::Keystore could not be opened. Check the store password, the alias name, and that the file is PKCS12."
+            exit 1
+          fi
+          echo "keystore opened OK and alias exists"
+      - name: Add release signingConfig to app/build.gradle
+        run: |
+          cat > /tmp/sign.js <<'EOF'
+          const fs=require('fs');
+          const f=process.argv[2];
+          let s=fs.readFileSync(f,'utf8');
+          if(s.indexOf('signingConfigs.release')>=0){console.log('already patched');process.exit(0);}
+          const re=/buildTypes\s*\{\s*release\s*\{/;
+          if(!re.test(s)){console.error('ERROR: buildTypes/release block not found in build.gradle');process.exit(1);}
+          const add='signingConfigs {\n        release {\n            storeFile file("release.jks")\n            storeType "PKCS12"\n            storePassword System.getenv("ANDROID_STORE_PASSWORD")\n            keyAlias System.getenv("ANDROID_KEY_ALIAS")\n            keyPassword System.getenv("ANDROID_KEY_PASSWORD")\n        }\n    }\n    buildTypes {\n        release {\n            signingConfig signingConfigs.release';
+          s=s.replace(re,add);
+          fs.writeFileSync(f,s);
+          console.log('signingConfig release added');
+          EOF
+          node /tmp/sign.js app-android/android/app/build.gradle
+          echo "--- patched part of build.gradle (no secrets in it)"
+          grep -n -B1 -A14 "signingConfigs {" app-android/android/app/build.gradle
       - name: Make icons
         continue-on-error: true
         run: |
@@ -122,14 +168,18 @@ jobs:
           rm -f "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
           echo "--- icons made ---"
           ls -la "$RES/mipmap-xxxhdpi" || true
-      - name: Build APK
+      - name: Build signed release APK
+        env:
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           cd app-android
           npx cap sync android
           cd android
           chmod +x gradlew
           set +e
-          ./gradlew assembleDebug 2>&1 | tee /tmp/g1.log
+          ./gradlew assembleRelease 2>&1 | tee /tmp/g1.log
           R=${PIPESTATUS[0]}
           set -e
           if [ "$R" != "0" ]; then
@@ -147,8 +197,30 @@ jobs:
             npx cap sync android
             cd android
             ./gradlew clean
-            ./gradlew assembleDebug
+            ./gradlew assembleRelease
           fi
+      - name: Verify APK signature (not debug)
+        run: |
+          APK="app-android/android/app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK" ]; then
+            echo "::error::app-release.apk was not produced (maybe it is app-release-unsigned.apk)"
+            ls -la app-android/android/app/build/outputs/apk/release/ || true
+            exit 1
+          fi
+          AS=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          echo "apksigner: $AS"
+          "$AS" verify --verbose --print-certs "$APK" | tee /tmp/sig.log
+          if grep -qi "Android Debug" /tmp/sig.log; then
+            echo "::error::APK is signed with the DEBUG key, not your key"
+            exit 1
+          fi
+          {
+            echo '## APK signature'
+            echo '```'
+            grep -E "Verifies|Verified using|certificate SHA-256|certificate DN" /tmp/sig.log
+            echo '```'
+            echo 'Keep the SHA-256 above. Every future build must show the same value.'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Old Node test
         if: always()
         continue-on-error: true
@@ -194,28 +266,4 @@ jobs:
               echo '--- diagnostic page? (should say NO)'
               curl -s -m 5 http://127.0.0.1:8787/ | grep -c "DIAGNOSTIC" || true
               echo '--- node log'
-              head -30 /tmp/node12.log
-              kill $NP || true
-            fi
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY" 2>&1
-          exit 0
-      - name: Diagnostics
-        if: always()
-        continue-on-error: true
-        run: |
-          W="$GITHUB_WORKSPACE"
-          {
-            echo '## Diagnostics'
-            echo '```'
-            echo '--- inside APK'
-            unzip -l "$W/app-android/android/app/build/outputs/apk/debug/app-debug.apk" | grep -E "nodejs/(index.js|package.json|localserver.js)|nodejs/site/app4.html|nodejs/node_modules/ws/package.json|libnode|native-lib" | head -30 || true
-            echo '--- config inside project'
-            cat "$W/app-android/android/app/src/main/assets/capacitor.config.json" || true
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY" 2>&1
-          exit 0
-      - uses: actions/upload-artifact@v4
-        with:
-          name: SENParty-android-phone
-          path: app-android/android/app/build/outputs/apk/debug/app-debug.apk
+              
