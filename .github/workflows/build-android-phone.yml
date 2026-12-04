@@ -1,18 +1,23 @@
 name: Build SENParty Android (phone hosts network)
+
 on:
   workflow_dispatch:
+
 jobs:
   android-phone:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+
       - name: Check signing secrets exist
         env:
           K1: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -25,6 +30,7 @@ jobs:
           [ -n "$K3" ] || { echo "::error::Secret ANDROID_STORE_PASSWORD is missing or empty"; exit 1; }
           [ -n "$K4" ] || { echo "::error::Secret ANDROID_KEY_PASSWORD is missing or empty"; exit 1; }
           echo "all 4 signing secrets are present"
+
       - name: Phone server files
         run: |
           cd app-android
@@ -48,6 +54,7 @@ jobs:
           /tmp/es/node_modules/.bin/esbuild localserver.js --target=node12 --platform=node --format=cjs --outfile=/tmp/ls12.js
           cp /tmp/ls12.js localserver.js
           echo "localserver.js converted for Node 12"
+
       - name: Add Node plugin
         id: plugin
         continue-on-error: true
@@ -55,9 +62,11 @@ jobs:
           cd app-android
           npm install
           npm install capacitor-nodejs --legacy-peer-deps
+
       - name: Warning if plugin failed
         if: steps.plugin.outcome == 'failure'
         run: echo "::warning::Node plugin install FAILED. APK will have no phone server."
+
       - name: Add screen orientation plugin
         id: orient
         continue-on-error: true
@@ -71,9 +80,11 @@ jobs:
             echo "capacitor core not found"
             exit 1
           fi
+
       - name: Warning if orientation plugin failed
         if: steps.orient.outcome == 'failure'
         run: echo "::warning::Screen orientation plugin install FAILED. Landscape fullscreen will not work."
+
       - name: Fix plugin file names (Linux is case sensitive)
         continue-on-error: true
         run: |
@@ -93,6 +104,7 @@ jobs:
             echo "plugin folder not found"
           fi
           exit 0
+
       - name: Add Android
         run: |
           cd app-android
@@ -100,6 +112,7 @@ jobs:
           npx cap add android
           sed -i 's/minSdkVersion = .*/minSdkVersion = 24/' android/variables.gradle
           sed -i '/defaultConfig {/a\        ndk { abiFilters "arm64-v8a" }' android/app/build.gradle
+
       - name: Decode keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -117,6 +130,7 @@ jobs:
             exit 1
           fi
           echo "keystore opened OK and alias exists"
+
       - name: Add release signingConfig to app/build.gradle
         run: |
           cat > /tmp/sign.js <<'EOF'
@@ -134,6 +148,7 @@ jobs:
           node /tmp/sign.js app-android/android/app/build.gradle
           echo "--- patched part of build.gradle (no secrets in it)"
           grep -n -B1 -A14 "signingConfigs {" app-android/android/app/build.gradle
+
       - name: Make icons
         continue-on-error: true
         run: |
@@ -168,6 +183,7 @@ jobs:
           rm -f "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
           echo "--- icons made ---"
           ls -la "$RES/mipmap-xxxhdpi" || true
+
       - name: Build signed release APK
         env:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -199,6 +215,7 @@ jobs:
             ./gradlew clean
             ./gradlew assembleRelease
           fi
+
       - name: Verify APK signature (not debug)
         run: |
           APK="app-android/android/app/build/outputs/apk/release/app-release.apk"
@@ -221,6 +238,15 @@ jobs:
             echo '```'
             echo 'Keep the SHA-256 above. Every future build must show the same value.'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SENParty-android-phone
+          path: app-android/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Old Node test
         if: always()
         continue-on-error: true
@@ -266,4 +292,39 @@ jobs:
               echo '--- diagnostic page? (should say NO)'
               curl -s -m 5 http://127.0.0.1:8787/ | grep -c "DIAGNOSTIC" || true
               echo '--- node log'
-              
+              tail -30 /tmp/node12.log || true
+              kill $NP 2>/dev/null || true
+            fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+
+      - name: Diagnostics
+        if: always()
+        continue-on-error: true
+        run: |
+          W="$GITHUB_WORKSPACE"
+          APK="$W/app-android/android/app/build/outputs/apk/release/app-release.apk"
+          {
+            echo '## Diagnostics'
+            echo '### registered native plugins'
+            echo '```'
+            cat "$W/app-android/android/app/src/main/assets/capacitor.plugins.json" 2>/dev/null || echo 'capacitor.plugins.json not found'
+            echo '```'
+            echo '### plugins in gradle'
+            echo '```'
+            grep -n "include" "$W/app-android/android/capacitor.settings.gradle" 2>/dev/null || echo 'capacitor.settings.gradle not found'
+            echo '```'
+            echo '### APK'
+            echo '```'
+            ls -la "$APK" 2>/dev/null || echo 'APK not found'
+            if [ -f "$APK" ]; then
+              unzip -l "$APK" | grep -E "libnode|libnative-lib|nodejs/index.js|nodejs/localserver.js" | head -10 || true
+            fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+
+      - name: Remove keystore from runner
+        if: always()
+        run: rm -f app-android/android/app/release.jks
