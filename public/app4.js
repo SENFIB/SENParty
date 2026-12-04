@@ -152,6 +152,12 @@ SEN.addI18n({
     e_short_rpass: 'كلمة مرور الغرفة ٤ أحرف على الأقل',
   },
 });
+/* متن‌های ورود در حالت محلی (فقط نام، بدون رمز) */
+SEN.addI18n({
+  fa: { 'ln.title': 'اسمت چیست؟', 'ln.desc': 'حالت محلی (بدون اینترنت) حساب و رمز لازم ندارد. فقط یک نام بنویس.', 'ln.go': 'ورود', 'ln.bad': 'نام باید ۳ تا ۲۰ حرف باشد (حروف، عدد و _ . -)' },
+  en: { 'ln.title': 'What is your name?', 'ln.desc': 'Local mode (no internet) needs no account or password. Just type a name.', 'ln.go': 'Enter', 'ln.bad': 'Name must be 3–20 characters (letters, numbers, _ . -)' },
+  ar: { 'ln.title': 'ما اسمك؟', 'ln.desc': 'الوضع المحلي (بدون إنترنت) لا يحتاج إلى حساب أو كلمة مرور. اكتب اسماً فقط.', 'ln.go': 'دخول', 'ln.bad': 'الاسم من ٣ إلى ٢٠ حرفاً (حروف وأرقام و _ . -)' },
+});
 /* ظاهر فهرست اتاق‌های اخیر */
 (() => {
   const s = document.createElement('style');
@@ -168,6 +174,7 @@ function applyI18n() {
   $$('[data-i18n-ph]').forEach((e) => { e.placeholder = SEN.t(e.dataset.i18nPh); });
   const sel = $('#langSel'); if (sel) sel.value = st.lang;
   setAuthMode(authMode);
+  fillLocalName();
 }
 function setLang(l) {
   if (!['fa', 'en', 'ar'].includes(l)) l = 'fa';
@@ -209,6 +216,68 @@ async function api(path, body) {
 SEN.api = api;
 const errText = (code) => { const k = 'e_' + code; const s = SEN.t(k); return s === k ? SEN.t('e_server') : s; };
 SEN.errText = errText;
+/* ───────── حالت محلی: ورود فقط با نام، بدون هیچ درخواستی به سرور ───────── */
+const LOCALHOST = /^(\d{1,3}\.){3}\d{1,3}$|^localhost$|\.local$/i.test(location.hostname);
+let LOCAL = false;
+SEN.isLocal = () => LOCAL;
+const okNm = (n) => /^[\p{L}\p{N}_.-]{3,20}$/u.test(String(n || '').trim());
+const lTok = (n) => 'L.' + btoa(unescape(encodeURIComponent(n))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function localLogin(name, exp) {
+  const n = String(name).trim();
+  st.token = lTok(n);
+  LS.set('sen-token', st.token);
+  setUser({ name: n, exp: exp || Date.now() + 3650 * 864e5, active: true, created: Date.now() });
+  if (exp) LS.set('sen-lexp', String(exp)); else LS.del('sen-lexp');
+}
+function fillLocalName() {
+  const o = $('#localName'); if (!o) return;
+  $('#lnT').textContent = SEN.t('ln.title');
+  $('#lnD').textContent = SEN.t('ln.desc');
+  $('#lnB').textContent = SEN.t('ln.go');
+}
+function askLocalName() {
+  show('vAuth');
+  let o = $('#localName');
+  if (!o) {
+    o = document.createElement('div'); o.id = 'localName';
+    o.style.cssText = 'position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:20px';
+    o.innerHTML =
+      '<form style="width:min(360px,100%);display:flex;flex-direction:column;gap:12px;text-align:center">' +
+      '<div style="font-size:44px">📶</div>' +
+      '<h2 id="lnT" style="margin:0"></h2>' +
+      '<p id="lnD" style="margin:0;opacity:.75;font-size:13.5px;line-height:1.9"></p>' +
+      '<input id="lnI" maxlength="20" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;text-align:center;font-size:16px">' +
+      '<button id="lnB" type="submit" style="padding:12px;border-radius:12px;border:0;cursor:pointer;font:inherit;font-weight:700;color:#1a1200;background:linear-gradient(135deg,var(--gold),var(--gold2))"></button>' +
+      '<div id="lnE" style="color:#ff6b6b;min-height:18px;font-size:13px"></div></form>';
+    document.body.appendChild(o);
+    o.querySelector('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const n = $('#lnI').value.trim();
+      if (!okNm(n)) { $('#lnE').textContent = SEN.t('ln.bad'); return; }
+      $('#lnE').textContent = '';
+      localLogin(n);
+      route();
+    });
+  }
+  fillLocalName();
+  o.style.display = 'flex';
+  setTimeout(() => { try { $('#lnI').focus(); } catch {} }, 80);
+}
+async function localInit() {
+  if (!LOCALHOST) return;
+  const dbg = await api('debug');
+  if (!dbg || !dbg.local) return;
+  LOCAL = true;
+  let h = '';
+  try { h = location.hash || ''; } catch {}
+  if (h.indexOf('#sen=') === 0) {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+    try {
+      const d = JSON.parse(decodeURIComponent(h.slice(5)));
+      if (d && okNm(d.n) && d.e > Date.now()) localLogin(d.n, d.e);
+    } catch {}
+  }
+}
 /* ───────── صفحه‌ها ───────── */
 const VIEWS = ['vAuth', 'vSub', 'vJoin', 'vRoom'];
 function show(v) {
@@ -232,7 +301,11 @@ SEN.localHash = () => {
 };
 SEN.loggedOnline = () => !!(st.token && isActive(st.user));
 function route() {
-  if (!st.token) return show('vAuth');
+  if (!st.token) {
+    if (LOCAL) return askLocalName();
+    return show('vAuth');
+  }
+  const ln = $('#localName'); if (ln) ln.style.display = 'none';
   if (!isActive(st.user)) { loadContact(); return show('vSub'); }
   fillJoin(); show('vJoin');
   checkRecent();
@@ -568,31 +641,14 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') SEN.closeAll(); });
 /* ───────── راه‌اندازی ───────── */
-/* ورودِ خودکار در حالت محلی: آدرس با #sen=... از صفحهٔ آنلاین می‌آید */
-async function importId() {
-  let h = '';
-  try { h = location.hash || ''; } catch {}
-  if (h.indexOf('#sen=') !== 0) return;
-  try { history.replaceState(null, '', location.pathname + location.search); } catch {}
-  let d;
-  try { d = JSON.parse(decodeURIComponent(h.slice(5))); } catch { return; }
-  if (!d || !d.n || !(d.e > Date.now())) return;
-  const dbg = await api('debug');
-  if (!dbg || !dbg.local) return;
-  const r = await api('login', { username: String(d.n), password: 'local' });
-  if (r && r.token) {
-    st.token = r.token; LS.set('sen-token', r.token); setUser(r.user);
-    LS.set('sen-lexp', String(d.e));
-  }
-}
 async function boot() {
   st.lang = LS.get('sen-lang', 'fa');
   st.theme = LS.get('sen-theme', 'dark');
   setLang(st.lang); setTheme(st.theme); setSticky(LS.get('sen-sticky', '1') === '1');
   st.token = LS.get('sen-token', '');
   try { st.user = JSON.parse(LS.get('sen-user', 'null')); } catch { st.user = null; }
-  await importId();
-  /* در حالت محلی، اگر لایسنسِ منتقل‌شده تمام شده باشد دوباره ورود می‌خواهد */
+  await localInit();
+  /* در حالت محلی، اگر لایسنسِ منتقل‌شده تمام شده باشد دوباره نام می‌خواهد */
   const lx = +LS.get('sen-lexp', '0');
   if (lx && Date.now() > lx) clearSession();
   try {
