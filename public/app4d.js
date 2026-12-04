@@ -428,6 +428,16 @@ function hide(){if(S.menu||S.drag||S.kind==='audio')return;ui.classList.remove('
 /* ---------- fullscreen / lock ---------- */
 function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||null}
 function isFs(){return fsEl()===w||S.cssfs}
+/* برنامهٔ اندروید (Capacitor): قفل چرخش صفحه با افزونهٔ بومی؛ در مرورگر و ویندوز کاری نمی‌کند */
+function natOri(on){
+  try{
+    var C=window.Capacitor,P=C&&C.Plugins&&C.Plugins.ScreenOrientation;
+    if(!P)return false;
+    var r=on?P.lock({orientation:'landscape'}):P.unlock();
+    if(r&&r.catch)r.catch(function(){});
+    return true;
+  }catch(e){return false}
+}
 function enterFs(){
   if(!w)return;
   var f=w.requestFullscreen||w.webkitRequestFullscreen;
@@ -449,6 +459,7 @@ function onFs(){
   var f=isFs(),tc=document.getElementById('toasts');
   w.classList.toggle('senFs',f);ui.classList.toggle('fs',f);
   if(tc){if(f)w.appendChild(tc);else if(tc.parentNode!==document.body)document.body.appendChild(tc)}
+  natOri(f);
   if(!f){try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}if(S.lock)unlock()}
   show();
 }
