@@ -12,8 +12,11 @@ const unb64u = (s) => Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'
 const rid = () => crypto.randomBytes(4).toString('hex');
 const tok = () => b64u(crypto.randomBytes(9));
 const safeEq = (a, b) => { const A = Buffer.from(String(a)), B = Buffer.from(String(b)); return A.length === B.length && crypto.timingSafeEqual(A, B); };
-const normRoom = (x) => { const r = String(x || '').trim().toLowerCase().slice(0, 32); return /^[\p{L}\p{N}_-]{2,32}$/u.test(r) ? r : null; };
-const okName = (n) => /^[\p{L}\p{N}_.-]{3,20}$/u.test(String(n || '').trim());
+/* بدون \p{L}: روی Node گوشی پشتیبانی نمی‌شود. حروف هر زبان مجاز است؛ فاصله و علامت‌های نگارشی نه */
+const NAME_RE = /^[A-Za-z0-9_.\-\u00A1-\u1FFF\u200C\u2070-\u2FFF\u3001-\uFFFF]{3,20}$/;
+const ROOM_RE = /^[A-Za-z0-9_\-\u00A1-\u1FFF\u200C\u2070-\u2FFF\u3001-\uFFFF]{2,32}$/;
+const normRoom = (x) => { const r = String(x || '').trim().toLowerCase().slice(0, 32); return ROOM_RE.test(r) ? r : null; };
+const okName = (n) => NAME_RE.test(String(n || '').trim());
 const sendS = (ws, m) => { try { if (ws.readyState === 1) ws.send(m); } catch {} };
 const sendJ = (ws, o) => sendS(ws, JSON.stringify(o));
 /* ───────── فایل‌های سایت: همه از داخل خود برنامه ───────── */
