@@ -43,18 +43,15 @@ const VZ = /https:\/\/cdn\.jsdelivr\.net\/npm\/vazirmatn(?:@[^\/"')\s]+)?\//g;
 function readAsset(siteDir, fontDir, p) {
   let rel;
   try { rel = decodeURIComponent(p); } catch { return null; }
-  let f;
-  if (rel.startsWith('/_vz/')) f = fontDir ? findFile(fontDir, rel.slice(4)) : null;
-  else f = findFile(siteDir, rel === '/' ? '/app4' : rel);
+  const f = rel.startsWith('/_vz/') ? (fontDir ? findFile(fontDir, rel.slice(4)) : null) : findFile(siteDir, rel === '/' ? '/app4' : rel);
   if (!f) return null;
   const ext = path.extname(f).toLowerCase();
-  const ct = MIME[ext] || 'application/octet-stream';
   let buf = fs.readFileSync(f);
   if (ext === '.html' || ext === '.css' || ext === '.js') {
     const t = buf.toString('utf8');
     if (t.includes('cdn.jsdelivr.net/npm/vazirmatn')) buf = Buffer.from(t.replace(VZ, '/_vz/'));
   }
-  return { buf, ct };
+  return { buf, ct: MIME[ext] || 'application/octet-stream' };
 }
 /* ───────── اتاق (همان منطق سرور اصلی، در حافظه) ───────── */
 const cm = (m) => {
@@ -147,6 +144,8 @@ const lastRes = (stats, by) => ({
   ts: Date.now(), by: by || '',
 });
 const freshS = () => ({ media: null, playing: false, pos: 0, at: Date.now(), polls: {}, owner: '', ownerName: '', open: false, allow: {}, pw: '', rk: '', inv: '', dep: '', depName: '', ban: {}, areq: {} });
+/* واکنش‌های سریع (فقط شماره از کلاینت می‌آید) */
+const RX = ['❤️', '😂', '👏', '🔥'];
 class Room {
   constructor(name, data, h) {
     this.name = name; this.h = h;
@@ -154,13 +153,18 @@ class Room {
     if (!this.S.ban || typeof this.S.ban !== 'object') this.S.ban = {};
     if (!this.S.areq || typeof this.S.areq !== 'object') this.S.areq = {};
     this.kv = new Map(Object.entries((data && data.kv) || {}));
-    this.mem = new Map(); this.reqs = {}; this.pend = new Map();
+    this.mem = new Map(); this.reqs = {}; this.pend = new Map(); this.rt = {};
   }
   dump() { return { S: this.S, kv: Object.fromEntries(this.kv) }; }
   save() { this.h.save(); }
   cur() { const S = this.S; return S.playing ? S.pos + (Date.now() - S.at) / 1000 : S.pos; }
   playObj() { return { playing: this.S.playing, pos: this.cur(), at: Date.now() }; }
   members() { return [...this.mem.values()].map((a) => ({ id: a.id, name: a.name })); }
+  /* تماس و نمایش صفحه (در شبکهٔ محلی همه باز است؛ سقف ۴ نفر چون اتصال‌ها مستقیم و چندبه‌چند است) */
+  callList() { return [...this.mem.values()].filter((a) => a.call).map((a) => ({ id: a.id, name: a.name, v: a.call === 2 ? 1 : 0 })); }
+  scrList() { return [...this.mem.values()].filter((a) => a.scr).map((a) => ({ id: a.id, name: a.name })); }
+  bcCall() { this.bc({ t: 'call', list: this.callList() }); }
+  bcScr() { this.bc({ t: 'scr', list: this.scrList() }); }
   bc(o, except) { const m = JSON.stringify(o); for (const [w] of this.mem) if (w !== except) sendS(w, m); }
   dropTz(p) {
     for (const o of (p && p.options) || []) {
@@ -183,9 +187,7 @@ class Room {
     }
     return o;
   }
-  bcRoom() {
-    for (const [w, b] of this.mem) sendJ(w, { t: 'room', ...this.infoFor(b) });
-  }
+  bcRoom() { for (const [w, b] of this.mem) sendJ(w, { t: 'room', ...this.infoFor(b) }); }
   ownerOnline() { return this.members().some((x) => x.name.toLowerCase() === this.S.owner); }
   canPick(a) { const S = this.S; return this.isOwner(a) || S.open || !!S.allow[a.name.toLowerCase()] || !S.owner || !this.ownerOnline(); }
   findById(id) { for (const [w, b] of this.mem) if (b.id === id) return w; return null; }
@@ -210,16 +212,13 @@ class Room {
     sendJ(ws, { t: 'areq', st: 'sent' });
     this.bcRoom();
   }
-  answer(low, ok) {
-    for (const [w, l] of this.pend) if (l === low) sendJ(w, { t: 'areq', st: ok ? 'ok' : 'no' });
-  }
+  answer(low, ok) { for (const [w, l] of this.pend) if (l === low) sendJ(w, { t: 'areq', st: ok ? 'ok' : 'no' }); }
   join(ws, name, q) {
     const S = this.S, low = name.toLowerCase();
     const g = (k, n) => (q.get(k) || '').slice(0, n);
     const cid = g('cid', 40);
     const rej = (code, n) => { sendJ(ws, { t: 'err', code }); try { ws.close(n, code); } catch {} };
-    const areq = g('areq', 2) === '1';
-    if (areq) {
+    if (g('areq', 2) === '1') {
       if (S.owner && S.owner !== low && S.ban[low]) return this.reqAccess(ws, name);
       sendJ(ws, { t: 'areq', st: 'free' });
       try { ws.close(1000, 'free'); } catch {}
@@ -246,11 +245,16 @@ class Room {
       if (cid && a.cid === cid && a.name === name) { replaced = true; this.mem.delete(w); try { w.close(4005, 'replaced'); } catch {} }
     }
     if (!replaced && this.mem.size >= 10) return rej('full', 4003);
+    if (replaced) { this.bcCall(); this.bcScr(); }
     const id = rid();
     const rec = { id, name, cid };
     this.mem.set(ws, rec);
     sendJ(ws, { t: 'init', you: { id, name }, members: this.members(), media: S.media, play: this.playObj(), now: Date.now(), polls: Object.values(S.polls), room: this.infoFor(rec), rk: S.rk });
     for (const [k, v] of this.kv) sendJ(ws, { t: 'set', key: k, value: v, init: 1 });
+    const cl = this.callList();
+    if (cl.length) sendJ(ws, { t: 'call', list: cl });
+    const sc = this.scrList();
+    if (sc.length) sendJ(ws, { t: 'scr', list: sc });
     if (S.owner === low) {
       this.prune();
       for (const r of Object.values(this.reqs)) sendJ(ws, { t: 'perm-req', rid: r.rid, by: r.by, name: r.media.name, type: r.media.type, mode: r.media.mode });
@@ -310,7 +314,7 @@ class Room {
     if (raw === 'ping') { sendS(ws, 'pong'); return; }
     if (raw.length > 900000) return;
     let m; try { m = JSON.parse(raw); } catch { return; }
-    const a = this.mem.get(ws); if (!a || !m) return;
+    const a = this.mem.get(ws); if (!a || !m || typeof m !== 'object') return;
     const S = this.S;
     switch (m.t) {
       case 'time': sendJ(ws, { t: 'time', c: m.c, s: Date.now() }); break;
@@ -318,6 +322,46 @@ class Room {
       case 'chat': {
         const text = String(m.text || '').trim().slice(0, 500);
         if (text) this.bc({ t: 'chat', id: a.id, name: a.name, text, ts: Date.now() });
+        break;
+      }
+      case 'react': {
+        const e = RX[Number(m.i)];
+        if (!e) break;
+        const n = Date.now();
+        if (n - (this.rt[a.id] || 0) < 250) break;
+        this.rt[a.id] = n;
+        this.bc({ t: 'react', e, name: a.name, id: a.id });
+        break;
+      }
+      case 'call-join': {
+        const v = m.v ? 2 : 1;
+        if (!a.call && this.callList().length >= 4) { sendJ(ws, { t: 'call-no', why: 'full' }); break; }
+        if (a.call !== v) { a.call = v; this.bcCall(); }
+        break;
+      }
+      case 'call-cam': {
+        if (!a.call) break;
+        const v = m.v ? 2 : 1;
+        if (a.call !== v) { a.call = v; this.bcCall(); }
+        break;
+      }
+      case 'call-leave': { if (a.call) { a.call = 0; this.bcCall(); } break; }
+      case 'csig': {
+        if (!a.call) return;
+        const w = this.findById(m.to), b = w && this.mem.get(w);
+        if (b && b.call) sendJ(w, { t: 'csig', from: a.id, d: m.d });
+        break;
+      }
+      case 'scr-start': {
+        if (a.scr) { this.bcScr(); break; }
+        if (this.scrList().length >= 4) { sendJ(ws, { t: 'scr-no', why: 'full' }); break; }
+        a.scr = 1; this.bcScr();
+        break;
+      }
+      case 'scr-stop': { if (a.scr) { a.scr = 0; this.bcScr(); } break; }
+      case 'ssig': {
+        const w = this.findById(m.to), b = w && this.mem.get(w);
+        if (b && (a.scr || b.scr)) sendJ(w, { t: 'ssig', from: a.id, d: m.d });
         break;
       }
       case 'media': {
@@ -399,7 +443,7 @@ class Room {
         }
         this.save();
         this.bc({ t: 'log', k: 'kick', name: nm, by: a.name, members: this.members() });
-        this.bcRoom();
+        this.bcRoom(); this.bcCall(); this.bcScr();
         for (const id of Object.keys(S.polls)) this.resolve(id, false);
         break;
       }
@@ -563,6 +607,8 @@ class Room {
     this.pend.delete(ws);
     const a = this.mem.get(ws); if (!a) return;
     this.mem.delete(ws);
+    if (a.call) this.bcCall();
+    if (a.scr) this.bcScr();
     const members = this.members();
     this.bc({ t: 'log', k: 'leave', name: a.name, members });
     for (const id of Object.keys(this.S.polls)) this.resolve(id, false);
@@ -621,6 +667,7 @@ function startLocal(opt) {
     const n = rdTok(bearer);
     if (!n) return J(res, { err: 'relogin' }, 401);
     if (p === '/api/me' || p === '/api/redeem') return J(res, { ok: 1, user: userObj(n) });
+    /* شبکهٔ محلی: بدون STUN/TURN (اتصال مستقیم داخل همان شبکه) */
     if (p === '/api/ice') return J(res, { iceServers: [] });
     if (p === '/api/room-info') {
       const room = normRoom(b.room);
