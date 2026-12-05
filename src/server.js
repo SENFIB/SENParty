@@ -7,10 +7,8 @@ const safeEq=(a,b)=>{a=String(a);b=String(b);if(a.length!==b.length)return false
 const randTok=()=>b64u(crypto.getRandomValues(new Uint8Array(12)));
 const hashPw=async(p)=>b64u(await crypto.subtle.digest('SHA-256',E.encode('sen-room|'+String(p))));
 const hmacKey=(env)=>crypto.subtle.importKey('raw',E.encode('sen4|'+(env.ADMIN_KEY||'dev')),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
-/* نسخهٔ برنامه از نشانهٔ User-Agent: SENFREE = نسخهٔ مایکت (همیشه رایگان)، SENPRO = نسخهٔ سایت شخصی */
 const edOf=(req)=>{const u=req.headers.get('user-agent')||'';return /SENFREE/.test(u)?'free':/SENPRO/.test(u)?'pro':''};
 const isFree=(req)=>edOf(req)==='free';
-/* d = نشست از برنامهٔ ویندوز/اندروید (دارای شناسهٔ دستگاه) */
 async function makeToken(env,u,s,d){
   const p=b64u(E.encode(JSON.stringify({u,i:Date.now(),s:s||'',d:d?1:0})));
   return p+'.'+b64u(await crypto.subtle.sign('HMAC',await hmacKey(env),E.encode(p)));
@@ -34,10 +32,8 @@ function ice(env){
   return l;
 }
 const normRoom=(x)=>{const r=String(x||'').trim().toLowerCase().slice(0,32);return /^[\p{L}\p{N}_-]{2,32}$/u.test(r)?r:null};
-/* متن‌های برند (نام، پایین‌صفحه، تماس): در حافظهٔ Worker یک دقیقه نگه داشته می‌شود */
 let CC={t:0,v:null};
 const getCfg=async(env)=>{if(CC.v&&Date.now()-CC.t<60000)return CC.v;CC={t:Date.now(),v:(await rpc(env,{op:'cfg'})).cfg||{}};return CC.v};
-/* ───── خرید با تتر (TRC20) ───── */
 const USDT_CONTRACT='TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
 const ORD_MS=3*3600e3;
 const DEV_RE=/^[a-f0-9]{64}$/;
@@ -65,7 +61,7 @@ async function api(req,env,url){
   const devH=String(req.headers.get('x-sen-dev')||'');
   const dev=DEV_RE.test(devH)?devH:'';
   const FREE=isFree(req);
-  if(p==='/api/config'){let c={};try{c=await getCfg(env)}catch{}return json({contact:c.contact||env.CONTACT_TEXT||'',brand:c.brand||'',power:c.power||''})}
+  if(p==='/api/config'){let c={};try{c=await getCfg(env)}catch{}return json({contact:c.contact||env.CONTACT_TEXT||'',brand:c.brand||'',power:c.power||'',site:c.site||''})}
   if(p==='/api/debug')return json({v:4,adminKeySet:!!env.ADMIN_KEY,turnSet:!!(env.TURN_HOST&&env.TURN_USER&&env.TURN_PASS),ed:edOf(req)});
   if(p.startsWith('/api/admin/')){
     if(!env.ADMIN_KEY||!safeEq(req.headers.get('x-admin-key')||'',env.ADMIN_KEY))return json({err:'unauthorized'},401);
@@ -130,7 +126,6 @@ async function wsEntry(req,env,url){
   if(me.err)return fail(me.why==='other'?'kicked':'relogin',4001);
   const room=normRoom(url.searchParams.get('room'));
   if(!room)return fail('bad_room',4004);
-  /* سقف ساخت اتاق: ۱۰ در ساعت برای هر کاربر */
   if(url.searchParams.get('create')==='1'&&(await rpc(env,{op:'rl',u:tk.u})).rate)return fail('rate',4010);
   const du=new URL(req.url);
   du.searchParams.delete('token');
@@ -151,7 +146,6 @@ export default{
     return env.ASSETS.fetch(new Request(new URL(path,url).toString(),req));
   },
 };
-/* ───────────── حساب‌ها و کدها ───────────── */
 export class AuthDO{
   constructor(state,env){this.st=state.storage;this.env=env;this.rl=new Map()}
   async fetch(req){return json(await this.op(await req.json()))}
@@ -163,7 +157,6 @@ export class AuthDO{
     const st=this.st,now=Date.now();
     const TRIAL_DAYS=Math.min(60,Math.max(1,parseInt(this.env.TRIAL_DAYS)||7));
     const key=(n)=>'a:'+String(n||'').trim().toLowerCase();
-    /* محدودیت نرخ در حافظه (با بالا آمدن دوبارهٔ سرور صفر می‌شود) */
     const rlGet=(k,win)=>{const e=this.rl.get(k);return e&&now-e.t<=win?e:null};
     const over=(k,max,win)=>{const e=rlGet(k,win);return !!e&&e.n>=max};
     const hit=(k,win)=>{
@@ -172,7 +165,6 @@ export class AuthDO{
       e.n++;
       if(this.rl.size>3000)for(const[x,v]of this.rl)if(now-v.t>3600e3)this.rl.delete(x);
     };
-    /* tr = هفتهٔ رایگان گرفته؛ paid = لایسنس واقعی داشته. نسخهٔ مایکت (free) همیشه رایگان است */
     const pub=(u,app)=>{
       if(b.free)return{name:u.name,exp:0,active:false,created:u.created,trial:false,locked:false};
       if(!SUBS_ON)return{name:u.name,exp:now+3650*864e5,active:true,created:u.created,trial:false,locked:false};
@@ -192,7 +184,6 @@ export class AuthDO{
       await st.put(key(n),u);
       return u;
     };
-    /* هفتهٔ رایگان: فقط برنامه، فقط یک بار برای هر دستگاه و هر حساب؛ نسخهٔ مایکت تریال ندارد */
     const trial=async(u)=>{if(!SUBS_ON||b.free)return false;
       const dev=String(b.dev||'');
       if(!DEV_RE.test(dev)||u.tr||u.paid||u.exp>0||(await st.get('d:'+dev)))return false;
@@ -216,7 +207,8 @@ export class AuthDO{
     switch(b.op){
       case'cfg':return{cfg:(await st.get('cfg'))||{}};
       case'setCfg':{
-        const c={brand:cl(b.brand,30),power:cl(b.power,80),contact:cl(b.contact,300)};
+        const su=cl(b.site,200);
+        const c={brand:cl(b.brand,30),power:cl(b.power,80),contact:cl(b.contact,300),site:/^https?:\/\/[^\s"']{3,}$/i.test(su)?su:''};
         await st.put('cfg',c);
         return{ok:1,cfg:c};
       }
@@ -358,7 +350,6 @@ export class AuthDO{
     return{err:'bad_op'};
   }
 }
-/* ───────────── اتاق‌ها ───────────── */
 const cm=(m)=>{
   if(!m||typeof m!=='object')return null;
   const mode=['file','url','live'].includes(m.mode)?m.mode:null;
@@ -404,7 +395,6 @@ function cleanOpts(list,cur,by,max){
   }
   return out;
 }
-/* رأی‌گیری ستاره‌ای: pv = فیلم، pa = آهنگ */
 const isRate=(p)=>!!p&&(p.kind==='pv'||p.kind==='pa');
 const rankKey=(k)=>(k==='pv'?'rank_v':k==='pa'?'rank_a':'');
 const lastKey=(k)=>(k==='pv'?'rank_lv':k==='pa'?'rank_la':'');
@@ -456,7 +446,6 @@ export class RoomDO{
   playObj(){return{playing:this.S.playing,pos:this.cur(),at:Date.now()}}
   live(a){return!!a&&!!a.id&&!a.kicked&&!a.areq}
   socks(){return this.ctx.getWebSockets().map((w)=>[w,w.deserializeAttachment()]).filter(([,a])=>this.live(a))}
-  /* آیا عضو Premium است؟ اگر هنگام ورود نبوده، از سرور حساب‌ها دوباره می‌پرسد */
   async isPrem(ws,a,f,quiet){
     if(a.pr)return true;
     try{
@@ -530,7 +519,6 @@ export class RoomDO{
     const pr=q('pr',2)==='1'?1:0,ap=q('ap',2)==='1'?1:0,fr=q('fr',2)==='1'?1:0;
     const [c,s]=Object.values(new WebSocketPair());
     const rej=(code,n)=>{s.accept();s.send(JSON.stringify({t:'err',code}));s.close(n,code);return new Response(null,{status:101,webSocket:c})};
-    /* اتصال ویژهٔ «درخواست دسترسی» برای کاربر مسدود */
     if(q('areq',2)==='1'){
       if(!S.owner)return rej('no_room',4007);
       if(S.owner!==low&&S.ban[low]){
@@ -645,7 +633,6 @@ export class RoomDO{
         this.bc({t:'react',e,name:a.name,id:a.id});
         break;
       }
-      /* تماس: رایگان تا ۲ نفر؛ اگر یکی از حاضران در تماس Premium باشد تا ۴ نفر */
       case'call-join':{
         const v=m.v?2:1;
         if(a.call){if(a.call!==v){ws.serializeAttachment({...a,call:v});this.bcCall()}break}
@@ -676,7 +663,6 @@ export class RoomDO{
         if(b&&b.call)sj(w,{t:'csig',from:a.id,d:m.d});
         break;
       }
-      /* نمایش صفحه: فقط Premium نمایش می‌دهد؛ تا ۴ نفر هم‌زمان */
       case'scr-start':{
         if(a.scr){this.bcScr();break}
         if(!(await this.isPrem(ws,a,'host')))break;
@@ -692,7 +678,6 @@ export class RoomDO{
         ws.serializeAttachment({...a,scr:0});
         this.bcScr();
         break;
-      /* ساخت اتصال نمایش صفحه: بیننده‌ی رایگان هم‌زمان فقط یک نمایش‌دهنده می‌بیند */
       case'ssig':{
         const w=this.findById(m.to);
         if(!w)return;
