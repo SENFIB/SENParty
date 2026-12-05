@@ -86,7 +86,7 @@ async function api(req, env, url) {
     return json(await rpc(env, { ...body, op }));
   }
   if (p === '/api/register' || p === '/api/login') {
-    const r = await rpc(env, { op: p.slice(5), u: body.username, p: body.password, dev, app: !!dev });
+    const r = await rpc(env, { op: p.slice(5), u: body.username, p: body.password, dev, app: !!dev, ip: req.headers.get('cf-connecting-ip') || '' });
     if (r.err) return json(r, 400);
     return json({ token: await makeToken(env, r.user.name, r.sv, !!dev), user: r.user });
   }
@@ -149,6 +149,11 @@ async function wsEntry(req, env, url) {
   /* ورود برای همه آزاد است؛ Premium فقط امکان‌های ویژه را باز می‌کند */
   const room = normRoom(url.searchParams.get('room'));
   if (!room) return fail('bad_room', 4004);
+  /* سقف ساخت اتاق: ۱۰ اتاق در ساعت برای هر کاربر */
+  if (url.searchParams.get('create') === '1') {
+    const rr = await rpc(env, { op: 'rl', u });
+    if (rr.rate) return fail('rate', 4010);
+  }
   const du = new URL(req.url);
   du.searchParams.delete('token');
   du.searchParams.set('u', me.user.name);
@@ -175,7 +180,7 @@ export default {
 };
 /* ───────────── حساب‌ها و کدها ───────────── */
 export class AuthDO {
-  constructor(state, env) { this.st = state.storage; this.env = env; }
+  constructor(state, env) { this.st = state.storage; this.env = env; this.rl = new Map(); }
   async fetch(req) { return json(await this.op(await req.json())); }
   async hash(p, salt) {
     const k = await crypto.subtle.importKey('raw', E.encode(p), 'PBKDF2', false, ['deriveBits']);
@@ -186,6 +191,15 @@ export class AuthDO {
     const now = Date.now();
     const TRIAL_DAYS = Math.min(60, Math.max(1, parseInt(this.env.TRIAL_DAYS) || 7));
     const key = (n) => 'a:' + String(n || '').trim().toLowerCase();
+    /* محدودیت نرخ (در حافظه؛ اگر سرور حساب‌ها دوباره بالا بیاید شمارنده‌ها صفر می‌شوند) */
+    const rlGet = (k, win) => { const e = this.rl.get(k); return e && now - e.t <= win ? e : null; };
+    const over = (k, max, win) => { const e = rlGet(k, win); return !!e && e.n >= max; };
+    const hit = (k, win) => {
+      let e = rlGet(k, win);
+      if (!e) { e = { t: now, n: 0 }; this.rl.set(k, e); }
+      e.n++;
+      if (this.rl.size > 3000) for (const [x, v] of this.rl) if (now - v.t > 3600e3) this.rl.delete(x);
+    };
     /* tr = هفته‌ی رایگان گرفته؛ paid = لایسنس واقعی داشته. active یعنی «Premium الان فعال است». */
     const pub = (u, app) => {
       const locked = !!(u.tr && !u.paid && !app);
@@ -226,10 +240,19 @@ export class AuthDO {
       if (tx && tx !== 'manual') await st.put('t:' + tx, { o: o.id, at: now });
     };
     switch (b.op) {
+      /* سقف ساخت اتاق (فقط از خود Worker صدا زده می‌شود): ۱۰ اتاق در ساعت برای هر کاربر */
+      case 'rl': {
+        const k = 'rc:' + String(b.u || '').toLowerCase();
+        if (over(k, 10, 3600e3)) return { rate: 1 };
+        hit(k, 3600e3);
+        return { ok: 1 };
+      }
       case 'register': {
+        if (b.ip && over('reg:' + b.ip, 10, 3600e3)) return { err: 'rate' };
         const e = check(b.u, b.p); if (e) return { err: e };
         if (await st.get(key(b.u))) return { err: 'taken' };
         const u = await make(b.u, b.p, 0);
+        if (b.ip) hit('reg:' + b.ip, 3600e3);
         u.sv = newSv();
         const tn = await trial(u);
         await st.put(key(b.u), u);
@@ -237,9 +260,12 @@ export class AuthDO {
         return { ok: 1, user: pu, sv: u.sv };
       }
       case 'login': {
+        const ln = String(b.u || '').trim().toLowerCase();
+        if ((b.ip && over('lg:' + b.ip, 30, 600e3)) || over('lu:' + ln, 10, 600e3)) return { err: 'rate' };
+        const bad = () => { if (b.ip) hit('lg:' + b.ip, 600e3); hit('lu:' + ln, 600e3); return { err: 'bad_login' }; };
         const u = await st.get(key(b.u));
-        if (!u) return { err: 'bad_login' };
-        if ((await this.hash(String(b.p || ''), unb64u(u.salt))) !== u.hash) return { err: 'bad_login' };
+        if (!u) return bad();
+        if ((await this.hash(String(b.p || ''), unb64u(u.salt))) !== u.hash) return bad();
         u.sv = newSv();
         const tn = await trial(u);
         await st.put(key(b.u), u);
@@ -529,6 +555,10 @@ export class RoomDO {
   }
   callList(exId) { return this.callAtts(exId).map((a) => ({ id: a.id, name: a.name, v: a.call === 2 ? 1 : 0 })); }
   bcCall() { this.bc({ t: 'call', list: this.callList() }); }
+  /* نمایش صفحه: scr در اتصال کسی که صفحه‌اش را نشان می‌دهد ذخیره می‌شود */
+  scrAtt(exId) {
+    return this.ctx.getWebSockets().map((w) => w.deserializeAttachment()).find((a) => this.live(a) && a.scr && a.id !== exId);
+  }
   bc(o, except) {
     const m = JSON.stringify(o);
     for (const w of this.ctx.getWebSockets()) {
@@ -674,6 +704,8 @@ export class RoomDO {
     for (const [k, v] of kv) s.send(JSON.stringify({ t: 'set', key: k.slice(3), value: v, init: 1 }));
     const cl = this.callList();
     if (cl.length) s.send(JSON.stringify({ t: 'call', list: cl }));
+    const sc = this.scrAtt();
+    if (sc) s.send(JSON.stringify({ t: 'scr', id: sc.id, name: sc.name }));
     if (S.owner === low) {
       this.prune();
       for (const r of Object.values(this.reqs)) s.send(JSON.stringify({ t: 'perm-req', rid: r.rid, by: r.by, name: r.media.name, type: r.media.type, mode: r.media.mode }));
@@ -786,6 +818,33 @@ export class RoomDO {
         const b = w.deserializeAttachment();
         if (!b || !b.call) return;
         try { w.send(JSON.stringify({ t: 'csig', from: a.id, d: m.d })); } catch {}
+        break;
+      }
+      /* نمایش صفحه: ویژهٔ Premium برای نمایش‌دهنده؛ هم‌زمان فقط یک نفر */
+      case 'scr-start': {
+        if (a.scr) { this.bc({ t: 'scr', id: a.id, name: a.name }); break; }
+        if (!(await this.isPrem(ws, a, 'host'))) break;
+        const b2 = ws.deserializeAttachment();
+        if (!this.live(b2)) break;
+        const cur = this.ctx.getWebSockets().map((w) => w.deserializeAttachment()).find((x) => this.live(x) && x.scr && x.name !== b2.name);
+        if (cur) { try { ws.send(JSON.stringify({ t: 'scr-no', why: 'busy' })); } catch {} break; }
+        ws.serializeAttachment({ ...b2, scr: 1 });
+        this.bc({ t: 'scr', id: b2.id, name: b2.name });
+        break;
+      }
+      case 'scr-stop': {
+        if (!a.scr) break;
+        ws.serializeAttachment({ ...a, scr: 0 });
+        this.bc({ t: 'scr', id: '', name: '' });
+        break;
+      }
+      /* پیام‌های ساخت اتصال نمایش صفحه: فقط بین نمایش‌دهنده و بیننده */
+      case 'ssig': {
+        const w = this.findById(m.to);
+        if (!w) return;
+        const b = w.deserializeAttachment();
+        if (!b || !(a.scr || b.scr)) return;
+        try { w.send(JSON.stringify({ t: 'ssig', from: a.id, d: m.d })); } catch {}
         break;
       }
       case 'media': {
@@ -1055,6 +1114,8 @@ export class RoomDO {
     const a = ws.deserializeAttachment();
     /* اگر در تماس بود، از فهرست تماس بیرون می‌رود */
     if (a && a.call && a.id) this.bc({ t: 'call', list: this.callList(a.id) }, ws);
+    /* اگر صفحه‌اش را نشان می‌داد و جانشینی ندارد، نمایش تمام می‌شود */
+    if (a && a.scr && a.id && !this.scrAtt(a.id)) this.bc({ t: 'scr', id: '', name: '' }, ws);
     if (!this.live(a) || code === 4005 || code === 4006) return;
     const members = this.members(a.id);
     this.bc({ t: 'log', k: 'leave', name: a.name, members }, ws);
