@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, clipboard, Menu, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, dialog, clipboard, Menu, ipcMain, shell, session } = require('electron');
 const os = require('os');
 const fs = require('fs');
 const path = require('path');
@@ -13,6 +13,11 @@ app.commandLine.appendSwitch('disable-features', 'WebRtcHideLocalIpsWithMdns');
 app.commandLine.appendSwitch('enable-blink-features', 'AudioVideoTracks');
 let win = null;
 let local = null;
+/* آدرس‌های مورد اعتماد: فقط سایت خودمان و سرور محلی همین دستگاه */
+const trusted = (u) => {
+  u = String(u || '');
+  return u.startsWith(SITE_URL) || u.startsWith('http://localhost:') || u.startsWith('http://127.0.0.1:');
+};
 /* ───────── شناسهٔ ثابت این سیستم (برای هفتهٔ رایگان؛ با حذف و نصب دوباره عوض نمی‌شود) ───────── */
 let devP = null;
 function getDevId() {
@@ -330,6 +335,20 @@ ipcMain.handle('sen:mode', async (e, m) => {
   return switchMode(m === 'local' ? 'local' : 'online');
 });
 app.whenReady().then(async () => {
+  /* اجازهٔ میکروفون و دوربین (برای تماس) فقط به سایت خودمان و سرور محلی همین دستگاه */
+  try {
+    const ses = session.defaultSession;
+    ses.setPermissionRequestHandler((wc, perm, cb) => {
+      let u = '';
+      try { u = wc.getURL(); } catch (e) { u = ''; }
+      cb(trusted(u));
+    });
+    ses.setPermissionCheckHandler((wc, perm, origin) => {
+      let u = origin || '';
+      if (!u) { try { u = wc.getURL(); } catch (e) { u = ''; } }
+      return trusted(u);
+    });
+  } catch (e) {}
   getDevId();
   if (loadMode() === 'local') {
     try { local = await startL(); }
