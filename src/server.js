@@ -45,11 +45,20 @@ const DEV_RE = /^[a-f0-9]{64}$/;
 const addrOk = (env) => /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(String(env.USDT_ADDRESS || ''));
 const planList = (env) => {
   const out = [];
-  for (const part of String(env.PLANS || '1:3,3:8,6:15,9:21,12:27').split(',')) {
+  for (const part of String(env.PLANS || '1:2.99,3:7.99,6:14.99,9:20.99,12:26.99').split(',')) {
     const [m, p] = part.split(':').map(Number);
     if (m > 0 && p > 0) out.push({ m, usdt: p, days: m === 12 ? 365 : m * 30 });
   }
-  return out.length ? out : [{ m: 1, usdt: 3, days: 30 }];
+  return out.length ? out : [{ m: 1, usdt: 2.99, days: 30 }];
+};
+/* قیمت تومانی (فقط برای نمایش به کاربران فارسی) */
+const irtMap = (env) => {
+  const o = {};
+  for (const part of String(env.PLANS_IRT || '1:99000,3:265000,6:499000,9:699000,12:890000').split(',')) {
+    const [m, p] = part.split(':').map(Number);
+    if (m > 0 && p > 0) o[m] = p;
+  }
+  return o;
 };
 async function tronIncoming(env, minTs) {
   try {
@@ -89,7 +98,7 @@ async function api(req, env, url) {
   if (p === '/api/redeem') { const r = await rpc(env, { op: 'redeem', u: uname, s: tk.s, app: tk.d, code: body.code }); return json(r, r.err ? (r.err === 'relogin' ? 401 : 400) : 200); }
   if (p === '/api/plans') {
     const on = addrOk(env);
-    return json({ on, addr: on ? env.USDT_ADDRESS : '', plans: planList(env) });
+    return json({ on, addr: on ? env.USDT_ADDRESS : '', plans: planList(env), irt: irtMap(env) });
   }
   if (p === '/api/order') {
     if (!addrOk(env)) return json({ err: 'pay_off' }, 400);
@@ -137,12 +146,14 @@ async function wsEntry(req, env, url) {
   const u = tk.u;
   const me = await rpc(env, { op: 'me', u, s: tk.s, app: tk.d });
   if (me.err) return fail(me.why === 'other' ? 'kicked' : 'relogin', 4001);
-  if (!me.user.active) return fail('sub', 4002);
+  /* ورود برای همه آزاد است؛ Premium فقط امکان‌های ویژه را باز می‌کند */
   const room = normRoom(url.searchParams.get('room'));
   if (!room) return fail('bad_room', 4004);
   const du = new URL(req.url);
   du.searchParams.delete('token');
   du.searchParams.set('u', me.user.name);
+  du.searchParams.set('pr', me.user.active ? '1' : '0');
+  du.searchParams.set('ap', tk.d ? '1' : '0');
   const stub = env.ROOM.get(env.ROOM.idFromName('r4:' + room));
   return stub.fetch(new Request(du.toString(), req));
 }
@@ -175,7 +186,7 @@ export class AuthDO {
     const now = Date.now();
     const TRIAL_DAYS = Math.min(60, Math.max(1, parseInt(this.env.TRIAL_DAYS) || 7));
     const key = (n) => 'a:' + String(n || '').trim().toLowerCase();
-    /* tr = هفته‌ی رایگان گرفته؛ paid = لایسنس واقعی داشته. حساب «فقط آزمایشی» در مرورگر فعال نیست. */
+    /* tr = هفته‌ی رایگان گرفته؛ paid = لایسنس واقعی داشته. active یعنی «Premium الان فعال است». */
     const pub = (u, app) => {
       const locked = !!(u.tr && !u.paid && !app);
       return { name: u.name, exp: locked ? 0 : u.exp, active: !locked && u.exp > now, created: u.created, trial: !!(u.tr && !u.paid), locked };
@@ -240,6 +251,12 @@ export class AuthDO {
         if (!u) return { err: 'relogin' };
         if (other(u)) return { err: 'relogin', why: 'other' };
         return { ok: 1, user: pub(u, !!b.app) };
+      }
+      /* بررسی داخلی Premium برای اتاق‌ها (از بیرون قابل‌فراخوانی نیست) */
+      case 'premium': {
+        const u = await st.get(key(b.u));
+        if (!u) return { premium: false };
+        return { premium: pub(u, !!b.app).active };
       }
       case 'redeem': {
         const code = String(b.code || '').trim().toUpperCase();
@@ -477,6 +494,7 @@ export class RoomDO {
     this.S = freshS();
     this.reqs = {};
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+    ctx.blockConcurrencyhWhile = undefined;
     ctx.blockConcurrencyWhile(async () => {
       const s = await ctx.storage.get('S');
       if (s) this.S = Object.assign(freshS(), s);
@@ -489,6 +507,17 @@ export class RoomDO {
   playObj() { return { playing: this.S.playing, pos: this.cur(), at: Date.now() }; }
   /* اتصال عضو واقعی: id دارد، اخراج نشده و از نوع «درخواست دسترسی» نیست */
   live(a) { return !!a && !!a.id && !a.kicked && !a.areq; }
+  /* آیا این عضو Premium است؟ اگر هنگام ورود نبوده، از سرور حساب‌ها دوباره می‌پرسد (مثلاً وسط اتاق خریده) */
+  async isPrem(ws, a, f) {
+    if (a.pr) return true;
+    try {
+      const st = this.env.AUTH.get(this.env.AUTH.idFromName('auth4'));
+      const r = await (await st.fetch('https://auth/rpc', { method: 'POST', body: JSON.stringify({ op: 'premium', u: a.name, app: !!a.ap }) })).json();
+      if (r && r.premium) { a.pr = 1; try { ws.serializeAttachment(a); } catch {} return true; }
+    } catch {}
+    try { ws.send(JSON.stringify({ t: 'prem', f })); } catch {}
+    return false;
+  }
   members(exId) {
     return this.ctx.getWebSockets().map((w) => w.deserializeAttachment()).filter((a) => this.live(a) && a.id !== exId).map((a) => ({ id: a.id, name: a.name }));
   }
@@ -580,6 +609,8 @@ export class RoomDO {
     const low = name.toLowerCase();
     const cid = (url.searchParams.get('cid') || '').slice(0, 40);
     const q = (k, n) => (url.searchParams.get(k) || '').slice(0, n);
+    const pr = q('pr', 2) === '1' ? 1 : 0;
+    const ap = q('ap', 2) === '1' ? 1 : 0;
     const pair = new WebSocketPair();
     const [c, s] = Object.values(pair);
     const rej = (code, n) => { s.accept(); s.send(JSON.stringify({ t: 'err', code })); s.close(n, code); return new Response(null, { status: 101, webSocket: c }); };
@@ -606,7 +637,8 @@ export class RoomDO {
       if (q('create', 2) !== '1') return rej('no_room', 4007);
       const rp = q('rp', 40).trim();
       S.owner = low; S.ownerName = name;
-      S.pw = rp.length >= 4 ? await hashPw(rp) : '';
+      /* رمز اتاق ویژهٔ Premium است */
+      S.pw = rp.length >= 4 && pr ? await hashPw(rp) : '';
       S.rk = randTok(); S.inv = randTok();
       this.save();
     } else {
@@ -626,7 +658,7 @@ export class RoomDO {
     }
     if (!replaced && this.members().length >= 10) return rej('full', 4003);
     const id = crypto.randomUUID().slice(0, 8);
-    const rec = { id, name, cid };
+    const rec = { id, name, cid, pr, ap };
     this.ctx.acceptWebSocket(s);
     s.serializeAttachment(rec);
     s.send(JSON.stringify({ t: 'init', you: { id, name }, members: this.members(), media: S.media, play: this.playObj(), now: Date.now(), polls: Object.values(S.polls), room: this.infoFor(rec), rk: S.rk }));
@@ -699,6 +731,8 @@ export class RoomDO {
       }
       case 'media': {
         const o = cm(m.media); if (!o) break;
+        /* «پخش از دستگاه من» (زنده) ویژهٔ Premium است */
+        if (o.mode === 'live' && !(await this.isPrem(ws, a, 'host'))) break;
         if (this.canPick(a)) this.setMedia(o, a.name, a.id);
         else this.request(ws, a, o);
         break;
@@ -717,6 +751,10 @@ export class RoomDO {
       }
       case 'room-set': {
         if (!this.isOwner(a)) return;
+        /* گذاشتن رمز تازه و ساختن لینک دعوت جدید ویژهٔ Premium است (برداشتن رمز آزاد است) */
+        if ((typeof m.pass === 'string' && m.pass.trim()) || m.newInv) {
+          if (!(await this.isPrem(ws, a, 'room'))) { delete m.pass; delete m.newInv; }
+        }
         if (typeof m.open === 'boolean') S.open = m.open;
         if (m.clearAllow) S.allow = {};
         if (typeof m.revoke === 'string') delete S.allow[m.revoke.toLowerCase()];
@@ -739,7 +777,7 @@ export class RoomDO {
         this.save(); this.bcRoom();
         break;
       }
-      /* معاون: فقط ادمین تعیین و برکنار می‌کند */
+      /* معاون: فقط ادمین تعیین و برکنار می‌کند (تعیین ویژهٔ Premium) */
       case 'dep': {
         if (!this.isOwner(a)) return;
         const n = String(m.name || '').trim().toLowerCase();
@@ -753,6 +791,7 @@ export class RoomDO {
           break;
         }
         if (n === S.owner) return;
+        if (!(await this.isPrem(ws, a, 'room'))) return;
         const t = this.members().find((x) => x.name.toLowerCase() === n);
         if (!t) return;
         S.dep = n; S.depName = t.name;
@@ -760,9 +799,10 @@ export class RoomDO {
         this.bc({ t: 'log', k: 'dep', name: t.name, by: a.name, members: this.members() });
         break;
       }
-      /* اخراج و مسدودکردن: ادمین (همه) و معاون (فقط اعضای عادی) */
+      /* اخراج و مسدودکردن: ادمین (همه، ویژهٔ Premium) و معاون (فقط اعضای عادی) */
       case 'kick': {
         if (!this.priv(a)) return;
+        if (this.isOwner(a) && !(await this.isPrem(ws, a, 'room'))) return;
         const n = String(m.name || '').trim().toLowerCase();
         if (!n || n === a.name.toLowerCase() || n === S.owner) return;
         if (!this.isOwner(a) && n === S.dep) return;
