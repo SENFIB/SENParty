@@ -4,6 +4,14 @@ const SEN = window.SEN; if (!SEN) return;
 const $ = SEN.$;
 const MAIL = (typeof window.SEN_MAIL === 'string' && window.SEN_MAIL.trim()) || 'efmfib.1373@gmail.com';
 const ORD = 3 * 3600e3;
+/* نسخهٔ مایکت (نشانهٔ SENFREE در User-Agent): بدون خرید، بدون ایمیل، بدون USDT */
+const ED = /SENFREE/.test(navigator.userAgent) ? 'free' : '';
+if (ED) document.body.classList.add('edFree');
+SEN.addI18n({
+  fa: { 'pm.noEd': 'این امکان در این نسخه فعال نیست' },
+  en: { 'pm.noEd': 'This feature is not available in this version' },
+  ar: { 'pm.noEd': 'هذه الميزة غير متاحة في هذه النسخة' },
+});
 SEN.addI18n({
   fa: {
     'bu.title': 'خرید اشتراک', 'bu.btn': '💳 تمدید اشتراک',
@@ -102,6 +110,7 @@ function cp(text) {
 }
 const css = document.createElement('style');
 css.textContent =
+  'body.edFree #buyJoin,body.edFree #buyRow,body.edFree #subInfo{display:none!important}' +
   '#mBuy .sheet,#mPrem .sheet{max-height:92vh;overflow-y:auto}' +
   '.bx{display:flex;flex-direction:column;gap:10px;text-align:start;margin:8px 0}' +
   '.bx select,.bx input{width:100%;box-sizing:border-box;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit}' +
@@ -384,8 +393,9 @@ function labels() {
   const jb = $('#buyJoin'); if (jb) { jb.textContent = label; jb.style.display = loc ? 'none' : ''; }
   const r = $('#buyRow'); if (r) { r.firstChild.textContent = t('pm.title'); r.lastChild.textContent = label; r.style.display = loc ? 'none' : ''; }
 }
-SEN.buy = { open() { labels(); mount($('#buyBody')); SEN.openModal('mBuy'); } };
-SEN.prem = { open(note) { labels(); premView(note); SEN.openModal('mPrem'); } };
+/* نسخهٔ مایکت: به‌جای پنجرهٔ خرید فقط یک پیام کوتاه */
+SEN.buy = { open() { if (ED) { SEN.toast(t('pm.noEd')); return; } labels(); mount($('#buyBody')); SEN.openModal('mBuy'); } };
+SEN.prem = { open(note) { if (ED) { SEN.toast(t('pm.noEd')); return; } labels(); premView(note); SEN.openModal('mPrem'); } };
 /* وقتی امکانی ویژهٔ Premium خواسته شود (از کلاینت یا از سرور) */
 const need = (f) => {
   if (SEN.premium()) return;
