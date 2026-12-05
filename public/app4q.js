@@ -16,7 +16,7 @@ SEN.addI18n({
     'cl.insecure': 'این آدرس اجازهٔ میکروفون و دوربین نمی‌دهد (باید https یا همان دستگاه میزبان باشد).',
     'cl.tip': 'برای جلوگیری از پژواک صدا، هدفون بزن.',
     'cl.inCall': 'در تماس: {names}. برای پیوستن، دکمهٔ صوتی یا تصویری را بزن.',
-    'cl.emoji': 'ایموجی',
+    'cl.emoji': 'ایموجی', 'cl.react': 'واکنش روی تصویر',
   },
   en: {
     'cl.voice': 'Voice', 'cl.video': 'Video', 'cl.leave': 'Hang up',
@@ -28,7 +28,7 @@ SEN.addI18n({
     'cl.insecure': 'This address does not allow microphone or camera (it must be https, or the host device itself).',
     'cl.tip': 'Use headphones to avoid echo.',
     'cl.inCall': 'In call: {names}. Press Voice or Video to join.',
-    'cl.emoji': 'Emoji',
+    'cl.emoji': 'Emoji', 'cl.react': 'Reactions on screen',
   },
   ar: {
     'cl.voice': 'صوت', 'cl.video': 'فيديو', 'cl.leave': 'إنهاء',
@@ -40,7 +40,7 @@ SEN.addI18n({
     'cl.insecure': 'هذا العنوان لا يسمح بالميكروفون أو الكاميرا (يجب أن يكون https أو جهاز المضيف نفسه).',
     'cl.tip': 'استخدم سماعات لتجنب الصدى.',
     'cl.inCall': 'في المكالمة: {names}. اضغط صوت أو فيديو للانضمام.',
-    'cl.emoji': 'إيموجي',
+    'cl.emoji': 'إيموجي', 'cl.react': 'تفاعلات على الشاشة',
   },
 });
 const AC = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
@@ -239,6 +239,8 @@ function ui() {
   mu.hidden = !me.joined;
   mu.title = T('cl.muteT');
   mu.textContent = muted ? '🔇' : '🎙️';
+  const rb = $('#rxBtn');
+  if (rb) rb.title = T('cl.react');
 }
 function play(v) { try { const r = v.play(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
 function clearTiles() { tiles.forEach((t) => { t.v.srcObject = null; }); tiles.clear(); }
@@ -314,6 +316,52 @@ function fx(e, name) {
 }
 SEN.on('ws:react', (m) => { if (m && m.e) fx(m.e, m.name); });
 let lastRx = 0;
+/* ۲۰ واکنش احساسی؛ ترتیب باید دقیقاً با فهرست سرور (RX) یکی باشد */
+const RXL = ['❤️', '😂', '👏', '🔥', '😍', '🥰', '😭', '😢', '😱', '😮', '🤯', '😡', '😴', '🥳', '🎉', '💔', '🙏', '👍', '👎', '💯'];
+(function () {
+  const s = document.createElement('style');
+  s.textContent = '#rxPanel{position:absolute;inset-inline:8px;top:46px;z-index:9;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:10px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}'
+    + '#rxPanel button{border:0;background:none;font-size:28px;line-height:1.3;padding:6px 0;border-radius:12px;cursor:pointer;transition:transform .12s}'
+    + '#rxPanel button:hover{background:var(--card2)}#rxPanel button:active{transform:scale(1.3)}#rxBtn{font-size:16px}';
+  document.head.appendChild(s);
+})();
+function rxPanel() {
+  let p = $('#rxPanel');
+  if (p && p.isConnected) return p;
+  p = document.createElement('div');
+  p.id = 'rxPanel';
+  p.hidden = true;
+  RXL.forEach((e, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = e; b.dataset.i = i;
+    p.appendChild(b);
+  });
+  ($('#pChat') || document.body).appendChild(p);
+  p.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-i]');
+    if (!b) return;
+    const n = Date.now();
+    if (n - lastRx < 300) return;
+    lastRx = n;
+    SEN.send({ t: 'react', i: Number(b.dataset.i) });
+  });
+  return p;
+}
+/* دکمهٔ «واکنش» جای ۴ دکمهٔ قبلی می‌نشیند */
+function mkRxBtn() {
+  const bar = $('#callBar');
+  if (!bar) return null;
+  let b = $('#rxBtn');
+  if (b) return b;
+  const old = Array.from(bar.querySelectorAll('button.rx'));
+  b = document.createElement('button');
+  b.type = 'button'; b.id = 'rxBtn'; b.className = 'cb';
+  b.textContent = '😍 ▾';
+  b.title = T('cl.react');
+  if (old.length) { old[0].before(b); old.forEach((x) => x.remove()); }
+  else bar.appendChild(b);
+  return b;
+}
 /* ───────── ایموجی در گفتگو ───────── */
 const EMO = '😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😇 🥰 😍 🤩 😘 😋 😛 😜 🤪 😎 🤓 🥳 😏 😒 😞 😔 😟 😕 🙁 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🤭 🤫 😐 😑 😶 🙄 😬 😴 🤤 😷 🤒 🤕 🤢 🤮 🥴 😈 💀 👻 👽 🤖 💩 👍 👎 👏 🙌 👐 🤝 🙏 ✌️ 🤞 🤟 🤘 👌 👈 👉 👆 👇 ✋ 💪 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💔 💕 💞 💓 💗 💖 💘 🔥 ✨ ⭐ 🌟 💥 💯 🎉 🎊 🎁 🎂 🍿 🎬 🎥 📺 🎵 🎶 🎤 🎧 🎸 🥁 🌹 🌙 ☀️ 🌈 ☕ 🍕 🍔 🍫 🍉 😺 🙈 🙉 🙊'.split(' ');
 function emoPanel() {
@@ -348,19 +396,26 @@ function wire() {
   v.onclick = () => { if (me.joined) cleanup(true); else join(false); };
   c.onclick = () => { if (!me.joined) join(true); else if (vTrack) camOff(); else camOn(); };
   if (mu) mu.onclick = toggleMute;
-  const bar = $('#callBar');
-  if (bar) bar.addEventListener('click', (e) => {
-    const b = e.target.closest('button.rx');
-    if (!b) return;
-    const n = Date.now();
-    if (n - lastRx < 400) return;
-    lastRx = n;
-    SEN.send({ t: 'react', i: Number(b.dataset.i) });
-  });
-  if (eb) eb.onclick = (e) => { e.stopPropagation(); const p = emoPanel(); p.hidden = !p.hidden; };
+  const rb = mkRxBtn();
+  if (rb) rb.onclick = (e) => {
+    e.stopPropagation();
+    const p = rxPanel(), bar = $('#callBar'), ep = $('#emoPanel');
+    if (ep) ep.hidden = true;
+    if (p.hidden && bar) p.style.top = (bar.offsetTop + bar.offsetHeight + 4) + 'px';
+    p.hidden = !p.hidden;
+  };
+  if (eb) eb.onclick = (e) => {
+    e.stopPropagation();
+    const rp = $('#rxPanel');
+    if (rp) rp.hidden = true;
+    const p = emoPanel();
+    p.hidden = !p.hidden;
+  };
   document.addEventListener('click', (e) => {
     const p = $('#emoPanel');
     if (p && !p.hidden && !e.target.closest('#emoPanel') && !e.target.closest('#emoBtn')) p.hidden = true;
+    const r = $('#rxPanel');
+    if (r && !r.hidden && !e.target.closest('#rxPanel') && !e.target.closest('#rxBtn')) r.hidden = true;
   });
   const f = $('#chatForm');
   if (f) f.addEventListener('submit', () => { const p = $('#emoPanel'); if (p) p.hidden = true; });
