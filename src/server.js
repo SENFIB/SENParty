@@ -488,13 +488,15 @@ const lastRes = (stats, by) => ({
   ts: Date.now(), by: by || '',
 });
 const freshS = () => ({ media: null, playing: false, pos: 0, at: Date.now(), polls: {}, owner: '', ownerName: '', open: false, allow: {}, pw: '', rk: '', inv: '', dep: '', depName: '', ban: {}, areq: {} });
+/* واکنش‌های سریع (فقط شماره از کلاینت می‌آید) */
+const RX = ['❤️', '😂', '👏', '🔥'];
 export class RoomDO {
   constructor(ctx, env) {
     this.ctx = ctx; this.env = env;
     this.S = freshS();
     this.reqs = {};
+    this.rt = {};
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
-    ctx.blockConcurrencyhWhile = undefined;
     ctx.blockConcurrencyWhile(async () => {
       const s = await ctx.storage.get('S');
       if (s) this.S = Object.assign(freshS(), s);
@@ -508,19 +510,25 @@ export class RoomDO {
   /* اتصال عضو واقعی: id دارد، اخراج نشده و از نوع «درخواست دسترسی» نیست */
   live(a) { return !!a && !!a.id && !a.kicked && !a.areq; }
   /* آیا این عضو Premium است؟ اگر هنگام ورود نبوده، از سرور حساب‌ها دوباره می‌پرسد (مثلاً وسط اتاق خریده) */
-  async isPrem(ws, a, f) {
+  async isPrem(ws, a, f, quiet) {
     if (a.pr) return true;
     try {
       const st = this.env.AUTH.get(this.env.AUTH.idFromName('auth4'));
       const r = await (await st.fetch('https://auth/rpc', { method: 'POST', body: JSON.stringify({ op: 'premium', u: a.name, app: !!a.ap }) })).json();
       if (r && r.premium) { a.pr = 1; try { ws.serializeAttachment(a); } catch {} return true; }
     } catch {}
-    try { ws.send(JSON.stringify({ t: 'prem', f })); } catch {}
+    if (!quiet) { try { ws.send(JSON.stringify({ t: 'prem', f })); } catch {} }
     return false;
   }
   members(exId) {
     return this.ctx.getWebSockets().map((w) => w.deserializeAttachment()).filter((a) => this.live(a) && a.id !== exId).map((a) => ({ id: a.id, name: a.name }));
   }
+  /* تماس: call در اتصال هر عضو ذخیره می‌شود (0 = بیرون، 1 = صدا، 2 = صدا و تصویر) */
+  callAtts(exId) {
+    return this.ctx.getWebSockets().map((w) => w.deserializeAttachment()).filter((a) => this.live(a) && a.call && a.id !== exId);
+  }
+  callList(exId) { return this.callAtts(exId).map((a) => ({ id: a.id, name: a.name, v: a.call === 2 ? 1 : 0 })); }
+  bcCall() { this.bc({ t: 'call', list: this.callList() }); }
   bc(o, except) {
     const m = JSON.stringify(o);
     for (const w of this.ctx.getWebSockets()) {
@@ -664,6 +672,8 @@ export class RoomDO {
     s.send(JSON.stringify({ t: 'init', you: { id, name }, members: this.members(), media: S.media, play: this.playObj(), now: Date.now(), polls: Object.values(S.polls), room: this.infoFor(rec), rk: S.rk }));
     const kv = await this.ctx.storage.list({ prefix: 'kv:' });
     for (const [k, v] of kv) s.send(JSON.stringify({ t: 'set', key: k.slice(3), value: v, init: 1 }));
+    const cl = this.callList();
+    if (cl.length) s.send(JSON.stringify({ t: 'call', list: cl }));
     if (S.owner === low) {
       this.prune();
       for (const r of Object.values(this.reqs)) s.send(JSON.stringify({ t: 'perm-req', rid: r.rid, by: r.by, name: r.media.name, type: r.media.type, mode: r.media.mode }));
@@ -727,6 +737,55 @@ export class RoomDO {
       case 'chat': {
         const text = String(m.text || '').trim().slice(0, 500);
         if (text) this.bc({ t: 'chat', id: a.id, name: a.name, text, ts: Date.now() });
+        break;
+      }
+      /* واکنش سریع روی تصویر برای همه */
+      case 'react': {
+        const e = RX[Number(m.i)];
+        if (!e) break;
+        const n = Date.now();
+        if (n - (this.rt[a.id] || 0) < 250) break;
+        this.rt[a.id] = n;
+        this.bc({ t: 'react', e, name: a.name, id: a.id });
+        break;
+      }
+      /* تماس صوتی/تصویری: رایگان تا ۲ نفر؛ اگر یکی از حاضران در تماس Premium باشد تا ۴ نفر */
+      case 'call-join': {
+        const v = m.v ? 2 : 1;
+        if (a.call) { if (a.call !== v) { ws.serializeAttachment({ ...a, call: v }); this.bcCall(); } break; }
+        await this.isPrem(ws, a, 'call', true);
+        const b2 = ws.deserializeAttachment();
+        if (!this.live(b2) || b2.call) break;
+        const inCall = this.callAtts();
+        const prem = !!b2.pr || inCall.some((x) => x.pr);
+        if (inCall.length >= (prem ? 4 : 2)) {
+          try { ws.send(JSON.stringify({ t: 'call-no', why: prem ? 'full' : 'free' })); } catch {}
+          break;
+        }
+        ws.serializeAttachment({ ...b2, call: v });
+        this.bcCall();
+        break;
+      }
+      case 'call-cam': {
+        if (!a.call) break;
+        const v = m.v ? 2 : 1;
+        if (a.call !== v) { ws.serializeAttachment({ ...a, call: v }); this.bcCall(); }
+        break;
+      }
+      case 'call-leave': {
+        if (!a.call) break;
+        ws.serializeAttachment({ ...a, call: 0 });
+        this.bcCall();
+        break;
+      }
+      /* پیام‌های ساخت اتصال تماس (جدا از «پخش از دستگاه من») */
+      case 'csig': {
+        if (!a.call) return;
+        const w = this.findById(m.to);
+        if (!w) return;
+        const b = w.deserializeAttachment();
+        if (!b || !b.call) return;
+        try { w.send(JSON.stringify({ t: 'csig', from: a.id, d: m.d })); } catch {}
         break;
       }
       case 'media': {
@@ -826,6 +885,7 @@ export class RoomDO {
         this.save();
         this.bc({ t: 'log', k: 'kick', name: nm, by: a.name, members: this.members() });
         this.bcRoom();
+        this.bcCall();
         for (const id of Object.keys(S.polls)) this.resolve(id, false);
         break;
       }
@@ -993,6 +1053,8 @@ export class RoomDO {
   }
   gone(ws, code) {
     const a = ws.deserializeAttachment();
+    /* اگر در تماس بود، از فهرست تماس بیرون می‌رود */
+    if (a && a.call && a.id) this.bc({ t: 'call', list: this.callList(a.id) }, ws);
     if (!this.live(a) || code === 4005 || code === 4006) return;
     const members = this.members(a.id);
     this.bc({ t: 'log', k: 'leave', name: a.name, members }, ws);
