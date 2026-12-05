@@ -197,3 +197,12 @@ button,.chip,.btn,.seg button,#tabs button{font-weight:700;letter-spacing:.1px}
 #emoPanel button{border:0;background:none;font-size:22px;line-height:1.3;border-radius:10px;cursor:pointer;padding:3px}
 #emoPanel button:hover{background:var(--card2)}
 #emoBtn{font-size:20px;line-height:1}
+/* ---- تمام‌صفحه: صحنه کل صفحه را می‌پوشاند (بدون نوار سیاه بالا/پایین) ---- */
+#stage:fullscreen{width:100vw;height:100vh;height:100dvh;max-height:none;aspect-ratio:auto;border-radius:0;border:0;margin:0}
+#stage:-webkit-full-screen{width:100vw;height:100vh;max-height:none;aspect-ratio:auto;border-radius:0;border:0;margin:0}
+#stageWrap:fullscreen{width:100vw;height:100vh;background:#000;justify-content:center;gap:0}
+#stageWrap:-webkit-full-screen{width:100vw;height:100vh;background:#000;justify-content:center;gap:0}
+#stageWrap:fullscreen #stage{width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0;border:0}
+#stageWrap:-webkit-full-screen #stage{width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0;border:0}
+#stageWrap:fullscreen .nowbar{display:none}
+#stageWrap:-webkit-full-screen .nowbar{display:none}
