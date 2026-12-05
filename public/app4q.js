@@ -1,0 +1,385 @@
+(() => {
+'use strict';
+const SEN = window.SEN;
+if (!SEN || !SEN.on || !SEN.send || window.__senQ) return;
+window.__senQ = 1;
+const $ = (s, r) => (r || document).querySelector(s);
+const T = (k, p) => SEN.t(k, p);
+SEN.addI18n({
+  fa: {
+    'cl.voice': 'صوتی', 'cl.video': 'تصویری', 'cl.leave': 'قطع',
+    'cl.voiceT': 'تماس صوتی (میکروفون)', 'cl.videoT': 'تماس تصویری (دوربین)', 'cl.muteT': 'قطع و وصل میکروفون', 'cl.leaveT': 'قطع تماس',
+    'cl.free': 'در پلن رایگان تماس تا ۲ نفر است. اگر یکی از حاضران در تماس Premium باشد، تا ۴ نفر می‌شود.',
+    'cl.full': 'ظرفیت تماس پر است (حداکثر ۴ نفر).',
+    'cl.nomic': 'اجازهٔ میکروفون داده نشد. از تنظیمات مرورگر یا برنامه اجازه بده.',
+    'cl.nocam': 'اجازهٔ دوربین داده نشد.',
+    'cl.insecure': 'این آدرس اجازهٔ میکروفون و دوربین نمی‌دهد (باید https یا همان دستگاه میزبان باشد).',
+    'cl.nolocal': 'تماس در حالت شبکهٔ محلی هنوز فعال نیست.',
+    'cl.tip': 'برای جلوگیری از پژواک صدا، هدفون بزن.',
+    'cl.inCall': 'در تماس: {names}. برای پیوستن، دکمهٔ صوتی یا تصویری را بزن.',
+    'cl.emoji': 'ایموجی',
+  },
+  en: {
+    'cl.voice': 'Voice', 'cl.video': 'Video', 'cl.leave': 'Hang up',
+    'cl.voiceT': 'Voice call (microphone)', 'cl.videoT': 'Video call (camera)', 'cl.muteT': 'Mute / unmute microphone', 'cl.leaveT': 'Leave the call',
+    'cl.free': 'Free plan calls are limited to 2 people. If someone in the call has Premium, it allows up to 4.',
+    'cl.full': 'The call is full (maximum 4 people).',
+    'cl.nomic': 'Microphone permission was denied. Allow it in the browser or app settings.',
+    'cl.nocam': 'Camera permission was denied.',
+    'cl.insecure': 'This address does not allow microphone or camera (it must be https, or the host device itself).',
+    'cl.nolocal': 'Calls are not available in local network mode yet.',
+    'cl.tip': 'Use headphones to avoid echo.',
+    'cl.inCall': 'In call: {names}. Press Voice or Video to join.',
+    'cl.emoji': 'Emoji',
+  },
+  ar: {
+    'cl.voice': 'صوت', 'cl.video': 'فيديو', 'cl.leave': 'إنهاء',
+    'cl.voiceT': 'مكالمة صوتية (ميكروفون)', 'cl.videoT': 'مكالمة فيديو (كاميرا)', 'cl.muteT': 'كتم / تشغيل الميكروفون', 'cl.leaveT': 'مغادرة المكالمة',
+    'cl.free': 'المكالمة في الخطة المجانية حتى شخصين. إذا كان أحد المشاركين Premium تصل إلى 4.',
+    'cl.full': 'المكالمة ممتلئة (حتى 4 أشخاص).',
+    'cl.nomic': 'لم يتم السماح بالميكروفون. اسمح به من إعدادات المتصفح أو التطبيق.',
+    'cl.nocam': 'لم يتم السماح بالكاميرا.',
+    'cl.insecure': 'هذا العنوان لا يسمح بالميكروفون أو الكاميرا (يجب أن يكون https أو جهاز المضيف نفسه).',
+    'cl.nolocal': 'المكالمات غير متاحة في وضع الشبكة المحلية بعد.',
+    'cl.tip': 'استخدم سماعات لتجنب الصدى.',
+    'cl.inCall': 'في المكالمة: {names}. اضغط صوت أو فيديو للانضمام.',
+    'cl.emoji': 'إيموجي',
+  },
+});
+const AC = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+const VC = { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24, max: 30 }, facingMode: 'user' };
+const me = { joined: false };
+let myId = '', aTrack = null, vTrack = null, muted = false, list = [], busy = false, tip = false;
+const peers = new Map(), tiles = new Map();
+let ice = null;
+const isLocal = () => !!(SEN.isLocal && SEN.isLocal());
+const gum = (c) => navigator.mediaDevices.getUserMedia(c);
+function tok() {
+  let t = '';
+  try { t = (SEN.st && SEN.st.token) || localStorage.getItem('sen-token') || ''; } catch (e) { t = ''; }
+  if (t && t[0] === '"') { try { t = JSON.parse(t); } catch (e) {} }
+  return String(t);
+}
+async function getIce() {
+  if (ice) return ice;
+  const base = [{ urls: 'stun:stun.l.google.com:19302' }];
+  try {
+    const r = await fetch('/api/ice', { headers: { authorization: 'Bearer ' + tok() } });
+    const j = await r.json();
+    ice = j && j.iceServers && j.iceServers.length ? j.iceServers : base;
+  } catch (e) { ice = base; }
+  return ice;
+}
+const sig = (to, d) => SEN.send({ t: 'csig', to, d });
+function stopLocal() {
+  try { if (aTrack) aTrack.stop(); } catch (e) {}
+  try { if (vTrack) vTrack.stop(); } catch (e) {}
+  aTrack = null; vTrack = null;
+}
+/* سقف سرعت تصویر: بسته به تعداد نفرها (باقی را خود مرورگر با اینترنت هر نفر تنظیم می‌کند) */
+function tune(s) {
+  try {
+    const pr = s.getParameters();
+    if (!pr.encodings || !pr.encodings.length) pr.encodings = [{}];
+    pr.encodings[0].maxBitrate = list.length > 2 ? 350000 : 700000;
+    s.setParameters(pr).catch(() => {});
+  } catch (e) {}
+}
+/* ───────── اتصال با هر نفر ───────── */
+async function doOffer(p, restart) {
+  try {
+    const o = await p.pc.createOffer(restart ? { iceRestart: true } : undefined);
+    await p.pc.setLocalDescription(o);
+    const d = p.pc.localDescription;
+    sig(p.id, { s: { type: d.type, sdp: d.sdp } });
+  } catch (e) {}
+}
+function createPeer(id) {
+  if (peers.has(id)) return peers.get(id);
+  const pc = new RTCPeerConnection({ iceServers: ice || [{ urls: 'stun:stun.l.google.com:19302' }] });
+  const p = { id, pc, q: [], as: null, vs: null, stream: new MediaStream(), off: myId < id };
+  peers.set(id, p);
+  pc.onicecandidate = (e) => { if (e.candidate) sig(id, { c: e.candidate }); };
+  pc.ontrack = (e) => {
+    if (!p.stream.getTracks().includes(e.track)) p.stream.addTrack(e.track);
+    renderTiles();
+  };
+  pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' && p.off) doOffer(p, true); };
+  if (p.off) {
+    /* کوچک‌تر بودن شناسه یعنی پیشنهاد دهنده؛ هیچ‌وقت دو طرف هم‌زمان پیشنهاد نمی‌دهند */
+    const at = pc.addTransceiver(aTrack || 'audio', { direction: 'sendrecv' });
+    const vt = pc.addTransceiver(vTrack || 'video', { direction: 'sendrecv' });
+    p.as = at.sender; p.vs = vt.sender;
+    if (vTrack) tune(p.vs);
+    doOffer(p);
+  }
+  return p;
+}
+function closePeer(p) {
+  try { p.pc.close(); } catch (e) {}
+  peers.delete(p.id);
+}
+async function flush(p) {
+  const q = p.q.splice(0);
+  for (const c of q) { try { await p.pc.addIceCandidate(c); } catch (e) {} }
+}
+SEN.on('ws:csig', async (m) => {
+  if (!me.joined || !m || !m.from) return;
+  const p = peers.get(m.from) || createPeer(m.from);
+  const pc = p.pc, d = m.d || {};
+  try {
+    if (d.s) {
+      await pc.setRemoteDescription(d.s);
+      if (d.s.type === 'offer') {
+        if (!p.as) {
+          for (const t of pc.getTransceivers()) {
+            const k = t.receiver && t.receiver.track && t.receiver.track.kind;
+            if (k === 'audio') { p.as = t.sender; t.direction = 'sendrecv'; if (aTrack) await t.sender.replaceTrack(aTrack); }
+            else if (k === 'video') { p.vs = t.sender; t.direction = 'sendrecv'; if (vTrack) { await t.sender.replaceTrack(vTrack); tune(t.sender); } }
+          }
+        }
+        await flush(p);
+        const an = await pc.createAnswer();
+        await pc.setLocalDescription(an);
+        const ld = pc.localDescription;
+        sig(p.id, { s: { type: ld.type, sdp: ld.sdp } });
+      } else await flush(p);
+    } else if (d.c) {
+      if (pc.remoteDescription) { try { await pc.addIceCandidate(d.c); } catch (e) {} }
+      else p.q.push(d.c);
+    }
+  } catch (e) {}
+});
+/* ───────── فهرست حاضران در تماس ───────── */
+function onList(l) {
+  list = Array.isArray(l) ? l : [];
+  if (me.joined) {
+    const ids = new Set(list.map((x) => x.id));
+    list.forEach((x) => { if (x.id !== myId && !peers.has(x.id)) createPeer(x.id); });
+    peers.forEach((p) => { if (!ids.has(p.id)) closePeer(p); });
+    peers.forEach((p) => { if (p.vs && vTrack) tune(p.vs); });
+  }
+  ui(); renderTiles();
+}
+SEN.on('ws:call', (m) => onList(m && m.list));
+SEN.on('ws:call-no', (m) => {
+  cleanup(false);
+  const free = m && m.why === 'free';
+  const msg = T(free ? 'cl.free' : 'cl.full');
+  SEN.toast(msg);
+  if (free && SEN.prem && SEN.prem.open) { try { SEN.prem.open(msg); } catch (e) {} }
+});
+/* ───────── دکمه‌ها ───────── */
+async function join(withCam) {
+  if (busy || me.joined) return;
+  if (isLocal()) { SEN.toast(T('cl.nolocal')); return; }
+  if (!window.RTCPeerConnection || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || window.isSecureContext === false) { SEN.toast(T('cl.insecure')); return; }
+  busy = true;
+  try {
+    let s = null;
+    try { s = await gum({ audio: AC, video: withCam ? VC : false }); }
+    catch (e) {
+      if (withCam) { SEN.toast(T('cl.nocam')); try { s = await gum({ audio: AC }); } catch (e2) { s = null; } }
+    }
+    if (!s) { SEN.toast(T('cl.nomic')); return; }
+    aTrack = s.getAudioTracks()[0] || null;
+    vTrack = s.getVideoTracks()[0] || null;
+    if (vTrack) { try { vTrack.contentHint = 'motion'; } catch (e) {} }
+    if (!aTrack) { stopLocal(); SEN.toast(T('cl.nomic')); return; }
+    muted = false;
+    await getIce();
+    me.joined = true;
+    if (!SEN.send({ t: 'call-join', v: vTrack ? 1 : 0 })) { cleanup(false); SEN.toast(T('offline')); return; }
+    if (!tip) { tip = true; SEN.toast(T('cl.tip')); }
+  } finally { busy = false; ui(); renderTiles(); }
+}
+async function camOn() {
+  if (busy || !me.joined || vTrack) return;
+  busy = true;
+  try {
+    const s = await gum({ video: VC });
+    vTrack = s.getVideoTracks()[0] || null;
+    if (vTrack) {
+      try { vTrack.contentHint = 'motion'; } catch (e) {}
+      peers.forEach((p) => { if (p.vs) { p.vs.replaceTrack(vTrack).catch(() => {}); tune(p.vs); } });
+      SEN.send({ t: 'call-cam', v: 1 });
+    }
+  } catch (e) { SEN.toast(T('cl.nocam')); }
+  finally { busy = false; ui(); renderTiles(); }
+}
+function camOff() {
+  if (!vTrack) return;
+  try { vTrack.stop(); } catch (e) {}
+  vTrack = null;
+  peers.forEach((p) => { if (p.vs) p.vs.replaceTrack(null).catch(() => {}); });
+  SEN.send({ t: 'call-cam', v: 0 });
+  ui(); renderTiles();
+}
+function cleanup(send) {
+  if (send && me.joined) SEN.send({ t: 'call-leave' });
+  peers.forEach(closePeer);
+  stopLocal();
+  me.joined = false; muted = false;
+  ui(); renderTiles();
+}
+function toggleMute() {
+  if (!aTrack) return;
+  muted = !muted;
+  aTrack.enabled = !muted;
+  ui(); renderTiles();
+}
+/* ───────── ظاهر ───────── */
+function ui() {
+  const v = $('#cVoice'), c = $('#cVideo'), mu = $('#cMute');
+  if (!v || !c || !mu) return;
+  v.classList.toggle('red', me.joined);
+  $('#cVoiceT').textContent = me.joined ? T('cl.leave') : T('cl.voice');
+  v.title = me.joined ? T('cl.leaveT') : T('cl.voiceT');
+  c.classList.toggle('on', !!vTrack);
+  $('#cVideoT').textContent = T('cl.video');
+  c.title = T('cl.videoT');
+  mu.hidden = !me.joined;
+  mu.title = T('cl.muteT');
+  mu.textContent = muted ? '🔇' : '🎙️';
+}
+function play(v) { try { const r = v.play(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+function renderTiles() {
+  const box = $('#callTiles');
+  if (!box) return;
+  if (!list.length) { box.hidden = true; box.textContent = ''; tiles.forEach((t) => { t.v.srcObject = null; }); tiles.clear(); return; }
+  box.hidden = false;
+  if (!me.joined) {
+    tiles.forEach((t) => { t.v.srcObject = null; });
+    tiles.clear();
+    box.textContent = '';
+    const d = document.createElement('div');
+    d.className = 'cinfo';
+    d.textContent = '🎙️ ' + T('cl.inCall', { names: list.map((x) => x.name).join('، ') });
+    box.appendChild(d);
+    box.classList.add('nov');
+    return;
+  }
+  const ci = $('.cinfo', box);
+  if (ci) ci.remove();
+  const ids = new Set(list.map((x) => x.id));
+  tiles.forEach((t, id) => { if (!ids.has(id)) { t.v.srcObject = null; t.el.remove(); tiles.delete(id); } });
+  let anyV = false;
+  list.forEach((x) => {
+    let t = tiles.get(x.id);
+    const mine = x.id === myId;
+    if (!t) {
+      const el = document.createElement('div');
+      el.className = 'ct' + (mine ? ' me' : '');
+      const v = document.createElement('video');
+      v.autoplay = true; v.playsInline = true; v.muted = mine;
+      const av = document.createElement('div'); av.className = 'cav';
+      const nm = document.createElement('div'); nm.className = 'cn';
+      el.append(v, av, nm);
+      box.appendChild(el);
+      t = { el, v, av, nm, vt: null };
+      tiles.set(x.id, t);
+    }
+    t.nm.textContent = x.name;
+    t.av.textContent = Array.from(x.name)[0] || '?';
+    const hv = mine ? !!vTrack : !!x.v;
+    t.el.classList.toggle('hasv', hv);
+    t.el.classList.toggle('mut', mine && muted);
+    if (hv) anyV = true;
+    if (mine) {
+      if (hv) { if (t.vt !== vTrack) { t.vt = vTrack; t.v.srcObject = new MediaStream([vTrack]); play(t.v); } }
+      else if (t.v.srcObject) { t.v.srcObject = null; t.vt = null; }
+    } else {
+      const p = peers.get(x.id);
+      if (p && t.v.srcObject !== p.stream) { t.v.srcObject = p.stream; play(t.v); }
+    }
+  });
+  box.classList.toggle('nov', !anyV);
+}
+/* ───────── واکنش‌ها روی تصویر ───────── */
+function fx(e, name) {
+  const st = $('#stage');
+  if (!st) return;
+  let L = $('#rxLayer');
+  if (!L || !L.isConnected) {
+    L = document.createElement('div');
+    L.id = 'rxLayer';
+    st.appendChild(L);
+  }
+  const el = document.createElement('div');
+  el.className = 'rxf';
+  el.style.insetInlineStart = (6 + Math.random() * 82) + '%';
+  const b = document.createElement('b'); b.textContent = e;
+  const s = document.createElement('small'); s.textContent = name || '';
+  el.append(b, s);
+  L.appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+SEN.on('ws:react', (m) => { if (m && m.e) fx(m.e, m.name); });
+let lastRx = 0;
+/* ───────── ایموجی در گفتگو ───────── */
+const EMO = '😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😇 🥰 😍 🤩 😘 😋 😛 😜 🤪 😎 🤓 🥳 😏 😒 😞 😔 😟 😕 🙁 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🤭 🤫 😐 😑 😶 🙄 😬 😴 🤤 😷 🤒 🤕 🤢 🤮 🥴 😈 💀 👻 👽 🤖 💩 👍 👎 👏 🙌 👐 🤝 🙏 ✌️ 🤞 🤟 🤘 👌 👈 👉 👆 👇 ✋ 💪 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💔 💕 💞 💓 💗 💖 💘 🔥 ✨ ⭐ 🌟 💥 💯 🎉 🎊 🎁 🎂 🍿 🎬 🎥 📺 🎵 🎶 🎤 🎧 🎸 🥁 🌹 🌙 ☀️ 🌈 ☕ 🍕 🍔 🍫 🍉 😺 🙈 🙉 🙊'.split(' ');
+function emoPanel() {
+  let p = $('#emoPanel');
+  if (p) return p;
+  p = document.createElement('div');
+  p.id = 'emoPanel';
+  p.hidden = true;
+  EMO.forEach((e) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = e; b.dataset.e = e;
+    p.appendChild(b);
+  });
+  const host = $('#pChat') || document.body;
+  host.appendChild(p);
+  p.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-e]');
+    if (!b) return;
+    const i = $('#chatIn');
+    if (!i) return;
+    const em = b.dataset.e;
+    const s = typeof i.selectionStart === 'number' ? i.selectionStart : i.value.length;
+    const en = typeof i.selectionEnd === 'number' ? i.selectionEnd : s;
+    i.value = i.value.slice(0, s) + em + i.value.slice(en);
+    const c = s + em.length;
+    try { if (!window.matchMedia('(pointer:coarse)').matches) i.focus(); i.setSelectionRange(c, c); } catch (e) {}
+  });
+  return p;
+}
+/* ───────── اتصال دکمه‌ها ───────── */
+function wire() {
+  const v = $('#cVoice'), c = $('#cVideo'), mu = $('#cMute'), eb = $('#emoBtn');
+  if (!v || !c) return;
+  v.onclick = () => { if (me.joined) cleanup(true); else join(false); };
+  c.onclick = () => { if (!me.joined) join(true); else if (vTrack) camOff(); else camOn(); };
+  if (mu) mu.onclick = toggleMute;
+  const bar = $('#callBar');
+  if (bar) bar.addEventListener('click', (e) => {
+    const b = e.target.closest('button.rx');
+    if (!b) return;
+    const n = Date.now();
+    if (n - lastRx < 400) return;
+    lastRx = n;
+    SEN.send({ t: 'react', i: Number(b.dataset.i) });
+  });
+  if (eb) eb.onclick = (e) => { e.stopPropagation(); const p = emoPanel(); p.hidden = !p.hidden; };
+  document.addEventListener('click', (e) => {
+    const p = $('#emoPanel');
+    if (p && !p.hidden && !e.target.closest('#emoPanel') && !e.target.closest('#emoBtn')) p.hidden = true;
+  });
+  const f = $('#chatForm');
+  if (f) f.addEventListener('submit', () => { const p = $('#emoPanel'); if (p) p.hidden = true; });
+  ui();
+}
+SEN.on('ws:init', (m, re) => {
+  if (m && m.you) myId = m.you.id;
+  if (re && me.joined) {
+    /* اتصال دوباره: شناسهٔ ما عوض شده؛ ارتباط‌های قبلی بسته و دوباره ساخته می‌شوند */
+    peers.forEach(closePeer);
+    SEN.send({ t: 'call-join', v: vTrack ? 1 : 0 });
+  }
+});
+SEN.on('room:enter', () => { cleanup(false); list = []; renderTiles(); });
+SEN.on('room:leave', () => { cleanup(false); list = []; renderTiles(); });
+SEN.on('lang', ui);
+wire();
+})();
