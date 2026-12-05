@@ -80,6 +80,7 @@ SEN.addI18n({
     e_server: 'خطای سرور، دوباره تلاش کن', e_empty: 'لطفاً پر کن',
     e_no_room: 'این اتاق وجود ندارد', e_need_pw: 'این اتاق رمز دارد', e_bad_pw: 'رمز اتاق اشتباه است',
     e_short_rpass: 'رمز اتاق حداقل ۴ کاراکتر باشد',
+    e_rate: 'تعداد تلاش‌ها زیاد بود؛ چند دقیقه صبر کن و دوباره امتحان کن',
   },
   en: {
     tagline: 'Watch movies and listen to music with friends, in sync',
@@ -118,6 +119,7 @@ SEN.addI18n({
     e_server: 'Server error, try again', e_empty: 'Please fill this in',
     e_no_room: 'This room does not exist', e_need_pw: 'This room has a password', e_bad_pw: 'Wrong room password',
     e_short_rpass: 'Room password must be at least 4 characters',
+    e_rate: 'Too many attempts. Wait a few minutes and try again',
   },
   ar: {
     tagline: 'شاهد الأفلام واستمع إلى الموسيقى مع أصدقائك في نفس الوقت',
@@ -156,6 +158,7 @@ SEN.addI18n({
     e_server: 'خطأ في الخادم، حاول مرة أخرى', e_empty: 'يرجى التعبئة',
     e_no_room: 'هذه الغرفة غير موجودة', e_need_pw: 'هذه الغرفة لها كلمة مرور', e_bad_pw: 'كلمة مرور الغرفة خطأ',
     e_short_rpass: 'كلمة مرور الغرفة ٤ أحرف على الأقل',
+    e_rate: 'محاولات كثيرة. انتظر بضع دقائق ثم حاول مجدداً',
   },
 });
 /* متن‌های ورود در حالت محلی (فقط نام، بدون رمز) */
@@ -745,10 +748,13 @@ function onMsg(m) {
   }
   SEN.emit('ws:' + m.t, m);
 }
-/* بررسی نشست: اگر لایسنس روی دستگاه دیگری وارد شده باشد، اینجا خارج می‌شود (فقط آنلاین) */
-let sessBusy = false;
+/* بررسی نشست: اگر لایسنس روی دستگاه دیگری وارد شده باشد، اینجا خارج می‌شود (فقط آنلاین).
+   هر ۱۰ دقیقه، و هنگام برگشتن به صفحه (حداکثر هر ۲ دقیقه یک بار)، برای کم‌کردن درخواست‌ها */
+let sessBusy = false, sessAt = 0;
 async function chkSess() {
   if (LOCAL || sessBusy || !st.token || document.hidden) return;
+  if (Date.now() - sessAt < 120000) return;
+  sessAt = Date.now();
   sessBusy = true;
   try {
     const r = await api('me');
@@ -760,7 +766,7 @@ async function chkSess() {
     }
   } finally { sessBusy = false; }
 }
-setInterval(chkSess, 60000);
+setInterval(chkSess, 600000);
 const kick = () => {
   if (!st.room || st.fatal || st.leaving) return;
   if (!st.ws || st.ws.readyState > 1) { clearTimeout(reT); st.retry = 0; connect(); }
@@ -817,10 +823,10 @@ async function boot() {
   if (r.user) { setUser(r.user); if (st.view !== 'vRoom') route(); }
 }
 /* فایل‌های بعدی خودکار لود می‌شن (اگه وجود نداشته باشن مشکلی نیست) */
-const MODS = ['/app4b.js', '/app4c.js', '/app4d.js', '/app4e.js', '/app4f.js', '/app4g.js', '/app4m.js', '/app4p.js'];
+const MODS = ['/app4b.js', '/app4c.js', '/app4d.js', '/app4e.js', '/app4f.js', '/app4g.js', '/app4m.js', '/app4p.js', '/app4s.js'];
 const loadMods = () => Promise.all(MODS.map((src) => new Promise((res) => {
   const s = document.createElement('script');
-  s.src = src + '?v=7'; s.async = false; s.onload = s.onerror = () => res();
+  s.src = src + '?v=8'; s.async = false; s.onload = s.onerror = () => res();
   document.head.appendChild(s);
 })));
 Promise.race([loadMods(), new Promise((r) => setTimeout(r, 3000))]).then(boot);
