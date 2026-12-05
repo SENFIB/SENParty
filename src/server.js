@@ -431,7 +431,7 @@ const lastRes=(stats,by)=>({
   ts:Date.now(),by:by||'',
 });
 const freshS=()=>({media:null,playing:false,pos:0,at:Date.now(),polls:{},owner:'',ownerName:'',open:false,allow:{},pw:'',rk:'',inv:'',dep:'',depName:'',ban:{},areq:{}});
-const RX=['❤️','😂','👏','🔥'];
+const RX=['❤️','😂','👏','🔥','😍','🥰','😭','😢','😱','😮','🤯','😡','😴','🥳','🎉','💔','🙏','👍','👎','💯'];
 export class RoomDO{
   constructor(ctx,env){
     this.ctx=ctx;this.env=env;this.S=freshS();this.reqs={};this.rt={};
