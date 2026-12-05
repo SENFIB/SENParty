@@ -273,6 +273,10 @@ css.textContent=
 '#stageWrap.senFs{aspect-ratio:auto!important;max-height:none!important;height:100%!important;width:100%!important;border-radius:0!important;background:#000}'+
 '#stageWrap.senFs #stage,#stageWrap.senFs video{width:100%!important;height:100%!important;object-fit:contain!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important}'+
 '#stageWrap.senFsCss{position:fixed!important;inset:0!important;z-index:9999!important}'+
+/* تمام‌صفحه: نوار پایین فیلم دیده نشود (نوار سیاه نماند) */
+'#stageWrap.senFs #nowBar,#stageWrap.senFs .nowbar{display:none!important}'+
+/* اگر گوشی عمودی ماند، خود تصویر ۹۰ درجه می‌چرخد و کل صفحه را پر می‌کند */
+'#stageWrap.senFs.senRot #stage{position:fixed!important;left:0!important;top:0!important;width:100vh!important;width:100dvh!important;height:100vw!important;max-height:none!important;transform-origin:0 0!important;transform:translateX(100vw) rotate(90deg)!important;z-index:1!important}'+
 '#stageWrap video::-webkit-media-controls{display:none!important}'+
 '@media (max-width:900px){'+
 '#senUI:not(.fs) .sc-bot{left:6px;right:6px;bottom:6px;padding:4px 10px 2px;border-radius:18px}'+
@@ -358,7 +362,11 @@ function build(){
     show();
   });
   vol.addEventListener('input',function(){if(S.lock)return;S.vol=+vol.value;S.muted=false;applyVol();try{localStorage.setItem('sen-vol',S.vol)}catch(e){}});
-  function frac(e){var r=bar.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))}
+  /* وقتی تصویر چرخانده شده (حالت افقی با CSS)، محور افقی نوار روی صفحه عمودی است */
+  function frac(e){
+    var r=bar.getBoundingClientRect();
+    return rotd()?Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)):Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
+  }
   bar.addEventListener('pointerdown',function(e){if(S.lock||!dur())return;S.drag=true;try{bar.setPointerCapture(e.pointerId)}catch(x){}S.df=frac(e);paint(S.df);show()});
   bar.addEventListener('pointermove',function(e){if(S.drag){S.df=frac(e);paint(S.df)}});
   bar.addEventListener('pointerup',function(){
@@ -369,10 +377,11 @@ function build(){
   });
   bar.addEventListener('pointercancel',function(){S.drag=false});
   var kx=0,kd=false;
+  function kc(e){return rotd()?e.clientY:e.clientX}
   function kmax(){return pill.clientWidth-knob.clientWidth-6}
-  knob.addEventListener('pointerdown',function(e){kd=true;kx=e.clientX;try{knob.setPointerCapture(e.pointerId)}catch(x){}clearTimeout(S.lkT)});
-  knob.addEventListener('pointermove',function(e){if(!kd)return;var d=Math.min(kmax(),Math.max(0,e.clientX-kx));knob.style.transform='translateX('+d+'px)'});
-  function kend(e){if(!kd)return;kd=false;var d=Math.min(kmax(),Math.max(0,e.clientX-kx));if(d>=kmax()*.85)unlock();else{knob.style.transform='';show()}}
+  knob.addEventListener('pointerdown',function(e){kd=true;kx=kc(e);try{knob.setPointerCapture(e.pointerId)}catch(x){}clearTimeout(S.lkT)});
+  knob.addEventListener('pointermove',function(e){if(!kd)return;var d=Math.min(kmax(),Math.max(0,kc(e)-kx));knob.style.transform='translateX('+d+'px)'});
+  function kend(e){if(!kd)return;kd=false;var d=Math.min(kmax(),Math.max(0,kc(e)-kx));if(d>=kmax()*.85)unlock();else{knob.style.transform='';show()}}
   knob.addEventListener('pointerup',kend);knob.addEventListener('pointercancel',function(){kd=false;knob.style.transform=''});
   menu.addEventListener('click',function(e){e.stopPropagation();var b=e.target.closest('[data-m]');if(b){menuAct(b.getAttribute('data-m'))}});
   w.addEventListener('pointerdown',function(e){S.pt=e.pointerType},true);
@@ -430,6 +439,25 @@ function hide(){if(S.menu||S.drag||S.kind==='audio')return;ui.classList.remove('
 /* ---------- fullscreen / lock ---------- */
 function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||null}
 function isFs(){return fsEl()===w||S.cssfs}
+function rotd(){return !!(w&&w.classList.contains('senRot'))}
+/* گوشی هنوز عمودی است؟ پس خود تصویر را می‌چرخانیم (فقط لمسی‌ها و فقط در تمام‌صفحه) */
+function rotChk(){
+  if(!w)return;
+  var need=false;
+  try{need=isFs()&&matchMedia('(pointer:coarse)').matches&&innerHeight>innerWidth}catch(e){}
+  if(w.classList.contains('senRot')!==need)w.classList.toggle('senRot',need);
+}
+window.addEventListener('resize',function(){setTimeout(rotChk,200)});
+window.addEventListener('orientationchange',function(){setTimeout(rotChk,300)});
+/* قفل چرخش با خود مرورگر */
+function webOri(on){
+  try{
+    if(!matchMedia('(pointer:coarse)').matches)return;
+    var o=screen.orientation;if(!o)return;
+    if(on){if(o.lock)o.lock('landscape').catch(function(){})}
+    else if(o.unlock)o.unlock();
+  }catch(e){}
+}
 /* برنامهٔ اندروید (Capacitor): قفل چرخش صفحه با افزونهٔ بومی؛ در مرورگر و ویندوز کاری نمی‌کند */
 var _oriP=null;
 function natOri(on){
@@ -441,7 +469,7 @@ function natOri(on){
     if(!P)return false;
     _oriP=P;
     var r=on?P.lock({orientation:'landscape'}):P.unlock();
-    if(r&&r.catch)r.catch(function(){});
+    if(r&&r.catch)r.catch(function(){webOri(on)});
     return true;
   }catch(e){return false}
 }
@@ -450,15 +478,16 @@ function enterFs(){
   var f=w.requestFullscreen||w.webkitRequestFullscreen;
   if(f){
     try{
-      Promise.resolve(f.call(w)).then(function(){
-        try{if(matchMedia('(pointer:coarse)').matches&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}catch(e){}
-      }).catch(function(){cssFs(true)});
+      Promise.resolve(f.call(w)).catch(function(){cssFs(true)});
+      /* اگر مرورگر تمام‌صفحهٔ واقعی را نداد، تمام‌صفحهٔ CSS */
+      setTimeout(function(){if(!isFs())cssFs(true)},700);
     }catch(e){cssFs(true)}
   }else cssFs(true);
 }
 function exitFs(){
-  if(S.cssfs){cssFs(false);return}
-  try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}
+  var was=S.cssfs;
+  if(was)cssFs(false);
+  if(fsEl()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
 }
 function toggleFs(){if(S.lock)return;isFs()?exitFs():enterFs()}
 function cssFs(on){S.cssfs=on;w.classList.toggle('senFsCss',on);onFs()}
@@ -467,8 +496,9 @@ function onFs(){
   w.classList.toggle('senFs',f);ui.classList.toggle('fs',f);
   if(tc){if(f)w.appendChild(tc);else if(tc.parentNode!==document.body)document.body.appendChild(tc)}
   var nat=natOri(f);
-  if(f&&!nat){try{if(matchMedia('(pointer:coarse)').matches&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}catch(e){}}
-  if(!f){try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}if(S.lock)unlock()}
+  if(!nat)webOri(f);
+  if(!f){rotChk();if(S.lock)unlock()}
+  else{setTimeout(rotChk,500);setTimeout(rotChk,1500)}
   show();
 }
 document.addEventListener('fullscreenchange',function(){if(ui)onFs()});
