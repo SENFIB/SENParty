@@ -58,11 +58,13 @@ SEN.addI18n({
     settings: 'تنظیمات', language: 'زبان', theme: 'تم', themeDark: 'تیره', themeLight: 'روشن',
     stickyTop: 'پلیر بالا بماند', stickyDesc: 'در گوشی، هنگام اسکرول چت، ویدیو بالای صفحه می‌ماند',
     account: 'حساب', power: 'قدرت گرفته از اسماعیل',
-    hello: 'سلام {name} 👋', subLeft: 'اشتراک: {n} روز مانده',
+    hello: 'سلام {name} 👋', subLeft: 'Premium: {n} روز مانده',
+    freePlan: 'نسخهٔ رایگان (Free)', localAll: 'حالت محلی: همهٔ امکانات باز است',
     connLost: 'اتصال قطع شد، در حال اتصال مجدد...', connBack: 'دوباره وصل شدی',
     cTitle: 'اتاق وجود ندارد',
     noRoomAsk: 'اتاق «{room}» وجود ندارد (یا حذف شده است). می‌خواهید آن را ایجاد کنید؟ شما مدیر آن می‌شوید.',
-    cPassLbl: 'رمز اتاق (اختیاری). اگر خالی بماند، هر کس کد اتاق را بداند وارد می‌شود.',
+    cPassLbl: 'رمز اتاق (اختیاری و ویژهٔ ⭐ Premium). اگر خالی بماند، هر کس کد اتاق را بداند وارد می‌شود.',
+    'pm.pwNeed': 'رمز اتاق ویژهٔ Premium است. آن را خالی بگذار یا Premium بگیر.',
     cBtn: 'ایجاد اتاق', cancel: 'انصراف',
     pTitle: 'اتاق رمز دارد', passAsk: 'اتاق «{room}» رمز دارد. رمز را وارد کن یا از لینک دعوت استفاده کن.',
     passPh: 'رمز اتاق', passBtn: 'ورود',
@@ -94,11 +96,13 @@ SEN.addI18n({
     settings: 'Settings', language: 'Language', theme: 'Theme', themeDark: 'Dark', themeLight: 'Light',
     stickyTop: 'Keep player on top', stickyDesc: 'On phones, the video stays at the top while you scroll the chat',
     account: 'Account', power: 'Powered by Ismail',
-    hello: 'Hi {name} 👋', subLeft: 'Subscription: {n} days left',
+    hello: 'Hi {name} 👋', subLeft: 'Premium: {n} days left',
+    freePlan: 'Free plan', localAll: 'Local mode: all features are open',
     connLost: 'Connection lost, reconnecting...', connBack: 'Reconnected',
     cTitle: 'Room does not exist',
     noRoomAsk: 'Room "{room}" does not exist (or was deleted). Do you want to create it? You will be its admin.',
-    cPassLbl: 'Room password (optional). If empty, anyone who knows the room code can enter.',
+    cPassLbl: 'Room password (optional, ⭐ Premium). If empty, anyone who knows the room code can enter.',
+    'pm.pwNeed': 'A room password is a Premium feature. Leave it empty or get Premium.',
     cBtn: 'Create room', cancel: 'Cancel',
     pTitle: 'This room has a password', passAsk: 'Room "{room}" has a password. Enter it or use an invite link.',
     passPh: 'Room password', passBtn: 'Join',
@@ -130,11 +134,13 @@ SEN.addI18n({
     settings: 'الإعدادات', language: 'اللغة', theme: 'المظهر', themeDark: 'داكن', themeLight: 'فاتح',
     stickyTop: 'تثبيت المشغّل في الأعلى', stickyDesc: 'في الهاتف يبقى الفيديو في أعلى الصفحة أثناء تمرير الدردشة',
     account: 'الحساب', power: 'مدعوم من إسماعيل',
-    hello: 'مرحباً {name} 👋', subLeft: 'الاشتراك: بقي {n} يوم',
+    hello: 'مرحباً {name} 👋', subLeft: 'Premium: بقي {n} يوم',
+    freePlan: 'النسخة المجانية (Free)', localAll: 'الوضع المحلي: كل الميزات مفتوحة',
     connLost: 'انقطع الاتصال، جارٍ إعادة الاتصال...', connBack: 'تمت إعادة الاتصال',
     cTitle: 'الغرفة غير موجودة',
     noRoomAsk: 'الغرفة «{room}» غير موجودة (أو تم حذفها). هل تريد إنشاءها؟ ستكون مشرفها.',
-    cPassLbl: 'كلمة مرور الغرفة (اختيارية). إذا تُركت فارغة يدخل كل من يعرف رمز الغرفة.',
+    cPassLbl: 'كلمة مرور الغرفة (اختيارية، ميزة ⭐ Premium). إذا تُركت فارغة يدخل كل من يعرف رمز الغرفة.',
+    'pm.pwNeed': 'كلمة مرور الغرفة ميزة Premium. اتركها فارغة أو احصل على Premium.',
     cBtn: 'إنشاء الغرفة', cancel: 'إلغاء',
     pTitle: 'الغرفة لها كلمة مرور', passAsk: 'الغرفة «{room}» لها كلمة مرور. أدخلها أو استخدم رابط الدعوة.',
     passPh: 'كلمة مرور الغرفة', passBtn: 'دخول',
@@ -160,9 +166,9 @@ SEN.addI18n({
 });
 /* دورهٔ آزمایشی */
 SEN.addI18n({
-  fa: { trialTag: '🎁 آزمایشی', trialWelcome: '🎁 {n} روز رایگان برای تو فعال شد' },
-  en: { trialTag: '🎁 Trial', trialWelcome: '🎁 Your {n} free days are active' },
-  ar: { trialTag: '🎁 تجريبي', trialWelcome: '🎁 تم تفعيل {n} أيام مجانية لك' },
+  fa: { trialTag: '🎁 آزمایشی', trialWelcome: '🎁 {n} روز Premium رایگان برای تو فعال شد' },
+  en: { trialTag: '🎁 Trial', trialWelcome: '🎁 Your {n} free Premium days are active' },
+  ar: { trialTag: '🎁 تجريبي', trialWelcome: '🎁 تم تفعيل {n} أيام Premium مجانية لك' },
 });
 /* نام پایین صفحه («قدرت گرفته از …») از فایل config.js خوانده می‌شود */
 (() => {
@@ -389,25 +395,35 @@ function show(v) {
   if (s && !s.classList.contains('out')) { s.classList.add('out'); setTimeout(() => s.remove(), 500); }
   SEN.emit('view', v);
 }
+/* Premium فعال است؟ (اشتراک پولی یا هفتهٔ رایگان؛ در مرورگر، حساب «فقط آزمایشی» Premium نیست) */
 const isActive = (u) => !!(u && u.exp > Date.now() && !u.locked);
-function setUser(u) { st.user = u; LS.set('sen-user', JSON.stringify(u)); }
+/* در حالت محلی (بدون اینترنت) همهٔ امکان‌ها باز است */
+SEN.premium = () => LOCAL || isActive(st.user);
+/* فایل‌های دیگر وقتی امکانی ویژهٔ Premium است این را صدا می‌زنند؛ پنجرهٔ «Free / Premium» باز می‌شود */
+SEN.needPrem = (f) => { SEN.emit('prem', f); return false; };
+function setUser(u) {
+  st.user = u; LS.set('sen-user', JSON.stringify(u));
+  SEN.emit('user', u);
+  if (st.view === 'vJoin') fillJoin();
+}
 SEN.setUser = setUser;
 function clearSession() { st.token = ''; st.user = null; LS.del('sen-token'); LS.del('sen-user'); LS.del('sen-lexp'); }
 /* هویت برای حالت محلی: صفحهٔ آنلاین این را به آدرس محلی می‌چسباند تا نیازی به ورود دوباره نباشد */
 SEN.localHash = () => {
   try {
-    if (!st.token || !isActive(st.user)) return '';
-    return '#sen=' + encodeURIComponent(JSON.stringify({ n: st.user.name, e: st.user.exp, l: st.lang }));
+    if (!st.token || !st.user) return '';
+    const e = isActive(st.user) ? st.user.exp : Date.now() + 3650 * 864e5;
+    return '#sen=' + encodeURIComponent(JSON.stringify({ n: st.user.name, e, l: st.lang }));
   } catch { return ''; }
 };
-SEN.loggedOnline = () => !!(st.token && isActive(st.user));
+SEN.loggedOnline = () => !!(st.token && st.user);
 function route() {
   if (!st.token) {
     if (LOCAL) return askLocalName();
     return show('vAuth');
   }
   const ln = $('#localName'); if (ln) ln.style.display = 'none';
-  if (!isActive(st.user)) { loadContact(); return show('vSub'); }
+  /* ورود برای همه آزاد است (Free)؛ فقط امکان‌های ویژه Premium می‌خواهند */
   fillJoin(); show('vJoin');
   checkRecent();
   if (st.pend) {
@@ -472,6 +488,13 @@ $('#logout1').onclick = doLogout;
 $('#logout2').onclick = doLogout;
 /* ورود به اتاق */
 const daysLeft = (u) => Math.max(0, Math.ceil((u.exp - Date.now()) / 864e5));
+/* متن وضعیت پلن: Free یا Premium با روزهای مانده */
+const planText = () => {
+  const u = st.user; if (!u) return '';
+  if (LOCAL) return SEN.t('localAll');
+  if (!isActive(u)) return SEN.t('freePlan');
+  return SEN.t('subLeft', { n: daysLeft(u) }) + (u.trial ? ' · ' + SEN.t('trialTag') : '');
+};
 const getRecent = () => { try { const a = JSON.parse(LS.get('sen-recent', '[]')); return Array.isArray(a) ? a : []; } catch { return []; } };
 const setRecent = (a) => LS.set('sen-recent', JSON.stringify(a.slice(0, 6)));
 function addRecent(room) {
@@ -490,7 +513,7 @@ SEN.removeRecent = removeRecent;
 function fillJoin() {
   if (!st.user) return;
   $('#hello').textContent = SEN.t('hello', { name: st.user.name });
-  $('#subInfo').textContent = SEN.t('subLeft', { n: daysLeft(st.user) }) + (st.user.trial ? ' · ' + SEN.t('trialTag') : '');
+  $('#subInfo').textContent = planText();
   const rec = getRecent(), box = $('#recent');
   box.textContent = '';
   rec.forEach((r) => {
@@ -542,6 +565,8 @@ function doCreate() {
   const room = st.askRoom; if (!room) return;
   const rp = $('#cPass').value.trim();
   if (rp && rp.length < 4) { $('#cerr').textContent = SEN.t('e_short_rpass'); return; }
+  /* رمز اتاق ویژهٔ Premium است */
+  if (rp && !SEN.premium()) { $('#cerr').textContent = SEN.t('pm.pwNeed'); return; }
   SEN.closeModal('mCreate');
   if (st.room) leaveRoom();
   joinRoom(room, { create: 1, rp });
@@ -748,7 +773,7 @@ $('#setBtn').onclick = () => {
   $('#langSel').value = st.lang;
   $$('#themeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.th === st.theme));
   $('#stickyChk').checked = document.body.classList.contains('sticky');
-  $('#accInfo').textContent = st.user ? st.user.name + (isActive(st.user) ? ' · ' + SEN.t('subLeft', { n: daysLeft(st.user) }) + (st.user.trial ? ' · ' + SEN.t('trialTag') : '') : '') : '';
+  $('#accInfo').textContent = st.user ? st.user.name + ' · ' + planText() : '';
   SEN.openModal('mSet');
 };
 $('#langSel').onchange = (e) => setLang(e.target.value);
@@ -795,7 +820,7 @@ async function boot() {
 const MODS = ['/app4b.js', '/app4c.js', '/app4d.js', '/app4e.js', '/app4f.js', '/app4g.js', '/app4m.js', '/app4p.js'];
 const loadMods = () => Promise.all(MODS.map((src) => new Promise((res) => {
   const s = document.createElement('script');
-  s.src = src + '?v=6'; s.async = false; s.onload = s.onerror = () => res();
+  s.src = src + '?v=7'; s.async = false; s.onload = s.onerror = () => res();
   document.head.appendChild(s);
 })));
 Promise.race([loadMods(), new Promise((r) => setTimeout(r, 3000))]).then(boot);
