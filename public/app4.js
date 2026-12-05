@@ -47,7 +47,7 @@ SEN.addI18n({
     tagline: 'با دوستانت همزمان فیلم ببین و موزیک گوش بده',
     login: 'ورود', register: 'ثبت‌نام', username: 'نام کاربری', password: 'رمز عبور',
     enter: 'ورود', createAcc: 'ساخت حساب',
-    subTitle: 'اشتراک فعال نیست', subDesc: 'برای ورود به اتاق‌ها کد فعال‌سازی لازم داری.',
+    subTitle: 'اشتراک فعال نیست', subDesc: 'برای ورود به اتاق‌ها اشتراک یا کد فعال‌سازی لازم داری.',
     redeem: 'فعال‌سازی', logout: 'خروج از حساب', redeemed: 'اشتراک فعال شد ✅',
     roomLabel: 'کد اتاق', join: 'ورود به اتاق', recent: 'اتاق‌های اخیر',
     clearRecent: 'پاک کردن همه', removeRecent: 'حذف از فهرست',
@@ -83,7 +83,7 @@ SEN.addI18n({
     tagline: 'Watch movies and listen to music with friends, in sync',
     login: 'Log in', register: 'Sign up', username: 'Username', password: 'Password',
     enter: 'Log in', createAcc: 'Create account',
-    subTitle: 'No active subscription', subDesc: 'You need an activation code to enter rooms.',
+    subTitle: 'No active subscription', subDesc: 'You need a subscription or an activation code to enter rooms.',
     redeem: 'Activate', logout: 'Log out', redeemed: 'Subscription activated ✅',
     roomLabel: 'Room code', join: 'Join room', recent: 'Recent rooms',
     clearRecent: 'Clear all', removeRecent: 'Remove from list',
@@ -119,7 +119,7 @@ SEN.addI18n({
     tagline: 'شاهد الأفلام واستمع إلى الموسيقى مع أصدقائك في نفس الوقت',
     login: 'دخول', register: 'حساب جديد', username: 'اسم المستخدم', password: 'كلمة المرور',
     enter: 'دخول', createAcc: 'إنشاء حساب',
-    subTitle: 'الاشتراك غير مفعّل', subDesc: 'تحتاج إلى رمز تفعيل لدخول الغرف.',
+    subTitle: 'الاشتراك غير مفعّل', subDesc: 'تحتاج إلى اشتراك أو رمز تفعيل لدخول الغرف.',
     redeem: 'تفعيل', logout: 'تسجيل الخروج', redeemed: 'تم تفعيل الاشتراك ✅',
     roomLabel: 'رمز الغرفة', join: 'دخول الغرفة', recent: 'الغرف الأخيرة',
     clearRecent: 'مسح الكل', removeRecent: 'إزالة من القائمة',
@@ -157,6 +157,12 @@ SEN.addI18n({
   fa: { 'ln.title': 'اسمت چیست؟', 'ln.desc': 'حالت محلی (بدون اینترنت) حساب و رمز لازم ندارد. فقط یک نام بنویس.', 'ln.go': 'ورود', 'ln.bad': 'نام باید ۳ تا ۲۰ حرف باشد (حروف، عدد و _ . -)', 'ln.rej': 'سرور محلی ورود شما را نپذیرفت. برنامه یا سرور محلی را ببند و دوباره باز کن.' },
   en: { 'ln.title': 'What is your name?', 'ln.desc': 'Local mode (no internet) needs no account or password. Just type a name.', 'ln.go': 'Enter', 'ln.bad': 'Name must be 3–20 characters (letters, numbers, _ . -)', 'ln.rej': 'The local server did not accept your sign-in. Close and reopen the app or local server.' },
   ar: { 'ln.title': 'ما اسمك؟', 'ln.desc': 'الوضع المحلي (بدون إنترنت) لا يحتاج إلى حساب أو كلمة مرور. اكتب اسماً فقط.', 'ln.go': 'دخول', 'ln.bad': 'الاسم من ٣ إلى ٢٠ حرفاً (حروف وأرقام و _ . -)', 'ln.rej': 'لم يقبل الخادم المحلي تسجيل دخولك. أغلق التطبيق أو الخادم المحلي وافتحه من جديد.' },
+});
+/* دورهٔ آزمایشی */
+SEN.addI18n({
+  fa: { trialTag: '🎁 آزمایشی', trialWelcome: '🎁 {n} روز رایگان برای تو فعال شد' },
+  en: { trialTag: '🎁 Trial', trialWelcome: '🎁 Your {n} free days are active' },
+  ar: { trialTag: '🎁 تجريبي', trialWelcome: '🎁 تم تفعيل {n} أيام مجانية لك' },
 });
 /* نام پایین صفحه («قدرت گرفته از …») از فایل config.js خوانده می‌شود */
 (() => {
@@ -214,10 +220,37 @@ function setSticky(on) {
   $('#stickyChk').checked = on;
 }
 SEN.setLang = setLang; SEN.setTheme = setTheme;
+/* ───────── شناسهٔ ثابت دستگاه (فقط در برنامهٔ ویندوز و اندروید) ───────── */
+let DEV = '';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sha = async (s) => {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+};
+const devReady = (async () => {
+  try {
+    if (window.senApp && window.senApp.devId) {
+      const d = await window.senApp.devId();
+      if (/^[a-f0-9]{64}$/.test(d)) DEV = d;
+      return;
+    }
+    if (!/; wv\)/.test(navigator.userAgent)) return;
+    for (let i = 0; i < 25 && !window.Capacitor; i++) await sleep(100);
+    const C = window.Capacitor; if (!C) return;
+    const P = (C.Plugins && C.Plugins.Device) || (C.registerPlugin ? C.registerPlugin('Device') : null);
+    if (!P || !P.getId) return;
+    const r = await Promise.race([P.getId(), sleep(4000).then(() => null)]);
+    const id = r && (r.identifier || r.uuid);
+    if (id && window.crypto && crypto.subtle) DEV = await sha('sen-and|' + id);
+  } catch {}
+})();
+SEN.dev = () => DEV;
 /* ───────── ارتباط با سرور ───────── */
 async function api(path, body, again) {
+  await devReady;
   const h = { 'content-type': 'application/json' };
   if (st.token) h.authorization = 'Bearer ' + st.token;
+  if (DEV) h['x-sen-dev'] = DEV;
   try {
     const r = await fetch('/api/' + path, { method: body ? 'POST' : 'GET', headers: h, body: body ? JSON.stringify(body) : undefined });
     const j = await r.json();
@@ -303,6 +336,7 @@ function askLocalName() {
   o.style.display = 'flex';
   setTimeout(() => { try { $('#lnI').focus(); } catch {} }, 80);
 }
+const okLang = (x) => x === 'fa' || x === 'en' || x === 'ar';
 async function localInit() {
   if (!LOCALHOST) return;
   const dbg = await api('debug');
@@ -314,9 +348,35 @@ async function localInit() {
     try { history.replaceState(null, '', location.pathname + location.search); } catch {}
     try {
       const d = JSON.parse(decodeURIComponent(h.slice(5)));
+      if (d && okLang(d.l)) LS.set('sen-lang', d.l);
       if (d && okNm(d.n) && d.e > Date.now()) localLogin(d.n, d.e);
     } catch {}
   }
+}
+/* ───────── پرسیدن زبان در اولین باز شدن ───────── */
+function askLang() {
+  return new Promise((res) => {
+    const o = document.createElement('div');
+    o.id = 'langFirst';
+    o.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:var(--bg,#0b0b0f);color:var(--text,#fff);padding:20px;font-family:inherit';
+    const bs = 'padding:14px;border-radius:14px;border:1px solid var(--line,#444);cursor:pointer;font:inherit;font-size:17px;font-weight:700;color:var(--text,#fff);background:var(--card,#16161c)';
+    o.innerHTML =
+      '<div style="width:min(340px,100%);display:flex;flex-direction:column;gap:12px;text-align:center">' +
+      '<svg style="width:76px;height:76px;margin:0 auto"><use href="#i-logo"/></svg>' +
+      '<h2 style="margin:0">SENParty</h2>' +
+      '<p style="margin:0 0 6px;opacity:.8;line-height:2">زبان خود را انتخاب کن<br>Choose your language<br>اختر لغتك</p>' +
+      '<button type="button" data-l="fa" style="' + bs + '">فارسی</button>' +
+      '<button type="button" data-l="en" style="' + bs + '">English</button>' +
+      '<button type="button" data-l="ar" style="' + bs + '">العربية</button>' +
+      '</div>';
+    o.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-l]');
+      if (!b) return;
+      o.remove();
+      res(b.dataset.l);
+    });
+    document.body.appendChild(o);
+  });
 }
 /* ───────── صفحه‌ها ───────── */
 const VIEWS = ['vAuth', 'vSub', 'vJoin', 'vRoom'];
@@ -329,14 +389,15 @@ function show(v) {
   if (s && !s.classList.contains('out')) { s.classList.add('out'); setTimeout(() => s.remove(), 500); }
   SEN.emit('view', v);
 }
-const isActive = (u) => !!(u && u.exp > Date.now());
+const isActive = (u) => !!(u && u.exp > Date.now() && !u.locked);
 function setUser(u) { st.user = u; LS.set('sen-user', JSON.stringify(u)); }
+SEN.setUser = setUser;
 function clearSession() { st.token = ''; st.user = null; LS.del('sen-token'); LS.del('sen-user'); LS.del('sen-lexp'); }
 /* هویت برای حالت محلی: صفحهٔ آنلاین این را به آدرس محلی می‌چسباند تا نیازی به ورود دوباره نباشد */
 SEN.localHash = () => {
   try {
     if (!st.token || !isActive(st.user)) return '';
-    return '#sen=' + encodeURIComponent(JSON.stringify({ n: st.user.name, e: st.user.exp }));
+    return '#sen=' + encodeURIComponent(JSON.stringify({ n: st.user.name, e: st.user.exp, l: st.lang }));
   } catch { return ''; }
 };
 SEN.loggedOnline = () => !!(st.token && isActive(st.user));
@@ -373,7 +434,14 @@ $('#authForm').addEventListener('submit', async (e) => {
   const btn = $('#aGo'); btn.disabled = true; $('#aerr').textContent = '';
   const r = await api(authMode, { username: u, password: p });
   btn.disabled = false;
-  if (r.token) { st.token = r.token; LS.set('sen-token', r.token); setUser(r.user); $('#ap').value = ''; route(); }
+  if (r.token) {
+    st.token = r.token; LS.set('sen-token', r.token);
+    const usr = r.user || {};
+    const tn = !!usr.trialNew; delete usr.trialNew;
+    setUser(usr); $('#ap').value = '';
+    if (tn) SEN.toast(SEN.t('trialWelcome', { n: daysLeft(usr) }), 6000);
+    route();
+  }
   else $('#aerr').textContent = errText(r.err);
 });
 /* اشتراک */
@@ -399,6 +467,7 @@ function doLogout() {
   if (st.room) leaveRoom();
   clearSession(); SEN.closeAll(); route();
 }
+SEN.logout = doLogout;
 $('#logout1').onclick = doLogout;
 $('#logout2').onclick = doLogout;
 /* ورود به اتاق */
@@ -421,7 +490,7 @@ SEN.removeRecent = removeRecent;
 function fillJoin() {
   if (!st.user) return;
   $('#hello').textContent = SEN.t('hello', { name: st.user.name });
-  $('#subInfo').textContent = SEN.t('subLeft', { n: daysLeft(st.user) });
+  $('#subInfo').textContent = SEN.t('subLeft', { n: daysLeft(st.user) }) + (st.user.trial ? ' · ' + SEN.t('trialTag') : '');
   const rec = getRecent(), box = $('#recent');
   box.textContent = '';
   rec.forEach((r) => {
@@ -679,7 +748,7 @@ $('#setBtn').onclick = () => {
   $('#langSel').value = st.lang;
   $$('#themeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.th === st.theme));
   $('#stickyChk').checked = document.body.classList.contains('sticky');
-  $('#accInfo').textContent = st.user ? st.user.name + (isActive(st.user) ? ' · ' + SEN.t('subLeft', { n: daysLeft(st.user) }) : '') : '';
+  $('#accInfo').textContent = st.user ? st.user.name + (isActive(st.user) ? ' · ' + SEN.t('subLeft', { n: daysLeft(st.user) }) + (st.user.trial ? ' · ' + SEN.t('trialTag') : '') : '') : '';
   SEN.openModal('mSet');
 };
 $('#langSel').onchange = (e) => setLang(e.target.value);
@@ -694,12 +763,17 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') SEN.closeAll(); });
 /* ───────── راه‌اندازی ───────── */
 async function boot() {
-  st.lang = LS.get('sen-lang', 'fa');
   st.theme = LS.get('sen-theme', 'dark');
-  setLang(st.lang); setTheme(st.theme); setSticky(LS.get('sen-sticky', '1') === '1');
+  setTheme(st.theme); setSticky(LS.get('sen-sticky', '1') === '1');
+  const saved0 = LS.get('sen-lang', '');
+  if (okLang(saved0)) setLang(saved0);
   st.token = LS.get('sen-token', '');
   try { st.user = JSON.parse(LS.get('sen-user', 'null')); } catch { st.user = null; }
   await localInit();
+  /* اولین باز شدن: زبان را می‌پرسد */
+  let sl = LS.get('sen-lang', '');
+  if (!okLang(sl)) sl = await askLang();
+  if (sl !== st.lang || !okLang(saved0)) setLang(sl);
   /* در حالت محلی، اگر لایسنسِ منتقل‌شده تمام شده باشد دوباره نام می‌خواهد */
   const lx = +LS.get('sen-lexp', '0');
   if (lx && Date.now() > lx) clearSession();
@@ -718,10 +792,10 @@ async function boot() {
   if (r.user) { setUser(r.user); if (st.view !== 'vRoom') route(); }
 }
 /* فایل‌های بعدی خودکار لود می‌شن (اگه وجود نداشته باشن مشکلی نیست) */
-const MODS = ['/app4b.js', '/app4c.js', '/app4d.js', '/app4e.js', '/app4f.js', '/app4g.js', '/app4m.js'];
+const MODS = ['/app4b.js', '/app4c.js', '/app4d.js', '/app4e.js', '/app4f.js', '/app4g.js', '/app4m.js', '/app4p.js'];
 const loadMods = () => Promise.all(MODS.map((src) => new Promise((res) => {
   const s = document.createElement('script');
-  s.src = src + '?v=5'; s.async = false; s.onload = s.onerror = () => res();
+  s.src = src + '?v=6'; s.async = false; s.onload = s.onerror = () => res();
   document.head.appendChild(s);
 })));
 Promise.race([loadMods(), new Promise((r) => setTimeout(r, 3000))]).then(boot);
