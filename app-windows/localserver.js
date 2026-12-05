@@ -145,7 +145,7 @@ const lastRes = (stats, by) => ({
 });
 const freshS = () => ({ media: null, playing: false, pos: 0, at: Date.now(), polls: {}, owner: '', ownerName: '', open: false, allow: {}, pw: '', rk: '', inv: '', dep: '', depName: '', ban: {}, areq: {} });
 /* واکنش‌های سریع (فقط شماره از کلاینت می‌آید) */
-const RX = ['❤️', '😂', '👏', '🔥'];
+const RX = ['❤️', '😂', '👏', '🔥', '😍', '🥰', '😭', '😢', '😱', '😮', '🤯', '😡', '😴', '🥳', '🎉', '💔', '🙏', '👍', '👎', '💯'];
 class Room {
   constructor(name, data, h) {
     this.name = name; this.h = h;
