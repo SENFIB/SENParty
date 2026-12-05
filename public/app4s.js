@@ -4,6 +4,10 @@ if (window.__senS) return; window.__senS = 1;
 const SEN = window.SEN; if (!SEN) return;
 const $ = (s) => document.querySelector(s);
 const T = (k, p) => SEN.t(k, p);
+/* گوشی: مرورگر داخلی اندروید و iOS اشتراک صفحه ندارند؛ دکمهٔ نمایش پنهان می‌شود (دیدن کار می‌کند) */
+const PH = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+/* فروش خاموش است؟ (سرور تاریخ پایان بسیار دور می‌دهد) */
+const subsOff = () => { const u = SEN.st.user; return !!u && u.exp > Date.now() + 2000 * 864e5; };
 SEN.addI18n({
   fa: { 'sc.btn': '🖥️ صفحه', 'sc.stop': '⏹ توقف', 'sc.view': '👁 صفحه', 'sc.you': 'صفحهٔ تو برای بقیه نمایش داده می‌شود', 'sc.by': '{name} صفحهٔ خود را نمایش می‌دهد', 'sc.full': 'حداکثر ۴ نفر هم‌زمان می‌توانند صفحه نمایش بدهند', 'sc.nosup': 'این دستگاه نمایش صفحه را پشتیبانی نمی‌کند. با کامپیوتر (Chrome یا Edge) امتحان کن.', 'sc.insecure': 'این آدرس اجازهٔ نمایش صفحه نمی‌دهد (باید https یا همان دستگاه میزبان باشد).', 'sc.ended': 'نمایش صفحه تمام شد', 'sc.tap': 'برای شنیدن صدا روی تصویر بزن', 'sc.wait': 'در حال اتصال...', 'sc.fail': 'اتصال مستقیم برقرار نشد (شبکه‌ها اجازهٔ ارتباط مستقیم نمی‌دهند)', 'sc.pick': 'در پلن رایگان فقط یکی را می‌بینی؛ یکی را انتخاب کن (دیدن همه با Premium)' },
   en: { 'sc.btn': '🖥️ Screen', 'sc.stop': '⏹ Stop', 'sc.view': '👁 Screen', 'sc.you': 'Your screen is being shown to everyone', 'sc.by': '{name} is sharing their screen', 'sc.full': 'Up to 4 people can share their screen at once', 'sc.nosup': 'This device cannot share its screen. Try a computer (Chrome or Edge).', 'sc.insecure': 'This address does not allow screen sharing (it must be https, or the host device itself).', 'sc.ended': 'Screen sharing ended', 'sc.tap': 'Tap the picture to hear the sound', 'sc.wait': 'Connecting...', 'sc.fail': 'Direct connection failed (the networks do not allow it)', 'sc.pick': 'On the free plan you watch one at a time; pick one (Premium shows all)' },
@@ -26,6 +30,7 @@ async function ice() {
 /* ───── ظاهر ───── */
 const css = document.createElement('style');
 css.textContent =
+  'body.senFree #buyJoin,body.senFree #buyRow,body.senFree #subInfo{display:none!important}' +
   '#scrView{position:absolute;inset:0;z-index:60;background:#000;display:flex;flex-direction:column}' +
   '#scrView .sv-b{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;background:rgba(0,0,0,.75);color:#fff;font-size:13px}' +
   '#scrView .sv-b button{border:0;border-radius:8px;padding:4px 10px;cursor:pointer;background:rgba(255,255,255,.18);color:#fff;font:inherit}' +
@@ -115,11 +120,13 @@ function mount() {
 function upd() {
   btn.textContent = stream ? T('sc.stop') : T('sc.btn');
   btn.classList.toggle('on', !!stream); btn.classList.toggle('red', !!stream);
+  btn.style.display = (PH && !stream) ? 'none' : '';
   const n = others().length;
   btnV.style.display = n ? '' : 'none';
   btnV.textContent = T('sc.view') + (n > 1 ? ' ' + n : '');
   btnV.classList.toggle('on', n > 0 && !hidden);
   if (fl) fl.style.display = SEN.st.room ? 'flex' : 'none';
+  document.body.classList.toggle('senFree', subsOff());
 }
 btn.onclick = () => { if (stream) stop(); else start(); };
 btnV.onclick = () => { hidden = !hidden; paint(); };
@@ -254,6 +261,7 @@ SEN.on('ws:scr', (m) => {
 SEN.on('ws:scr-no', () => { stopLocal(); SEN.toast(T('sc.full')); });
 SEN.on('ws:prem', () => { if (stream) stopLocal(); });
 SEN.on('user', sync);
+SEN.on('view', upd);
 SEN.on('ws:ssig', (m) => {
   const d = m.d || {};
   if (d.r === 'v') {
@@ -278,4 +286,5 @@ SEN.on('room:leave', () => { stopLocal(); Object.keys(vs).forEach((id) => closeV
 SEN.on('room:enter', upd);
 SEN.on('lang', upd);
 mount(); upd();
+setTimeout(upd, 1500);
 })();
