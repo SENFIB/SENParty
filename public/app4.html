@@ -200,5 +200,28 @@ try{
   <button data-l="ar">العربية</button>
 </div>
 <div id="toasts"></div>
+<script>
+/* نام و متن‌های برنامه از پنل مدیریت (تب تنظیمات) */
+(function(){
+  var B='SENParty',P='',cur='SENParty',$=function(s){return document.querySelector(s)};
+  function ap(){
+    var h=$('.hero h1'),w=$('.power'),t=document.title;
+    if(h&&h.textContent!==B)h.textContent=B;
+    if(t.indexOf(cur)<0&&t.indexOf('SENParty')>=0)document.title=t.split('SENParty').join(cur);
+    if(P&&w&&w.textContent!==P)w.textContent=P;
+  }
+  function set(b,p){
+    b=b||'SENParty';
+    document.title=document.title.split(cur).join(b);
+    cur=B=b;
+    if(!p&&P&&window.SEN&&SEN.t){var w=$('.power');if(w)w.textContent=SEN.t('power')}
+    P=p||'';
+    ap();
+  }
+  fetch('/api/config',{cache:'no-store'}).then(function(r){return r.json()}).then(function(c){set(c.brand,c.power)}).catch(function(){});
+  var mo=new MutationObserver(ap);
+  [$('title'),$('#mSet'),$('.hero')].forEach(function(e){if(e)mo.observe(e,{childList:true,subtree:true,characterData:true})});
+})();
+</script>
 </body>
 </html>
