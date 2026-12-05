@@ -87,50 +87,44 @@ if(SEN.addI18n)SEN.addI18n({
 fa:{'dx.ownnone':'از داخل این فیلم صدای دیگری خوانده نشد. دوبله‌های داخل فیلم فقط با برنامهٔ ویندوز خوانده می‌شود؛ می‌توانی دوبله را به‌صورت فایل جدا هم اضافه کنی.',
 'dr.title':'دوبله از دستگاه دوستان','dr.hint':'این دوبله‌ها از دستگاه دوستی می‌رسد که برنامهٔ ویندوز و همین فیلم را دارد و روی فیلم خودت پخش می‌شود. اگر صدا کمی جلو یا عقب بود از «تأخیر» استفاده کن.',
 'dr.none':'دوبلهٔ داخل فیلم وقتی در دسترس می‌شود که حداقل یک نفر در اتاق برنامهٔ ویندوز و همین فیلم را باز کرده باشد؛ فعلاً کسی نیست.',
-'dr.fail':'ارتباط دوبله با دستگاه دوست قطع شد'},
-en:{'dx.ownnone':'No other audio was read from this movie. Dubs inside a movie are read only by the Windows app; you can also add a dub as a separate file.',
-'dr.title':'Dubs from friends\' devices','dr.hint':'These dubs come from a friend who has the Windows app and the same movie, and play over your own copy. If the sound is slightly early or late, use "Delay".',
-'dr.none':'Dubs inside the movie become available when at least one person in the room has the Windows app with the same movie open; nobody does right now.',
-'dr.fail':'The dub connection to the friend\'s device was lost'},
-ar:{'dx.ownnone':'لم تتم قراءة صوت آخر من هذا الفيلم. تُقرأ الدبلجات داخل الفيلم بتطبيق ويندوز فقط؛ يمكنك أيضاً إضافة دبلجة كملف منفصل.',
-'dr.title':'دبلجات من أجهزة الأصدقاء','dr.hint':'تصل هذه الدبلجات من صديق لديه تطبيق ويندوز ونفس الفيلم وتُشغَّل فوق نسختك. إذا كان الصوت متقدماً أو متأخراً قليلاً استخدم «التأخير».',
-'dr.none':'تتوفر الدبلجات داخل الفيلم عندما يفتح شخص واحد على الأقل في الغرفة تطبيق ويندوز مع نفس الفيلم؛ لا أحد حالياً.',
-'dr.fail':'انقطع اتصال الدبلجة بجهاز الصديق'}
-});
-if(SEN.addI18n)SEN.addI18n({
-fa:{'an.addr':'آدرس کامپیوتر (همان که در برنامهٔ ویندوز نوشته شده)','an.go':'اتصال به شبکهٔ محلی','an.back':'برگشت به آنلاین','an.cur':'آدرس فعلی',
+'dr.fail':'ارتباط دوبله با دستگاه دوست قطع شد',
+'an.addr':'آدرس کامپیوتر (همان که در برنامهٔ ویندوز نوشته شده)','an.go':'اتصال به شبکهٔ محلی','an.back':'برگشت به آنلاین','an.cur':'آدرس فعلی',
 'an.bad':'آدرس درست نیست. مثال: 192.168.1.5:8787','an.cfm':'به کامپیوتر در شبکهٔ محلی وصل می‌شوی. حساب و اتاق‌های آنجا جدا از حالت آنلاین است. گوشی و کامپیوتر باید به یک وای‌فای باشند و برنامهٔ ویندوز باز و در حالت «شبکهٔ محلی» باشد. ادامه می‌دهی؟',
 'an.cfmBack':'به حالت آنلاین برمی‌گردی. ادامه می‌دهی؟',
 'an.help':'در برنامهٔ ویندوز به ⚙️ تنظیمات برو و آدرسِ بخش «شبکهٔ برنامه» را اینجا بنویس. اگر باز نشد، دکمهٔ برگشت گوشی را بزن تا به حالت آنلاین برگردی.',
 'an.toLocalD':'آدرس کامپیوتر را در تنظیمات وارد کن و بدون اینترنت وصل شو.',
-'an.chipL':'📶 محلی','an.chipO':'🌐 آنلاین'},
-en:{'an.addr':'Computer address (as shown in the Windows app)','an.go':'Connect to local network','an.back':'Back to online','an.cur':'Current address',
+'an.chipL':'📶 محلی','an.chipO':'🌐 آنلاین',
+'ph.go':'📱 ساخت شبکه روی همین گوشی','ph.cfm':'شبکهٔ محلی روی همین گوشی ساخته می‌شود و دوستانت با آدرسی که پایین صفحه نشان داده می‌شود (در مرورگرشان) وارد می‌شوند. تا وقتی دوستان تماشا می‌کنند برنامه باید باز و صفحه روشن بماند. اگر صفحه باز نشد، دکمهٔ برگشت گوشی را بزن. ادامه می‌دهی؟',
+'ph.help':'این گزینه فقط وقتی کار می‌کند که برنامه با نسخهٔ «سرور گوشی» ساخته شده باشد. هات‌اسپات گوشی را روشن کن یا به وای‌فای وصل باش تا دوستان بتوانند وصل شوند.',
+'an.cfmWeb':'به شبکهٔ محلی وصل می‌شوی (آدرسی که صاحب شبکه نشان می‌دهد). حساب و اتاق‌های آنجا جدا از حالت آنلاین است. دستگاه تو و دستگاه صاحب شبکه باید به یک وای‌فای باشند و برنامه روی آن دستگاه در حالت شبکهٔ محلی باز باشد. ادامه می‌دهی؟',
+'an.helpWeb':'آدرسی را که صاحب شبکه (برنامهٔ ویندوز یا گوشی) در تنظیمات نشان می‌دهد اینجا بنویس. اگر لایسنس فعال داری با همان حساب وارد می‌شوی؛ اگر نه، فقط یک نام می‌نویسی. برای برگشت، «برگشت به آنلاین» را بزن.'},
+en:{'dx.ownnone':'No other audio was read from this movie. Dubs inside a movie are read only by the Windows app; you can also add a dub as a separate file.',
+'dr.title':'Dubs from friends\' devices','dr.hint':'These dubs come from a friend who has the Windows app and the same movie, and play over your own copy. If the sound is slightly early or late, use "Delay".',
+'dr.none':'Dubs inside the movie become available when at least one person in the room has the Windows app with the same movie open; nobody does right now.',
+'dr.fail':'The dub connection to the friend\'s device was lost',
+'an.addr':'Computer address (as shown in the Windows app)','an.go':'Connect to local network','an.back':'Back to online','an.cur':'Current address',
 'an.bad':'The address is not valid. Example: 192.168.1.5:8787','an.cfm':'You will connect to the computer on the local network. Accounts and rooms there are separate from Online mode. The phone and the computer must be on the same WiFi and the Windows app must be open in Local network mode. Continue?',
 'an.cfmBack':'You will go back to Online mode. Continue?',
 'an.help':'In the Windows app open ⚙️ Settings and type the address from "App network" here. If it does not open, press the phone\'s back button to return to Online.',
 'an.toLocalD':'Enter the computer address in Settings and connect without internet.',
-'an.chipL':'📶 Local','an.chipO':'🌐 Online'},
-ar:{'an.addr':'عنوان الكمبيوتر (كما يظهر في تطبيق ويندوز)','an.go':'الاتصال بالشبكة المحلية','an.back':'العودة إلى الأونلاين','an.cur':'العنوان الحالي',
+'an.chipL':'📶 Local','an.chipO':'🌐 Online',
+'ph.go':'📱 Create network on this phone','ph.cfm':'A local network will be created on this phone. Friends open the address shown at the bottom of the page in their browser. While friends watch, the app must stay open and the screen on. If the page does not open, press the phone\'s back button. Continue?',
+'ph.help':'This works only if the app was built with the "phone server" version. Turn on the phone hotspot or connect to WiFi so friends can join.',
+'an.cfmWeb':'You will connect to the local network (the address the network owner shows). Accounts and rooms there are separate from Online mode. Your device and the owner\'s device must be on the same WiFi and the app on that device must be in Local network mode. Continue?',
+'an.helpWeb':'Type the address that the network owner (Windows app or phone) shows in Settings. If you have an active license you enter with the same account; if not, just type a name. Press "Back to online" to return.'},
+ar:{'dx.ownnone':'لم تتم قراءة صوت آخر من هذا الفيلم. تُقرأ الدبلجات داخل الفيلم بتطبيق ويندوز فقط؛ يمكنك أيضاً إضافة دبلجة كملف منفصل.',
+'dr.title':'دبلجات من أجهزة الأصدقاء','dr.hint':'تصل هذه الدبلجات من صديق لديه تطبيق ويندوز ونفس الفيلم وتُشغَّل فوق نسختك. إذا كان الصوت متقدماً أو متأخراً قليلاً استخدم «التأخير».',
+'dr.none':'تتوفر الدبلجات داخل الفيلم عندما يفتح شخص واحد على الأقل في الغرفة تطبيق ويندوز مع نفس الفيلم؛ لا أحد حالياً.',
+'dr.fail':'انقطع اتصال الدبلجة بجهاز الصديق',
+'an.addr':'عنوان الكمبيوتر (كما يظهر في تطبيق ويندوز)','an.go':'الاتصال بالشبكة المحلية','an.back':'العودة إلى الأونلاين','an.cur':'العنوان الحالي',
 'an.bad':'العنوان غير صحيح. مثال: 192.168.1.5:8787','an.cfm':'ستتصل بالكمبيوتر على الشبكة المحلية. الحسابات والغرف هناك منفصلة عن وضع الأونلاين. يجب أن يكون الهاتف والكمبيوتر على نفس الواي فاي وأن يكون تطبيق ويندوز مفتوحاً في وضع الشبكة المحلية. هل تتابع؟',
 'an.cfmBack':'ستعود إلى وضع الأونلاين. هل تتابع؟',
 'an.help':'في تطبيق ويندوز افتح ⚙️ الإعدادات واكتب هنا العنوان من قسم «شبكة التطبيق». إذا لم يفتح، اضغط زر الرجوع في الهاتف للعودة إلى الأونلاين.',
 'an.toLocalD':'أدخل عنوان الكمبيوتر في الإعدادات واتصل بدون إنترنت.',
-'an.chipL':'📶 محلي','an.chipO':'🌐 أونلاين'}
-});
-if(SEN.addI18n)SEN.addI18n({
-fa:{'ph.go':'📱 ساخت شبکه روی همین گوشی','ph.cfm':'شبکهٔ محلی روی همین گوشی ساخته می‌شود و دوستانت با آدرسی که پایین صفحه نشان داده می‌شود (در مرورگرشان) وارد می‌شوند. تا وقتی دوستان تماشا می‌کنند برنامه باید باز و صفحه روشن بماند. اگر صفحه باز نشد، دکمهٔ برگشت گوشی را بزن. ادامه می‌دهی؟',
-'ph.help':'این گزینه فقط وقتی کار می‌کند که برنامه با نسخهٔ «سرور گوشی» ساخته شده باشد. هات‌اسپات گوشی را روشن کن یا به وای‌فای وصل باش تا دوستان بتوانند وصل شوند.'},
-en:{'ph.go':'📱 Create network on this phone','ph.cfm':'A local network will be created on this phone. Friends open the address shown at the bottom of the page in their browser. While friends watch, the app must stay open and the screen on. If the page does not open, press the phone\'s back button. Continue?',
-'ph.help':'This works only if the app was built with the "phone server" version. Turn on the phone hotspot or connect to WiFi so friends can join.'},
-ar:{'ph.go':'📱 إنشاء شبكة على هذا الهاتف','ph.cfm':'سيتم إنشاء شبكة محلية على هذا الهاتف. يفتح أصدقاؤك العنوان الظاهر أسفل الصفحة في متصفحهم. يجب أن يبقى التطبيق مفتوحاً والشاشة مضاءة أثناء المشاهدة. إذا لم تفتح الصفحة اضغط زر الرجوع في الهاتف. هل تتابع؟',
-'ph.help':'يعمل هذا فقط إذا بُني التطبيق بنسخة «خادم الهاتف». شغّل نقطة اتصال الهاتف أو اتصل بالواي فاي ليتمكن الأصدقاء من الانضمام.'}
-});
-if(SEN.addI18n)SEN.addI18n({
-fa:{'an.cfmWeb':'به شبکهٔ محلی وصل می‌شوی (آدرسی که صاحب شبکه نشان می‌دهد). حساب و اتاق‌های آنجا جدا از حالت آنلاین است. دستگاه تو و دستگاه صاحب شبکه باید به یک وای‌فای باشند و برنامه روی آن دستگاه در حالت شبکهٔ محلی باز باشد. ادامه می‌دهی؟',
-'an.helpWeb':'آدرسی را که صاحب شبکه (برنامهٔ ویندوز یا گوشی) در تنظیمات نشان می‌دهد اینجا بنویس. اگر لایسنس فعال داری با همان حساب وارد می‌شوی؛ اگر نه، فقط یک نام می‌نویسی. برای برگشت، «برگشت به آنلاین» را بزن.'},
-en:{'an.cfmWeb':'You will connect to the local network (the address the network owner shows). Accounts and rooms there are separate from Online mode. Your device and the owner\'s device must be on the same WiFi and the app on that device must be in Local network mode. Continue?',
-'an.helpWeb':'Type the address that the network owner (Windows app or phone) shows in Settings. If you have an active license you enter with the same account; if not, just type a name. Press "Back to online" to return.'},
-ar:{'an.cfmWeb':'ستتصل بالشبكة المحلية (العنوان الذي يعرضه صاحب الشبكة). الحسابات والغرف هناك منفصلة عن وضع الأونلاين. يجب أن يكون جهازك وجهاز صاحب الشبكة على نفس الواي فاي وأن يكون التطبيق على ذلك الجهاز في وضع الشبكة المحلية. هل تتابع؟',
+'an.chipL':'📶 محلي','an.chipO':'🌐 أونلاين',
+'ph.go':'📱 إنشاء شبكة على هذا الهاتف','ph.cfm':'سيتم إنشاء شبكة محلية على هذا الهاتف. يفتح أصدقاؤك العنوان الظاهر أسفل الصفحة في متصفحهم. يجب أن يبقى التطبيق مفتوحاً والشاشة مضاءة أثناء المشاهدة. إذا لم تفتح الصفحة اضغط زر الرجوع في الهاتف. هل تتابع؟',
+'ph.help':'يعمل هذا فقط إذا بُني التطبيق بنسخة «خادم الهاتف». شغّل نقطة اتصال الهاتف أو اتصل بالواي فاي ليتمكن الأصدقاء من الانضمام.',
+'an.cfmWeb':'ستتصل بالشبكة المحلية (العنوان الذي يعرضه صاحب الشبكة). الحسابات والغرف هناك منفصلة عن وضع الأونلاين. يجب أن يكون جهازك وجهاز صاحب الشبكة على نفس الواي فاي وأن يكون التطبيق على ذلك الجهاز في وضع الشبكة المحلية. هل تتابع؟',
 'an.helpWeb':'اكتب هنا العنوان الذي يعرضه صاحب الشبكة (تطبيق ويندوز أو الهاتف) في الإعدادات. إذا كان لديك ترخيص فعّال تدخل بنفس الحساب؛ وإلا اكتب اسماً فقط. للعودة اضغط «العودة إلى الأونلاين».'}
 });
 var VX={mp4:1,mkv:1,mov:1,avi:1,m4v:1,wmv:1,flv:1,'3gp':1,mpg:1,mpeg:1,ts:1};
@@ -161,7 +155,6 @@ var S={vol:Math.min(1,Math.max(0,+LSg('sen-vol',1))),muted:false,lock:false,menu
  ff:null,ffId:0,ffSrc:'',fx:null,fxId:0,lvn:0,drSig:null};
 var ui=null,w=null,stg=null,v=null,fill,thumb,buf,t1,t2,bar,menu,sub,warn,knob,pill,titleEl,vol,mini;
 function V(){var p=SEN.player;return p&&p.video||null}
-/* پخش از دستگاه یک نفر (live): وضعیت را app4i می‌دهد */
 function isLive(){return !!(SEN.player&&SEN.player.mode==='live'&&SEN.live)}
 function dur(){
   var p=SEN.player;
@@ -169,12 +162,10 @@ function dur(){
   var d=v&&v.duration;
   return (d&&isFinite(d))?d:((p&&p.media&&p.media.dur)||0);
 }
-/* زمان فیلم: در پخش از دستگاه، زمان فیلم از فرستنده می‌آید نه از خود ویدئو */
 function tnow(){
   if(isLive()){var l=SEN.live.state();return l?l.t:0}
   return v?v.currentTime:0;
 }
-/* ---------- آیکن ---------- */
 var LOGO='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="slg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".5" stop-color="#f2c94c"/><stop offset="1" stop-color="#b8860b"/></linearGradient><linearGradient id="slb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#262233"/><stop offset="1" stop-color="#08080c"/></linearGradient><radialGradient id="slr" cx=".28" cy=".18" r=".8"><stop offset="0" stop-color="#f2c94c" stop-opacity=".38"/><stop offset="1" stop-color="#f2c94c" stop-opacity="0"/></radialGradient></defs><rect width="512" height="512" rx="118" fill="url(#slb)"/><rect width="512" height="512" rx="118" fill="url(#slr)"/><rect x="9" y="9" width="494" height="494" rx="110" fill="none" stroke="url(#slg)" stroke-opacity=".6" stroke-width="5"/><path d="M118 150v212l176-106z" fill="url(#slg)" stroke="url(#slg)" stroke-width="40" stroke-linejoin="round"/><path d="M342 196q40 60 0 120" fill="none" stroke="url(#slg)" stroke-width="24" stroke-linecap="round"/><path d="M380 156q70 100 0 200" fill="none" stroke="url(#slg)" stroke-opacity=".55" stroke-width="24" stroke-linecap="round"/></svg>';
 function logoUI(){
   var b=document.getElementById('logoBtn');
@@ -183,135 +174,121 @@ function logoUI(){
   if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}
   l.type='image/svg+xml';l.href='data:image/svg+xml,'+encodeURIComponent(LOGO);
 }
-/* ---------- css ---------- */
 var css=document.createElement('style');
-css.textContent=
-'#senUI{position:absolute;inset:0;z-index:30;pointer-events:none;direction:ltr;color:#fff;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;font-family:inherit;--sz:22px}'+
-'#senUI:not(.m-play):not(.m-live):not(.m-need){display:none}'+
-'#senUI.m-need>*:not(.sc-needbar){display:none!important}'+
-'#senUI .ic{width:22px;height:22px;display:block;fill:currentColor}'+
-'#senUI .sc-b{pointer-events:auto;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#fff;cursor:pointer;padding:0;transition:background .2s,transform .15s}'+
-'#senUI .sc-b:hover{background:rgba(255,255,255,.14)}#senUI .sc-b:active{transform:scale(.9)}'+
-'#senUI .sc-top,#senUI .sc-bot{opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}'+
-'#senUI.on .sc-top,#senUI.on .sc-bot{opacity:1}#senUI.on .sc-top>*,#senUI.on .sc-bot>*{pointer-events:auto}'+
-'#senUI .sc-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;padding:10px 12px 26px;background:linear-gradient(rgba(0,0,0,.6),transparent);transform:translateY(-8px)}'+
-'#senUI.on .sc-top{transform:none}'+
-'#senUI .sc-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:600;text-shadow:0 1px 4px #000;unicode-bidi:plaintext;text-align:start}'+
-'#senUI .sc-exit,#senUI .sc-lockb{display:none}#senUI.fs .sc-exit,#senUI.fs .sc-lockb{display:flex}'+
-'#senUI .sc-bot{position:absolute;left:10px;right:10px;bottom:10px;padding:8px 14px 6px;border-radius:22px;background:rgba(16,13,8,.82);border:1px solid rgba(255,215,130,.28);box-shadow:0 12px 40px rgba(0,0,0,.5);transform:translateY(10px)}'+
-'#senUI.on .sc-bot{transform:none}'+
-'#senUI .sc-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 0 6px}'+
-'#senUI .sc-act button,#senUI .sc-needbar button{pointer-events:auto;font:inherit;font-size:12.5px;font-weight:600;color:#fff;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);cursor:pointer;white-space:nowrap;line-height:1.2;transition:background .15s,transform .15s}'+
-'#senUI .sc-act button:hover,#senUI .sc-needbar button:hover{background:rgba(255,215,130,.3)}'+
-'#senUI .sc-act button:active,#senUI .sc-needbar button:active{transform:scale(.95)}'+
-/* در پخش از دستگاه: دکمهٔ صدا/دوبله برای همه (هم فرستنده، هم بیننده) هست */
-'#senUI.m-live .sc-act [data-c=sync],#senUI.m-live .sc-act [data-c=again],#senUI.aud .sc-act [data-c=aud]{display:none}'+
-/* دکمه‌های پخش از دستگاه: همگام‌سازی برای بیننده؛ کیفیت و توقف فقط برای فرستنده */
-'#senUI .sc-act [data-c=lsync],#senUI .sc-act [data-c=lstop],#senUI .sc-act [data-c=lq]{display:none}'+
-'#senUI.m-live:not(.l-own) .sc-act [data-c=lsync],#senUI.m-live.l-own .sc-act [data-c=lstop],#senUI.m-live.l-own .sc-act [data-c=lq]{display:inline-flex}'+
-/* پلیر موزیک: دکمهٔ صدا/دوبله/زیرنویس وجود ندارد */
-'#senUI.aud .sc-top [data-c=menu],#senUI.aud .sc-menu,#senUI.aud .sc-sub{display:none!important}'+
-'#senUI .sc-needbar{position:absolute;left:0;right:0;bottom:18px;display:none;justify-content:center;pointer-events:none}'+
-'#senUI.m-need .sc-needbar{display:flex}'+
-'#senUI .sc-seek{display:flex;align-items:center;gap:10px;font-size:12px;font-variant-numeric:tabular-nums}'+
-'#senUI .sc-bar{position:relative;flex:1;height:24px;cursor:pointer;touch-action:none}'+
-'#senUI .sc-tr{position:absolute;left:0;right:0;top:9px;height:6px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden}'+
-'#senUI .sc-tr i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:6px}'+
-'#senUI .sc-buf{background:rgba(255,255,255,.3)}'+
-'#senUI .sc-fill{background:linear-gradient(90deg,var(--gold,#d4af37),var(--gold2,#f5d77a))}'+
-'#senUI .sc-thumb{position:absolute;top:4px;left:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,var(--gold2,#f5d77a) 45%,var(--gold,#d4af37));box-shadow:0 0 0 3px rgba(212,175,55,.28),0 2px 8px rgba(0,0,0,.6);transition:transform .15s}'+
-'#senUI .sc-bar:hover .sc-thumb{transform:scale(1.25)}'+
-'#senUI .sc-row{display:flex;align-items:center;gap:2px;margin-top:2px}#senUI .sc-sp{flex:1}'+
-'#senUI .sc-pp{width:48px;height:48px;background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));color:#1a1200;margin:0 4px;box-shadow:0 4px 18px rgba(212,175,55,.45)}'+
-'#senUI .sc-pp:hover{background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));filter:brightness(1.1)}'+
-'#senUI .sc-pp .ic{width:26px;height:26px}'+
-'#senUI .i-pause,#senUI .i-mute{display:none}#senUI.playing .i-play{display:none}#senUI.playing .i-pause{display:block}'+
-'#senUI.muted .i-vol{display:none}#senUI.muted .i-mute{display:block}'+
-'#senUI .i-xfs{display:none}#senUI.fs .i-fs{display:none}#senUI.fs .i-xfs{display:block}'+
-'#senUI .sc-vol{pointer-events:auto;width:84px;accent-color:var(--gold,#d4af37);height:4px}'+
-'#senUI.m-live [data-c=prev],#senUI.m-live [data-c=next],#senUI.m-live.l-own [data-c=menu]{display:none}'+
-'#senUI .sc-big{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:0;display:none;align-items:center;justify-content:center;color:#1a1200;background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));box-shadow:0 0 0 10px rgba(212,175,55,.18),0 10px 40px rgba(0,0,0,.55);cursor:pointer;pointer-events:auto;animation:scBig 2.4s ease-in-out infinite}'+
-'#senUI .sc-big .ic{width:40px;height:40px;margin-left:4px}'+
-'#senUI.m-play:not(.playing):not(.locked):not(.aud) .sc-big{display:flex}'+
-/* آیکن پخش پلیر موزیک: دقیقاً وسط پلیر */
-'#senUI.aud.m-play:not(.playing):not(.locked) .sc-big{display:flex;left:50%;top:50%;margin:0;transform:translate(-50%,-50%)}'+
-'@keyframes scBig{50%{box-shadow:0 0 0 18px rgba(212,175,55,.06),0 10px 40px rgba(0,0,0,.55)}}'+
-'#senUI.wait .sc-bar::after{content:"";position:absolute;right:-26px;top:3px;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:var(--gold2,#f5d77a);border-radius:50%;animation:scSpn .8s linear infinite}'+
-'@keyframes scSpn{to{transform:rotate(360deg)}}'+
-/* قفل: تصویر و زیرنویس دست‌نخورده می‌ماند، همهٔ لمس‌ها و کلیک‌ها گرفته می‌شود */
-'#senUI.locked .sc-top,#senUI.locked .sc-bot,#senUI.locked .sc-menu,#senUI.locked .sc-warn,#senUI.locked .sc-big,#senUI.locked .sc-needbar{display:none!important;transition:none!important}'+
-'#senUI .sc-shield{position:absolute;inset:0;display:none;pointer-events:auto;z-index:1;touch-action:none;background:transparent}'+
-'#senUI.locked .sc-shield{display:block}'+
-'#stageWrap.lockW *{pointer-events:none!important}'+
-'#stageWrap.lockW #senUI .sc-shield{pointer-events:auto!important}'+
-'#stageWrap.lockW #senUI.lkOn .sc-lk,#stageWrap.lockW #senUI.lkOn .sc-lk *{pointer-events:auto!important}'+
-'#senUI .sc-mini{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.15);display:none;pointer-events:none}'+
-'#senUI .sc-mini i{display:block;height:100%;width:0;background:var(--gold2,#f5d77a)}'+
-'#senUI.locked .sc-mini{display:block}'+
-'#senUI .sc-lk{position:absolute;left:50%;bottom:34px;width:230px;height:46px;transform:translateX(-50%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility .3s;z-index:5}'+
-'#senUI.lkOn .sc-lk{opacity:1;visibility:visible;pointer-events:auto}'+
-/* لایهٔ کنترل و ظرف نوار قفل هرگز پس‌زمینه، تاری یا سایه نداشته باشند */
-'#senUI,#senUI .sc-lk{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;outline:0!important}'+
-'#senUI .sc-pill{position:relative;width:230px;height:46px;border-radius:30px;background:rgba(16,13,8,.88);border:1px solid rgba(255,215,130,.4);display:flex;align-items:center;justify-content:center;font-size:12px;padding-left:44px;box-sizing:border-box}'+
-'#senUI .sc-knob{position:absolute;left:3px;top:3px;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));color:#1a1200;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}'+
-'#senUI .sc-knob .ic{width:18px;height:18px}'+
-'#senUI .sc-sub{position:absolute;left:8%;right:8%;bottom:26px;text-align:center;font-size:var(--sz);line-height:1.7;color:#fff;white-space:pre-line;text-shadow:0 0 4px #000,0 2px 8px #000,0 0 2px #000;pointer-events:none;transition:bottom .3s;unicode-bidi:plaintext}'+
-'#senUI.on .sc-sub{bottom:170px}#senUI.fs .sc-sub{font-size:calc(var(--sz)*1.35)}'+
-'#senUI .sc-warn{position:absolute;left:10px;right:10px;top:56px;display:flex;gap:10px;align-items:flex-start;background:rgba(20,10,0,.92);border:1px solid var(--gold,#d4af37);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.8;pointer-events:auto;direction:rtl}'+
-'#senUI .sc-warn button{background:none;border:0;color:#fff;font-size:16px;cursor:pointer}'+
-'#senUI .sc-menu{position:absolute;right:12px;top:58px;width:min(330px,calc(100% - 24px));max-height:calc(100% - 190px);overflow:auto;z-index:5;background:rgba(18,15,10,.96);border:1px solid rgba(255,215,130,.32);border-radius:18px;padding:12px;pointer-events:auto;scrollbar-width:thin;scrollbar-color:var(--gold,#d4af37) transparent;font-size:13px}'+
-'#senUI .sc-menu h4{margin:6px 4px;color:var(--gold2,#f5d77a);font-size:13px}'+
-'#senUI .sc-menu button{font:inherit;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:7px 10px;cursor:pointer}'+
-'#senUI .sc-menu .mi{display:block;width:100%;text-align:start;margin:4px 0;unicode-bidi:plaintext}'+
-'#senUI .sc-menu .mi.on{background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));color:#1a1200;font-weight:700}'+
-'#senUI .sc-menu .mr{display:flex;align-items:center;gap:8px;margin:6px 0}#senUI .sc-menu .mr span{flex:1}#senUI .sc-menu .mr b{min-width:46px;text-align:center;direction:ltr}'+
-'#senUI .sc-menu .mh{margin:6px 4px;opacity:.65;font-size:12px;line-height:1.8}'+
-/* پلی قدیمیِ «ضربه بزن» نمایش داده نمی‌شود؛ پلی وسط جعبه کار آن را انجام می‌دهد */
-'#tapOv{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none!important}'+
-'#tapOv .bigPlay,#tapOv p{display:none!important}'+
-'#stageWrap.senMusic{aspect-ratio:auto!important;height:min(78vh,600px)!important;min-height:480px}'+
-'#stageWrap.senFs{aspect-ratio:auto!important;max-height:none!important;height:100%!important;width:100%!important;border-radius:0!important;background:#000}'+
-'#stageWrap.senFs #stage,#stageWrap.senFs video{width:100%!important;height:100%!important;object-fit:contain!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important}'+
-'#stageWrap.senFsCss{position:fixed!important;inset:0!important;z-index:9999!important}'+
-/* تمام‌صفحه: نوار پایین فیلم دیده نشود (نوار سیاه نماند) */
-'#stageWrap.senFs #nowBar,#stageWrap.senFs .nowbar{display:none!important}'+
-/* اگر گوشی عمودی ماند، خود تصویر ۹۰ درجه می‌چرخد و کل صفحه را پر می‌کند */
-'#stageWrap.senFs.senRot #stage{position:fixed!important;left:0!important;top:0!important;width:100vh!important;width:100dvh!important;height:100vw!important;max-height:none!important;transform-origin:0 0!important;transform:translateX(100vw) rotate(90deg)!important;z-index:1!important}'+
-'#stageWrap video::-webkit-media-controls{display:none!important}'+
-'@media (max-width:900px){'+
-'#senUI:not(.fs) .sc-bot{left:6px;right:6px;bottom:6px;padding:4px 10px 2px;border-radius:18px}'+
-'#senUI:not(.fs) .sc-act{margin-bottom:2px;gap:4px}'+
-'#senUI:not(.fs) .sc-act button{padding:4px 9px;font-size:11px}'+
-'#senUI:not(.fs) .sc-b{width:34px;height:34px}'+
-'#senUI:not(.fs) .sc-pp{width:40px;height:40px}'+
-'#senUI:not(.fs) .sc-seek .sc-bar{height:20px}'+
-'#senUI:not(.fs) .sc-top{padding:6px 8px 18px}'+
-'#senUI:not(.fs) .sc-menu{position:fixed;left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:70dvh}'+
-'#senUI:not(.fs) .sc-big{width:64px;height:64px;margin:-32px 0 0 -32px}'+
-'#senUI:not(.fs).aud .sc-big{margin:0}'+
-'#senUI:not(.fs) .sc-big .ic{width:30px;height:30px}'+
-'#senUI:not(.fs).on .sc-sub{bottom:120px}'+
-'}'+
-'@media (max-width:600px){#senUI .sc-vol{display:none}}'+
-'#logoBtn{display:flex;align-items:center;justify-content:center;padding:0;background:none;border:0;cursor:pointer}'+
-'#logoBtn svg{width:38px;height:38px;display:block;filter:drop-shadow(0 2px 8px rgba(212,175,55,.45));transition:transform .2s}'+
-'#logoBtn:hover svg{transform:scale(1.08) rotate(-3deg)}'+
-/* کادر شبکه در تنظیمات (ویندوز، اندروید و مرورگر) */
-'#netBox{margin:14px 0;padding:12px;border-radius:14px;border:1px solid var(--line,rgba(255,255,255,.14));background:var(--card2,rgba(255,255,255,.04))}'+
-'#netBox h4{margin:0 0 8px;color:var(--gold2,#f5d77a);font-size:14px}'+
-'#netBox .nmCur{margin:6px 0;font-size:13px}'+
-'#netBox button{display:block;width:100%;margin:6px 0;padding:9px 12px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.18));background:rgba(255,255,255,.07);color:inherit;font:inherit;font-size:13px;cursor:pointer}'+
-'#netBox .nmSw{background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));color:#1a1200;font-weight:700;border:0}'+
-'#netBox .nmAd{direction:ltr;text-align:center;font-family:monospace}'+
-'#netBox .nmIn{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.22));background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:14px;direction:ltr;text-align:center;font-family:monospace}'+
-'#netBox div.nmAd{padding:9px 12px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.18));background:rgba(255,255,255,.05);font-size:13px;word-break:break-all}'+
-'#netBox .nmHelp{margin:6px 0 0;opacity:.7;font-size:12px;line-height:1.8}'+
-/* نشانگر آنلاین / محلی کنار کد اتاق */
-'#modeChip{display:inline-flex;align-items:center;margin:0 6px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;line-height:1.6;border:1px solid rgba(255,215,130,.35);color:var(--gold2,#f5d77a);background:rgba(255,215,130,.08)}'+
-'#modeChip.loc{color:#1a1200;border:0;background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37))}'+
-'#msgs{scrollbar-width:thin}';
+css.textContent=`#senUI{position:absolute;inset:0;z-index:30;pointer-events:none;direction:ltr;color:#fff;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;font-family:inherit;--sz:22px}
+#senUI:not(.m-play):not(.m-live):not(.m-need){display:none}
+#senUI.m-need>*:not(.sc-needbar){display:none!important}
+#senUI .ic{width:22px;height:22px;display:block;fill:currentColor}
+#senUI .sc-b{pointer-events:auto;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#fff;cursor:pointer;padding:0;transition:background .2s,transform .15s}
+#senUI .sc-b:hover{background:rgba(255,255,255,.14)}#senUI .sc-b:active{transform:scale(.9)}
+#senUI .sc-top,#senUI .sc-bot{opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}
+#senUI.on .sc-top,#senUI.on .sc-bot{opacity:1}#senUI.on .sc-top>*,#senUI.on .sc-bot>*{pointer-events:auto}
+#senUI .sc-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;padding:10px 12px 26px;background:linear-gradient(rgba(0,0,0,.6),transparent);transform:translateY(-8px)}
+#senUI.on .sc-top{transform:none}
+#senUI .sc-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:600;text-shadow:0 1px 4px #000;unicode-bidi:plaintext;text-align:start}
+#senUI .sc-exit,#senUI .sc-lockb{display:none}#senUI.fs .sc-exit,#senUI.fs .sc-lockb{display:flex}
+#senUI .sc-bot{position:absolute;left:10px;right:10px;bottom:10px;padding:8px 14px 6px;border-radius:22px;background:rgba(16,13,8,.82);border:1px solid rgba(255,215,130,.28);box-shadow:0 12px 40px rgba(0,0,0,.5);transform:translateY(10px)}
+#senUI.on .sc-bot{transform:none}
+#senUI .sc-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 0 6px}
+#senUI .sc-act button,#senUI .sc-needbar button{pointer-events:auto;font:inherit;font-size:12.5px;font-weight:600;color:#fff;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);cursor:pointer;white-space:nowrap;line-height:1.2;transition:background .15s,transform .15s}
+#senUI .sc-act button:hover,#senUI .sc-needbar button:hover{background:rgba(255,215,130,.3)}
+#senUI .sc-act button:active,#senUI .sc-needbar button:active{transform:scale(.95)}
+#senUI.m-live .sc-act [data-c=sync],#senUI.m-live .sc-act [data-c=again],#senUI.aud .sc-act [data-c=aud]{display:none}
+#senUI .sc-act [data-c=lsync],#senUI .sc-act [data-c=lstop],#senUI .sc-act [data-c=lq]{display:none}
+#senUI.m-live:not(.l-own) .sc-act [data-c=lsync],#senUI.m-live.l-own .sc-act [data-c=lstop],#senUI.m-live.l-own .sc-act [data-c=lq]{display:inline-flex}
+#senUI.aud .sc-top [data-c=menu],#senUI.aud .sc-sub,#senUI.aud:not(.m-live) .sc-menu{display:none!important}
+#senUI .sc-needbar{position:absolute;left:0;right:0;bottom:18px;display:none;justify-content:center;pointer-events:none}
+#senUI.m-need .sc-needbar{display:flex}
+#senUI .sc-seek{display:flex;align-items:center;gap:10px;font-size:12px;font-variant-numeric:tabular-nums}
+#senUI .sc-bar{position:relative;flex:1;height:24px;cursor:pointer;touch-action:none}
+#senUI .sc-tr{position:absolute;left:0;right:0;top:9px;height:6px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden}
+#senUI .sc-tr i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:6px}
+#senUI .sc-buf{background:rgba(255,255,255,.3)}
+#senUI .sc-fill{background:linear-gradient(90deg,var(--gold,#d4af37),var(--gold2,#f5d77a))}
+#senUI .sc-thumb{position:absolute;top:4px;left:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,var(--gold2,#f5d77a) 45%,var(--gold,#d4af37));box-shadow:0 0 0 3px rgba(212,175,55,.28),0 2px 8px rgba(0,0,0,.6);transition:transform .15s}
+#senUI .sc-bar:hover .sc-thumb{transform:scale(1.25)}
+#senUI .sc-row{display:flex;align-items:center;gap:2px;margin-top:2px}#senUI .sc-sp{flex:1}
+#senUI .sc-pp{width:48px;height:48px;background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));color:#1a1200;margin:0 4px;box-shadow:0 4px 18px rgba(212,175,55,.45)}
+#senUI .sc-pp:hover{background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));filter:brightness(1.1)}
+#senUI .sc-pp .ic{width:26px;height:26px}
+#senUI .i-pause,#senUI .i-mute{display:none}#senUI.playing .i-play{display:none}#senUI.playing .i-pause{display:block}
+#senUI.muted .i-vol{display:none}#senUI.muted .i-mute{display:block}
+#senUI .i-xfs{display:none}#senUI.fs .i-fs{display:none}#senUI.fs .i-xfs{display:block}
+#senUI .sc-vol{pointer-events:auto;width:84px;accent-color:var(--gold,#d4af37);height:4px}
+#senUI.m-live [data-c=prev],#senUI.m-live [data-c=next],#senUI.m-live.l-own [data-c=menu]{display:none}
+#senUI .sc-big{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:0;display:none;align-items:center;justify-content:center;color:#1a1200;background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));box-shadow:0 0 0 10px rgba(212,175,55,.18),0 10px 40px rgba(0,0,0,.55);cursor:pointer;pointer-events:auto;animation:scBig 2.4s ease-in-out infinite}
+#senUI .sc-big .ic{width:40px;height:40px;margin-left:4px}
+#senUI.m-play:not(.playing):not(.locked):not(.aud) .sc-big{display:flex}
+#senUI.aud.m-play:not(.playing):not(.locked) .sc-big{display:flex;left:50%;top:50%;margin:0;transform:translate(-50%,-50%)}
+@keyframes scBig{50%{box-shadow:0 0 0 18px rgba(212,175,55,.06),0 10px 40px rgba(0,0,0,.55)}}
+#senUI.wait .sc-bar::after{content:"";position:absolute;right:-26px;top:3px;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:var(--gold2,#f5d77a);border-radius:50%;animation:scSpn .8s linear infinite}
+@keyframes scSpn{to{transform:rotate(360deg)}}
+#senUI.locked .sc-top,#senUI.locked .sc-bot,#senUI.locked .sc-menu,#senUI.locked .sc-warn,#senUI.locked .sc-big,#senUI.locked .sc-needbar{display:none!important;transition:none!important}
+#senUI .sc-shield{position:absolute;inset:0;display:none;pointer-events:auto;z-index:1;touch-action:none;background:transparent}
+#senUI.locked .sc-shield{display:block}
+#stageWrap.lockW *{pointer-events:none!important}
+#stageWrap.lockW #senUI .sc-shield{pointer-events:auto!important}
+#stageWrap.lockW #senUI.lkOn .sc-lk,#stageWrap.lockW #senUI.lkOn .sc-lk *{pointer-events:auto!important}
+#senUI .sc-mini{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.15);display:none;pointer-events:none}
+#senUI .sc-mini i{display:block;height:100%;width:0;background:var(--gold2,#f5d77a)}
+#senUI.locked .sc-mini{display:block}
+#senUI .sc-lk{position:absolute;left:50%;bottom:34px;width:230px;height:46px;transform:translateX(-50%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility .3s;z-index:5}
+#senUI.lkOn .sc-lk{opacity:1;visibility:visible;pointer-events:auto}
+#senUI,#senUI .sc-lk{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;outline:0!important}
+#senUI .sc-pill{position:relative;width:230px;height:46px;border-radius:30px;background:rgba(16,13,8,.88);border:1px solid rgba(255,215,130,.4);display:flex;align-items:center;justify-content:center;font-size:12px;padding-left:44px;box-sizing:border-box}
+#senUI .sc-knob{position:absolute;left:3px;top:3px;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));color:#1a1200;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+#senUI .sc-knob .ic{width:18px;height:18px}
+#senUI .sc-sub{position:absolute;left:8%;right:8%;bottom:26px;text-align:center;font-size:var(--sz);line-height:1.7;color:#fff;white-space:pre-line;text-shadow:0 0 4px #000,0 2px 8px #000,0 0 2px #000;pointer-events:none;transition:bottom .3s;unicode-bidi:plaintext}
+#senUI.on .sc-sub{bottom:170px}#senUI.fs .sc-sub{font-size:calc(var(--sz)*1.35)}
+#senUI .sc-warn{position:absolute;left:10px;right:10px;top:56px;display:flex;gap:10px;align-items:flex-start;background:rgba(20,10,0,.92);border:1px solid var(--gold,#d4af37);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.8;pointer-events:auto;direction:rtl}
+#senUI .sc-warn button{background:none;border:0;color:#fff;font-size:16px;cursor:pointer}
+#senUI .sc-menu{position:absolute;right:12px;top:58px;width:min(330px,calc(100% - 24px));max-height:calc(100% - 190px);overflow:auto;z-index:5;background:rgba(18,15,10,.96);border:1px solid rgba(255,215,130,.32);border-radius:18px;padding:12px;pointer-events:auto;scrollbar-width:thin;scrollbar-color:var(--gold,#d4af37) transparent;font-size:13px}
+#senUI .sc-menu h4{margin:6px 4px;color:var(--gold2,#f5d77a);font-size:13px}
+#senUI .sc-menu button{font:inherit;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:7px 10px;cursor:pointer}
+#senUI .sc-menu .mi{display:block;width:100%;text-align:start;margin:4px 0;unicode-bidi:plaintext}
+#senUI .sc-menu .mi.on{background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));color:#1a1200;font-weight:700}
+#senUI .sc-menu .mr{display:flex;align-items:center;gap:8px;margin:6px 0}#senUI .sc-menu .mr span{flex:1}#senUI .sc-menu .mr b{min-width:46px;text-align:center;direction:ltr}
+#senUI .sc-menu .mh{margin:6px 4px;opacity:.65;font-size:12px;line-height:1.8}
+#tapOv{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none!important}
+#tapOv .bigPlay,#tapOv p{display:none!important}
+#stageWrap.senMusic{aspect-ratio:auto!important;height:min(78vh,600px)!important;min-height:480px}
+#stageWrap.senFs{aspect-ratio:auto!important;max-height:none!important;height:100%!important;width:100%!important;border-radius:0!important;background:#000}
+#stageWrap.senFs #stage,#stageWrap.senFs video{width:100%!important;height:100%!important;object-fit:contain!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important}
+#stageWrap.senFsCss{position:fixed!important;inset:0!important;z-index:9999!important}
+#stageWrap.senFs #nowBar,#stageWrap.senFs .nowbar{display:none!important}
+#stageWrap.senFs.senRot #stage{position:fixed!important;left:0!important;top:0!important;width:100vh!important;width:100dvh!important;height:100vw!important;max-height:none!important;transform-origin:0 0!important;transform:translateX(100vw) rotate(90deg)!important;z-index:1!important}
+#stageWrap video::-webkit-media-controls{display:none!important}
+@media (max-width:900px){
+#senUI:not(.fs) .sc-bot{left:6px;right:6px;bottom:6px;padding:4px 10px 2px;border-radius:18px}
+#senUI:not(.fs) .sc-act{margin-bottom:2px;gap:4px}
+#senUI:not(.fs) .sc-act button{padding:4px 9px;font-size:11px}
+#senUI:not(.fs) .sc-b{width:34px;height:34px}
+#senUI:not(.fs) .sc-pp{width:40px;height:40px}
+#senUI:not(.fs) .sc-seek .sc-bar{height:20px}
+#senUI:not(.fs) .sc-top{padding:6px 8px 18px}
+#senUI:not(.fs) .sc-menu{position:fixed;left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:70dvh}
+#senUI:not(.fs) .sc-big{width:64px;height:64px;margin:-32px 0 0 -32px}
+#senUI:not(.fs).aud .sc-big{margin:0}
+#senUI:not(.fs) .sc-big .ic{width:30px;height:30px}
+#senUI:not(.fs).on .sc-sub{bottom:120px}
+}
+@media (max-width:600px){#senUI .sc-vol{display:none}}
+#logoBtn{display:flex;align-items:center;justify-content:center;padding:0;background:none;border:0;cursor:pointer}
+#logoBtn svg{width:38px;height:38px;display:block;filter:drop-shadow(0 2px 8px rgba(212,175,55,.45));transition:transform .2s}
+#logoBtn:hover svg{transform:scale(1.08) rotate(-3deg)}
+#netBox{margin:14px 0;padding:12px;border-radius:14px;border:1px solid var(--line,rgba(255,255,255,.14));background:var(--card2,rgba(255,255,255,.04))}
+#netBox h4{margin:0 0 8px;color:var(--gold2,#f5d77a);font-size:14px}
+#netBox .nmCur{margin:6px 0;font-size:13px}
+#netBox button{display:block;width:100%;margin:6px 0;padding:9px 12px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.18));background:rgba(255,255,255,.07);color:inherit;font:inherit;font-size:13px;cursor:pointer}
+#netBox .nmSw{background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));color:#1a1200;font-weight:700;border:0}
+#netBox .nmAd{direction:ltr;text-align:center;font-family:monospace}
+#netBox .nmIn{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.22));background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:14px;direction:ltr;text-align:center;font-family:monospace}
+#netBox div.nmAd{padding:9px 12px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.18));background:rgba(255,255,255,.05);font-size:13px;word-break:break-all}
+#netBox .nmHelp{margin:6px 0 0;opacity:.7;font-size:12px;line-height:1.8}
+#modeChip{display:inline-flex;align-items:center;margin:0 6px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;line-height:1.6;border:1px solid rgba(255,215,130,.35);color:var(--gold2,#f5d77a);background:rgba(255,215,130,.08)}
+#modeChip.loc{color:#1a1200;border:0;background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37))}
+#msgs{scrollbar-width:thin}`;
 document.head.appendChild(css);
-/* ---------- build ---------- */
 function build(){
   if(ui)return true;
   w=document.getElementById('stageWrap'); if(!w)return false;
@@ -362,7 +339,6 @@ function build(){
     show();
   });
   vol.addEventListener('input',function(){if(S.lock)return;S.vol=+vol.value;S.muted=false;applyVol();try{localStorage.setItem('sen-vol',S.vol)}catch(e){}});
-  /* وقتی تصویر چرخانده شده (حالت افقی با CSS)، محور افقی نوار روی صفحه عمودی است */
   function frac(e){
     var r=bar.getBoundingClientRect();
     return rotd()?Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)):Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
@@ -396,14 +372,12 @@ function build(){
   });
   return true;
 }
-/* نوار برای فیلم داخل جعبهٔ فیلم است؛ برای آهنگ داخل پلیر بزرگ */
 function place(k){
   if(!ui||!w)return;
   var mp=SEN.player.mode;
-  var t=(k==='audio'&&(mp==='play'||mp==='need'))?w:(stg||w);
+  var t=(k==='audio'&&(mp==='play'||mp==='need'||mp==='live'))?w:(stg||w);
   if(ui.parentNode!==t)t.appendChild(ui);
 }
-/* ---------- controls ---------- */
 function pos(){return v?v.currentTime:0}
 function toggle(){
   if(S.lock)return;
@@ -436,11 +410,9 @@ function show(){
   if(v&&!v.paused&&!S.menu&&!S.drag&&S.kind!=='audio')S.hideT=setTimeout(hide,3500);
 }
 function hide(){if(S.menu||S.drag||S.kind==='audio')return;ui.classList.remove('on')}
-/* ---------- fullscreen / lock ---------- */
 function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||null}
 function isFs(){return fsEl()===w||S.cssfs}
 function rotd(){return !!(w&&w.classList.contains('senRot'))}
-/* گوشی هنوز عمودی است؟ پس خود تصویر را می‌چرخانیم (فقط لمسی‌ها و فقط در تمام‌صفحه) */
 function rotChk(){
   if(!w)return;
   var need=false;
@@ -449,7 +421,6 @@ function rotChk(){
 }
 window.addEventListener('resize',function(){setTimeout(rotChk,200)});
 window.addEventListener('orientationchange',function(){setTimeout(rotChk,300)});
-/* قفل چرخش با خود مرورگر */
 function webOri(on){
   try{
     if(!matchMedia('(pointer:coarse)').matches)return;
@@ -458,7 +429,6 @@ function webOri(on){
     else if(o.unlock)o.unlock();
   }catch(e){}
 }
-/* برنامهٔ اندروید (Capacitor): قفل چرخش صفحه با افزونهٔ بومی؛ در مرورگر و ویندوز کاری نمی‌کند */
 var _oriP=null;
 function natOri(on){
   try{
@@ -479,14 +449,12 @@ function enterFs(){
   if(f){
     try{
       Promise.resolve(f.call(w)).catch(function(){cssFs(true)});
-      /* اگر مرورگر تمام‌صفحهٔ واقعی را نداد، تمام‌صفحهٔ CSS */
       setTimeout(function(){if(!isFs())cssFs(true)},700);
     }catch(e){cssFs(true)}
   }else cssFs(true);
 }
 function exitFs(){
-  var was=S.cssfs;
-  if(was)cssFs(false);
+  if(S.cssfs)cssFs(false);
   if(fsEl()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
 }
 function toggleFs(){if(S.lock)return;isFs()?exitFs():enterFs()}
@@ -495,8 +463,7 @@ function onFs(){
   var f=isFs(),tc=document.getElementById('toasts');
   w.classList.toggle('senFs',f);ui.classList.toggle('fs',f);
   if(tc){if(f)w.appendChild(tc);else if(tc.parentNode!==document.body)document.body.appendChild(tc)}
-  var nat=natOri(f);
-  if(!nat)webOri(f);
+  if(!natOri(f))webOri(f);
   if(!f){rotChk();if(S.lock)unlock()}
   else{setTimeout(rotChk,500);setTimeout(rotChk,1500)}
   show();
@@ -514,8 +481,6 @@ function unlock(){
 }
 var wl=null;
 function wake(on){try{if(on&&navigator.wakeLock&&!wl){navigator.wakeLock.request('screen').then(function(l){wl=l;l.addEventListener('release',function(){wl=null})}).catch(function(){})}else if(!on&&wl){wl.release();wl=null}}catch(e){}}
-/* هنگام قفل: هر لمس، کلیک و کلید در سطح کل صفحه و پیش از همهٔ ماژول‌ها گرفته می‌شود؛
-   فقط دستگیرهٔ باز کردن کار می‌کند */
 ['keydown','keyup','keypress'].forEach(function(n){
   window.addEventListener(n,function(e){if(S.lock){e.preventDefault();e.stopImmediatePropagation()}},true);
 });
@@ -539,26 +504,26 @@ document.addEventListener('keydown',function(e){
   else return;
   show();
 });
-/* ---------- kind (video / audio) ---------- */
 function kind(){
-  var p=SEN.player,m=p&&p.media;if(!m||p.mode==='empty'||p.mode==='live')return '';
-  var e=extOf(m.name)||extOf(m.url);
-  if(VX[e])return 'video';if(AX[e])return 'audio';
+  var p=SEN.player,m=p&&p.media;if(!m||p.mode==='empty')return '';
+  var e=extOf(m.name)||extOf(m.url),lv=p.mode==='live';
+  if(AX[e]||(lv&&m.type==='audio'))return 'audio';
+  if(lv)return '';
+  if(VX[e])return 'video';
   if(v&&v.readyState>=1)return v.videoWidth>0?'video':'audio';
   return m.type==='audio'?'audio':'video';
 }
 function applyKind(){
-  var k=kind(),mp=SEN.player.mode;
+  var k=kind(),mp=SEN.player.mode,pl=mp==='play'||mp==='live';
   if(k!==S.kind){S.kind=k;if(SEN.emit)SEN.emit('kind',k)}
-  w.classList.toggle('senMusic',k==='audio'&&(mp==='play'||mp==='need'));
-  w.classList.toggle('mplay',k==='audio'&&mp==='play');
+  w.classList.toggle('senMusic',k==='audio'&&(pl||mp==='need'));
+  w.classList.toggle('mplay',k==='audio'&&pl);
   ui.classList.toggle('aud',k==='audio');
-  if(k==='audio'&&S.menu){S.menu=false;menu.hidden=true}
+  if(k==='audio'&&S.menu&&mp!=='live'){S.menu=false;menu.hidden=true}
   if(w.classList.contains('amode'))w.classList.remove('amode');
   place(k);
   return k;
 }
-/* ---------- subtitles ---------- */
 function tm(a){var m=String(a).trim().match(/(?:(\d+):)?(\d+):(\d+)[.,](\d+)/);if(!m)return NaN;return (+m[1]||0)*3600+(+m[2])*60+(+m[3])+parseFloat('0.'+m[4])}
 function clean(t){return t.replace(/\{[^}]*\}/g,'').replace(/\\N/g,'\n').replace(/\\n/g,'\n').replace(/<[^>]+>/g,'').trim()}
 function parseSub(tx){
@@ -600,7 +565,6 @@ function subTick(){
   else if(S.embIdx>=0)t=S.embText;
   if(t!==S.shown){S.shown=t;sub.textContent=t;sub.hidden=!t}
 }
-/* ---------- MKV: خواندن زیرنویس از داخل فایل فیلم ---------- */
 var blobs={};
 (function(){
   var c=URL.createObjectURL,r=URL.revokeObjectURL;
@@ -751,7 +715,6 @@ function startMk(tn){
     embOff();S.cues=c;S.subName=trLabel(tr);S.subOff=0;S.mkSel=tn;renderMenu();
   }).catch(function(){if(S.mkScan===id){S.mkScan=0;SEN.toast&&SEN.toast(T('pl.mkErr'));renderMenu()}});
 }
-/* ---------- دوبلهٔ داخل فیلم (برنامهٔ ویندوز، با ffmpeg، پخش زنده و بی‌درنگ) ---------- */
 var _ffok=null;
 function ffOk(){
   if(_ffok===null){try{_ffok=!!(SA&&SA.dubOk&&SA.dubOk())}catch(e){_ffok=false}}
@@ -792,7 +755,6 @@ function ffLabel(st){
   var inf=String(st.codec||'').toUpperCase()+(st.ch?' · '+st.ch:'');
   return ffName(st)+(inf?' ('+inf+')':'');
 }
-/* فرستندهٔ پخش از دستگاه: صداهای داخل فایل خودش */
 function ownFF(){
   if(!(isLive()&&SEN.live.own&&SEN.live.own()&&SEN.live.path))return null;
   var p=SEN.live.path();if(!p)return null;
@@ -812,7 +774,6 @@ function ffMake(i){
     renderMenu();
   }).catch(function(){if(tk===S.fxId){S.fx=null;SEN.toast&&SEN.toast(T('dx.err'));renderMenu()}});
 }
-/* ---------- dubbing ---------- */
 function clearDub(){
   var d=S.dub;if(!d)return;
   S.dub=null;
@@ -824,7 +785,6 @@ function clearDub(){
   }catch(e){}
   applyVol();
 }
-/* دوبلهٔ زنده از ffmpeg: همیشه از نقطهٔ فعلی فیلم شروع می‌شود */
 function useDubStream(base,name,ix){
   clearDub();
   var a=new Audio();a.preload='auto';
@@ -857,7 +817,6 @@ function useDubUrl(url,name,ix){
   if(L?!L.paused:(v&&!v.paused))a.play().catch(function(){});
   renderMenu();
 }
-/* دوبلهٔ فرستنده برای بیننده (از راه اتصال زنده) */
 function useLiveDub(i){
   var l=(SEN.live&&SEN.live.dubs)?SEN.live.dubs():[],st=null;
   l.forEach(function(x){if(x.i===i)st=x});
@@ -867,7 +826,6 @@ function useLiveDub(i){
   S.dub={a:a,name:ffName(st),url:'',ix:'L'+i,live:true};S.dubOff=0;applyVol();
   renderMenu();
 }
-/* دوبله از دستگاه دوستی که برنامهٔ ویندوز و همین فیلم را دارد (برای مرورگر) */
 function useRelay(from,i){
   if(!SEN.dr)return;
   var x0=null;
@@ -878,10 +836,7 @@ function useRelay(from,i){
   S.dub={a:a,name:ffName(x0),url:'',ix:'R'+from+':'+i,live:true,relay:true};S.dubOff=0;applyVol();
   renderMenu();
 }
-function setDub(file){
-  var url=URL.createObjectURL(file);
-  useDubUrl(url,file.name,null);
-}
+function setDub(file){useDubUrl(URL.createObjectURL(file),file.name,null)}
 function dubTick(){
   var d=S.dub;if(!d||!v||d.live)return;
   var a=d.a,L=isLive()?SEN.live.state():null;
@@ -891,7 +846,6 @@ function dubTick(){
   if(d.stream){
     if(!run){if(!a.paused)a.pause();return}
     if(a.paused&&a.readyState>=2)a.play().catch(function(){});
-    /* پرش ناگهانی زمان فیلم (جلو/عقب زدن) در حالت فرستنده: صدا از نقطهٔ تازه شروع شود */
     if(L){if(d.lw!=null&&Math.abs(want-d.lw)>1.2){d.lw=want;dubStart();return}d.lw=want}
     var since=Date.now()-d.rs,diff=want-(d.t0+a.currentTime);
     if((a.currentTime>.3||since>6000)&&since>2500&&Math.abs(diff)>.4){dubStart();return}
@@ -907,10 +861,8 @@ function dubTick(){
     if(Math.abs(a.currentTime-want)>.3)try{a.currentTime=want}catch(e){}
   }
 }
-/* ---------- menu ---------- */
 function opt(k,l,on){return '<button class="mi'+(on?' on':'')+'" data-m="'+k+'">'+(on?'✓ ':'')+esc(l)+'</button>'}
 function row(l,m1,val,m2){return '<div class="mr"><span>'+esc(l)+'</span><button data-m="'+m1+'">−</button><b>'+val+'</b><button data-m="'+m2+'">+</button></div>'}
-/* منوی کیفیت و صدا برای فرستندهٔ پخش از دستگاه */
 function liveInfo(i){return '👥 '+TP('sh_viewers',{n:i.n})+(i.txt?' · '+i.txt:'')}
 function renderLiveMenu(){
   var L=SEN.live,i=L&&L.info();
@@ -920,7 +872,6 @@ function renderLiveMenu(){
   [['auto','sh_qa'],['low','sh_ql'],['mid','sh_qm'],['high','sh_qh'],['max','sh_qx']].forEach(function(x){h+=opt('lq:'+x[0],T(x[1]),i.q===x[0])});
   h+=row(T('sh_up'),'up-',(+i.up.toFixed(2)),'up+');
   h+='<p class="mh" data-li>'+esc(liveInfo(i))+'</p>';
-  /* صدای خودِ فرستنده */
   h+='<h4 data-sec="audio">'+esc(T('pl.audio'))+'</h4>';
   h+=opt('aud:orig',T('pl.orig'),!S.dub);
   var od=(L.dubs?L.dubs():[]);
@@ -950,7 +901,7 @@ function renderMenu(){
   var live=!!(SEN.player&&SEN.player.mode==='live');
   if(live&&SEN.live&&SEN.live.own()){renderLiveMenu();return}
   var rtl=!(SEN.st&&SEN.st.lang==='en');menu.dir=rtl?'rtl':'ltr';
-  var h='<h4>'+esc(T('pl.subs'))+'</h4>',tt=v.textTracks||[],i,n;
+  var h='<h4>'+esc(T('pl.subs'))+'</h4>',tt=v.textTracks||[],i;
   h+=opt('sub:off',T('pl.off'),!S.cues&&S.embIdx<0);
   for(i=0;i<tt.length;i++){if(tt[i].kind==='subtitles'||tt[i].kind==='captions')h+=opt('emb:'+i,(tt[i].label||tt[i].language||('#'+(i+1)))+' ('+T('pl.embSub')+')',S.embIdx===i)}
   if(S.mk&&S.mk.subs&&S.mk.subs.length){
@@ -990,7 +941,6 @@ function renderMenu(){
       mka.forEach(function(t){h+='<p class="mh">🔈 '+esc(trLabel(t))+(t.codec?' ('+esc(t.codec)+')':'')+'</p>'});
       h+='<p class="mh">'+esc(TN(na>1?'pl.mkAudLost':'pl.mkAudNote'))+'</p>';
     }else if(na<=1)h+='<p class="mh">'+esc(TN('pl.noTracks'))+'</p>';
-    /* دوبله از دستگاه دوستانی که برنامهٔ ویندوز و همین فیلم را دارند */
     if(na<=1){
       var rl=(SEN.dr&&SEN.dr.offers)?SEN.dr.offers():[];
       if(rl.length){
@@ -1012,7 +962,7 @@ function renderMenu(){
   menu.innerHTML=h;menu.scrollTop=keep;
 }
 function openMenu(sec){
-  if(S.lock||S.kind==='audio')return;
+  if(S.lock||(S.kind==='audio'&&!isLive()))return;
   S.menu=true;menu.hidden=false;
   if(v&&ffOk()&&!S.ff&&S.ffSrc!==(v.currentSrc||'')&&v.readyState>=1)ffProbe();
   renderMenu();clearTimeout(S.hideT);
@@ -1030,7 +980,6 @@ function menuAct(a){
   else if(a==='sub:off'){S.cues=null;S.mkSel=null;S.mkScan=0;embOff()}
   else if(k==='emb')embOn(+x);
   else if(k==='mks')startMk(+x);
-  else if(k==='mka'){SEN.toast&&SEN.toast(TN('pl.mkAudNote'),8000)}
   else if(a==='addsub')pickFile('.srt,.vtt,.ass,.ssa,.txt,text/*',function(f){
     readText(f).then(function(tx){var c=parseSub(tx);if(!c.length){SEN.toast&&SEN.toast(T('pl.badSub'));return}embOff();S.mkSel=null;S.mkScan=0;S.cues=c;S.subName=f.name;S.subOff=0;renderMenu()});
   });
@@ -1053,7 +1002,6 @@ function resetTracks(){
   S.ffId++;S.ff=null;S.ffSrc='';S.fxId++;S.fx=null;
   if(v)embOff();S.shown=null;if(sub){sub.textContent='';sub.hidden=true}if(menu&&S.menu)closeMenu();
 }
-/* ---------- video element ---------- */
 function attach(){
   var vv=V();if(!vv||v===vv)return;v=vv;
   v.controls=false;v.removeAttribute('controls');v.setAttribute('playsinline','');
@@ -1073,7 +1021,6 @@ function labels(){
   var l=ui.querySelectorAll('[data-k]');
   for(var i=0;i<l.length;i++){var t=T(l[i].getAttribute('data-k'));if(l[i].textContent!==t)l[i].textContent=t}
 }
-/* هر دکمهٔ 🔄 ⏱ 📁 که بیرون از نوار پلیر و روی ویدئو باشد پنهان می‌شود (برای جلوگیری از دکمهٔ تکراری) */
 function dedupe(){
   if(!w||!ui)return;
   var l=w.querySelectorAll('button');
@@ -1088,12 +1035,10 @@ function upd(){
   var p=SEN.player;if(!p)return;
   if(!v){attach();if(!v)return}
   if(v.controls)v.controls=false;
-  /* اگر قفل مانده ولی تمام‌صفحه نیست، قفل باز شود تا صفحه گیر نکند */
   if(S.lock&&!isFs())unlock();
   var mode=p.mode;
   ui.classList.toggle('m-play',mode==='play');ui.classList.toggle('m-live',mode==='live');ui.classList.toggle('m-need',mode==='need');
   labels();dedupe();
-  /* اگر دوبله فعال است و تصویر دوباره بی‌صدا نشده (مثلاً بعد از اتصال دوبارهٔ پخش)، بی‌صدا شود تا صدا دوتا نشود */
   if(S.dub&&!v.muted)applyVol();
   var ag=q('.sc-act [data-c=again]',ui);if(ag){var hh=!(p.media&&p.media.mode==='file');if(ag.hidden!==hh)ag.hidden=hh}
   var k=applyKind();
@@ -1108,7 +1053,6 @@ function upd(){
     var wn=k==='video'&&v.readyState>=2&&v.videoWidth===0&&!v.paused&&v.currentTime>1&&S.warnOff!==mk(p.media);
     if(warn.hidden===wn)warn.hidden=!wn;
     subTick();dubTick();
-    /* فهرست دوبله‌هایی که دوستان اعلام می‌کنند تازه شد */
     if(S.menu&&SEN.dr&&!ffOk()){
       var sg=SEN.dr.offers().map(function(o){return o.from+'#'+o.list.length}).join(',');
       if(sg!==S.drSig){S.drSig=sg;renderMenu()}
@@ -1121,6 +1065,7 @@ function upd(){
     if(!S.drag)paint(d2&&ls?ls.t/d2:0);
     t2.textContent=fmt(d2);buf.style.width='0%';
     ui.classList.toggle('playing',ls?!ls.paused:true);
+    if(k==='audio'&&!S.lock)ui.classList.add('on');
     var inf=own&&L.info();
     var full=cleanName(p.media&&p.media.name)+(inf&&inf.n?'  ·  👥 '+inf.n:'');
     if(full!==S.title){S.title=full;titleEl.textContent=full}
@@ -1143,7 +1088,6 @@ SEN.on('player:media',function(){
 });
 SEN.on('room:enter',function(){S.curKey=null});
 SEN.on('room:leave',function(){S.curKey=null;resetTracks()});
-/* اتصال دوبله با دستگاه دوست قطع شد */
 SEN.on('dr:end',function(){if(S.dub&&S.dub.relay){clearDub();renderMenu()}});
 if(typeof SEN.sys==='function'){var _sys=SEN.sys;SEN.sys=function(k){if(Date.now()-S.lastMedia<3000&&/seek/i.test(String(k)))return;return _sys.apply(SEN,arguments)}}
 try{
@@ -1154,7 +1098,6 @@ try{
   ms.setActionHandler('seekto',function(d){if(S.lock)return;if(isLive()){SEN.live.ctl('seek',d.seekTime);return}SEN.send({t:'seek',pos:d.seekTime})});
 }catch(e){}
 SEN.ctl={show:show,isFs:isFs,enterFs:enterFs,exitFs:exitFs,lock:lock,unlock:unlock};
-/* اطلاعات دوبله‌های این دستگاه (برای ارسال به دوستانِ مرورگر؛ فقط وقتی برنامهٔ ویندوز و ffmpeg هست) */
 SEN.dubInfo=function(){
   var p=SEN.player;
   if(!p||p.mode!=='play'||!p.media||!ffOk())return null;
@@ -1162,7 +1105,6 @@ SEN.dubInfo=function(){
   if(!f||f.err||!f.src||!f.streams||!f.streams.length)return null;
   return {key:mk(p.media),src:f.src,streams:f.streams};
 };
-/* ---------- direction fix ---------- */
 function fixDir(r){
   if(!r||!r.querySelectorAll)return;
   r.querySelectorAll('input:not([type]),input[type=text],textarea').forEach(function(i){if(!i.hasAttribute('dir'))i.setAttribute('dir','auto')});
@@ -1175,7 +1117,6 @@ var rq=0;
 new MutationObserver(function(){if(rq)return;rq=1;requestAnimationFrame(function(){rq=0;fixDir(document)})}).observe(document.body,{childList:true,subtree:true});
 function watchMsgs(){var m=document.getElementById('msgs');if(!m)return setTimeout(watchMsgs,800);fixMsg(m);new MutationObserver(function(l){l.forEach(function(r){r.addedNodes.forEach(fixMsg)})}).observe(m,{childList:true})}
 watchMsgs();fixDir(document);
-/* ---------- دکمهٔ زبان در هدر ---------- */
 function langUI(){
   var b=document.getElementById('langBtn'),m=document.getElementById('langMenu');
   if(!b||!m||b._ok)return;b._ok=1;
@@ -1207,16 +1148,12 @@ function langUI(){
 }
 langUI();
 logoUI();
-/* ---------- آنلاین / شبکهٔ محلی از داخل برنامه (ویندوز، اندروید و مرورگر) ---------- */
 var SA=(ISAPP&&window.senApp)?window.senApp:null;
-/* برنامهٔ اندروید (Capacitor / WebView) */
 var ISAND=!ISAPP&&!!(window.Capacitor||/;\s*wv\)/.test(navigator.userAgent||''));
 var ONLINE='https://senparty.efmfib-1373.workers.dev';
-/* صفحه از یک آدرس شبکهٔ محلی (IP یا localhost) باز شده است */
 var LOCALPAGE=/^(\d{1,3}\.){3}\d{1,3}$|^localhost$|\.local$/i.test(location.hostname||'');
 function netInfo(){try{return SA.info()||{mode:'online',addrs:[]}}catch(e){return {mode:'online',addrs:[]}}}
 var NM=SA?netInfo().mode:(LOCALPAGE?'local':'online');
-/* هویت (نام و اعتبار لایسنس) که همراه آدرس می‌رود تا در حالت محلی دوباره وارد نشوی */
 function idHash(){try{return SEN.localHash?SEN.localHash():''}catch(e){return ''}}
 function ask(msg,yes){
   var o=document.createElement('div');
@@ -1240,7 +1177,6 @@ function netSwitch(){
     SA.setMode(toLocal?'local':'online').then(function(r){if(r&&r.err)SEN.toast(T('nm.fail')+': '+r.err)}).catch(function(){SEN.toast(T('nm.fail'))});
   });
 }
-/* ---- گوشی و مرورگر: وصل شدن به شبکهٔ محلی (کامپیوتر یا گوشی دیگر) و برگشت به آنلاین ---- */
 function lanNorm(s){
   s=String(s||'').trim().replace(/[۰-۹]/g,function(c){return String(c.charCodeAt(0)-1776)}).replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-1632)}).replace(/\s+/g,'');
   if(!s)return '';
@@ -1259,7 +1195,6 @@ function anGo(){
     location.href=u+'/'+h;
   });
 }
-/* اندروید: ساخت شبکه روی خود گوشی (سرور داخل برنامه روی ۱۲۷.۰.۰.۱ است) */
 function phGo(){
   ask(T('ph.cfm'),function(){
     var h=idHash();
@@ -1273,7 +1208,6 @@ function anBack(){
     location.href=ONLINE+'/';
   });
 }
-/* گزینهٔ چهارم در پنجرهٔ «منبع» */
 function regNet(){
   if(!SEN.sources)return;
   if(SEN.sources.some(function(x){return x&&x.id==='netmode'}))return;
@@ -1288,7 +1222,6 @@ function regNet(){
   Object.defineProperty(o,'d',{enumerable:true,get:function(){return SA||NM==='local'?T(NM==='local'?'nm.toOnlineD':'nm.toLocalD'):T('an.toLocalD')}});
   SEN.sources.push(o);
 }
-/* کادر شبکه در تنظیمات */
 function netBox(){
   var m=document.getElementById('mSet');if(!m)return null;
   var b=document.getElementById('netBox');
@@ -1342,7 +1275,6 @@ function renderNet(){
   }
   b.innerHTML=h;
 }
-/* نشانگر «🌐 آنلاین / 📶 محلی» کنار کد اتاق */
 function modeChip(){
   if(!(SA||ISAND||LOCALPAGE))return;
   var c=document.getElementById('modeChip'),rc=document.getElementById('roomChip');
@@ -1356,7 +1288,6 @@ function modeChip(){
   var cl=NM==='local'?'loc':'';
   if(c.className!==cl)c.className=cl;
 }
-/* گزینهٔ شبکهٔ محلی و کادر تنظیمات برای همه (ویندوز، گوشی و مرورگر) */
 setInterval(regNet,1500);regNet();
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#setBtn'))setTimeout(renderNet,60)});
 SEN.on('lang',function(){setTimeout(renderNet,30)});
@@ -1365,7 +1296,6 @@ if(SA||ISAND||LOCALPAGE){
   setInterval(modeChip,1500);modeChip();
   SEN.on('lang',function(){setTimeout(modeChip,30)});
 }
-/* ---------- شخصی‌سازی ظاهر و دوبلهٔ دوستان ---------- */
 (function(){
   var s=document.createElement('script');s.src='/app4j.js?v=5';document.head.appendChild(s);
   var s2=document.createElement('script');s2.src='/app4n.js?v=5';document.head.appendChild(s2);
