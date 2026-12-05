@@ -1,4 +1,4 @@
-const E=new TextEncoder(),D=new TextDecoder();
+const SUBS_ON=false;const E=new TextEncoder(),D=new TextDecoder();
 const json=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
 const sj=(w,o)=>{try{w.send(JSON.stringify(o))}catch{}};
 const b64u=(buf)=>{let s='';for(const c of new Uint8Array(buf))s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
@@ -167,7 +167,7 @@ export class AuthDO{
       if(this.rl.size>3000)for(const[x,v]of this.rl)if(now-v.t>3600e3)this.rl.delete(x);
     };
     /* tr = هفتهٔ رایگان گرفته؛ paid = لایسنس واقعی داشته */
-    const pub=(u,app)=>{
+    const pub=(u,app)=>{if(!SUBS_ON)return{name:u.name,exp:now+3650*864e5,active:true,created:u.created,trial:false,locked:false};
       const locked=!!(u.tr&&!u.paid&&!app);
       return{name:u.name,exp:locked?0:u.exp,active:!locked&&u.exp>now,created:u.created,trial:!!(u.tr&&!u.paid),locked};
     };
@@ -185,7 +185,7 @@ export class AuthDO{
       return u;
     };
     /* هفتهٔ رایگان: فقط برنامه، فقط یک بار برای هر دستگاه و هر حساب */
-    const trial=async(u)=>{
+    const trial=async(u)=>{if(!SUBS_ON)return false;
       const dev=String(b.dev||'');
       if(!DEV_RE.test(dev)||u.tr||u.paid||u.exp>0||(await st.get('d:'+dev)))return false;
       u.exp=now+TRIAL_DAYS*864e5;u.tr=1;
