@@ -1,4 +1,4 @@
-const SUBS_ON=false;const E=new TextEncoder(),D=new TextDecoder();
+const SUBS_ON=true;const E=new TextEncoder(),D=new TextDecoder();
 const json=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
 const sj=(w,o)=>{try{w.send(JSON.stringify(o))}catch{}};
 const b64u=(buf)=>{let s='';for(const c of new Uint8Array(buf))s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
@@ -7,6 +7,9 @@ const safeEq=(a,b)=>{a=String(a);b=String(b);if(a.length!==b.length)return false
 const randTok=()=>b64u(crypto.getRandomValues(new Uint8Array(12)));
 const hashPw=async(p)=>b64u(await crypto.subtle.digest('SHA-256',E.encode('sen-room|'+String(p))));
 const hmacKey=(env)=>crypto.subtle.importKey('raw',E.encode('sen4|'+(env.ADMIN_KEY||'dev')),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
+/* نسخهٔ برنامه از نشانهٔ User-Agent: SENFREE = نسخهٔ مایکت (همیشه رایگان)، SENPRO = نسخهٔ سایت شخصی */
+const edOf=(req)=>{const u=req.headers.get('user-agent')||'';return /SENFREE/.test(u)?'free':/SENPRO/.test(u)?'pro':''};
+const isFree=(req)=>edOf(req)==='free';
 /* d = نشست از برنامهٔ ویندوز/اندروید (دارای شناسهٔ دستگاه) */
 async function makeToken(env,u,s,d){
   const p=b64u(E.encode(JSON.stringify({u,i:Date.now(),s:s||'',d:d?1:0})));
@@ -61,8 +64,9 @@ async function api(req,env,url){
   const body=req.method==='POST'?await req.json().catch(()=>({})):{};
   const devH=String(req.headers.get('x-sen-dev')||'');
   const dev=DEV_RE.test(devH)?devH:'';
+  const FREE=isFree(req);
   if(p==='/api/config'){let c={};try{c=await getCfg(env)}catch{}return json({contact:c.contact||env.CONTACT_TEXT||'',brand:c.brand||'',power:c.power||''})}
-  if(p==='/api/debug')return json({v:4,adminKeySet:!!env.ADMIN_KEY,turnSet:!!(env.TURN_HOST&&env.TURN_USER&&env.TURN_PASS)});
+  if(p==='/api/debug')return json({v:4,adminKeySet:!!env.ADMIN_KEY,turnSet:!!(env.TURN_HOST&&env.TURN_USER&&env.TURN_PASS),ed:edOf(req)});
   if(p.startsWith('/api/admin/')){
     if(!env.ADMIN_KEY||!safeEq(req.headers.get('x-admin-key')||'',env.ADMIN_KEY))return json({err:'unauthorized'},401);
     const op=p.slice(11);
@@ -72,14 +76,14 @@ async function api(req,env,url){
     return json(r);
   }
   if(p==='/api/register'||p==='/api/login'){
-    const r=await rpc(env,{op:p.slice(5),u:body.username,p:body.password,dev,app:!!dev,ip:req.headers.get('cf-connecting-ip')||''});
+    const r=await rpc(env,{op:p.slice(5),u:body.username,p:body.password,dev,app:!!dev,free:FREE,ip:req.headers.get('cf-connecting-ip')||''});
     if(r.err)return json(r,400);
     return json({token:await makeToken(env,r.user.name,r.sv,!!dev),user:r.user});
   }
   const bearer=(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,'')||url.searchParams.get('token');
   const tk=await readToken(env,bearer);
   if(!tk)return json({err:'relogin'},401);
-  const ctx={u:tk.u,s:tk.s,app:tk.d};
+  const ctx={u:tk.u,s:tk.s,app:tk.d,free:FREE};
   const code=(r)=>(r.err==='relogin'?401:400);
   if(p==='/api/me'){const r=await rpc(env,{op:'me',...ctx});return json(r,r.err?401:200)}
   if(p==='/api/redeem'){const r=await rpc(env,{op:'redeem',...ctx,code:body.code});return json(r,r.err?code(r):200)}
@@ -121,7 +125,8 @@ async function wsEntry(req,env,url){
   const fail=(code,n)=>{s.accept();s.send(JSON.stringify({t:'err',code}));s.close(n,code);return new Response(null,{status:101,webSocket:c})};
   const tk=await readToken(env,url.searchParams.get('token'));
   if(!tk)return fail('relogin',4001);
-  const me=await rpc(env,{op:'me',u:tk.u,s:tk.s,app:tk.d});
+  const FREE=isFree(req);
+  const me=await rpc(env,{op:'me',u:tk.u,s:tk.s,app:tk.d,free:FREE});
   if(me.err)return fail(me.why==='other'?'kicked':'relogin',4001);
   const room=normRoom(url.searchParams.get('room'));
   if(!room)return fail('bad_room',4004);
@@ -132,6 +137,7 @@ async function wsEntry(req,env,url){
   du.searchParams.set('u',me.user.name);
   du.searchParams.set('pr',me.user.active?'1':'0');
   du.searchParams.set('ap',tk.d?'1':'0');
+  du.searchParams.set('fr',FREE?'1':'0');
   return env.ROOM.get(env.ROOM.idFromName('r4:'+room)).fetch(new Request(du.toString(),req));
 }
 export default{
@@ -166,8 +172,10 @@ export class AuthDO{
       e.n++;
       if(this.rl.size>3000)for(const[x,v]of this.rl)if(now-v.t>3600e3)this.rl.delete(x);
     };
-    /* tr = هفتهٔ رایگان گرفته؛ paid = لایسنس واقعی داشته */
-    const pub=(u,app)=>{if(!SUBS_ON)return{name:u.name,exp:now+3650*864e5,active:true,created:u.created,trial:false,locked:false};
+    /* tr = هفتهٔ رایگان گرفته؛ paid = لایسنس واقعی داشته. نسخهٔ مایکت (free) همیشه رایگان است */
+    const pub=(u,app)=>{
+      if(b.free)return{name:u.name,exp:0,active:false,created:u.created,trial:false,locked:false};
+      if(!SUBS_ON)return{name:u.name,exp:now+3650*864e5,active:true,created:u.created,trial:false,locked:false};
       const locked=!!(u.tr&&!u.paid&&!app);
       return{name:u.name,exp:locked?0:u.exp,active:!locked&&u.exp>now,created:u.created,trial:!!(u.tr&&!u.paid),locked};
     };
@@ -184,8 +192,8 @@ export class AuthDO{
       await st.put(key(n),u);
       return u;
     };
-    /* هفتهٔ رایگان: فقط برنامه، فقط یک بار برای هر دستگاه و هر حساب */
-    const trial=async(u)=>{if(!SUBS_ON)return false;
+    /* هفتهٔ رایگان: فقط برنامه، فقط یک بار برای هر دستگاه و هر حساب؛ نسخهٔ مایکت تریال ندارد */
+    const trial=async(u)=>{if(!SUBS_ON||b.free)return false;
       const dev=String(b.dev||'');
       if(!DEV_RE.test(dev)||u.tr||u.paid||u.exp>0||(await st.get('d:'+dev)))return false;
       u.exp=now+TRIAL_DAYS*864e5;u.tr=1;
@@ -453,7 +461,7 @@ export class RoomDO{
     if(a.pr)return true;
     try{
       const st=this.env.AUTH.get(this.env.AUTH.idFromName('auth4'));
-      const r=await(await st.fetch('https://auth/rpc',{method:'POST',body:JSON.stringify({op:'premium',u:a.name,app:!!a.ap})})).json();
+      const r=await(await st.fetch('https://auth/rpc',{method:'POST',body:JSON.stringify({op:'premium',u:a.name,app:!!a.ap,free:!!a.fr})})).json();
       if(r&&r.premium){a.pr=1;try{ws.serializeAttachment(a)}catch{}return true}
     }catch{}
     if(!quiet)sj(ws,{t:'prem',f});
@@ -519,7 +527,7 @@ export class RoomDO{
     const name=(url.searchParams.get('u')||'?').slice(0,30),low=name.toLowerCase();
     const cid=(url.searchParams.get('cid')||'').slice(0,40);
     const q=(k,n)=>(url.searchParams.get(k)||'').slice(0,n);
-    const pr=q('pr',2)==='1'?1:0,ap=q('ap',2)==='1'?1:0;
+    const pr=q('pr',2)==='1'?1:0,ap=q('ap',2)==='1'?1:0,fr=q('fr',2)==='1'?1:0;
     const [c,s]=Object.values(new WebSocketPair());
     const rej=(code,n)=>{s.accept();s.send(JSON.stringify({t:'err',code}));s.close(n,code);return new Response(null,{status:101,webSocket:c})};
     /* اتصال ویژهٔ «درخواست دسترسی» برای کاربر مسدود */
@@ -560,7 +568,7 @@ export class RoomDO{
     let replaced=false;
     for(const[w,a]of this.socks())if(cid&&a.cid===cid&&a.name===name){replaced=true;try{w.close(4005,'replaced')}catch{}}
     if(!replaced&&this.members().length>=10)return rej('full',4003);
-    const id=crypto.randomUUID().slice(0,8),rec={id,name,cid,pr,ap};
+    const id=crypto.randomUUID().slice(0,8),rec={id,name,cid,pr,ap,fr};
     this.ctx.acceptWebSocket(s);
     s.serializeAttachment(rec);
     s.send(JSON.stringify({t:'init',you:{id,name},members:this.members(),media:S.media,play:this.playObj(),now:Date.now(),polls:Object.values(S.polls),room:this.infoFor(rec),rk:S.rk}));
