@@ -61,7 +61,7 @@ async function api(req,env,url){
   const devH=String(req.headers.get('x-sen-dev')||'');
   const dev=DEV_RE.test(devH)?devH:'';
   const FREE=isFree(req);
-  if(p==='/api/config'){let c={};try{c=await getCfg(env)}catch{}return json({contact:c.contact||env.CONTACT_TEXT||'',brand:c.brand||'',power:c.power||'',site:c.site||''})}
+  if(p==='/api/config'){let c={};try{c=await getCfg(env)}catch{}return json({contact:c.contact||env.CONTACT_TEXT||'',brand:c.brand||'',brandEn:c.brandEn||'',brandAr:c.brandAr||'',power:c.power||'',powerEn:c.powerEn||'',powerAr:c.powerAr||'',site:c.site||''})}
   if(p==='/api/debug')return json({v:4,adminKeySet:!!env.ADMIN_KEY,turnSet:!!(env.TURN_HOST&&env.TURN_USER&&env.TURN_PASS),ed:edOf(req)});
   if(p.startsWith('/api/admin/')){
     if(!env.ADMIN_KEY||!safeEq(req.headers.get('x-admin-key')||'',env.ADMIN_KEY))return json({err:'unauthorized'},401);
@@ -208,7 +208,7 @@ export class AuthDO{
       case'cfg':return{cfg:(await st.get('cfg'))||{}};
       case'setCfg':{
         const su=cl(b.site,200);
-        const c={brand:cl(b.brand,30),power:cl(b.power,80),contact:cl(b.contact,300),site:/^https?:\/\/[^\s"']{3,}$/i.test(su)?su:''};
+        const c={brand:cl(b.brand,30),brandEn:cl(b.brandEn,30),brandAr:cl(b.brandAr,30),power:cl(b.power,80),powerEn:cl(b.powerEn,80),powerAr:cl(b.powerAr,80),contact:cl(b.contact,300),site:/^https?:\/\/[^\s"']{3,}$/i.test(su)?su:''};
         await st.put('cfg',c);
         return{ok:1,cfg:c};
       }
