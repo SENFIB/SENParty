@@ -201,26 +201,72 @@ try{
 </div>
 <div id="toasts"></div>
 <script>
-/* نام و متن‌های برنامه از پنل مدیریت (تب تنظیمات) */
+/* اسم برنامه و «قدرت گرفته از» از پنل مدیریت؛ برای هر زبان جدا و در همهٔ جاهای صفحه */
 (function(){
-  var B='SENParty',P='',cur='SENParty',$=function(s){return document.querySelector(s)};
-  function ap(){
-    var h=$('.hero h1'),w=$('.power'),t=document.title;
-    if(h&&h.textContent!==B)h.textContent=B;
-    if(t.indexOf(cur)<0&&t.indexOf('SENParty')>=0)document.title=t.split('SENParty').join(cur);
-    if(P&&w&&w.textContent!==P)w.textContent=P;
+var D0='SENParty',cur=D0,B=D0,C=null,SK='#msgs,#senLy,#pLyric,.power,script,style,textarea';
+function LG(){try{var l=localStorage.getItem('sen-lang');return l==='en'||l==='ar'?l:'fa'}catch(e){return'fa'}}
+function pick(c,k){var l=LG(),v=l==='en'?(c[k+'En']||c[k]):l==='ar'?(c[k+'Ar']||c[k]):c[k];return String(v||'').trim()}
+function rp(v){
+  if(cur!==B&&v.indexOf(cur)>=0)v=v.split(cur).join(B);
+  if(D0!==B&&v.indexOf(D0)>=0)v=v.split(D0).join(B);
+  return v;
+}
+function fx(n){
+  var v=n.nodeValue;if(!v||v.indexOf(B)>=0)return;
+  var o=rp(v);if(o===v)return;
+  var p=n.parentElement;if(p&&p.closest(SK))return;
+  n.nodeValue=o;
+}
+function walk(r){
+  if(r.nodeType===3){fx(r);return}
+  if(r.nodeType!==1||r.closest(SK))return;
+  var w=document.createTreeWalker(r,4),n;
+  while((n=w.nextNode()))fx(n);
+}
+function extra(){
+  [].forEach.call(document.querySelectorAll('[aria-label]'),function(e){var a=e.getAttribute('aria-label');if(a===cur||a===D0)e.setAttribute('aria-label',B)});
+  var t=document.title;if(t.indexOf(B)<0){var o=rp(t);if(o!==t)document.title=o}
+}
+function pw(c){
+  var d={fa:{},en:{},ar:{}},any=0;
+  [['fa','power'],['en','powerEn'],['ar','powerAr']].forEach(function(x){
+    var v=String(c[x[1]]||c.power||'').trim();
+    if(v){d[x[0]].power=v;any=1}
+  });
+  if(any&&window.SEN&&SEN.addI18n)SEN.addI18n(d);
+  var w=document.querySelector('.power'),p=pick(c,'power');
+  if(w&&p&&w.textContent!==p)w.textContent=p;
+}
+function set(c){
+  C=c;
+  var b=pick(c,'brand')||D0;
+  if(b!==B){B=b;walk(document.body);extra();cur=B}
+  pw(c);
+}
+var cc=null;
+try{cc=JSON.parse(localStorage.getItem('sen-cfg'))}catch(e){}
+if(cc&&typeof cc==='object')set(cc);
+fetch('/api/config',{cache:'no-store'}).then(function(r){return r.json()}).then(function(c){
+  if(!c||typeof c!=='object')return;
+  try{localStorage.setItem('sen-cfg',JSON.stringify(c))}catch(e){}
+  set(c);
+}).catch(function(){});
+new MutationObserver(function(ms){
+  if(B===D0&&cur===D0)return;
+  ms.forEach(function(m){
+    if(m.type==='characterData')fx(m.target);
+    else for(var i=0;i<m.addedNodes.length;i++)walk(m.addedNodes[i]);
+  });
+}).observe(document.body,{childList:true,subtree:true,characterData:true});
+var te=document.querySelector('title');
+if(te)new MutationObserver(extra).observe(te,{childList:true});
+var tm=setInterval(function(){
+  if(window.SEN&&SEN.addI18n&&SEN.on){
+    clearInterval(tm);
+    SEN.on('lang',function(){if(C)set(C)});
+    if(C)pw(C);
   }
-  function set(b,p){
-    b=b||'SENParty';
-    document.title=document.title.split(cur).join(b);
-    cur=B=b;
-    if(!p&&P&&window.SEN&&SEN.t){var w=$('.power');if(w)w.textContent=SEN.t('power')}
-    P=p||'';
-    ap();
-  }
-  fetch('/api/config',{cache:'no-store'}).then(function(r){return r.json()}).then(function(c){set(c.brand,c.power)}).catch(function(){});
-  var mo=new MutationObserver(ap);
-  [$('title'),$('#mSet'),$('.hero')].forEach(function(e){if(e)mo.observe(e,{childList:true,subtree:true,characterData:true})});
+},100);
 })();
 </script>
 </body>
