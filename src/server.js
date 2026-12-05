@@ -7,8 +7,9 @@ const safeEq = (a, b) => { a = String(a); b = String(b); if (a.length !== b.leng
 const randTok = () => b64u(crypto.getRandomValues(new Uint8Array(12)));
 const hashPw = async (p) => b64u(await crypto.subtle.digest('SHA-256', E.encode('sen-room|' + String(p))));
 const hmacKey = (env) => crypto.subtle.importKey('raw', E.encode('sen4|' + (env.ADMIN_KEY || 'dev')), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
-async function makeToken(env, u, s) {
-  const p = b64u(E.encode(JSON.stringify({ u, i: Date.now(), s: s || '' })));
+/* d = این نشست از برنامه‌ی ویندوز/اندروید (دارای شناسه‌ی دستگاه) ساخته شده */
+async function makeToken(env, u, s, d) {
+  const p = b64u(E.encode(JSON.stringify({ u, i: Date.now(), s: s || '', d: d ? 1 : 0 })));
   const sig = b64u(await crypto.subtle.sign('HMAC', await hmacKey(env), E.encode(p)));
   return p + '.' + sig;
 }
@@ -20,7 +21,7 @@ async function readToken(env, t) {
     const o = JSON.parse(D.decode(unb64u(p)));
     if (Date.now() - o.i > 120 * 864e5) return null;
     if (!o.u) return null;
-    return { u: o.u, s: o.s || '' };
+    return { u: o.u, s: o.s || '', d: !!o.d };
   } catch { return null; }
 }
 const rpc = async (env, body) => {
@@ -37,29 +38,85 @@ function ice(env) {
   return l;
 }
 const normRoom = (x) => { const r = String(x || '').trim().toLowerCase().slice(0, 32); return /^[\p{L}\p{N}_-]{2,32}$/u.test(r) ? r : null; };
+/* ───────────── خرید با تتر (TRC20) ───────────── */
+const USDT_CONTRACT = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
+const ORD_MS = 3 * 3600e3;
+const DEV_RE = /^[a-f0-9]{64}$/;
+const addrOk = (env) => /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(String(env.USDT_ADDRESS || ''));
+const planList = (env) => {
+  const out = [];
+  for (const part of String(env.PLANS || '1:3,3:8,6:15,9:21,12:27').split(',')) {
+    const [m, p] = part.split(':').map(Number);
+    if (m > 0 && p > 0) out.push({ m, usdt: p, days: m === 12 ? 365 : m * 30 });
+  }
+  return out.length ? out : [{ m: 1, usdt: 3, days: 30 }];
+};
+async function tronIncoming(env, minTs) {
+  try {
+    const url = 'https://api.trongrid.io/v1/accounts/' + env.USDT_ADDRESS + '/transactions/trc20?only_to=true&only_confirmed=true&limit=100&contract_address=' + USDT_CONTRACT + '&min_timestamp=' + Math.max(0, Math.floor(minTs));
+    const h = { accept: 'application/json' };
+    if (env.TRONGRID_KEY) h['TRON-PRO-API-KEY'] = env.TRONGRID_KEY;
+    const r = await fetch(url, { headers: h });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return Array.isArray(j.data) ? j.data : null;
+  } catch { return null; }
+}
 async function api(req, env, url) {
   const p = url.pathname;
   const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
+  const devH = String(req.headers.get('x-sen-dev') || '');
+  const dev = DEV_RE.test(devH) ? devH : '';
   if (p === '/api/config') return json({ contact: env.CONTACT_TEXT || '' });
   if (p === '/api/debug') return json({ v: 4, adminKeySet: !!env.ADMIN_KEY, turnSet: !!(env.TURN_HOST && env.TURN_USER && env.TURN_PASS) });
   if (p.startsWith('/api/admin/')) {
     const k = req.headers.get('x-admin-key') || '';
     if (!env.ADMIN_KEY || !safeEq(k, env.ADMIN_KEY)) return json({ err: 'unauthorized' }, 401);
     const op = p.slice(11);
-    if (!['gen', 'codes', 'users', 'addDays', 'revoke', 'delUser', 'createUser', 'resetPass', 'delCode'].includes(op)) return json({ err: 'nf' }, 404);
+    if (!['gen', 'codes', 'users', 'addDays', 'revoke', 'delUser', 'createUser', 'resetPass', 'delCode', 'orders', 'orderOk', 'delOrder'].includes(op)) return json({ err: 'nf' }, 404);
     return json(await rpc(env, { ...body, op }));
   }
   if (p === '/api/register' || p === '/api/login') {
-    const r = await rpc(env, { op: p.slice(5), u: body.username, p: body.password });
+    const r = await rpc(env, { op: p.slice(5), u: body.username, p: body.password, dev, app: !!dev });
     if (r.err) return json(r, 400);
-    return json({ token: await makeToken(env, r.user.name, r.sv), user: r.user });
+    return json({ token: await makeToken(env, r.user.name, r.sv, !!dev), user: r.user });
   }
   const bearer = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '') || url.searchParams.get('token');
   const tk = await readToken(env, bearer);
   if (!tk) return json({ err: 'relogin' }, 401);
   const uname = tk.u;
-  if (p === '/api/me') { const r = await rpc(env, { op: 'me', u: uname, s: tk.s }); return json(r, r.err ? 401 : 200); }
-  if (p === '/api/redeem') { const r = await rpc(env, { op: 'redeem', u: uname, s: tk.s, code: body.code }); return json(r, r.err ? (r.err === 'relogin' ? 401 : 400) : 200); }
+  if (p === '/api/me') { const r = await rpc(env, { op: 'me', u: uname, s: tk.s, app: tk.d }); return json(r, r.err ? 401 : 200); }
+  if (p === '/api/redeem') { const r = await rpc(env, { op: 'redeem', u: uname, s: tk.s, app: tk.d, code: body.code }); return json(r, r.err ? (r.err === 'relogin' ? 401 : 400) : 200); }
+  if (p === '/api/plans') {
+    const on = addrOk(env);
+    return json({ on, addr: on ? env.USDT_ADDRESS : '', plans: planList(env) });
+  }
+  if (p === '/api/order') {
+    if (!addrOk(env)) return json({ err: 'pay_off' }, 400);
+    const m = parseInt(body.months);
+    const pl = planList(env).find((x) => x.m === m);
+    if (!pl) return json({ err: 'bad_plan' }, 400);
+    const r = await rpc(env, { op: 'order', u: uname, s: tk.s, app: tk.d, months: pl.m, days: pl.days, base: pl.usdt });
+    if (r.err) return json(r, r.err === 'relogin' ? 401 : 400);
+    return json({ ok: 1, order: r.order, addr: env.USDT_ADDRESS });
+  }
+  if (p === '/api/order-check') {
+    const g = await rpc(env, { op: 'orderGet', u: uname, s: tk.s, app: tk.d, id: body.id });
+    if (g.err) return json(g, g.err === 'relogin' ? 401 : 400);
+    const o = g.order;
+    if (o.st === 'paid') return json({ ok: 1, paid: 1, user: g.user });
+    if (!addrOk(env)) return json({ err: 'pay_off' }, 400);
+    const list = await tronIncoming(env, o.created - 120000);
+    if (!list) return json({ err: 'chain' }, 502);
+    const hits = list.filter((x) => x && x.to === env.USDT_ADDRESS && x.type === 'Transfer' && x.token_info && x.token_info.address === USDT_CONTRACT && String(x.value) === String(o.amount) && x.block_timestamp >= o.created - 120000 && x.block_timestamp <= o.created + ORD_MS + 600000);
+    for (const h of hits) {
+      const r = await rpc(env, { op: 'orderPay', u: uname, s: tk.s, app: tk.d, id: o.id, tx: h.transaction_id });
+      if (r.err === 'used_tx') continue;
+      if (r.err) return json(r, r.err === 'relogin' ? 401 : 400);
+      return json({ ok: 1, paid: 1, user: r.user });
+    }
+    return json({ ok: 1, paid: 0 });
+  }
   if (p === '/api/ice') return json({ iceServers: ice(env) });
   if (p === '/api/room-info') {
     const room = normRoom(body.room);
@@ -78,7 +135,7 @@ async function wsEntry(req, env, url) {
   const tk = await readToken(env, url.searchParams.get('token'));
   if (!tk) return fail('relogin', 4001);
   const u = tk.u;
-  const me = await rpc(env, { op: 'me', u, s: tk.s });
+  const me = await rpc(env, { op: 'me', u, s: tk.s, app: tk.d });
   if (me.err) return fail(me.why === 'other' ? 'kicked' : 'relogin', 4001);
   if (!me.user.active) return fail('sub', 4002);
   const room = normRoom(url.searchParams.get('room'));
@@ -116,8 +173,14 @@ export class AuthDO {
   async op(b) {
     const st = this.st;
     const now = Date.now();
+    const TRIAL_DAYS = Math.min(60, Math.max(1, parseInt(this.env.TRIAL_DAYS) || 7));
     const key = (n) => 'a:' + String(n || '').trim().toLowerCase();
-    const pub = (u) => ({ name: u.name, exp: u.exp, active: u.exp > now, created: u.created });
+    /* tr = هفته‌ی رایگان گرفته؛ paid = لایسنس واقعی داشته. حساب «فقط آزمایشی» در مرورگر فعال نیست. */
+    const pub = (u, app) => {
+      const locked = !!(u.tr && !u.paid && !app);
+      return { name: u.name, exp: locked ? 0 : u.exp, active: !locked && u.exp > now, created: u.created, trial: !!(u.tr && !u.paid), locked };
+    };
+    const adm = (u) => ({ name: u.name, exp: u.exp, active: u.exp > now, created: u.created, tr: !!u.tr, paid: !!u.paid });
     const newSv = () => b64u(crypto.getRandomValues(new Uint8Array(9)));
     /* نشست دیگری جای این نشست را گرفته؟ (هر لایسنس فقط یک دستگاه) */
     const other = (u) => !!(u.sv && String(b.s || '') !== u.sv);
@@ -132,28 +195,51 @@ export class AuthDO {
       await st.put(key(n), u);
       return u;
     };
+    /* هفته‌ی رایگان: فقط برنامه (دارای شناسه‌ی دستگاه)، فقط یک بار برای هر دستگاه و هر حساب */
+    const trial = async (u) => {
+      const dev = String(b.dev || '');
+      if (!DEV_RE.test(dev)) return false;
+      if (u.tr || u.paid || u.exp > 0) return false;
+      if (await st.get('d:' + dev)) return false;
+      u.exp = now + TRIAL_DAYS * 864e5;
+      u.tr = 1;
+      await st.put('d:' + dev, { u: u.name, at: now });
+      return true;
+    };
+    const payOrder = async (u, o, tx) => {
+      u.exp = Math.max(u.exp, now) + o.days * 864e5;
+      u.paid = 1;
+      o.st = 'paid'; o.tx = tx; o.paidAt = now;
+      await st.put(key(u.name), u);
+      await st.put('o:' + o.id, o);
+      if (tx && tx !== 'manual') await st.put('t:' + tx, { o: o.id, at: now });
+    };
     switch (b.op) {
       case 'register': {
         const e = check(b.u, b.p); if (e) return { err: e };
         if (await st.get(key(b.u))) return { err: 'taken' };
         const u = await make(b.u, b.p, 0);
         u.sv = newSv();
+        const tn = await trial(u);
         await st.put(key(b.u), u);
-        return { ok: 1, user: pub(u), sv: u.sv };
+        const pu = pub(u, !!b.app); if (tn) pu.trialNew = 1;
+        return { ok: 1, user: pu, sv: u.sv };
       }
       case 'login': {
         const u = await st.get(key(b.u));
         if (!u) return { err: 'bad_login' };
         if ((await this.hash(String(b.p || ''), unb64u(u.salt))) !== u.hash) return { err: 'bad_login' };
         u.sv = newSv();
+        const tn = await trial(u);
         await st.put(key(b.u), u);
-        return { ok: 1, user: pub(u), sv: u.sv };
+        const pu = pub(u, !!b.app); if (tn) pu.trialNew = 1;
+        return { ok: 1, user: pu, sv: u.sv };
       }
       case 'me': {
         const u = await st.get(key(b.u));
         if (!u) return { err: 'relogin' };
         if (other(u)) return { err: 'relogin', why: 'other' };
-        return { ok: 1, user: pub(u) };
+        return { ok: 1, user: pub(u, !!b.app) };
       }
       case 'redeem': {
         const code = String(b.code || '').trim().toUpperCase();
@@ -164,11 +250,74 @@ export class AuthDO {
         if (!c) return { err: 'bad_code' };
         if (c.used) return { err: 'used_code' };
         u.exp = Math.max(u.exp, now) + c.days * 864e5;
+        u.paid = 1;
         c.used = { by: u.name, at: now };
         await st.put(key(b.u), u);
         await st.put('k:' + code, c);
-        return { ok: 1, user: pub(u) };
+        return { ok: 1, user: pub(u, !!b.app) };
       }
+      /* ── سفارش خرید ── */
+      case 'order': {
+        const u = await st.get(key(b.u));
+        if (!u) return { err: 'relogin' };
+        if (other(u)) return { err: 'relogin', why: 'other' };
+        const months = parseInt(b.months) || 0, days = parseInt(b.days) || 0, baseM = Math.round(Number(b.base) * 1e6);
+        if (months < 1 || days < 1 || !(baseM > 0)) return { err: 'bad_plan' };
+        const all = [...(await st.list({ prefix: 'o:' })).values()];
+        const me = u.name.toLowerCase();
+        const taken = new Set();
+        for (const o of all) {
+          if (o.st !== 'pending') continue;
+          if (now - o.created >= ORD_MS) continue;
+          if (String(o.u).toLowerCase() === me && o.months === months) return { ok: 1, order: o };
+          taken.add(o.amount);
+        }
+        let amount = 0;
+        const s0 = Math.floor(Math.random() * 99);
+        for (let i = 0; i < 99; i++) {
+          const k = ((s0 + i) % 99) + 1;
+          const a = baseM + k * 1000;
+          if (!taken.has(a)) { amount = a; break; }
+        }
+        if (!amount) return { err: 'busy' };
+        const o = { id: b64u(crypto.getRandomValues(new Uint8Array(6))), u: u.name, months, days, amount, created: now, st: 'pending' };
+        await st.put('o:' + o.id, o);
+        return { ok: 1, order: o };
+      }
+      case 'orderGet': {
+        const u = await st.get(key(b.u));
+        if (!u) return { err: 'relogin' };
+        if (other(u)) return { err: 'relogin', why: 'other' };
+        const o = await st.get('o:' + String(b.id || ''));
+        if (!o || String(o.u).toLowerCase() !== u.name.toLowerCase()) return { err: 'nf' };
+        return { ok: 1, order: o, user: pub(u, !!b.app) };
+      }
+      case 'orderPay': {
+        const u = await st.get(key(b.u));
+        if (!u) return { err: 'relogin' };
+        if (other(u)) return { err: 'relogin', why: 'other' };
+        const o = await st.get('o:' + String(b.id || ''));
+        if (!o || String(o.u).toLowerCase() !== u.name.toLowerCase()) return { err: 'nf' };
+        if (o.st === 'paid') return { ok: 1, user: pub(u, !!b.app) };
+        const tx = String(b.tx || '');
+        if (!tx || (await st.get('t:' + tx))) return { err: 'used_tx' };
+        await payOrder(u, o, tx);
+        return { ok: 1, user: pub(u, !!b.app) };
+      }
+      case 'orders': {
+        const m = await st.list({ prefix: 'o:' });
+        return { orders: [...m.values()].sort((x, y) => y.created - x.created).slice(0, 300) };
+      }
+      case 'orderOk': {
+        const o = await st.get('o:' + String(b.id || ''));
+        if (!o) return { err: 'nf' };
+        if (o.st === 'paid') return { err: 'done' };
+        const u = await st.get(key(o.u));
+        if (!u) return { err: 'nf' };
+        await payOrder(u, o, 'manual');
+        return { ok: 1 };
+      }
+      case 'delOrder': { await st.delete('o:' + String(b.id || '')); return { ok: 1 }; }
       case 'gen': {
         const days = Math.min(3650, Math.max(1, parseInt(b.days) || 30));
         const count = Math.min(100, Math.max(1, parseInt(b.count) || 1));
@@ -190,26 +339,30 @@ export class AuthDO {
       }
       case 'users': {
         const m = await st.list({ prefix: 'a:' });
-        return { users: [...m.values()].map(pub).sort((x, y) => y.created - x.created) };
+        return { users: [...m.values()].map(adm).sort((x, y) => y.created - x.created) };
       }
       case 'addDays': {
         const u = await st.get(key(b.u)); if (!u) return { err: 'nf' };
         const d = Number(b.days) || 0;
         const base = d > 0 ? Math.max(u.exp, now) : u.exp;
         u.exp = Math.max(0, base + d * 864e5);
+        if (d > 0) u.paid = 1;
         await st.put(key(b.u), u);
-        return { ok: 1, user: pub(u) };
+        return { ok: 1, user: adm(u) };
       }
       case 'revoke': {
         const u = await st.get(key(b.u)); if (!u) return { err: 'nf' };
-        u.exp = 0; await st.put(key(b.u), u);
+        u.exp = 0; u.tr = 1; await st.put(key(b.u), u);
         return { ok: 1 };
       }
       case 'delUser': { await st.delete(key(b.u)); return { ok: 1 }; }
       case 'createUser': {
         const e = check(b.u, b.p); if (e) return { err: e };
         if (await st.get(key(b.u))) return { err: 'taken' };
-        return { ok: 1, user: pub(await make(b.u, b.p, Math.max(0, parseInt(b.days) || 0))) };
+        const days = Math.max(0, parseInt(b.days) || 0);
+        const u = await make(b.u, b.p, days);
+        if (days > 0) { u.paid = 1; await st.put(key(b.u), u); }
+        return { ok: 1, user: adm(u) };
       }
       case 'resetPass': {
         const u = await st.get(key(b.u)); if (!u) return { err: 'nf' };
