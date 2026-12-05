@@ -48,6 +48,44 @@ jobs:
           /tmp/es/node_modules/.bin/esbuild localserver.js --target=node12 --platform=node --format=cjs --outfile=/tmp/ls12.js
           cp /tmp/ls12.js localserver.js
           echo "localserver.js converted for Node 12"
+      - name: Slim phone server (fewer files, faster start)
+        continue-on-error: true
+        run: |
+          cd "$GITHUB_WORKSPACE/app-android/www/nodejs"
+          B0=$(du -sk . | cut -f1)
+          rm -f site/admin4.html site/admin-app.json site/admin-icon.svg site/admin-sw.js
+          if [ -d node_modules/vazirmatn ]; then
+            find node_modules/vazirmatn -type f \( -name '*.ttf' -o -name '*.otf' -o -name '*.eot' -o -name '*.zip' \) -delete
+          fi
+          rm -rf /tmp/bt /tmp/bd
+          mkdir -p /tmp/bt/node_modules
+          if ! /tmp/es/node_modules/.bin/esbuild index.js --bundle --platform=node --target=node12 --external:bufferutil --external:utf-8-validate --outfile=/tmp/bt/index.js; then
+            echo "::warning::Bundling failed. Keeping the normal (bigger) server files."
+            exit 0
+          fi
+          cp -r site /tmp/bt/site
+          if [ -d node_modules/vazirmatn ]; then cp -r node_modules/vazirmatn /tmp/bt/node_modules/; fi
+          cd /tmp/bt
+          DATADIR=/tmp/bd node index.js > /tmp/bt.log 2>&1 &
+          NP=$!
+          sleep 8
+          CODE=$(curl -s -m 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/ || true)
+          DBG=$(curl -s -m 5 http://127.0.0.1:8787/api/debug || true)
+          kill $NP 2>/dev/null || true
+          echo "bundle test: HTTP [$CODE] [$DBG]"
+          if [ "$CODE" = "200" ] && echo "$DBG" | grep -q '"local"'; then
+            cd "$GITHUB_WORKSPACE/app-android/www/nodejs"
+            cp /tmp/bt/index.js index.js
+            rm -f localserver.js
+            find node_modules -mindepth 1 -maxdepth 1 ! -name vazirmatn -exec rm -rf {} +
+            echo "bundled OK"
+          else
+            echo "::warning::Bundle test failed. Keeping the normal server files."
+            tail -20 /tmp/bt.log || true
+          fi
+          cd "$GITHUB_WORKSPACE/app-android/www/nodejs"
+          B1=$(du -sk . | cut -f1)
+          { echo '## Phone server folder'; echo "before: ${B0} KB, after: ${B1} KB"; } >> "$GITHUB_STEP_SUMMARY"
       - name: Add Node plugin
         id: plugin
         continue-on-error: true
@@ -58,6 +96,24 @@ jobs:
       - name: Warning if plugin failed
         if: steps.plugin.outcome == 'failure'
         run: echo "::warning::Node plugin install FAILED. APK will have no phone server."
+      - name: Shrink native Node library
+        continue-on-error: true
+        run: |
+          cd app-android
+          ST=$(ls "$ANDROID_NDK_HOME"/toolchains/llvm/prebuilt/*/bin/llvm-strip 2>/dev/null | head -1)
+          echo "strip tool: [$ST]"
+          if [ -z "$ST" ] || [ ! -d node_modules/capacitor-nodejs ]; then
+            echo "skip (no strip tool or no plugin)"
+            exit 0
+          fi
+          echo '## libnode.so size' >> "$GITHUB_STEP_SUMMARY"
+          find node_modules/capacitor-nodejs -name 'libnode.so' | while read -r f; do
+            B=$(du -k "$f" | cut -f1)
+            "$ST" --strip-unneeded "$f" || true
+            A=$(du -k "$f" | cut -f1)
+            echo "$f: ${B} KB -> ${A} KB"
+            echo "${f##*/node_modules/}: ${B} KB -> ${A} KB" >> "$GITHUB_STEP_SUMMARY"
+          done
       - name: Add screen orientation plugin
         id: orient
         continue-on-error: true
@@ -242,6 +298,18 @@ jobs:
             grep -E "Verifies|Verified using|certificate SHA-256|certificate DN" /tmp/sig.log
             echo '```'
             echo 'Keep the SHA-256 above. Every future build must show the same value.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: APK size report
+        continue-on-error: true
+        run: |
+          APK="app-android/android/app/build/outputs/apk/release/app-release.apk"
+          {
+            echo '## APK size'
+            echo "total: $(du -h "$APK" | cut -f1)"
+            echo 'biggest parts (compressed MB):'
+            echo '```'
+            unzip -lv "$APK" | awk 'NR>3 && $3+0>0 {printf "%.1f MB  %s\n",$3/1048576,$8}' | sort -rn | head -15
+            echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
