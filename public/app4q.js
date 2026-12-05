@@ -14,7 +14,6 @@ SEN.addI18n({
     'cl.nomic': 'اجازهٔ میکروفون داده نشد. از تنظیمات مرورگر یا برنامه اجازه بده.',
     'cl.nocam': 'اجازهٔ دوربین داده نشد.',
     'cl.insecure': 'این آدرس اجازهٔ میکروفون و دوربین نمی‌دهد (باید https یا همان دستگاه میزبان باشد).',
-    'cl.nolocal': 'تماس در حالت شبکهٔ محلی هنوز فعال نیست.',
     'cl.tip': 'برای جلوگیری از پژواک صدا، هدفون بزن.',
     'cl.inCall': 'در تماس: {names}. برای پیوستن، دکمهٔ صوتی یا تصویری را بزن.',
     'cl.emoji': 'ایموجی',
@@ -27,7 +26,6 @@ SEN.addI18n({
     'cl.nomic': 'Microphone permission was denied. Allow it in the browser or app settings.',
     'cl.nocam': 'Camera permission was denied.',
     'cl.insecure': 'This address does not allow microphone or camera (it must be https, or the host device itself).',
-    'cl.nolocal': 'Calls are not available in local network mode yet.',
     'cl.tip': 'Use headphones to avoid echo.',
     'cl.inCall': 'In call: {names}. Press Voice or Video to join.',
     'cl.emoji': 'Emoji',
@@ -40,7 +38,6 @@ SEN.addI18n({
     'cl.nomic': 'لم يتم السماح بالميكروفون. اسمح به من إعدادات المتصفح أو التطبيق.',
     'cl.nocam': 'لم يتم السماح بالكاميرا.',
     'cl.insecure': 'هذا العنوان لا يسمح بالميكروفون أو الكاميرا (يجب أن يكون https أو جهاز المضيف نفسه).',
-    'cl.nolocal': 'المكالمات غير متاحة في وضع الشبكة المحلية بعد.',
     'cl.tip': 'استخدم سماعات لتجنب الصدى.',
     'cl.inCall': 'في المكالمة: {names}. اضغط صوت أو فيديو للانضمام.',
     'cl.emoji': 'إيموجي',
@@ -49,9 +46,8 @@ SEN.addI18n({
 const AC = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
 const VC = { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24, max: 30 }, facingMode: 'user' };
 const me = { joined: false };
-let myId = '', aTrack = null, vTrack = null, muted = false, list = [], busy = false, tip = false;
+let myId = '', aTrack = null, vTrack = null, muted = false, list = [], busy = false, tip = false, ice = null;
 const peers = new Map(), tiles = new Map();
-let ice = null;
 const isLocal = () => !!(SEN.isLocal && SEN.isLocal());
 const gum = (c) => navigator.mediaDevices.getUserMedia(c);
 function tok() {
@@ -60,8 +56,10 @@ function tok() {
   if (t && t[0] === '"') { try { t = JSON.parse(t); } catch (e) {} }
   return String(t);
 }
+/* شبکهٔ محلی: بدون STUN/TURN (اتصال مستقیم داخل همان شبکه)؛ آنلاین: STUN و در صورت وجود TURN */
 async function getIce() {
   if (ice) return ice;
+  if (isLocal()) { ice = []; return ice; }
   const base = [{ urls: 'stun:stun.l.google.com:19302' }];
   try {
     const r = await fetch('/api/ice', { headers: { authorization: 'Bearer ' + tok() } });
@@ -76,7 +74,7 @@ function stopLocal() {
   try { if (vTrack) vTrack.stop(); } catch (e) {}
   aTrack = null; vTrack = null;
 }
-/* سقف سرعت تصویر: بسته به تعداد نفرها (باقی را خود مرورگر با اینترنت هر نفر تنظیم می‌کند) */
+/* سقف سرعت تصویر: بسته به تعداد نفرها */
 function tune(s) {
   try {
     const pr = s.getParameters();
@@ -96,15 +94,16 @@ async function doOffer(p, restart) {
 }
 function createPeer(id) {
   if (peers.has(id)) return peers.get(id);
-  const pc = new RTCPeerConnection({ iceServers: ice || [{ urls: 'stun:stun.l.google.com:19302' }] });
-  const p = { id, pc, q: [], as: null, vs: null, stream: new MediaStream(), off: myId < id };
+  const pc = new RTCPeerConnection({ iceServers: ice || (isLocal() ? [] : [{ urls: 'stun:stun.l.google.com:19302' }]) });
+  const p = { id, pc, q: [], as: null, vs: null, stream: new MediaStream(), off: myId < id, tries: 0 };
   peers.set(id, p);
   pc.onicecandidate = (e) => { if (e.candidate) sig(id, { c: e.candidate }); };
   pc.ontrack = (e) => {
     if (!p.stream.getTracks().includes(e.track)) p.stream.addTrack(e.track);
     renderTiles();
   };
-  pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' && p.off) doOffer(p, true); };
+  /* فقط یک بار ICE restart؛ حلقهٔ نامحدود نداریم */
+  pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' && p.off && p.tries++ < 1) doOffer(p, true); };
   if (p.off) {
     /* کوچک‌تر بودن شناسه یعنی پیشنهاد دهنده؛ هیچ‌وقت دو طرف هم‌زمان پیشنهاد نمی‌دهند */
     const at = pc.addTransceiver(aTrack || 'audio', { direction: 'sendrecv' });
@@ -172,7 +171,6 @@ SEN.on('ws:call-no', (m) => {
 /* ───────── دکمه‌ها ───────── */
 async function join(withCam) {
   if (busy || me.joined) return;
-  if (isLocal()) { SEN.toast(T('cl.nolocal')); return; }
   if (!window.RTCPeerConnection || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || window.isSecureContext === false) { SEN.toast(T('cl.insecure')); return; }
   busy = true;
   try {
@@ -243,14 +241,14 @@ function ui() {
   mu.textContent = muted ? '🔇' : '🎙️';
 }
 function play(v) { try { const r = v.play(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+function clearTiles() { tiles.forEach((t) => { t.v.srcObject = null; }); tiles.clear(); }
 function renderTiles() {
   const box = $('#callTiles');
   if (!box) return;
-  if (!list.length) { box.hidden = true; box.textContent = ''; tiles.forEach((t) => { t.v.srcObject = null; }); tiles.clear(); return; }
+  if (!list.length) { box.hidden = true; box.textContent = ''; clearTiles(); return; }
   box.hidden = false;
   if (!me.joined) {
-    tiles.forEach((t) => { t.v.srcObject = null; });
-    tiles.clear();
+    clearTiles();
     box.textContent = '';
     const d = document.createElement('div');
     d.className = 'cinfo';
@@ -329,13 +327,11 @@ function emoPanel() {
     b.type = 'button'; b.textContent = e; b.dataset.e = e;
     p.appendChild(b);
   });
-  const host = $('#pChat') || document.body;
-  host.appendChild(p);
+  (($('#pChat')) || document.body).appendChild(p);
   p.addEventListener('click', (ev) => {
     const b = ev.target.closest('button[data-e]');
-    if (!b) return;
     const i = $('#chatIn');
-    if (!i) return;
+    if (!b || !i) return;
     const em = b.dataset.e;
     const s = typeof i.selectionStart === 'number' ? i.selectionStart : i.value.length;
     const en = typeof i.selectionEnd === 'number' ? i.selectionEnd : s;
@@ -378,7 +374,7 @@ SEN.on('ws:init', (m, re) => {
     SEN.send({ t: 'call-join', v: vTrack ? 1 : 0 });
   }
 });
-SEN.on('room:enter', () => { cleanup(false); list = []; renderTiles(); });
+SEN.on('room:enter', () => { cleanup(false); list = []; ice = null; renderTiles(); });
 SEN.on('room:leave', () => { cleanup(false); list = []; renderTiles(); });
 SEN.on('lang', ui);
 wire();
