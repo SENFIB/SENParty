@@ -14,9 +14,10 @@ try{
 }catch(e){}
 </script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/app4.css?v=6">
+<link rel="stylesheet" href="/app4.css?v=7">
 <script src="/config.js"></script>
 <script src="/app4.js?v=6" defer></script>
+<script src="/app4q.js?v=1" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -105,10 +106,23 @@ try{
           <button data-tab="music"><em class="te">🎵</em><span data-i18n="tMusic">موزیک</span></button>
           <button data-tab="vote"><em class="te">🗳️</em><span data-i18n="tVote">رأی‌گیری</span></button>
         </nav>
+        <!-- تماس و واکنش: در همهٔ تب‌ها دیده می‌شود -->
+        <div id="callBar">
+          <button id="cVoice" class="cb" type="button"><span class="ci">🎙️</span><span id="cVoiceT">صوتی</span></button>
+          <button id="cVideo" class="cb" type="button"><span class="ci">📹</span><span id="cVideoT">تصویری</span></button>
+          <button id="cMute" class="cb" type="button" hidden>🎙️</button>
+          <i class="csep"></i>
+          <button class="rx" type="button" data-i="0">❤️</button>
+          <button class="rx" type="button" data-i="1">😂</button>
+          <button class="rx" type="button" data-i="2">👏</button>
+          <button class="rx" type="button" data-i="3">🔥</button>
+        </div>
+        <div id="callTiles" hidden></div>
         <div id="pChat" class="panel on">
           <div id="msgs" class="scroll"></div>
           <form id="chatForm" autocomplete="off">
             <input id="chatIn" autocomplete="off" data-i18n-ph="msgPh" placeholder="پیام بنویس...">
+            <button class="ib" id="emoBtn" type="button" aria-label="emoji">😊</button>
             <button class="ib gold" type="submit" aria-label="send"><svg class="s"><use href="#i-send"/></svg></button>
           </form>
         </div>
