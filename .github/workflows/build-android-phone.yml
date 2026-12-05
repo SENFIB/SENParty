@@ -3,7 +3,14 @@ on:
   workflow_dispatch:
 jobs:
   android-phone:
+    name: Android ${{ matrix.edition }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [free, pro]
+    env:
+      ED: ${{ matrix.edition }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -165,6 +172,21 @@ jobs:
             echo "plugin folder not found"
           fi
           exit 0
+      - name: Set edition (package name and User-Agent marker)
+        run: |
+          cd app-android
+          cat > /tmp/ed.js <<'EOF'
+          const fs=require('fs');
+          const c=JSON.parse(fs.readFileSync('capacitor.config.json','utf8'));
+          const ed=process.env.ED;
+          const ua='SEN'+ed.toUpperCase();
+          if(ed==='pro'){c.appId='com.sen.party.pro';c.appName='SENParty Pro';}
+          c.appendUserAgent=ua;
+          c.android=Object.assign({},c.android||{},{appendUserAgent:ua});
+          fs.writeFileSync('capacitor.config.json',JSON.stringify(c,null,2));
+          console.log('edition',ed,'appId',c.appId,'appName',c.appName,'marker',ua);
+          EOF
+          node /tmp/ed.js
       - name: Add Android
         run: |
           cd app-android
@@ -178,6 +200,19 @@ jobs:
           fi
           echo "--- manifest permissions"
           grep -n "uses-permission\|uses-feature" "$M"
+      - name: Set app version
+        continue-on-error: true
+        run: |
+          cd app-android/android/app
+          VC=$((GITHUB_RUN_NUMBER + 100))
+          VN="1.0.$GITHUB_RUN_NUMBER"
+          sed -i "s/versionCode [0-9][0-9]*/versionCode $VC/;s/versionName \"[^\"]*\"/versionName \"$VN\"/" build.gradle
+          grep -n "versionCode\|versionName\|applicationId" build.gradle
+          {
+            echo "## Edition: $ED"
+            echo "App version: $VN (code $VC)"
+            echo "Package: $(grep -o 'applicationId "[^"]*"' build.gradle)"
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Decode keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -254,6 +289,12 @@ jobs:
         run: |
           cd app-android
           npx cap sync android
+          {
+            echo "## Edition marker check ($ED)"
+            echo '```'
+            grep -n "appendUserAgent\|appId" android/app/src/main/assets/capacitor.config.json || echo 'marker NOT found in capacitor.config.json'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
           cd android
           chmod +x gradlew
           set +e
@@ -293,7 +334,7 @@ jobs:
             exit 1
           fi
           {
-            echo '## APK signature'
+            echo "## APK signature ($ED)"
             echo '```'
             grep -E "Verifies|Verified using|certificate SHA-256|certificate DN" /tmp/sig.log
             echo '```'
@@ -304,7 +345,7 @@ jobs:
         run: |
           APK="app-android/android/app/build/outputs/apk/release/app-release.apk"
           {
-            echo '## APK size'
+            echo "## APK size ($ED)"
             echo "total: $(du -h "$APK" | cut -f1)"
             echo 'biggest parts (compressed MB):'
             echo '```'
@@ -314,12 +355,12 @@ jobs:
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: SENParty-android-phone
+          name: SENParty-android-${{ matrix.edition }}
           path: app-android/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
       - name: Old Node test
-        if: always()
+        if: always() && matrix.edition == 'free'
         continue-on-error: true
         run: |
           W="$GITHUB_WORKSPACE"
@@ -376,7 +417,7 @@ jobs:
           W="$GITHUB_WORKSPACE"
           APK="$W/app-android/android/app/build/outputs/apk/release/app-release.apk"
           {
-            echo '## Diagnostics'
+            echo "## Diagnostics ($ED)"
             echo '### registered native plugins'
             echo '```'
             cat "$W/app-android/android/app/src/main/assets/capacitor.plugins.json" 2>/dev/null || echo 'capacitor.plugins.json not found'
