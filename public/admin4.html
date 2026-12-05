@@ -20,8 +20,6 @@ svg{width:22px;height:22px;flex:none}
 *{scrollbar-width:thin;scrollbar-color:var(--gold3) transparent}
 .muted{color:var(--muted)}.small{font-size:12px}
 .glass{background:var(--card);background:color-mix(in srgb,var(--card) 82%,transparent);border:1px solid var(--line);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:20px;padding:16px}
-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-header h1{font-size:18px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(135deg,var(--gold2),var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent}
 .ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card2);display:grid;place-items:center;cursor:pointer;padding:0}
 .ib:hover,button:hover{border-color:var(--gold)}
 .wrap{max-width:1000px;margin:0 auto;padding:14px}
@@ -31,7 +29,7 @@ textarea{min-height:110px;font-family:monospace;direction:ltr}
 button{cursor:pointer;border:1px solid var(--line);background:var(--card2);border-radius:11px;padding:8px 12px}
 .btn{border:0;font-weight:800;padding:11px 18px;color:#1a1405;background:linear-gradient(135deg,var(--gold2),var(--gold3));box-shadow:0 6px 18px #d4af3730}
 .btn:hover{filter:brightness(1.07)}.btn:disabled{opacity:.5}
-.wide{width:100%}.danger{color:var(--bad)}.ghost{background:transparent}
+.wide{width:100%}.danger{color:var(--bad)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
 .field label{font-size:13px;color:var(--muted)}
@@ -144,6 +142,7 @@ h3{font-size:16px;margin-bottom:6px}
       <div class="field"><label>نام برنامه (در صفحهٔ ورود و عنوان صفحه)</label><input id="sBrand" maxlength="30" placeholder="SENParty"></div>
       <div class="field"><label>متن پایین تنظیمات (مثل «قدرت گرفته از اسماعیل»؛ برای هر سه زبان یکسان)</label><input id="sPower" maxlength="80" placeholder="پیش‌فرض برنامه"></div>
       <div class="field"><label>متن تماس در صفحهٔ فعال‌سازی اشتراک</label><input id="sContact" maxlength="300" placeholder="مثلاً: برای خرید به @آیدی پیام بده"></div>
+      <div class="field"><label>آدرس سایت (دکمهٔ «دیدن سایت ما» در نسخهٔ رایگان به این آدرس می‌رود؛ باید با https:// شروع شود؛ خالی = آدرس پیش‌فرض)</label><input id="sSite" dir="ltr" maxlength="200" placeholder="https://example.com"></div>
       <button class="btn" id="sSave">ذخیره</button>
     </div>
     <div class="glass">
@@ -184,7 +183,6 @@ async function call(op,body){
     return r.status===401?{err:'unauthorized'}:await r.json();
   }catch{return{err:'net'}}
 }
-/* ───── ظاهر پنل (شخصی‌سازی) ───── */
 const FONTS=[['وزیرمتن','Vazirmatn,Tahoma,sans-serif'],['تاهوما','Tahoma,sans-serif'],['سیستم','system-ui,-apple-system,"Segoe UI",sans-serif']];
 const ACC=['#d4af37','#4c8dff','#2fbf86','#ec5f8f','#8b6cff','#ff8a3d'];
 const LK='sen-adm-look';
@@ -213,8 +211,7 @@ $('#lFt').onchange=(e)=>setLook({ft:+e.target.value});
 $('#lReset').onclick=()=>{look={};localStorage.removeItem(LK);applyLook();toast('بازگشت به پیش‌فرض')};
 $('#thm').onclick=()=>setLook({th:(look.th||'dark')==='dark'?'light':'dark'});
 applyLook();
-/* ───── برند ───── */
-let cfg={brand:'',power:'',contact:''};
+let cfg={brand:'',power:'',contact:'',site:''};
 function showBrand(){
   const b=cfg.brand||'SENParty';
   $$('.bn').forEach((x)=>{x.textContent=b});
@@ -224,23 +221,23 @@ function showBrand(){
   $('#pvP').textContent=cfg.power||'قدرت گرفته از اسماعیل';
 }
 async function loadCfg(){
-  try{const c=await(await fetch('/api/config',{cache:'no-store'})).json();cfg={brand:c.brand||'',power:c.power||'',contact:c.contact||''}}catch{}
+  try{const c=await(await fetch('/api/config',{cache:'no-store'})).json();cfg={brand:c.brand||'',power:c.power||'',contact:c.contact||'',site:c.site||''}}catch{}
   showBrand();
 }
-function fillCfg(){$('#sBrand').value=cfg.brand;$('#sPower').value=cfg.power;$('#sContact').value=cfg.contact}
+function fillCfg(){$('#sBrand').value=cfg.brand;$('#sPower').value=cfg.power;$('#sContact').value=cfg.contact;$('#sSite').value=cfg.site}
 ['#sBrand','#sPower'].forEach((i)=>$(i).addEventListener('input',()=>{cfg.brand=$('#sBrand').value.trim();cfg.power=$('#sPower').value.trim();showBrand()}));
 $('#sSave').onclick=async()=>{
-  const r=await call('setCfg',{brand:$('#sBrand').value,power:$('#sPower').value,contact:$('#sContact').value});
+  const site=$('#sSite').value.trim();
+  if(site&&!/^https?:\/\/[^\s"']{3,}$/i.test(site)){toast('آدرس سایت باید با https:// شروع شود');return}
+  const r=await call('setCfg',{brand:$('#sBrand').value,power:$('#sPower').value,contact:$('#sContact').value,site});
   if(r.err){toast(ERR[r.err]||'خطا');return}
-  cfg={brand:r.cfg.brand,power:r.cfg.power,contact:r.cfg.contact};showBrand();
+  cfg={brand:r.cfg.brand,power:r.cfg.power,contact:r.cfg.contact,site:r.cfg.site||''};showBrand();
   toast('ذخیره شد ✅ (تا یک دقیقه بعد برای همه)');
 };
-/* ───── نصب ───── */
 let dp=null;
 addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();dp=e;$('#inst').hidden=false});
 $('#inst').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('#inst').hidden=true};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('/admin-sw.js',{scope:'/admin'}).catch(()=>{});
-/* ───── ورود ───── */
 function showMain(on){$('#vLogin').classList.toggle('hide',on);$('#vMain').classList.toggle('hide',!on)}
 function logout(){key='';sessionStorage.removeItem('sen-ak');showMain(false)}
 async function enter(){
@@ -256,7 +253,6 @@ async function load(){
   return true;
 }
 async function reload(){if(await load())render();else logout()}
-/* ───── وضعیت کاربر ───── */
 function info(u){
   const now=Date.now(),left=(u.exp-now)/DAY;
   if(u.exp<=now)return{st:'expired',cls:'b-bad',txt:'منقضی / بدون اشتراک',days:0};
@@ -311,7 +307,6 @@ function renderOrders(){
   }).join('');
 }
 function render(){renderStats();renderUsers();renderOrders();renderCodes()}
-/* تنظیم دقیق: از امروز دقیقاً N روز */
 async function setDays(name,N){
   const u=users.find((x)=>x.name===name);if(!u)return{err:'nf'};
   if(N<=0)return call('revoke',{u:name});
@@ -344,7 +339,6 @@ async function act(a,name){
   toast('انجام شد ✅');reload();
 }
 const copy=async(t)=>{try{await navigator.clipboard.writeText(t);toast('کپی شد ✅')}catch{toast('کپی نشد؛ دستی کپی کن')}};
-/* ───── رویدادها ───── */
 $('#keyGo').onclick=enter;
 $('#keyIn').addEventListener('keydown',(e)=>{if(e.key==='Enter')enter()});
 $('#out').onclick=logout;
@@ -396,7 +390,6 @@ $('#cGo').onclick=async()=>{
   if(r.err){$('#cErr').textContent=ERR[r.err]||'خطا';return}
   toast('کاربر ساخته شد ✅');$('#cName').value='';$('#cPass').value='';reload();
 };
-/* شروع */
 loadCfg();
 if(key)(async()=>{if(await load()){showMain(true);render();fillCfg()}else logout()})();
 })();
