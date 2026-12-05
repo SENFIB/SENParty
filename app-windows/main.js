@@ -1,10 +1,10 @@
-const { app, BrowserWindow, dialog, clipboard, Menu, ipcMain } = require('electron');
+const { app, BrowserWindow, dialog, clipboard, Menu, ipcMain, shell } = require('electron');
 const os = require('os');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const crypto = require('crypto');
-const { spawn } = require('child_process');
+const { spawn, execFile } = require('child_process');
 const { startLocal } = require('./localserver');
 const SITE_URL = 'https://senparty.efmfib-1373.workers.dev';
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
@@ -13,6 +13,31 @@ app.commandLine.appendSwitch('disable-features', 'WebRtcHideLocalIpsWithMdns');
 app.commandLine.appendSwitch('enable-blink-features', 'AudioVideoTracks');
 let win = null;
 let local = null;
+/* ───────── شناسهٔ ثابت این سیستم (برای هفتهٔ رایگان؛ با حذف و نصب دوباره عوض نمی‌شود) ───────── */
+let devP = null;
+function getDevId() {
+  if (devP) return devP;
+  devP = new Promise((res) => {
+    const fin = (raw) => res(crypto.createHash('sha256').update('sen-win|' + raw).digest('hex'));
+    const fallback = () => {
+      try {
+        const f = path.join(app.getPath('userData'), 'devid.txt');
+        let v = '';
+        try { v = fs.readFileSync(f, 'utf8').trim(); } catch (e) { v = ''; }
+        if (!/^[a-f0-9]{32}$/.test(v)) { v = crypto.randomBytes(16).toString('hex'); fs.writeFileSync(f, v); }
+        fin('f|' + v);
+      } catch (e) { fin('x|' + os.hostname()); }
+    };
+    if (process.platform !== 'win32') return fallback();
+    try {
+      execFile('reg', ['query', 'HKLM\\SOFTWARE\\Microsoft\\Cryptography', '/v', 'MachineGuid'], { windowsHide: true, timeout: 8000 }, (err, out) => {
+        const m = !err && /MachineGuid\s+REG_SZ\s+([0-9a-fA-F-]{16,})/.exec(String(out));
+        if (m) fin(m[1].toLowerCase()); else fallback();
+      });
+    } catch (e) { fallback(); }
+  });
+  return devP;
+}
 /* ───────── ffmpeg برای پخش زندهٔ دوبله از داخل فیلم ───────── */
 let FF = null;
 try { FF = require('ffmpeg-static'); } catch (e) { FF = null; }
@@ -117,25 +142,25 @@ const idFile = () => path.join(app.getPath('userData'), 'identity.json');
 const loadId = () => {
   try {
     const o = JSON.parse(fs.readFileSync(idFile(), 'utf8'));
-    return o && o.n && o.e > Date.now() ? { n: String(o.n), e: Number(o.e) } : null;
+    return o && o.n && o.e > Date.now() ? { n: String(o.n), e: Number(o.e), l: String(o.l || '') } : null;
   } catch { return null; }
 };
-const saveId = (o) => { try { fs.writeFileSync(idFile(), JSON.stringify({ n: o.n, e: o.e })); } catch {} };
+const saveId = (o) => { try { fs.writeFileSync(idFile(), JSON.stringify({ n: o.n, e: o.e, l: o.l || '' })); } catch {} };
 async function readId() {
   try {
     if (!win || win.isDestroyed()) return null;
     if (!win.webContents.getURL().startsWith(SITE_URL)) return null;
     const r = await win.webContents.executeJavaScript(
-      "(function(){try{var t=localStorage.getItem('sen-token'),u=JSON.parse(localStorage.getItem('sen-user')||'null');return t&&u&&u.name?{n:u.name,e:u.exp}:null}catch(e){return null}})()"
+      "(function(){try{var t=localStorage.getItem('sen-token'),u=JSON.parse(localStorage.getItem('sen-user')||'null');return t&&u&&u.name?{n:u.name,e:u.exp,l:localStorage.getItem('sen-lang')||''}:null}catch(e){return null}})()"
     );
-    return r && r.n && r.e > Date.now() ? { n: String(r.n), e: Number(r.e) } : null;
+    return r && r.n && r.e > Date.now() ? { n: String(r.n), e: Number(r.e), l: String(r.l || '') } : null;
   } catch { return null; }
 }
 async function recordId() {
   const r = await readId();
   if (r) saveId(r);
 }
-const idHash = (o) => (o ? '/#sen=' + encodeURIComponent(JSON.stringify({ n: o.n, e: o.e })) : '');
+const idHash = (o) => (o ? '/#sen=' + encodeURIComponent(JSON.stringify({ n: o.n, e: o.e, l: o.l || '' })) : '');
 const lanIPs = () => {
   const out = [];
   const n = os.networkInterfaces();
@@ -257,6 +282,14 @@ function makeWindow(url) {
     if (isMain) dialog.showErrorBox('SENParty', 'صفحه باز نشد: ' + desc + ' (' + code + ')\n' + u);
   });
   win.webContents.on('did-finish-load', () => { recordId(); });
+  /* لینک ایمیل (خرید اشتراک) با برنامهٔ ایمیل سیستم باز می‌شود */
+  win.webContents.on('will-navigate', (e, u) => {
+    if (/^mailto:/i.test(u)) { e.preventDefault(); try { shell.openExternal(u); } catch (x) {} }
+  });
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^mailto:/i.test(url)) { try { shell.openExternal(url); } catch (x) {} return { action: 'deny' }; }
+    return { action: 'allow' };
+  });
   setT();
   win.loadURL(url);
 }
@@ -266,7 +299,8 @@ const okSender = (e) => {
 ipcMain.on('sen:info', (e) => {
   e.returnValue = okSender(e) ? { mode: local ? 'local' : 'online', port: local ? local.port : 0, addrs: addrList() } : { mode: 'online', port: 0, addrs: [] };
 });
-ipcMain.on('sen:copy', (e, t) => { if (okSender(e)) clipboard.writeText(String(t).slice(0, 300)); });
+ipcMain.on('sen:copy', (e, t) => { if (okSender(e)) clipboard.writeText(String(t).slice(0, 2000)); });
+ipcMain.handle('sen:devid', async (e) => (okSender(e) ? getDevId() : ''));
 ipcMain.on('sen:dubok', (e) => { e.returnValue = !!(okSender(e) && FF); });
 ipcMain.handle('sen:dubprobe', async (e, src) => {
   if (!okSender(e)) return { err: 'denied' };
@@ -296,6 +330,7 @@ ipcMain.handle('sen:mode', async (e, m) => {
   return switchMode(m === 'local' ? 'local' : 'online');
 });
 app.whenReady().then(async () => {
+  getDevId();
   if (loadMode() === 'local') {
     try { local = await startL(); }
     catch (e) { dialog.showErrorBox('SENParty', 'راه‌اندازی شبکه محلی ناموفق بود: ' + e.message); local = null; saveMode('online'); }
