@@ -34,7 +34,9 @@ button{cursor:pointer;border:1px solid var(--line);background:var(--card2);borde
 .field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
 .field label{font-size:13px;color:var(--muted)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:560px){.grid2,.grid3{grid-template-columns:1fr}}
+.sub{font-weight:800;font-size:14px;margin:8px 0 6px;color:var(--gold2)}
 .tabs{display:flex;gap:4px;margin:0 0 12px;padding:4px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}
 .tabs button{flex:1 1 0;min-width:0;border:0;background:none;padding:6px 2px 8px;display:flex;flex-direction:column;align-items:center;color:var(--muted);font-weight:700;font-size:11.5px;white-space:nowrap;line-height:1.5;border-radius:12px}
 .tabs button em{font-style:normal;font-size:17px;line-height:1.4}
@@ -137,12 +139,23 @@ h3{font-size:16px;margin-bottom:6px}
   <section id="tSet" class="hide">
     <div class="glass">
       <h3>🏷️ نام و متن‌های برنامه</h3>
-      <p class="muted small" style="margin-bottom:10px">برای همهٔ کاربران (وب، ویندوز، اندروید آنلاین) اعمال می‌شود، حداکثر یک دقیقه بعد. فیلد خالی = متن پیش‌فرض.</p>
+      <p class="muted small" style="margin-bottom:10px">برای همهٔ کاربران (وب، ویندوز، اندروید آنلاین) در همهٔ بخش‌های برنامه اعمال می‌شود، حداکثر یک دقیقه بعد. فیلد خالی انگلیسی یا عربی = همان متن فارسی؛ فیلد خالی فارسی = متن پیش‌فرض.</p>
       <div class="prev"><b id="pvB">SENParty</b><span id="pvP">قدرت گرفته از اسماعیل</span></div>
-      <div class="field"><label>نام برنامه (در صفحهٔ ورود و عنوان صفحه)</label><input id="sBrand" maxlength="30" placeholder="SENParty"></div>
-      <div class="field"><label>متن پایین تنظیمات (مثل «قدرت گرفته از اسماعیل»؛ برای هر سه زبان یکسان)</label><input id="sPower" maxlength="80" placeholder="پیش‌فرض برنامه"></div>
-      <div class="field"><label>متن تماس در صفحهٔ فعال‌سازی اشتراک</label><input id="sContact" maxlength="300" placeholder="مثلاً: برای خرید به @آیدی پیام بده"></div>
-      <div class="field"><label>آدرس سایت (دکمهٔ «دیدن سایت ما» در نسخهٔ رایگان به این آدرس می‌رود؛ باید با https:// شروع شود؛ خالی = آدرس پیش‌فرض)</label><input id="sSite" dir="ltr" maxlength="200" placeholder="https://example.com"></div>
+      <div class="sub">نام برنامه</div>
+      <div class="grid3">
+        <div class="field"><label>فارسی</label><input id="s_brand" maxlength="30" placeholder="SENParty"></div>
+        <div class="field"><label>English</label><input id="s_brandEn" dir="ltr" maxlength="30" placeholder="SENParty"></div>
+        <div class="field"><label>عربی</label><input id="s_brandAr" maxlength="30" placeholder="SENParty"></div>
+      </div>
+      <div class="sub">متن «قدرت گرفته از …» (پایین تنظیمات)</div>
+      <div class="grid3">
+        <div class="field"><label>فارسی</label><input id="s_power" maxlength="80" placeholder="قدرت گرفته از اسماعیل"></div>
+        <div class="field"><label>English</label><input id="s_powerEn" dir="ltr" maxlength="80" placeholder="Powered by Ismail"></div>
+        <div class="field"><label>عربی</label><input id="s_powerAr" maxlength="80" placeholder="مدعوم من إسماعيل"></div>
+      </div>
+      <div class="sub">متن‌های دیگر</div>
+      <div class="field"><label>متن تماس در صفحهٔ فعال‌سازی اشتراک</label><input id="s_contact" maxlength="300" placeholder="مثلاً: برای خرید به @آیدی پیام بده"></div>
+      <div class="field"><label>آدرس سایت (دکمهٔ «دیدن سایت ما» در نسخهٔ رایگان به این آدرس می‌رود؛ باید با https:// شروع شود؛ خالی = آدرس پیش‌فرض)</label><input id="s_site" dir="ltr" maxlength="200" placeholder="https://example.com"></div>
       <button class="btn" id="sSave">ذخیره</button>
     </div>
     <div class="glass">
@@ -211,7 +224,8 @@ $('#lFt').onchange=(e)=>setLook({ft:+e.target.value});
 $('#lReset').onclick=()=>{look={};localStorage.removeItem(LK);applyLook();toast('بازگشت به پیش‌فرض')};
 $('#thm').onclick=()=>setLook({th:(look.th||'dark')==='dark'?'light':'dark'});
 applyLook();
-let cfg={brand:'',power:'',contact:'',site:''};
+const CK=['brand','brandEn','brandAr','power','powerEn','powerAr','contact','site'];
+let cfg={};CK.forEach((k)=>cfg[k]='');
 function showBrand(){
   const b=cfg.brand||'SENParty';
   $$('.bn').forEach((x)=>{x.textContent=b});
@@ -221,17 +235,19 @@ function showBrand(){
   $('#pvP').textContent=cfg.power||'قدرت گرفته از اسماعیل';
 }
 async function loadCfg(){
-  try{const c=await(await fetch('/api/config',{cache:'no-store'})).json();cfg={brand:c.brand||'',power:c.power||'',contact:c.contact||'',site:c.site||''}}catch{}
+  try{const c=await(await fetch('/api/config',{cache:'no-store'})).json();CK.forEach((k)=>cfg[k]=c[k]||'')}catch{}
   showBrand();
 }
-function fillCfg(){$('#sBrand').value=cfg.brand;$('#sPower').value=cfg.power;$('#sContact').value=cfg.contact;$('#sSite').value=cfg.site}
-['#sBrand','#sPower'].forEach((i)=>$(i).addEventListener('input',()=>{cfg.brand=$('#sBrand').value.trim();cfg.power=$('#sPower').value.trim();showBrand()}));
+function fillCfg(){CK.forEach((k)=>{$('#s_'+k).value=cfg[k]||''})}
+['brand','power'].forEach((k)=>$('#s_'+k).addEventListener('input',()=>{cfg[k]=$('#s_'+k).value.trim();showBrand()}));
 $('#sSave').onclick=async()=>{
-  const site=$('#sSite').value.trim();
+  const b={};CK.forEach((k)=>{b[k]=$('#s_'+k).value});
+  const site=b.site.trim();
   if(site&&!/^https?:\/\/[^\s"']{3,}$/i.test(site)){toast('آدرس سایت باید با https:// شروع شود');return}
-  const r=await call('setCfg',{brand:$('#sBrand').value,power:$('#sPower').value,contact:$('#sContact').value,site});
+  b.site=site;
+  const r=await call('setCfg',b);
   if(r.err){toast(ERR[r.err]||'خطا');return}
-  cfg={brand:r.cfg.brand,power:r.cfg.power,contact:r.cfg.contact,site:r.cfg.site||''};showBrand();
+  CK.forEach((k)=>cfg[k]=r.cfg[k]||'');fillCfg();showBrand();
   toast('ذخیره شد ✅ (تا یک دقیقه بعد برای همه)');
 };
 let dp=null;
@@ -342,7 +358,7 @@ const copy=async(t)=>{try{await navigator.clipboard.writeText(t);toast('کپی �
 $('#keyGo').onclick=enter;
 $('#keyIn').addEventListener('keydown',(e)=>{if(e.key==='Enter')enter()});
 $('#out').onclick=logout;
-$('#refresh').onclick=()=>{reload();loadCfg();toast('تازه شد')};
+$('#refresh').onclick=()=>{reload();loadCfg().then(fillCfg);toast('تازه شد')};
 $('#q').addEventListener('input',(e)=>{q=e.target.value.trim().toLowerCase();renderUsers()});
 $('#stats').addEventListener('click',(e)=>{const s=e.target.closest('[data-f]');if(s){flt=s.dataset.f;renderStats();renderUsers()}});
 $('#uList').addEventListener('click',(e)=>{
@@ -391,7 +407,7 @@ $('#cGo').onclick=async()=>{
   toast('کاربر ساخته شد ✅');$('#cName').value='';$('#cPass').value='';reload();
 };
 loadCfg();
-if(key)(async()=>{if(await load()){showMain(true);render();fillCfg()}else logout()})();
+if(key)(async()=>{if(await load()){showMain(true);render();await loadCfg();fillCfg()}else logout()})();
 })();
 </script>
 </body>
