@@ -164,11 +164,11 @@ function mkIn(id,dir){
   document.body.appendChild(i);
   i.addEventListener('change',function(){var fs=Array.prototype.slice.call(i.files||[]);i.value='';if(fs.length)picked(fs,dir)});
 }
-/* ورودی تک‌فایل برای «همان فایل را دوباره انتخاب کن» */
+/* ورودی تک‌فایل برای «همان فایل را دوباره انتخاب کن» (در گوشی بدون فیلتر پسوند تا انتخاب‌گر اندروید حتماً باز شود) */
 var pk=null,askTm=0;
 function mkPickA(){
   var i=document.createElement('input');i.type='file';i.id='lbPickA';i.style.cssText=OFF;
-  i.accept='video/*,audio/*,.mkv,.mp4,.mp3,.flac,.opus,.m4a';
+  if(!isMob)i.accept='video/*,audio/*,.mkv,.mp4,.mp3,.flac,.opus,.m4a';
   document.body.appendChild(i);
   i.addEventListener('change',function(){
     var f=i.files&&i.files[0];i.value='';var c=pk;if(!f||!c)return;
@@ -564,7 +564,7 @@ function render(){
   if(ae&&body.contains(ae)&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.type!=='checkbox'){dirty=true;return}
   dirty=false;reg=[];
   var sc=[P,document.getElementById('side')].map(function(e){return e?e.scrollTop:0});
-  var pf=document.getElementById('lbPickF');if(pf)pf.accept=seg==='audio'?'audio/*,.mp3,.flac,.opus,.m4a,.mka':'video/*,.mkv,.mp4';
+  var pf=document.getElementById('lbPickF');if(pf&&!isMob)pf.accept=seg==='audio'?'audio/*,.mp3,.flac,.opus,.m4a,.mka':'video/*,.mkv,.mp4';
   P.querySelectorAll('.lbTabs button').forEach(function(b){
     b.classList.toggle('on',b.getAttribute('data-s')===sub);
     var k={tonight:'lib.tonight',mine:'lib.mine',friends:'lib.friends'}[b.getAttribute('data-s')];
