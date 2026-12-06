@@ -291,28 +291,34 @@ function renderTiles() {
 (function () {
   const s = document.createElement('style');
   s.textContent =
-    '#rxPanel{position:fixed;z-index:60;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:10px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);width:min(320px,calc(100vw - 16px));box-sizing:border-box}'
+    '#rxPanel{position:fixed;z-index:600;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:10px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);width:min(320px,calc(100vw - 16px));box-sizing:border-box}'
     + '#rxPanel[hidden],#emoPanel[hidden]{display:none!important}'
     + '#rxPanel button{border:0;background:none;font-size:28px;line-height:1.3;padding:6px 0;border-radius:12px;cursor:pointer;transition:transform .12s}'
     + '#rxPanel button:hover{background:var(--card2)}#rxPanel button:active{transform:scale(1.3)}#rxBtn{font-size:16px}'
-    + '#rxLayer{position:absolute;inset:0;z-index:40;pointer-events:none;overflow:hidden}'
+    + '#rxLayer{position:fixed;z-index:500;pointer-events:none;overflow:hidden}'
     + '.rxf{position:absolute;bottom:6%;display:flex;flex-direction:column;align-items:center;animation:rxUp 2.6s ease-out forwards}'
     + '.rxf b{font-size:38px;line-height:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}'
     + '.rxf small{font-size:11px;color:#fff;background:rgba(0,0,0,.55);padding:1px 7px;border-radius:9px;margin-top:2px;white-space:nowrap}'
     + '@keyframes rxUp{0%{opacity:0;transform:translateY(0) scale(.5)}12%{opacity:1;transform:translateY(-12px) scale(1.15)}100%{opacity:0;transform:translateY(-190px) scale(1)}}';
   document.head.appendChild(s);
 })();
-function rxHost() {
-  const f = document.fullscreenElement || document.webkitFullscreenElement;
-  if (f && f.tagName !== 'VIDEO' && f !== document.documentElement && f !== document.body) return f;
-  return $('#stageWrap') || $('#stage');
-}
 function fx(e, name) {
-  const h = rxHost();
-  if (!h) return;
+  const f = document.fullscreenElement || document.webkitFullscreenElement;
+  const fh = f && f.tagName !== 'VIDEO' && f !== document.documentElement && f !== document.body ? f : null;
+  const h = fh || document.body;
   let L = $('#rxLayer');
   if (!L) { L = document.createElement('div'); L.id = 'rxLayer'; }
   if (L.parentNode !== h) h.appendChild(L);
+  let x = 0, y = 0, w = window.innerWidth, ht = window.innerHeight;
+  const sw = !fh && $('#stageWrap');
+  if (sw) {
+    const r = sw.getBoundingClientRect();
+    const x1 = Math.max(0, r.left), y1 = Math.max(0, r.top);
+    const x2 = Math.min(window.innerWidth, r.right), y2 = Math.min(window.innerHeight, r.bottom);
+    if (x2 - x1 > 80 && y2 - y1 > 80) { x = x1; y = y1; w = x2 - x1; ht = y2 - y1; }
+  }
+  L.style.left = x + 'px'; L.style.top = y + 'px';
+  L.style.width = w + 'px'; L.style.height = ht + 'px';
   const el = document.createElement('div');
   el.className = 'rxf';
   el.style.insetInlineStart = (6 + Math.random() * 82) + '%';
