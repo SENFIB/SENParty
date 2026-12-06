@@ -15,7 +15,8 @@ fa:{'lib.tonight':'امشب','lib.mine':'کتابخانهٔ من','lib.friends':
 'lib.dup':'این مورد قبلاً در لیست هست.','lib.added':'به لیست امشب اضافه شد.','lib.scanning':'در حال بررسی پوشه‌ها…',
 'lib.needperm':'برای پخش خودکار از کتابخانه، در بخش «کتابخانهٔ من» دسترسی را فعال کنید.','lib.session':'فایل‌های انتخاب‌شده',
 'lib.shared':'برای دوستان قابل‌مشاهده','lib.all':'انتخاب همه','lib.none':'برداشتن همه',
-'lib.mobDir':'در گوشی پوشه باز نمی‌شود. همهٔ فایل‌های دلخواه را با هم انتخاب کنید.',
+'lib.mobDir':'پوشه را باز کن و همهٔ فایل‌ها را انتخاب کن (در انتخاب‌گر: ⋮ ← انتخاب همه).',
+'lib.permT':'برای پخش «{f}» از کتابخانهٔ تو، یک‌بار اجازهٔ دسترسی به پوشه‌ها را بده.',
 'lib.picked':'{n} فایل اضافه شد.',
 'lib.fromDev':'پخش از دستگاه او (فقط وقتی آنلاین است)','lib.ownerOff':'صاحب این فایل اکنون آنلاین نیست.',
 'lib.askSent':'درخواست برای {n} فرستاده شد؛ منتظر تأیید او باشید.','lib.askT':'{n} می‌خواهد «{f}» را از دستگاه تو برای همه پخش کند.',
@@ -39,7 +40,8 @@ en:{'lib.tonight':'Tonight','lib.mine':'My library','lib.friends':'Friends','lib
 'lib.dup':'Already in the list.','lib.added':'Added to tonight list.','lib.scanning':'Scanning folders…',
 'lib.needperm':'For auto-play from your library, enable access in "My library".','lib.session':'Picked files',
 'lib.shared':'visible to friends','lib.all':'Select all','lib.none':'Clear all',
-'lib.mobDir':'Folders cannot be opened on a phone. Pick all the files you want together.',
+'lib.mobDir':'Open the folder and select all its files (in the picker: ⋮ → Select all).',
+'lib.permT':'To play "{f}" from your library, allow access to your folders once.',
 'lib.picked':'{n} files added.',
 'lib.fromDev':'Play from their device (only while online)','lib.ownerOff':'The owner of this file is not online now.',
 'lib.askSent':'Request sent to {n}; wait for approval.','lib.askT':'{n} wants to play "{f}" from your device for everyone.',
@@ -63,7 +65,8 @@ ar:{'lib.tonight':'الليلة','lib.mine':'مكتبتي','lib.friends':'الأ
 'lib.dup':'موجود في القائمة.','lib.added':'تمت الإضافة إلى قائمة الليلة.','lib.scanning':'جارٍ فحص المجلدات…',
 'lib.needperm':'للتشغيل التلقائي من مكتبتك، فعّل الوصول في «مكتبتي».','lib.session':'الملفات المختارة',
 'lib.shared':'ظاهر للأصدقاء','lib.all':'تحديد الكل','lib.none':'إلغاء الكل',
-'lib.mobDir':'لا يمكن فتح المجلدات في الهاتف. اختر كل الملفات المطلوبة معاً.',
+'lib.mobDir':'افتح المجلد وحدّد كل ملفاته (في المنتقي: ⋮ ← تحديد الكل).',
+'lib.permT':'لتشغيل «{f}» من مكتبتك، اسمح بالوصول إلى المجلدات مرة واحدة.',
 'lib.picked':'تمت إضافة {n} ملفات.',
 'lib.fromDev':'التشغيل من جهازه (فقط أثناء اتصاله)','lib.ownerOff':'صاحب هذا الملف غير متصل الآن.',
 'lib.askSent':'تم إرسال الطلب إلى {n}؛ انتظر موافقته.','lib.askT':'{n} يريد تشغيل «{f}» من جهازك للجميع.',
@@ -78,6 +81,7 @@ ar:{'lib.tonight':'الليلة','lib.mine':'مكتبتي','lib.friends':'الأ
 });
 var T=function(k,p){return SEN.t(k,p)};
 var kv={}, seg='video', sub='tonight', dirs=[], memDirs=[], idx=new Map(), scanning=false, reg=[], dirty=false, linkOpen=false, loaded=false;
+var queue=[], permAsked='';
 var isMob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 var shares={}; try{shares=JSON.parse(localStorage.getItem('sen-libshare')||'{}')||{}}catch(e){}
 var openSet=new Set();
@@ -300,18 +304,52 @@ function autoMatch(last){
   var m=p.media;
   if(m.mode&&m.mode!=='file')return;
   var rec=idx.get(mkey(m))||idx.get((m.size||'')+':'+m.name);
-  if(!warm(rec)){if(last===true)reportNeed(m);return}
+  if(!warm(rec)){
+    /* پوشهٔ ذخیره‌شدهٔ مرورگر که اجازه‌اش باید دوباره با یک کلیک داده شود */
+    var dd=rec&&dirs.filter(function(x){return x.id===rec.d})[0];
+    if(dd&&dd.state==='prompt'){
+      var pkey=mkey(m);
+      if(permAsked!==pkey){
+        permAsked=pkey;pk=null;
+        askCard(T('lib.permT',{f:m.name}),[{k:'go',t:T('lib.perm')},{k:'no',t:T('lib.askNo')}],function(b){
+          closeAsk();
+          if(b==='go')scan(true).then(function(){autoMatch(false)});
+          else reportNeed(m);
+        });
+      }
+      return;
+    }
+    if(last===true)reportNeed(m);
+    return;
+  }
   playRec(rec).then(function(ok){if(!ok&&!warned){warned=true;SEN.toast(T('lib.needperm'))}});
+}
+/* فایل‌های هم‌پوشه با فایلی که با ▶ از کتابخانه یا دوستان پخش شد (به ترتیب نام) */
+function siblings(x){
+  var arr=[];
+  if(x.__m==='mine'){var d=allDirs().filter(function(q){return q.id===x.__o})[0];arr=d?(d.files||[]):[]}
+  else{var v=kv[x.__o];arr=(v&&v.it)?v.it.map(function(a){return{n:a[0],s:a[1],ty:a[2]==='a'?'audio':'video',p:a[3]||''}}):[]}
+  return arr.filter(function(f){return f.ty===x.ty&&(f.p||'')===(x.p||'')})
+    .sort(function(a,b){return a.n<b.n?-1:1})
+    .map(function(f){return{n:f.n,s:f.s,ty:f.ty}});
 }
 function step(dir,auto,m0){
   var m=m0||cur();
   if(!m){if(!auto)SEN.toast(T('lib.noCur'));return false}
-  var ty=mty(m),L=merged().filter(function(i){return i.ty===ty}),k=mkey(m),ix=-1;
-  for(var j=0;j<L.length;j++){if(ikey(L[j])===k||(L[j].n===m.name&&String(L[j].s)===String(m.size))){ix=j;break}}
-  if(ix<0){if(!L.length||auto){if(!auto)SEN.toast(dir>0?T('lib.noNext'):T('lib.noPrev'));return false}ix=dir>0?-1:L.length}
+  var ty=mty(m),k=mkey(m);
+  function find(L){for(var j=0;j<L.length;j++){if(ikey(L[j])===k||(L[j].n===m.name&&String(L[j].s)===String(m.size)))return j}return -1}
+  var L=merged().filter(function(i){return i.ty===ty}),ix=find(L),wrap=true;
+  if(ix<0){
+    var Q=queue.filter(function(i){return i.ty===ty}),qi=find(Q);
+    if(qi>=0){L=Q;ix=qi;wrap=false}
+  }
+  if(ix<0){
+    if(!L.length||auto){if(!auto)SEN.toast(dir>0?T('lib.noNext'):T('lib.noPrev'));return false}
+    ix=dir>0?-1:L.length;
+  }
   var n=ix+dir;
   if(n>=L.length||n<0){
-    if(ty==='audio'&&L.length>1){n=(n+L.length)%L.length}
+    if(wrap&&ty==='audio'&&L.length>1){n=(n+L.length)%L.length}
     else{if(!auto)SEN.toast(dir>0?T('lib.noNext'):T('lib.noPrev'));return false}
   }
   playItem(L[n],auto);return true;
@@ -454,6 +492,7 @@ function treeHTML(node,pre,path,mode,owner){
     h+='</details>';
   });
   node.a.sort(function(a,b){return a.n<b.n?-1:1}).forEach(function(x){
+    x.__o=owner;x.__m=mode;
     var r=reg.push(x)-1;
     h+='<div class="lbF">';
     if(mode==='mine')h+='<input type="checkbox" data-sh="1" data-d="'+esc(owner)+'" data-p="'+esc(fileFull(x))+'"'+(eff(owner,fileFull(x))?' checked':'')+'>';
@@ -604,7 +643,7 @@ function init(){
       linkOpen=false;addToTonight({n:n,s:0,ty:tyOf(n)||seg,u:u});
     }
     else if(a==='addDir')addFolder();
-    else if(a==='mobhint')SEN.toast(T('lib.mobDir'),5000);
+    else if(a==='mobhint')SEN.toast(T('lib.mobDir'),6000);
     else if(a==='rescan')scan(false);
     else if(a==='perm')scan(true);
     else if(a==='unok'){setOk(b.getAttribute('data-n'),false);render()}
@@ -616,7 +655,7 @@ function init(){
       dbDel(did);rebuildIdx();publishLib();render();
     }
     else if(a==='fdev'&&x)askOwner(b.getAttribute('data-o'),x);
-    else if(a==='fplay'&&x)playItem({n:x.n,s:x.s,ty:x.ty});
+    else if(a==='fplay'&&x){queue=siblings(x);playItem({n:x.n,s:x.s,ty:x.ty})}
     else if(a==='fadd'&&x)addToTonight({n:x.n,s:x.s,ty:x.ty});
   });
   P.addEventListener('change',function(e){
@@ -653,8 +692,8 @@ SEN.on('ws:init',function(m){
   if(m&&m.kv&&typeof m.kv==='object'){Object.keys(m.kv).forEach(function(k){kv[k.replace(/^kv:/,'')]=parse(m.kv[k])});onKV()}
 });
 SEN.on('ws:log',function(){setTimeout(checkPoll,400);render()});
-SEN.on('room:enter',function(){kv={};lastPub='';needSent='';needAt={};render();pollCard();publishLib();setTimeout(fit,300)});
-SEN.on('room:leave',function(){kv={};closeAsk();pk=null;render();pollCard()});
+SEN.on('room:enter',function(){kv={};lastPub='';needSent='';needAt={};queue=[];permAsked='';render();pollCard();publishLib();setTimeout(fit,300)});
+SEN.on('room:leave',function(){kv={};queue=[];permAsked='';closeAsk();pk=null;render();pollCard()});
 SEN.on('lang',render);
 SEN.on('tab',function(t){
   if(t==='movie')seg='video';
@@ -663,9 +702,18 @@ SEN.on('tab',function(t){
   render();scan(false);setTimeout(fit,100);
 });
 SEN.on('player:media',function(){setTimeout(autoMatch,250);setTimeout(function(){autoMatch(true)},1800);hookNav();render();setTimeout(fit,300)});
+/* بعد از پایان هر فایل، دستگاهی که آن را پخش کرده نوبتی آیتم بعدی را می‌زند؛ اگر دستگاه دیگری زودتر زده باشد، بقیه کاری نمی‌کنند */
 SEN.on('player:ended',function(){
-  var m=cur();if(!m||!leader())return;
-  setTimeout(function(){step(1,true,m)},700);
+  var m=cur();if(!m)return;
+  var me=st.me&&st.me.id,ids=[];
+  (Array.isArray(st.members)?st.members:[]).forEach(function(x){if(ids.indexOf(x.id)<0)ids.push(x.id)});
+  if(me&&ids.indexOf(me)<0)ids.push(me);
+  ids.sort();
+  var rank=Math.max(0,ids.indexOf(me));
+  setTimeout(function(){
+    var c=cur();if(!c||c.id!==m.id)return;
+    step(1,true,m);
+  },700+rank*1500);
 });
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
