@@ -3,6 +3,10 @@
 const SEN = window.SEN; if (!SEN) return;
 const { $, $$, st } = SEN;
 SEN.addCss = (css) => { const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s); };
+/* آدرس سایت فقط به خودمان فرستاده شود؛ بعضی سایت‌های فایل، بدون آن بازتر می‌شوند */
+if (!document.querySelector('meta[name=referrer]')) {
+  const mr = document.createElement('meta'); mr.name = 'referrer'; mr.content = 'same-origin'; document.head.appendChild(mr);
+}
 /* ───────── متن‌ها ───────── */
 SEN.addI18n({
   fa: {
@@ -13,7 +17,9 @@ SEN.addI18n({
     need_desc: '{name} این را انتخاب کرده. همین فایل را از دستگاه خودت انتخاب کن تا همزمان ببینید',
     need_btn: 'انتخاب همان فایل', file_diff: 'این فایل با فایل انتخاب‌شده فرق دارد و ممکن است هماهنگ نباشد',
     tap_play: 'برای پخش ضربه بزن', change_src: 'تغییر منبع', sync_now: 'همگام‌سازی', synced: 'همگام شد ✅',
-    bad_format: 'این فرمت روی دستگاه تو پخش نمی‌شود', link_fail: 'لینک باز نشد. باید https و مستقیم به خود فایل باشد',
+    bad_format: 'این فرمت روی دستگاه تو پخش نمی‌شود',
+    link_fail: 'لینک باز نشد. باید آدرسِ خودِ فایل باشد (آخرش .mp4 یا .mp3 و مانند آن)، نه یک صفحهٔ وب',
+    link_http: 'این لینک با http شروع می‌شود و در حالت آنلاین مسدود می‌شود. لینکی بده که با https شروع شود',
     pick_again: 'انتخاب دوباره فایل',
   },
   en: {
@@ -24,7 +30,9 @@ SEN.addI18n({
     need_desc: '{name} picked this. Choose the same file from your device so you can watch together',
     need_btn: 'Choose the same file', file_diff: 'This file differs from the selected one and may go out of sync',
     tap_play: 'Tap to play', change_src: 'Change source', sync_now: 'Sync now', synced: 'Synced ✅',
-    bad_format: 'This format cannot be played on your device', link_fail: 'The link did not open. It must be https and point straight to the file',
+    bad_format: 'This format cannot be played on your device',
+    link_fail: 'The link did not open. It must be the address of the file itself (ending in .mp4, .mp3 and so on), not a web page',
+    link_http: 'This link starts with http and is blocked in online mode. Use a link that starts with https',
     pick_again: 'Choose the file again',
   },
   ar: {
@@ -35,7 +43,9 @@ SEN.addI18n({
     need_desc: '{name} اختار هذا. اختر نفس الملف من جهازك لتشاهدوا معاً',
     need_btn: 'اختيار نفس الملف', file_diff: 'هذا الملف يختلف عن الملف المختار وقد لا يتزامن',
     tap_play: 'اضغط للتشغيل', change_src: 'تغيير المصدر', sync_now: 'مزامنة', synced: 'تمت المزامنة ✅',
-    bad_format: 'هذه الصيغة لا تعمل على جهازك', link_fail: 'تعذّر فتح الرابط. يجب أن يكون https ومباشراً إلى الملف',
+    bad_format: 'هذه الصيغة لا تعمل على جهازك',
+    link_fail: 'تعذّر فتح الرابط. يجب أن يكون عنوان الملف نفسه (ينتهي بـ .mp4 أو .mp3 ونحوها) وليس صفحة ويب',
+    link_http: 'يبدأ هذا الرابط بـ http وهو محظور في وضع الأونلاين. استخدم رابطاً يبدأ بـ https',
     pick_again: 'اختيار الملف مرة أخرى',
   },
 });
@@ -63,6 +73,11 @@ SEN.addCss(`
 .nowbar .chip{height:30px;font-size:12px;padding:0 10px}
 `);
 /* ───────── ساخت اجزا ───────── */
+const ACC = {
+  all: 'video/*,audio/*,.mkv,.mp3,.m4a,.flac,.opus,.wav,.ogg,.aac,.mp4,.webm',
+  audio: 'audio/*,.mp3,.m4a,.flac,.opus,.wav,.ogg,.aac,.wma',
+  video: 'video/*,.mkv,.mp4,.webm,.mov,.avi,.m4v',
+};
 const stage = $('#stage');
 const video = document.createElement('video');
 video.id = 'vid';
@@ -83,7 +98,7 @@ tapOv.innerHTML = '<button class="bigPlay" id="tapBtn" aria-label="play"><svg><u
 stage.appendChild(tapOv);
 const fileIn = document.createElement('input');
 fileIn.type = 'file'; fileIn.hidden = true;
-fileIn.accept = 'video/*,audio/*,.mkv,.mp3,.m4a,.flac,.opus,.wav,.ogg,.aac,.mp4,.webm';
+fileIn.accept = ACC.all;
 document.body.appendChild(fileIn);
 const mSrc = document.createElement('div');
 mSrc.className = 'modal'; mSrc.id = 'mSrc'; mSrc.hidden = true;
@@ -107,8 +122,9 @@ const fmtSize = (b) => {
   const mb = b / 1048576;
   return SEN.num(mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : Math.round(mb) + ' MB');
 };
+/* want: نوع انتخاب‌شده در پلیر بالا ('video' | 'audio' | '') ؛ app4d آن را تنظیم می‌کند */
 SEN.player = {
-  video, S,
+  video, S, want: '',
   get media() { return cur; },
   get mode() { return mode; },
   openSources: () => openSources(),
@@ -118,8 +134,14 @@ SEN.player = {
     return ids[0] === me;
   },
 };
+const pickFile = (p) => {
+  purpose = p;
+  fileIn.accept = p === 'new' ? (ACC[SEN.player.want] || ACC.all) : ACC.all;
+  fileIn.click();
+};
+SEN.pickFile = pickFile;
 SEN.sources = [
-  { id: 'file', icon: '📁', t: 'src_file', d: 'src_file_d', run: () => { purpose = 'new'; fileIn.click(); } },
+  { id: 'file', icon: '📁', t: 'src_file', d: 'src_file_d', run: () => pickFile('new') },
   { id: 'url', icon: '🔗', t: 'src_url', d: 'src_url_d', run: () => { $('#urlBox').hidden = false; $('#urlErr').textContent = ''; setTimeout(() => $('#urlIn').focus(), 50); }, keepOpen: true },
 ];
 /* ───────── نمایش ───────── */
@@ -150,7 +172,7 @@ function renderNow() {
   if (m.mode !== 'live') add('⏱ ' + SEN.t('sync_now'), () => { forceNext = true; SEN.send({ t: 'get-state' }); });
   if (m.mode === 'file') add('📁 ' + SEN.t('pick_again'), () => {
     const old = files.get(m.key); if (old) { try { URL.revokeObjectURL(old.url); } catch {} files.delete(m.key); }
-    needMedia = m; purpose = 'match'; fileIn.click();
+    needMedia = m; pickFile('match');
   });
 }
 function showNeedText() {
@@ -264,7 +286,10 @@ video.addEventListener('ended', () => {
 video.addEventListener('error', () => {
   if (!loadedKey) return;
   const k = loadedKey; ready = false;
-  SEN.toast(SEN.t(k[0] === 'u' ? 'link_fail' : 'bad_format'), 5000);
+  const e = video.error, c = e ? e.code : 0;
+  let key = k[0] === 'u' ? 'link_fail' : 'bad_format';
+  if (k[0] === 'u' && /^http:/i.test(k.slice(2)) && location.protocol === 'https:') key = 'link_http';
+  SEN.toast(SEN.t(key) + (c ? ' (' + c + ')' : ''), 8000);
 });
 $('#tapBtn').onclick = () => { showTap(false); apply(true); if (S.playing && video.paused) tryPlay(); };
 /* حلقه‌ی اصلاح تاخیر */
@@ -346,13 +371,14 @@ fileIn.onchange = () => {
   if (!f) return;
   if (purpose === 'match' && needMedia) useMatch(f); else useNew(f);
 };
-$('#needBtn').onclick = () => { purpose = 'match'; fileIn.click(); };
+$('#needBtn').onclick = () => pickFile('match');
 function nameFromUrl(u) {
   try { const x = new URL(u); const p = x.pathname.split('/').filter(Boolean).pop() || x.hostname; return decodeURIComponent(p).slice(0, 120); }
   catch { return u.slice(0, 60); }
 }
 function goUrl() {
-  const u = $('#urlIn').value.trim();
+  let u = $('#urlIn').value.trim().replace(/\s+/g, '');
+  if (u && !/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
   if (!/^https?:\/\/\S+$/i.test(u) || u.length > 1500) { $('#urlErr').textContent = SEN.t('bad_url'); return; }
   const type = AUD.test(u.split('?')[0].split('#')[0]) ? 'audio' : 'video';
   if (!SEN.send({ t: 'media', media: { mode: 'url', type, name: nameFromUrl(u), url: u } })) { SEN.toast(SEN.t('offline')); return; }
