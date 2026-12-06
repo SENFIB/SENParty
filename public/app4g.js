@@ -1,1274 +1,601 @@
-(function(){
+(() => {
 'use strict';
-var SEN=window.SEN;if(!SEN)return;
-SEN.mods=SEN.mods||[];SEN.mods.push('4d');
-var UA=navigator.userAgent||'',ISAPP=/Electron/i.test(UA),SA=(ISAPP&&window.senApp)?window.senApp:null;
-function q(s,r){return (r||document).querySelector(s)}
-function LSg(k,d){try{var v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}}
-function T(k,o){return SEN.t?SEN.t(k,o):k}
-var TP=T;
-function TN(k){return T(ISAPP?k+'App':k)}
-function esc(s){return SEN.esc?SEN.esc(s):String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-if(SEN.addI18n)SEN.addI18n({
-fa:{'pl.subs':'زیرنویس','pl.audio':'صدا و دوبله','pl.off':'خاموش','pl.addSub':'افزودن فایل زیرنویس (srt / vtt / ass)','pl.addDub':'افزودن فایل صدای دوبله','pl.orig':'صدای اصلی فیلم','pl.delay':'تأخیر','pl.size':'اندازهٔ متن','pl.unlock':'برای باز کردن به راست بکشید','pl.embSub':'داخل فایل','pl.rm':'حذف','pl.nonav':'برای رفتن به مورد بعد، ابتدا از تب کتابخانه فهرست «امشب» را بسازید.','pl.badSub':'این فایل زیرنویس قابل‌خواندن نبود.',
-'pl.codec':'این فایل تصویر قابل‌نمایش ندارد؛ مرورگر کدک تصویر آن (معمولاً H.265 / HEVC) را پشتیبانی نمی‌کند و فقط صدا پخش می‌شود. راه‌حل: فایل را با برنامهٔ رایگان HandBrake به MP4 (H.264) تبدیل کنید.',
-'pl.subHint':'زیرنویس فقط روی دستگاه شما بارگذاری می‌شود و برای دیگران فرستاده نمی‌شود؛ هر دوست می‌تواند زیرنویس خودش را بگذارد.','pl.dubHint':'هر دوست می‌تواند دوبلهٔ دلخواه خودش را بگذارد؛ این صدا فقط روی دستگاه خودش پخش می‌شود.',
-'pl.noTracks':'اگر فیلم چند صدا دارد و اینجا فقط یک گزینه می‌بینی: مرورگر نمی‌تواند دوبلهٔ داخل فیلم (AC3 یا DTS) را پخش کند. از برنامهٔ ویندوز استفاده کن، یا از دوستی که برنامهٔ ویندوز دارد بخواه فیلم را با «پخش فیلم از دستگاه من» پخش کند تا دوبله‌ها برای تو هم بیاید. یا دوبله را به‌صورت فایل جدا اضافه کن.',
-'pl.noTracksApp':'این فایل صدای قابل‌تعویض دیگری ندارد. اگر فیلم چند صدا دارد، صدای دوبله را می‌توانی به‌صورت فایل جدا اضافه کنی.',
-'pl.mkSub':'زیرنویس‌های داخل فایل فیلم','pl.mkBusy':'در حال خواندن زیرنویس از داخل فایل','pl.mkImg':'تصویری؛ قابل‌نمایش نیست','pl.mkErr':'خواندن این زیرنویس ممکن نشد','pl.mkAud':'صداهای داخل این فایل',
-'pl.mkAudNote':'این فایل چند صدا دارد، ولی مرورگر نمی‌تواند آن‌ها را پخش کند (دوبله‌ها معمولاً AC3 یا DTS هستند). از برنامهٔ ویندوز استفاده کن، یا از دوستی که برنامهٔ ویندوز دارد بخواه فیلم را با «پخش فیلم از دستگاه من» پخش کند.',
-'pl.mkAudNoteApp':'این فایل چند صدا دارد، ولی برنامه فقط یکی از آن‌ها را می‌تواند پخش کند. معمولاً دوبله‌ها با کدک AC3 یا DTS هستند که پخش نمی‌شوند. فایل را یک‌بار با برنامهٔ رایگان HandBrake به MP4 با صدای AAC تبدیل کن؛ بعد از آن همهٔ صداها قابل‌انتخاب می‌شوند.',
-'pl.mkAudLost':'بعضی صداهای این فایل (معمولاً AC3 یا DTS) قابل‌پخش نیستند و در فهرست بالا نیامده‌اند. برای داشتن آن‌ها از برنامهٔ ویندوز استفاده کن یا فایل را با HandBrake به صدای AAC تبدیل کن.',
-'pl.mkAudLostApp':'بعضی صداهای این فایل (معمولاً AC3 یا DTS) قابل‌پخش نیستند و در فهرست بالا نیامده‌اند. برای داشتن آن‌ها فایل را با برنامهٔ رایگان HandBrake به صدای AAC تبدیل کن.',
-'dx.look':'در حال خواندن صداهای فیلم…','dx.open':'در حال باز کردن صدا…',
-'dx.hint':'دوبله از داخل فیلم و بی‌درنگ پخش می‌شود؛ منتظر آماده‌سازی نمی‌مانی و چیزی ذخیره نمی‌شود.',
-'dx.lvhint':'این صداها از دستگاه پخش‌کننده می‌رسند؛ فقط صدای انتخابی تو اینترنت مصرف می‌کند.',
-'dx.lvnone':'فرستنده دوبله‌ای اعلام نکرده است. دوبله‌ها فقط وقتی می‌آیند که فرستنده برنامهٔ ویندوز داشته باشد و فیلم چند صدا داشته باشد.',
-'dx.err':'باز کردن این صدا از فیلم ممکن نشد','dx.nopath':'برنامه مسیر فایل این فیلم را نمی‌شناسد؛ فیلم را دوباره با «انتخاب فایل» باز کن.','dx.none':'در این فیلم صدای قابل‌جداکردنی پیدا نشد.','dx.busy':'صدا در حال باز شدن است؛ لحظه‌ای صبر کن.',
-'nm.title':'شبکهٔ برنامه','nm.cur':'حالت فعلی','nm.online':'🌐 آنلاین (با اینترنت)','nm.local':'📶 شبکهٔ محلی (بدون اینترنت)',
-'nm.toLocal':'شبکهٔ محلی (بدون اینترنت)','nm.toLocalD':'فیلم را از همین دستگاه برای دوستانِ هم‌وای‌فای پخش کن؛ اینترنت لازم نیست.',
-'nm.toOnline':'آنلاین (با اینترنت)','nm.toOnlineD':'برگشت به حالت معمولی با اینترنت.',
-'nm.cfmLocal':'برنامه به حالت «شبکهٔ محلی» می‌رود. حساب و اتاق‌های این حالت جدا از حالت آنلاین است و هر نام و رمزی پذیرفته می‌شود. ادامه می‌دهی؟',
-'nm.cfmOnline':'به حالت آنلاین برمی‌گردی و دوستانی که به این دستگاه وصل‌اند قطع می‌شوند. ادامه می‌دهی؟',
-'nm.go':'ادامه','nm.no':'انصراف',
-'nm.addr':'آدرس برای دوستان (با ضربه کپی می‌شود)','nm.noaddr':'به هیچ شبکه‌ای وصل نیستی. وای‌فای را وصل کن یا هات‌اسپات ویندوز را روشن کن.',
-'nm.help':'دوستان باید به همین وای‌فای یا هات‌اسپات وصل باشند و آدرس را در مرورگر باز کنند. اگر ویندوز دربارهٔ فایروال پرسید، «اجازه بده» را برای Private و Public بزن.',
-'nm.copied':'آدرس کپی شد','nm.fail':'تغییر حالت ناموفق بود',
-'dx.ownnone':'از داخل این فیلم صدای دیگری خوانده نشد. دوبله‌های داخل فیلم فقط با برنامهٔ ویندوز خوانده می‌شود؛ می‌توانی دوبله را به‌صورت فایل جدا هم اضافه کنی.',
-'dr.title':'دوبله از دستگاه دوستان','dr.hint':'این دوبله‌ها از دستگاه دوستی می‌رسد که برنامهٔ ویندوز و همین فیلم را دارد و روی فیلم خودت پخش می‌شود. اگر صدا کمی جلو یا عقب بود از «تأخیر» استفاده کن.',
-'dr.none':'دوبلهٔ داخل فیلم وقتی در دسترس می‌شود که حداقل یک نفر در اتاق برنامهٔ ویندوز و همین فیلم را باز کرده باشد؛ فعلاً کسی نیست.',
-'dr.fail':'ارتباط دوبله با دستگاه دوست قطع شد',
-'an.addr':'آدرس کامپیوتر (همان که در برنامهٔ ویندوز نوشته شده)','an.go':'اتصال به شبکهٔ محلی','an.back':'برگشت به آنلاین','an.cur':'آدرس فعلی',
-'an.bad':'آدرس درست نیست. مثال: 192.168.1.5:8787','an.cfm':'به کامپیوتر در شبکهٔ محلی وصل می‌شوی. حساب و اتاق‌های آنجا جدا از حالت آنلاین است. گوشی و کامپیوتر باید به یک وای‌فای باشند و برنامهٔ ویندوز باز و در حالت «شبکهٔ محلی» باشد. ادامه می‌دهی؟',
-'an.cfmBack':'به حالت آنلاین برمی‌گردی. ادامه می‌دهی؟',
-'an.help':'در برنامهٔ ویندوز به ⚙️ تنظیمات برو و آدرسِ بخش «شبکهٔ برنامه» را اینجا بنویس. اگر باز نشد، دکمهٔ برگشت گوشی را بزن تا به حالت آنلاین برگردی.',
-'an.toLocalD':'آدرس کامپیوتر را در تنظیمات وارد کن و بدون اینترنت وصل شو.',
-'an.chipL':'📶 محلی','an.chipO':'🌐 آنلاین',
-'ph.go':'📱 ساخت شبکه روی همین گوشی','ph.cfm':'شبکهٔ محلی روی همین گوشی ساخته می‌شود و دوستانت با آدرسی که پایین صفحه نشان داده می‌شود (در مرورگرشان) وارد می‌شوند. تا وقتی دوستان تماشا می‌کنند برنامه باید باز و صفحه روشن بماند. اگر صفحه باز نشد، دکمهٔ برگشت گوشی را بزن. ادامه می‌دهی؟',
-'ph.help':'این گزینه فقط وقتی کار می‌کند که برنامه با نسخهٔ «سرور گوشی» ساخته شده باشد. هات‌اسپات گوشی را روشن کن یا به وای‌فای وصل باش تا دوستان بتوانند وصل شوند.',
-'an.cfmWeb':'به شبکهٔ محلی وصل می‌شوی (آدرسی که صاحب شبکه نشان می‌دهد). حساب و اتاق‌های آنجا جدا از حالت آنلاین است. دستگاه تو و دستگاه صاحب شبکه باید به یک وای‌فای باشند و برنامه روی آن دستگاه در حالت شبکهٔ محلی باز باشد. ادامه می‌دهی؟',
-'an.helpWeb':'آدرسی را که صاحب شبکه (برنامهٔ ویندوز یا گوشی) در تنظیمات نشان می‌دهد اینجا بنویس. اگر لایسنس فعال داری با همان حساب وارد می‌شوی؛ اگر نه، فقط یک نام می‌نویسی. برای برگشت، «برگشت به آنلاین» را بزن.',
-'vt.video':'فیلم','vt.audio':'موزیک',
-'pv.noA':'پخش‌کنندهٔ موزیک خالی است. اکنون «{name}» در پخش‌کنندهٔ فیلم پخش می‌شود.','pv.noV':'پخش‌کنندهٔ فیلم خالی است. اکنون «{name}» در پخش‌کنندهٔ موزیک پخش می‌شود.',
-'pv.goV':'رفتن به فیلم','pv.goA':'رفتن به موزیک','pv.pickA':'انتخاب آهنگ','pv.pickV':'انتخاب فیلم'},
-en:{'pl.subs':'Subtitles','pl.audio':'Audio & dubbing','pl.off':'Off','pl.addSub':'Add subtitle file (srt / vtt / ass)','pl.addDub':'Add dubbing audio file','pl.orig':'Original audio','pl.delay':'Delay','pl.size':'Text size','pl.unlock':'Swipe right to unlock','pl.embSub':'embedded','pl.rm':'Remove','pl.nonav':'Build the "Tonight" list in the Library tab first.','pl.badSub':'Could not read this subtitle file.',
-'pl.codec':'No picture can be shown: the browser does not support this video codec (usually H.265 / HEVC), so only sound plays. Fix: convert to MP4 (H.264) with the free HandBrake.',
-'pl.subHint':'Subtitles are loaded only on your device and are not sent to others; each friend can use their own.','pl.dubHint':'Each friend can add their own dubbing; the audio plays only on their device.',
-'pl.noTracks':'If the movie has several audio tracks but you see only one option: browsers cannot play dubs inside the movie (AC3 or DTS). Use the Windows app, or ask a friend with the Windows app to share the movie with "Play a movie from my device" so the dubs reach you too. Or add the dub as a separate audio file.',
-'pl.noTracksApp':'This file has no other switchable audio. If the movie has several audio tracks, you can add the dub as a separate audio file.',
-'pl.mkSub':'Subtitles inside the movie file','pl.mkBusy':'Reading subtitles from the file','pl.mkImg':'image-based; cannot be shown','pl.mkErr':'Could not read this subtitle','pl.mkAud':'Audio tracks in this file',
-'pl.mkAudNote':'This file has several audio tracks, but the browser cannot play them (dubs are usually AC3 or DTS). Use the Windows app, or ask a friend with the Windows app to share the movie with "Play a movie from my device".',
-'pl.mkAudNoteApp':'This file has several audio tracks, but the app can play only one of them. Dubs are usually AC3 or DTS, which cannot be played. Convert the file once with the free HandBrake to MP4 with AAC audio, then all tracks become selectable.',
-'pl.mkAudLost':'Some audio tracks in this file (usually AC3 or DTS) cannot be played and are not in the list above. To get them use the Windows app or convert the file to AAC audio with HandBrake.',
-'pl.mkAudLostApp':'Some audio tracks in this file (usually AC3 or DTS) cannot be played and are not in the list above. Convert the file to AAC audio with the free HandBrake to get them.',
-'dx.look':'Reading the movie audio tracks…','dx.open':'Opening the audio…',
-'dx.hint':'The dub plays instantly from inside the movie; no waiting and nothing is saved.',
-'dx.lvhint':'These tracks come from the sender device; only the one you choose uses internet.',
-'dx.lvnone':'The sender has not offered any dub. Dubs appear only when the sender uses the Windows app and the movie has several audio tracks.',
-'dx.err':'Could not open this audio from the movie','dx.nopath':'The app does not know this movie file path; open the movie again with "Pick file".','dx.none':'No extractable audio was found in this movie.','dx.busy':'The audio is opening; wait a moment.',
-'nm.title':'App network','nm.cur':'Current mode','nm.online':'🌐 Online (internet)','nm.local':'📶 Local network (no internet)',
-'nm.toLocal':'Local network (no internet)','nm.toLocalD':'Play the movie from this device for friends on the same WiFi; no internet needed.',
-'nm.toOnline':'Online (internet)','nm.toOnlineD':'Go back to the normal mode with internet.',
-'nm.cfmLocal':'The app will switch to Local network mode. Accounts and rooms here are separate from Online mode and any name and password are accepted. Continue?',
-'nm.cfmOnline':'You will go back to Online mode and friends connected to this device will be disconnected. Continue?',
-'nm.go':'Continue','nm.no':'Cancel',
-'nm.addr':'Address for friends (tap to copy)','nm.noaddr':'You are not connected to any network. Connect to WiFi or turn on the Windows hotspot.',
-'nm.help':'Friends must be on the same WiFi or hotspot and open the address in a browser. If Windows asks about the firewall, choose Allow for both Private and Public.',
-'nm.copied':'Address copied','nm.fail':'Could not switch mode',
-'dx.ownnone':'No other audio was read from this movie. Dubs inside a movie are read only by the Windows app; you can also add a dub as a separate file.',
-'dr.title':'Dubs from friends\' devices','dr.hint':'These dubs come from a friend who has the Windows app and the same movie, and play over your own copy. If the sound is slightly early or late, use "Delay".',
-'dr.none':'Dubs inside the movie become available when at least one person in the room has the Windows app with the same movie open; nobody does right now.',
-'dr.fail':'The dub connection to the friend\'s device was lost',
-'an.addr':'Computer address (as shown in the Windows app)','an.go':'Connect to local network','an.back':'Back to online','an.cur':'Current address',
-'an.bad':'The address is not valid. Example: 192.168.1.5:8787','an.cfm':'You will connect to the computer on the local network. Accounts and rooms there are separate from Online mode. The phone and the computer must be on the same WiFi and the Windows app must be open in Local network mode. Continue?',
-'an.cfmBack':'You will go back to Online mode. Continue?',
-'an.help':'In the Windows app open ⚙️ Settings and type the address from "App network" here. If it does not open, press the phone\'s back button to return to Online.',
-'an.toLocalD':'Enter the computer address in Settings and connect without internet.',
-'an.chipL':'📶 Local','an.chipO':'🌐 Online',
-'ph.go':'📱 Create network on this phone','ph.cfm':'A local network will be created on this phone. Friends open the address shown at the bottom of the page in their browser. While friends watch, the app must stay open and the screen on. If the page does not open, press the phone\'s back button. Continue?',
-'ph.help':'This works only if the app was built with the "phone server" version. Turn on the phone hotspot or connect to WiFi so friends can join.',
-'an.cfmWeb':'You will connect to the local network (the address the network owner shows). Accounts and rooms there are separate from Online mode. Your device and the owner\'s device must be on the same WiFi and the app on that device must be in Local network mode. Continue?',
-'an.helpWeb':'Type the address that the network owner (Windows app or phone) shows in Settings. If you have an active license you enter with the same account; if not, just type a name. Press "Back to online" to return.',
-'vt.video':'Movie','vt.audio':'Music',
-'pv.noA':'The music player is empty. "{name}" is playing in the movie player.','pv.noV':'The movie player is empty. "{name}" is playing in the music player.',
-'pv.goV':'Go to movie','pv.goA':'Go to music','pv.pickA':'Pick a song','pv.pickV':'Pick a movie'},
-ar:{'pl.subs':'الترجمة','pl.audio':'الصوت والدبلجة','pl.off':'إيقاف','pl.addSub':'إضافة ملف ترجمة (srt / vtt / ass)','pl.addDub':'إضافة ملف صوت الدبلجة','pl.orig':'الصوت الأصلي','pl.delay':'التأخير','pl.size':'حجم النص','pl.unlock':'اسحب لليمين لفتح القفل','pl.embSub':'داخل الملف','pl.rm':'حذف','pl.nonav':'أنشئ قائمة «الليلة» من تبويب المكتبة أولاً.','pl.badSub':'تعذرت قراءة ملف الترجمة.',
-'pl.codec':'لا يمكن عرض الصورة: المتصفح لا يدعم ترميز الفيديو (غالباً H.265 / HEVC) فيُشغَّل الصوت فقط. الحل: حوّل الملف إلى MP4 (H.264) ببرنامج HandBrake المجاني.',
-'pl.subHint':'تُحمَّل الترجمة على جهازك فقط ولا تُرسل للآخرين؛ لكل صديق ترجمته.','pl.dubHint':'يمكن لكل صديق إضافة دبلجته؛ يُشغَّل الصوت على جهازه فقط.',
-'pl.noTracks':'إذا كان للفيلم عدة مسارات صوتية وترى خياراً واحداً فقط: لا تستطيع المتصفحات تشغيل الدبلجة داخل الفيلم (AC3 أو DTS). استخدم تطبيق ويندوز، أو اطلب من صديق لديه تطبيق ويندوز بث الفيلم عبر «تشغيل فيلم من جهازي» لتصلك الدبلجات أيضاً. أو أضف الدبلجة كملف صوتي منفصل.',
-'pl.noTracksApp':'لا يحتوي هذا الملف على صوت آخر قابل للتبديل. إذا كان للفيلم عدة مسارات صوتية يمكنك إضافة الدبلجة كملف صوتي منفصل.',
-'pl.mkSub':'الترجمات داخل ملف الفيلم','pl.mkBusy':'جارٍ قراءة الترجمة من الملف','pl.mkImg':'صورية؛ لا يمكن عرضها','pl.mkErr':'تعذرت قراءة هذه الترجمة','pl.mkAud':'المسارات الصوتية في هذا الملف',
-'pl.mkAudNote':'لهذا الملف عدة مسارات صوتية لكن المتصفح لا يستطيع تشغيلها (الدبلجات عادةً AC3 أو DTS). استخدم تطبيق ويندوز، أو اطلب من صديق لديه تطبيق ويندوز بث الفيلم عبر «تشغيل فيلم من جهازي».',
-'pl.mkAudNoteApp':'لهذا الملف عدة مسارات صوتية لكن التطبيق يستطيع تشغيل واحد منها فقط. الدبلجات عادةً بترميز AC3 أو DTS ولا يمكن تشغيلها. حوّل الملف مرة واحدة ببرنامج HandBrake المجاني إلى MP4 بصوت AAC فتصبح كل المسارات قابلة للاختيار.',
-'pl.mkAudLost':'بعض المسارات الصوتية في هذا الملف (غالباً AC3 أو DTS) لا يمكن تشغيلها ولم تظهر في القائمة أعلاه. للحصول عليها استخدم تطبيق ويندوز أو حوّل الملف إلى صوت AAC ببرنامج HandBrake.',
-'pl.mkAudLostApp':'بعض المسارات الصوتية في هذا الملف (غالباً AC3 أو DTS) لا يمكن تشغيلها ولم تظهر في القائمة أعلاه. حوّل الملف إلى صوت AAC ببرنامج HandBrake المجاني للحصول عليها.',
-'dx.look':'جارٍ قراءة المسارات الصوتية للفيلم…','dx.open':'جارٍ فتح الصوت…',
-'dx.hint':'تُشغَّل الدبلجة فوراً من داخل الفيلم؛ لا انتظار ولا حفظ.',
-'dx.lvhint':'تصل هذه الأصوات من جهاز المرسل؛ الصوت الذي تختاره فقط يستهلك الإنترنت.',
-'dx.lvnone':'لم يعرض المرسل أي دبلجة. تظهر الدبلجات فقط إذا كان المرسل يستخدم تطبيق ويندوز وللفيلم عدة مسارات صوتية.',
-'dx.err':'تعذر فتح هذا الصوت من الفيلم','dx.nopath':'التطبيق لا يعرف مسار ملف هذا الفيلم؛ افتح الفيلم من جديد بـ «اختيار ملف».','dx.none':'لم يتم العثور على صوت قابل للاستخراج في هذا الفيلم.','dx.busy':'يتم فتح الصوت؛ انتظر لحظة.',
-'nm.title':'شبكة التطبيق','nm.cur':'الوضع الحالي','nm.online':'🌐 أونلاين (بالإنترنت)','nm.local':'📶 شبكة محلية (بدون إنترنت)',
-'nm.toLocal':'شبكة محلية (بدون إنترنت)','nm.toLocalD':'شغّل الفيلم من هذا الجهاز لأصدقائك على نفس الواي فاي؛ لا حاجة للإنترنت.',
-'nm.toOnline':'أونلاين (بالإنترنت)','nm.toOnlineD':'العودة إلى الوضع العادي مع الإنترنت.',
-'nm.cfmLocal':'سينتقل التطبيق إلى وضع الشبكة المحلية. الحسابات والغرف هنا منفصلة عن وضع الأونلاين ويُقبل أي اسم وكلمة مرور. هل تتابع؟',
-'nm.cfmOnline':'ستعود إلى وضع الأونلاين وسيُقطع اتصال الأصدقاء المتصلين بهذا الجهاز. هل تتابع؟',
-'nm.go':'متابعة','nm.no':'إلغاء',
-'nm.addr':'العنوان للأصدقاء (اضغط للنسخ)','nm.noaddr':'أنت غير متصل بأي شبكة. اتصل بالواي فاي أو شغّل نقطة اتصال ويندوز.',
-'nm.help':'يجب أن يكون الأصدقاء على نفس الواي فاي أو نقطة الاتصال ويفتحوا العنوان في المتصفح. إذا سأل ويندوز عن الجدار الناري اختر السماح للشبكتين الخاصة والعامة.',
-'nm.copied':'تم نسخ العنوان','nm.fail':'تعذر تغيير الوضع',
-'dx.ownnone':'لم تتم قراءة صوت آخر من هذا الفيلم. تُقرأ الدبلجات داخل الفيلم بتطبيق ويندوز فقط؛ يمكنك أيضاً إضافة دبلجة كملف منفصل.',
-'dr.title':'دبلجات من أجهزة الأصدقاء','dr.hint':'تصل هذه الدبلجات من صديق لديه تطبيق ويندوز ونفس الفيلم وتُشغَّل فوق نسختك. إذا كان الصوت متقدماً أو متأخراً قليلاً استخدم «التأخير».',
-'dr.none':'تتوفر الدبلجات داخل الفيلم عندما يفتح شخص واحد على الأقل في الغرفة تطبيق ويندوز مع نفس الفيلم؛ لا أحد حالياً.',
-'dr.fail':'انقطع اتصال الدبلجة بجهاز الصديق',
-'an.addr':'عنوان الكمبيوتر (كما يظهر في تطبيق ويندوز)','an.go':'الاتصال بالشبكة المحلية','an.back':'العودة إلى الأونلاين','an.cur':'العنوان الحالي',
-'an.bad':'العنوان غير صحيح. مثال: 192.168.1.5:8787','an.cfm':'ستتصل بالكمبيوتر على الشبكة المحلية. الحسابات والغرف هناك منفصلة عن وضع الأونلاين. يجب أن يكون الهاتف والكمبيوتر على نفس الواي فاي وأن يكون تطبيق ويندوز مفتوحاً في وضع الشبكة المحلية. هل تتابع؟',
-'an.cfmBack':'ستعود إلى وضع الأونلاين. هل تتابع؟',
-'an.help':'في تطبيق ويندوز افتح ⚙️ الإعدادات واكتب هنا العنوان من قسم «شبكة التطبيق». إذا لم يفتح، اضغط زر الرجوع في الهاتف للعودة إلى الأونلاين.',
-'an.toLocalD':'أدخل عنوان الكمبيوتر في الإعدادات واتصل بدون إنترنت.',
-'an.chipL':'📶 محلي','an.chipO':'🌐 أونلاين',
-'ph.go':'📱 إنشاء شبكة على هذا الهاتف','ph.cfm':'سيتم إنشاء شبكة محلية على هذا الهاتف. يفتح أصدقاؤك العنوان الظاهر أسفل الصفحة في متصفحهم. يجب أن يبقى التطبيق مفتوحاً والشاشة مضاءة أثناء المشاهدة. إذا لم تفتح الصفحة اضغط زر الرجوع في الهاتف. هل تتابع؟',
-'ph.help':'يعمل هذا فقط إذا بُني التطبيق بنسخة «خادم الهاتف». شغّل نقطة اتصال الهاتف أو اتصل بالواي فاي ليتمكن الأصدقاء من الانضمام.',
-'an.cfmWeb':'ستتصل بالشبكة المحلية (العنوان الذي يعرضه صاحب الشبكة). الحسابات والغرف هناك منفصلة عن وضع الأونلاين. يجب أن يكون جهازك وجهاز صاحب الشبكة على نفس الواي فاي وأن يكون التطبيق على ذلك الجهاز في وضع الشبكة المحلية. هل تتابع؟',
-'an.helpWeb':'اكتب هنا العنوان الذي يعرضه صاحب الشبكة (تطبيق ويندوز أو الهاتف) في الإعدادات. إذا كان لديك ترخيص فعّال تدخل بنفس الحساب؛ وإلا اكتب اسماً فقط. للعودة اضغط «العودة إلى الأونلاين».',
-'vt.video':'فيلم','vt.audio':'موسيقى',
-'pv.noA':'مشغّل الموسيقى فارغ. يُشغَّل «{name}» الآن في مشغّل الفيلم.','pv.noV':'مشغّل الفيلم فارغ. يُشغَّل «{name}» الآن في مشغّل الموسيقى.',
-'pv.goV':'الذهاب إلى الفيلم','pv.goA':'الذهاب إلى الموسيقى','pv.pickA':'اختيار أغنية','pv.pickV':'اختيار فيلم'}
+const SEN = window.SEN; if (!SEN) return;
+const { $, st } = SEN;
+const T = (k, p) => SEN.t(k, p);
+const lc = (s) => String(s || '').toLowerCase();
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const btn = (txt, fn, cls) => { const b = el('button', cls || 'lbB', txt); b.type = 'button'; b.onclick = fn; return b; };
+const LG = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+const LP = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const hs = (s) => { s = lc(s); let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (((a << 5) + a) ^ c) >>> 0; b = (((b << 5) + b) ^ c) >>> 0; } return a.toString(36) + b.toString(36); };
+const isMob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+const hasDir = !!window.showDirectoryPicker && !isMob;
+
+SEN.addI18n({
+  fa: {
+    'lb.tonight': 'امشب', 'lb.mine': 'کتابخانهٔ من', 'lb.friends': 'دوستان',
+    'lb.addDir': 'افزودن پوشه', 'lb.addFiles': 'افزودن فایل‌ها',
+    'lb.hintMob': 'در گوشی نمی‌شود پوشه باز کرد؛ همهٔ فایل‌های همان پوشه را با هم انتخاب کن.',
+    'lb.hint': 'با تیک زدن، دوستانت آن مورد را در کتابخانهٔ تو می‌بینند (ویژهٔ نسخهٔ Premium).',
+    'lb.empty': 'چیزی در این فهرست نیست', 'lb.selAll': 'تیک همه', 'lb.selNone': 'برداشتن تیک‌ها',
+    'lb.share': 'نمایش برای دوستان', 'lb.rm': 'حذف از فهرست', 'lb.addT': 'افزودن به امشب', 'lb.dev': 'پخش از دستگاه او',
+    'lb.cold': 'برای پخش باید فایل را دوباره انتخاب کنی',
+    'lb.dup': 'این مورد قبلاً در فهرست امشب هست', 'lb.added': 'به فهرست امشب اضافه شد',
+    'lb.offl': '{name} الان آنلاین نیست', 'lb.asked': 'درخواست برای دستگاه {name} فرستاده شد',
+    'lb.ask': '{name} می‌خواهد فایل «{file}» از دستگاه تو برای همه پخش شود',
+    'lb.once': 'فقط این بار', 'lb.always': 'همیشه مجاز', 'lb.deny': 'رد',
+    'lb.pickT': 'فایل «{file}» را انتخاب کن تا برای همه پخش شود', 'lb.pickB': 'انتخاب فایل',
+    'lb.noshare': 'پخش از دستگاه در این نسخه فعال نیست',
+    'lb.permT': 'برای پخش از پوشه‌های ذخیره‌شده باید دوباره اجازهٔ دسترسی بدهی', 'lb.permB': 'فعال‌سازی دسترسی', 'lb.permNo': 'رد',
+    'lb.allowed': 'افراد مجاز', 'lb.revoke': 'لغو',
+    'lb.nonext': 'مورد بعدی یا قبلی در فهرست نیست', 'lb.n': '{n} فایل اضافه شد', 'lb.nomedia': 'فایل آهنگ یا فیلمی پیدا نشد',
+    'lb.scan': 'در حال خواندن پوشه…', 'lb.nofr': 'هنوز دوستی کتابخانه‌اش را نمایش نداده',
+    'vp.tv': '🎬 امشب چی ببینیم؟', 'vp.ta': '🎵 امشب چی گوش بدیم؟',
+    'vp.name': 'نام', 'vp.desc': 'توضیح (اختیاری)', 'vp.link': 'لینک تیزر یا تریلر (اختیاری)', 'vp.img': 'عکس (اختیاری)',
+    'vp.start': 'شروع رأی‌گیری با این گزینه', 'vp.addB': 'افزودن گزینه',
+    'vp.lock': 'پایان افزودن و شروع امتیازدهی', 'vp.end': 'پایان رأی‌گیری و ثبت رتبه', 'vp.del': 'حذف رأی‌گیری',
+    'vp.phAdd': 'همه گزینه‌ها را معرفی می‌کنند؛ بعد مدیر امتیازدهی را شروع می‌کند', 'vp.phVote': 'به هر گزینه ستاره بده',
+    'vp.low': 'کم', 'vp.mid': 'متوسط', 'vp.high': 'زیاد', 'vp.needName': 'نام گزینه را بنویس', 'vp.badLink': 'لینک معتبر نیست',
+    'vp.rank': 'رتبه‌بندی', 'vp.last': 'نتیجهٔ آخرین رأی‌گیری', 'vp.clear': 'پاک‌کردن همهٔ رتبه‌ها', 'vp.ended': 'رأی‌گیری تمام شد و رتبه‌ها ثبت شد',
+    'vp.sure': 'مطمئنی؟', 'vp.votes': 'رأی', 'vp.teaser': 'تیزر',
+  },
+  en: {
+    'lb.tonight': 'Tonight', 'lb.mine': 'My library', 'lb.friends': 'Friends',
+    'lb.addDir': 'Add folder', 'lb.addFiles': 'Add files',
+    'lb.hintMob': 'A phone cannot open folders; select all the files of that folder together.',
+    'lb.hint': 'Ticked items are visible to your friends (Premium).',
+    'lb.empty': 'Nothing in this list', 'lb.selAll': 'Tick all', 'lb.selNone': 'Untick all',
+    'lb.share': 'Show to friends', 'lb.rm': 'Remove from list', 'lb.addT': 'Add to tonight', 'lb.dev': 'Play from their device',
+    'lb.cold': 'Choose the file again to play it',
+    'lb.dup': 'Already in tonight list', 'lb.added': 'Added to tonight list',
+    'lb.offl': '{name} is offline', 'lb.asked': 'Request sent to {name}',
+    'lb.ask': '{name} wants to play "{file}" from your device for everyone',
+    'lb.once': 'Only this time', 'lb.always': 'Always allow', 'lb.deny': 'Deny',
+    'lb.pickT': 'Choose "{file}" to play it for everyone', 'lb.pickB': 'Choose file',
+    'lb.noshare': 'Playing from a device is not available in this version',
+    'lb.permT': 'Allow access again to play from saved folders', 'lb.permB': 'Enable access', 'lb.permNo': 'Dismiss',
+    'lb.allowed': 'Allowed people', 'lb.revoke': 'Revoke',
+    'lb.nonext': 'No next or previous item in the list', 'lb.n': '{n} files added', 'lb.nomedia': 'No audio or video files found',
+    'lb.scan': 'Reading folder…', 'lb.nofr': 'No friend has shared a library yet',
+    'vp.tv': '🎬 What do we watch tonight?', 'vp.ta': '🎵 What do we listen to tonight?',
+    'vp.name': 'Name', 'vp.desc': 'Description (optional)', 'vp.link': 'Teaser or trailer link (optional)', 'vp.img': 'Picture (optional)',
+    'vp.start': 'Start voting with this option', 'vp.addB': 'Add option',
+    'vp.lock': 'Close adding and start rating', 'vp.end': 'End voting and save ranking', 'vp.del': 'Delete poll',
+    'vp.phAdd': 'Everyone introduces options; then the admin starts rating', 'vp.phVote': 'Give each option stars',
+    'vp.low': 'Low', 'vp.mid': 'Medium', 'vp.high': 'High', 'vp.needName': 'Type the option name', 'vp.badLink': 'Invalid link',
+    'vp.rank': 'Ranking', 'vp.last': 'Last poll result', 'vp.clear': 'Clear all rankings', 'vp.ended': 'Voting ended and the ranking was saved',
+    'vp.sure': 'Are you sure?', 'vp.votes': 'votes', 'vp.teaser': 'Teaser',
+  },
+  ar: {
+    'lb.tonight': 'الليلة', 'lb.mine': 'مكتبتي', 'lb.friends': 'الأصدقاء',
+    'lb.addDir': 'إضافة مجلد', 'lb.addFiles': 'إضافة ملفات',
+    'lb.hintMob': 'لا يمكن فتح المجلدات في الهاتف؛ اختر كل ملفات المجلد معاً.',
+    'lb.hint': 'العناصر المحددة يراها أصدقاؤك (Premium).',
+    'lb.empty': 'لا شيء في هذه القائمة', 'lb.selAll': 'تحديد الكل', 'lb.selNone': 'إلغاء التحديد',
+    'lb.share': 'إظهار للأصدقاء', 'lb.rm': 'حذف من القائمة', 'lb.addT': 'إضافة إلى الليلة', 'lb.dev': 'تشغيل من جهازه',
+    'lb.cold': 'اختر الملف مرة أخرى لتشغيله',
+    'lb.dup': 'موجود في قائمة الليلة', 'lb.added': 'تمت الإضافة إلى قائمة الليلة',
+    'lb.offl': '{name} غير متصل', 'lb.asked': 'تم إرسال الطلب إلى {name}',
+    'lb.ask': '{name} يريد تشغيل «{file}» من جهازك للجميع',
+    'lb.once': 'هذه المرة فقط', 'lb.always': 'السماح دائماً', 'lb.deny': 'رفض',
+    'lb.pickT': 'اختر «{file}» ليُشغَّل للجميع', 'lb.pickB': 'اختيار ملف',
+    'lb.noshare': 'التشغيل من الجهاز غير متاح في هذه النسخة',
+    'lb.permT': 'اسمح بالوصول مرة أخرى للتشغيل من المجلدات المحفوظة', 'lb.permB': 'تفعيل الوصول', 'lb.permNo': 'تجاهل',
+    'lb.allowed': 'الأشخاص المسموح لهم', 'lb.revoke': 'إلغاء',
+    'lb.nonext': 'لا يوجد عنصر تالٍ أو سابق في القائمة', 'lb.n': 'تمت إضافة {n} ملف', 'lb.nomedia': 'لم يتم العثور على ملفات صوت أو فيديو',
+    'lb.scan': 'جارٍ قراءة المجلد…', 'lb.nofr': 'لم يشارك أي صديق مكتبته بعد',
+    'vp.tv': '🎬 ماذا نشاهد الليلة؟', 'vp.ta': '🎵 ماذا نستمع الليلة؟',
+    'vp.name': 'الاسم', 'vp.desc': 'وصف (اختياري)', 'vp.link': 'رابط مقطع تشويقي (اختياري)', 'vp.img': 'صورة (اختياري)',
+    'vp.start': 'ابدأ التصويت بهذا الخيار', 'vp.addB': 'إضافة خيار',
+    'vp.lock': 'إنهاء الإضافة وبدء التقييم', 'vp.end': 'إنهاء التصويت وحفظ الترتيب', 'vp.del': 'حذف التصويت',
+    'vp.phAdd': 'الجميع يقدمون الخيارات ثم يبدأ المدير التقييم', 'vp.phVote': 'أعطِ كل خيار نجوماً',
+    'vp.low': 'قليل', 'vp.mid': 'متوسط', 'vp.high': 'كثير', 'vp.needName': 'اكتب اسم الخيار', 'vp.badLink': 'رابط غير صالح',
+    'vp.rank': 'الترتيب', 'vp.last': 'نتيجة آخر تصويت', 'vp.clear': 'مسح كل الترتيبات', 'vp.ended': 'انتهى التصويت وتم حفظ الترتيب',
+    'vp.sure': 'هل أنت متأكد؟', 'vp.votes': 'صوت', 'vp.teaser': 'مقطع تشويقي',
+  },
 });
-var VX={mp4:1,mkv:1,mov:1,avi:1,m4v:1,wmv:1,flv:1,'3gp':1,mpg:1,mpeg:1,ts:1};
-var AX={mp3:1,m4a:1,aac:1,wav:1,flac:1,oga:1,opus:1,wma:1,amr:1,mka:1};
-function extOf(s){var m=String(s||'').trim().split('?')[0].match(/\.([a-z0-9]{2,5})$/i);return m?m[1].toLowerCase():''}
-function fmt(s){s=Math.max(0,Math.floor(s||0));var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+('0'+m).slice(-2):m)+':'+('0'+x).slice(-2)}
-function cleanName(n){return String(n||'').replace(/\.[a-z0-9]{2,5}$/i,'')}
-function mk(m){return m?(m.key||m.url||((m.name||'')+':'+(m.size||''))):''}
-var SW='stroke="currentColor" stroke-width="2" stroke-linecap="round"',SWJ=SW+' stroke-linejoin="round"';
-var RW='<g fill="none" '+SWJ+'><path d="M5 12a7 7 0 1 0 2.2-5.1"/><path d="M5 4v4h4"/></g>',TX10='<text x="12" y="15.5" font-size="7.5" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">10</text>',SPK='<path d="M3 9v6h4l5 4V5L7 9z"/>';
-var P_={
-play:'<path d="M8 5v14l11-7z"/>',
-pause:'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>',
-prev:'<path d="M6 6h2.2v12H6zM19 6v12L9.5 12z"/>',
-next:'<path d="M15.8 6H18v12h-2.2zM5 6l9.5 6L5 18z"/>',
-vol:SPK+'<path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" '+SW+'/>',
-mute:SPK+'<path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" '+SW+'/>',
-fs:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" '+SWJ+'/>',
-xfs:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" '+SWJ+'/>',
-lock:'<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/>',
-gear:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9" fill="none" '+SW+'/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/>',
-b10:RW+TX10,
-f10:'<g transform="translate(24 0) scale(-1 1)" fill="none" '+SWJ+'><path d="M5 12a7 7 0 1 0 2.2-5.1"/><path d="M5 4v4h4"/></g>'+TX10
+
+SEN.addCss(`
+#lbRoot,#vpRoot{padding:10px;display:flex;flex-direction:column;gap:12px}
+.lbNav{display:flex;gap:8px;align-items:center}
+.lbNav span{flex:1;text-align:center;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbSec{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card2)}
+.lbSec h4,.lbSec h5{margin:0 0 8px;font-size:14px}
+.lbItem{display:flex;align-items:center;gap:6px;padding:7px 4px;border-bottom:1px solid var(--line)}
+.lbItem:last-child{border-bottom:0}
+.lbItem.on{background:#d4af3718;border-radius:8px}
+.lbT{flex:1;min-width:0}
+.lbT b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.lbT small,.lbHint,.vpOpt small{color:var(--muted);font-size:11px}
+.lbHint{display:block;margin:4px 0}
+.lbB{display:inline-flex;align-items:center;justify-content:center;height:32px;min-width:32px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:inherit;cursor:pointer;font:inherit;font-size:12px;white-space:nowrap}
+.lbB.gold{border-color:var(--gold)}
+.lbRow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.lbFr{font-weight:700;font-size:13px;margin:8px 0 2px}
+.lbWarn{border:1px solid var(--gold);border-radius:12px;padding:8px;margin-bottom:8px;font-size:12px}
+.lbIn{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0}
+#lbAsk{position:fixed;top:10px;inset-inline:10px;z-index:100;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.lbCard{pointer-events:auto;padding:12px;border-radius:14px;background:#14141a;border:1px solid #d4af37;color:#f1ece0;box-shadow:0 8px 30px #000a}
+.lbCt{margin-bottom:8px;font-size:13px;line-height:1.7}
+.vpOpt{border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.vpImg{max-width:100%;max-height:160px;object-fit:contain;border-radius:8px}
+.vpStars{display:flex;align-items:center;gap:2px;direction:ltr}
+.vpS{background:none;border:0;font-size:24px;color:#d4af37;cursor:pointer;padding:0 2px}
+.vpForm{margin-top:8px}
+.vpForm input{width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:inherit;font:inherit;margin-bottom:6px}
+@media (max-width:900px){
+  body #stageWrap.senMusic{height:min(50vh,380px)!important;min-height:300px!important}
+  body.sticky #stageWrap.senMusic,body.sticky #stageWrap.senHide{position:relative;top:auto}
+  body.sticky #stageWrap.senMusic~#side,body.sticky #stageWrap.senHide~#side{height:70dvh}
+  #side .panel:not(#pChat){overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+}
+`);
+
+/* ───────── وضعیت ───────── */
+let ME = { id: '', name: '' }, kv = {}, polls = {}, room = {}, tab = 'movie', dirs = [], needPerm = [], permHide = false, pending = null, libBody = null, navT = null;
+let mine = LG('sen-lib4', []); // [{k,n,s,t,d,sh}]
+const fobj = new Map(); // کلید → فایل (فقط تا بستن برنامه)
+const meName = () => ME.name || (st.me && st.me.name) || '';
+const meId = () => ME.id || (st.me && st.me.id) || '';
+const online = (n) => (st.members || []).some((x) => lc(x.name) === lc(n));
+const isOwner = () => !!room.owner && lc(room.owner) === lc(meName());
+const getOk = () => LG('sen-libok', []);
+const fkey = (f) => (f.size + ':' + f.name).slice(0, 200);
+const AUDX = /\.(mp3|m4a|aac|wav|flac|ogg|oga|opus|wma|weba)$/i, VIDX = /\.(mkv|mp4|webm|mov|avi|m4v|ts|wmv|mpg|mpeg|3gp)$/i;
+const isAud = (f) => (f.type && f.type.startsWith('audio')) || AUDX.test(f.name);
+const isMed = (f) => isAud(f) || (f.type && f.type.startsWith('video')) || VIDX.test(f.name);
+const ACC = 'video/*,audio/*,.mkv,.mp3,.m4a,.flac,.opus,.wav,.ogg,.aac,.mp4,.webm';
+const fmtSize = (b) => { if (!b) return ''; const mb = b / 1048576; return SEN.num(mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : Math.round(mb) + ' MB'); };
+const findSync = (key, name) => fobj.get(key) || [...fobj.values()].find((f) => f.name === name) || null;
+const haveLocal = (it) => !!findSync(it.k, it.n);
+const same = (x, m) => !!m && ((m.key && x.k === m.key) || (m.url && x.u === m.url) || x.n === m.name);
+const mediaOf = (it) => {
+  const m = { mode: it.u ? 'url' : 'file', type: it.t === 'a' ? 'audio' : 'video', name: String(it.n).slice(0, 160) };
+  if (it.u) m.url = it.u; else { m.size = it.s; m.key = it.k; }
+  return m;
 };
-function ic(n,c){return '<svg class="ic '+(c||'')+'" viewBox="0 0 24 24" fill="currentColor">'+P_[n]+'</svg>'}
-var S={vol:Math.min(1,Math.max(0,+LSg('sen-vol',1))),muted:false,lock:false,menu:false,hideT:0,lkT:0,drag:false,df:0,
- cues:null,subName:'',subOff:0,subSize:+LSg('sen-subsz',22)||22,embIdx:-1,embText:'',shown:null,
- dub:null,dubOff:0,dubLat:.7,warnOff:'',curKey:null,kind:'',cssfs:false,lastMedia:0,mm:0,pt:'',title:'',
- mk:null,mkSel:null,mkScan:0,mkId:0,mkPct:0,ff:null,ffId:0,ffSrc:'',fx:null,fxId:0,lvn:0,drSig:null,
- view:'video',tabn:'chat',vsync:0,phk:''};
-var ui=null,w=null,stg=null,v=null,fill,thumb,buf,t1,t2,bar,menu,sub,warn,knob,pill,titleEl,vol,mini,vt=null,ph=null;
-function V(){var p=SEN.player;return p&&p.video||null}
-function isLive(){return !!(SEN.player&&SEN.player.mode==='live'&&SEN.live)}
-function dur(){
-  var p=SEN.player;
-  if(p&&p.mode==='live'&&SEN.live){var ls=SEN.live.state();if(ls&&ls.d)return ls.d}
-  var d=v&&v.duration;
-  return (d&&isFinite(d))?d:((p&&p.media&&p.media.dur)||0);
+let rt = 0;
+const render = () => { clearTimeout(rt); rt = setTimeout(() => { try { renderLib(); renderVote(); } catch (e) { console.error(e); } }, 40); };
+const canShare = () => { let p = false; try { p = !!SEN.premium(); } catch {} if (!p) { try { SEN.needPrem('host'); } catch {} } return p; };
+
+/* ───────── ذخیرهٔ پوشه‌ها (کامپیوتر) ───────── */
+const idb = () => new Promise((ok, no) => { const r = indexedDB.open('sen-lib2', 1); r.onupgradeneeded = () => r.result.createObjectStore('dirs', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const dbDo = (mode, fn) => idb().then((d) => new Promise((ok, no) => { const t = d.transaction('dirs', mode), q = fn(t.objectStore('dirs')); t.oncomplete = () => ok(q && q.result); t.onerror = () => no(t.error); }));
+const dbAll = () => dbDo('readonly', (s) => s.getAll());
+const dbPut = (v) => dbDo('readwrite', (s) => s.put(v));
+
+/* ───────── کتابخانهٔ من ───────── */
+let pt = 0;
+const pubLater = () => { clearTimeout(pt); pt = setTimeout(publish, 600); };
+function saveMine() { LP('sen-lib4', mine); pubLater(); }
+function publish() {
+  const me = meName(); if (!me || !st.connected || !st.room) return;
+  const items = mine.filter((x) => x.sh).slice(0, 1500).map((x) => ({ k: x.k, n: x.n, s: x.s, t: x.t }));
+  const key = 'lib_' + hs(me);
+  if (!items.length && !kv[key]) return;
+  SEN.send({ t: 'set', key, value: items.length ? { by: me, ts: Date.now(), items } : null });
 }
-function tnow(){if(isLive()){var l=SEN.live.state();return l?l.t:0}return v?v.currentTime:0}
-var LOGO='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="slg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".5" stop-color="#f2c94c"/><stop offset="1" stop-color="#b8860b"/></linearGradient><linearGradient id="slb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#262233"/><stop offset="1" stop-color="#08080c"/></linearGradient><radialGradient id="slr" cx=".28" cy=".18" r=".8"><stop offset="0" stop-color="#f2c94c" stop-opacity=".38"/><stop offset="1" stop-color="#f2c94c" stop-opacity="0"/></radialGradient></defs><rect width="512" height="512" rx="118" fill="url(#slb)"/><rect width="512" height="512" rx="118" fill="url(#slr)"/><rect x="9" y="9" width="494" height="494" rx="110" fill="none" stroke="url(#slg)" stroke-opacity=".6" stroke-width="5"/><path d="M118 150v212l176-106z" fill="url(#slg)" stroke="url(#slg)" stroke-width="40" stroke-linejoin="round"/><path d="M342 196q40 60 0 120" fill="none" stroke="url(#slg)" stroke-width="24" stroke-linecap="round"/><path d="M380 156q70 100 0 200" fill="none" stroke="url(#slg)" stroke-opacity=".55" stroke-width="24" stroke-linecap="round"/></svg>';
-function logoUI(){
-  var b=document.getElementById('logoBtn');
-  if(b&&!b._ok){b._ok=1;b.innerHTML=LOGO;b.setAttribute('aria-label','SENParty')}
-  var l=document.querySelector('link[rel~=icon]');
-  if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}
-  l.type='image/svg+xml';l.href='data:image/svg+xml,'+encodeURIComponent(LOGO);
-}
-var css=document.createElement('style');
-css.textContent=`#senUI{position:absolute;inset:0;z-index:30;pointer-events:none;direction:ltr;color:#fff;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;font-family:inherit;--sz:22px}
-#senUI:not(.m-play):not(.m-live):not(.m-need){display:none}#senUI.m-need>*:not(.sc-needbar){display:none!important}
-#senUI .ic{width:22px;height:22px;display:block;fill:currentColor}
-#senUI .sc-b{pointer-events:auto;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#fff;cursor:pointer;padding:0;transition:background .2s,transform .15s}
-#senUI .sc-b:hover{background:rgba(255,255,255,.14)}#senUI .sc-b:active{transform:scale(.9)}
-#senUI .sc-top,#senUI .sc-bot{opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}
-#senUI.on .sc-top,#senUI.on .sc-bot{opacity:1}#senUI.on .sc-top>*,#senUI.on .sc-bot>*{pointer-events:auto}
-#senUI .sc-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;padding:10px 12px 26px;background:linear-gradient(rgba(0,0,0,.6),transparent);transform:translateY(-8px)}
-#senUI.on .sc-top{transform:none}
-#senUI .sc-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:600;text-shadow:0 1px 4px #000;unicode-bidi:plaintext;text-align:start}
-#senUI .sc-exit,#senUI .sc-lockb{display:none}#senUI.fs .sc-exit,#senUI.fs .sc-lockb{display:flex}
-#senUI .sc-bot{position:absolute;left:10px;right:10px;bottom:10px;padding:8px 14px 6px;border-radius:22px;background:rgba(16,13,8,.82);border:1px solid rgba(255,215,130,.28);box-shadow:0 12px 40px rgba(0,0,0,.5);transform:translateY(10px)}
-#senUI.on .sc-bot{transform:none}
-#senUI .sc-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 0 6px}
-#senUI .sc-act button,#senUI .sc-needbar button{pointer-events:auto;font:inherit;font-size:12.5px;font-weight:600;color:#fff;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);cursor:pointer;white-space:nowrap;line-height:1.2;transition:background .15s,transform .15s}
-#senUI .sc-act button:hover,#senUI .sc-needbar button:hover{background:rgba(255,215,130,.3)}
-#senUI .sc-act button:active,#senUI .sc-needbar button:active{transform:scale(.95)}
-#senUI.m-live .sc-act [data-c=sync],#senUI.m-live .sc-act [data-c=again],#senUI.aud .sc-act [data-c=aud]{display:none}
-#senUI .sc-act [data-c=lsync],#senUI .sc-act [data-c=lstop],#senUI .sc-act [data-c=lq]{display:none}
-#senUI.m-live:not(.l-own) .sc-act [data-c=lsync],#senUI.m-live.l-own .sc-act [data-c=lstop],#senUI.m-live.l-own .sc-act [data-c=lq]{display:inline-flex}
-#senUI.aud .sc-top [data-c=menu],#senUI.aud .sc-sub,#senUI.aud:not(.m-live) .sc-menu{display:none!important}
-#senUI .sc-needbar{position:absolute;left:0;right:0;bottom:18px;display:none;justify-content:center;pointer-events:none}#senUI.m-need .sc-needbar{display:flex}
-#senUI .sc-seek{display:flex;align-items:center;gap:10px;font-size:12px;font-variant-numeric:tabular-nums}
-#senUI .sc-bar{position:relative;flex:1;height:24px;cursor:pointer;touch-action:none}
-#senUI .sc-tr{position:absolute;left:0;right:0;top:9px;height:6px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden}
-#senUI .sc-tr i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:6px}
-#senUI .sc-buf{background:rgba(255,255,255,.3)}#senUI .sc-fill{background:linear-gradient(90deg,var(--gold,#d4af37),var(--gold2,#f5d77a))}
-#senUI .sc-thumb{position:absolute;top:4px;left:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,var(--gold2,#f5d77a) 45%,var(--gold,#d4af37));box-shadow:0 0 0 3px rgba(212,175,55,.28),0 2px 8px rgba(0,0,0,.6);transition:transform .15s}
-#senUI .sc-bar:hover .sc-thumb{transform:scale(1.25)}
-#senUI .sc-row{display:flex;align-items:center;gap:2px;margin-top:2px}#senUI .sc-sp{flex:1}
-#senUI .sc-pp{width:48px;height:48px;background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));color:#1a1200;margin:0 4px;box-shadow:0 4px 18px rgba(212,175,55,.45)}
-#senUI .sc-pp:hover{background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));filter:brightness(1.1)}#senUI .sc-pp .ic{width:26px;height:26px}
-#senUI .i-pause,#senUI .i-mute{display:none}#senUI.playing .i-play{display:none}#senUI.playing .i-pause{display:block}
-#senUI.muted .i-vol{display:none}#senUI.muted .i-mute{display:block}
-#senUI .i-xfs{display:none}#senUI.fs .i-fs{display:none}#senUI.fs .i-xfs{display:block}
-#senUI .sc-vol{pointer-events:auto;width:84px;accent-color:var(--gold,#d4af37);height:4px}
-#senUI.m-live [data-c=prev],#senUI.m-live [data-c=next],#senUI.m-live.l-own [data-c=menu]{display:none}
-#senUI .sc-big{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:0;display:none;align-items:center;justify-content:center;color:#1a1200;background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));box-shadow:0 0 0 10px rgba(212,175,55,.18),0 10px 40px rgba(0,0,0,.55);cursor:pointer;pointer-events:auto;animation:scBig 2.4s ease-in-out infinite}
-#senUI .sc-big .ic{width:40px;height:40px;margin-left:4px}
-#senUI.m-play:not(.playing):not(.locked):not(.aud) .sc-big{display:flex}
-#senUI.aud.m-play:not(.playing):not(.locked) .sc-big{display:flex;left:50%;top:50%;margin:0;transform:translate(-50%,-50%)}
-@keyframes scBig{50%{box-shadow:0 0 0 18px rgba(212,175,55,.06),0 10px 40px rgba(0,0,0,.55)}}
-#senUI.wait .sc-bar::after{content:"";position:absolute;right:-26px;top:3px;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:var(--gold2,#f5d77a);border-radius:50%;animation:scSpn .8s linear infinite}
-@keyframes scSpn{to{transform:rotate(360deg)}}
-#senUI.locked .sc-top,#senUI.locked .sc-bot,#senUI.locked .sc-menu,#senUI.locked .sc-warn,#senUI.locked .sc-big,#senUI.locked .sc-needbar{display:none!important;transition:none!important}
-#senUI .sc-shield{position:absolute;inset:0;display:none;pointer-events:auto;z-index:1;touch-action:none;background:transparent}#senUI.locked .sc-shield{display:block}
-#stageWrap.lockW *{pointer-events:none!important}#stageWrap.lockW #senUI .sc-shield{pointer-events:auto!important}
-#stageWrap.lockW #senUI.lkOn .sc-lk,#stageWrap.lockW #senUI.lkOn .sc-lk *{pointer-events:auto!important}
-#senUI .sc-mini{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.15);display:none;pointer-events:none}
-#senUI .sc-mini i{display:block;height:100%;width:0;background:var(--gold2,#f5d77a)}#senUI.locked .sc-mini{display:block}
-#senUI .sc-lk{position:absolute;left:50%;bottom:34px;width:230px;height:46px;transform:translateX(-50%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility .3s;z-index:5}
-#senUI.lkOn .sc-lk{opacity:1;visibility:visible;pointer-events:auto}
-#senUI,#senUI .sc-lk{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;outline:0!important}
-#senUI .sc-pill{position:relative;width:230px;height:46px;border-radius:30px;background:rgba(16,13,8,.88);border:1px solid rgba(255,215,130,.4);display:flex;align-items:center;justify-content:center;font-size:12px;padding-left:44px;box-sizing:border-box}
-#senUI .sc-knob{position:absolute;left:3px;top:3px;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));color:#1a1200;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
-#senUI .sc-knob .ic{width:18px;height:18px}
-#senUI .sc-sub{position:absolute;left:8%;right:8%;bottom:26px;text-align:center;font-size:var(--sz);line-height:1.7;color:#fff;white-space:pre-line;text-shadow:0 0 4px #000,0 2px 8px #000,0 0 2px #000;pointer-events:none;transition:bottom .3s;unicode-bidi:plaintext}
-#senUI.on .sc-sub{bottom:170px}#senUI.fs .sc-sub{font-size:calc(var(--sz)*1.35)}
-#senUI .sc-warn{position:absolute;left:10px;right:10px;top:56px;display:flex;gap:10px;align-items:flex-start;background:rgba(20,10,0,.92);border:1px solid var(--gold,#d4af37);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.8;pointer-events:auto;direction:rtl}
-#senUI .sc-warn button{background:none;border:0;color:#fff;font-size:16px;cursor:pointer}
-#senUI .sc-menu{position:absolute;right:12px;top:58px;width:min(330px,calc(100% - 24px));max-height:calc(100% - 190px);overflow:auto;z-index:5;background:rgba(18,15,10,.96);border:1px solid rgba(255,215,130,.32);border-radius:18px;padding:12px;pointer-events:auto;scrollbar-width:thin;scrollbar-color:var(--gold,#d4af37) transparent;font-size:13px}
-#senUI .sc-menu h4{margin:6px 4px;color:var(--gold2,#f5d77a);font-size:13px}
-#senUI .sc-menu button{font:inherit;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:7px 10px;cursor:pointer}
-#senUI .sc-menu .mi{display:block;width:100%;text-align:start;margin:4px 0;unicode-bidi:plaintext}
-#senUI .sc-menu .mi.on{background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));color:#1a1200;font-weight:700}
-#senUI .sc-menu .mr{display:flex;align-items:center;gap:8px;margin:6px 0}#senUI .sc-menu .mr span{flex:1}#senUI .sc-menu .mr b{min-width:46px;text-align:center;direction:ltr}
-#senUI .sc-menu .mh{margin:6px 4px;opacity:.65;font-size:12px;line-height:1.8}
-#tapOv{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none!important}#tapOv .bigPlay,#tapOv p{display:none!important}
-#stageWrap.senMusic{aspect-ratio:auto!important;height:min(78vh,600px)!important;min-height:480px}
-#stageWrap.senFs{aspect-ratio:auto!important;max-height:none!important;height:100%!important;width:100%!important;border-radius:0!important;background:#000}
-#stageWrap.senFs #stage,#stageWrap.senFs video{width:100%!important;height:100%!important;object-fit:contain!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important}
-#stageWrap.senFsCss{position:fixed!important;inset:0!important;z-index:9999!important}
-#stageWrap.senFs #nowBar,#stageWrap.senFs .nowbar{display:none!important}
-#stageWrap.senFs.senRot #stage{position:fixed!important;left:0!important;top:0!important;width:100vh!important;width:100dvh!important;height:100vw!important;max-height:none!important;transform-origin:0 0!important;transform:translateX(100vw) rotate(90deg)!important;z-index:1!important}
-#stageWrap video::-webkit-media-controls{display:none!important}
-@media (max-width:900px){
-#senUI:not(.fs) .sc-bot{left:6px;right:6px;bottom:6px;padding:4px 10px 2px;border-radius:18px}
-#senUI:not(.fs) .sc-act{margin-bottom:2px;gap:4px}#senUI:not(.fs) .sc-act button{padding:4px 9px;font-size:11px}
-#senUI:not(.fs) .sc-b{width:34px;height:34px}#senUI:not(.fs) .sc-pp{width:40px;height:40px}
-#senUI:not(.fs) .sc-seek .sc-bar{height:20px}#senUI:not(.fs) .sc-top{padding:6px 8px 18px}
-#senUI:not(.fs) .sc-menu{position:fixed;left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:70dvh}
-#senUI:not(.fs) .sc-big{width:64px;height:64px;margin:-32px 0 0 -32px}#senUI:not(.fs).aud .sc-big{margin:0}
-#senUI:not(.fs) .sc-big .ic{width:30px;height:30px}#senUI:not(.fs).on .sc-sub{bottom:120px}
-}
-@media (max-width:600px){#senUI .sc-vol{display:none}}
-#logoBtn{display:flex;align-items:center;justify-content:center;padding:0;background:none;border:0;cursor:pointer}
-#logoBtn svg{width:38px;height:38px;display:block;filter:drop-shadow(0 2px 8px rgba(212,175,55,.45));transition:transform .2s}#logoBtn:hover svg{transform:scale(1.08) rotate(-3deg)}
-#netBox{margin:14px 0;padding:12px;border-radius:14px;border:1px solid var(--line,rgba(255,255,255,.14));background:var(--card2,rgba(255,255,255,.04))}
-#netBox h4{margin:0 0 8px;color:var(--gold2,#f5d77a);font-size:14px}#netBox .nmCur{margin:6px 0;font-size:13px}
-#netBox button{display:block;width:100%;margin:6px 0;padding:9px 12px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.18));background:rgba(255,255,255,.07);color:inherit;font:inherit;font-size:13px;cursor:pointer}
-#netBox .nmSw{background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));color:#1a1200;font-weight:700;border:0}
-#netBox .nmAd{direction:ltr;text-align:center;font-family:monospace}
-#netBox .nmIn{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.22));background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:14px;direction:ltr;text-align:center;font-family:monospace}
-#netBox div.nmAd{padding:9px 12px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.18));background:rgba(255,255,255,.05);font-size:13px;word-break:break-all}
-#netBox .nmHelp{margin:6px 0 0;opacity:.7;font-size:12px;line-height:1.8}
-#modeChip{display:inline-flex;align-items:center;margin:0 6px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;line-height:1.6;border:1px solid rgba(255,215,130,.35);color:var(--gold2,#f5d77a);background:rgba(255,215,130,.08)}
-#modeChip.loc{color:#1a1200;border:0;background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37))}
-#msgs{scrollbar-width:thin}#senVT,#senPh{display:none}
-@media (max-width:900px){
-#senVT{display:flex;justify-content:center;margin:6px auto 8px;padding:3px;gap:2px;width:max-content;max-width:100%;border-radius:999px;border:1px solid rgba(255,215,130,.35);background:rgba(16,13,8,.55);direction:ltr}
-#senVT button{position:relative;font:inherit;font-size:13px;font-weight:700;color:inherit;background:transparent;border:0;border-radius:999px;padding:6px 18px;cursor:pointer;white-space:nowrap;line-height:1.3}
-#senVT button.on{background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));color:#1a1200}
-#senVT button.pl::after{content:"";position:absolute;top:4px;right:8px;width:6px;height:6px;border-radius:50%;background:#3ddc84;box-shadow:0 0 6px #3ddc84}
-}
-#stageWrap.senHide{min-height:210px}
-#stageWrap.senHide #stage,#stageWrap.senHide #senMus,#stageWrap.senHide #senLy,#stageWrap.senHide #senUI,#stageWrap.senHide #audioCard{display:none!important}
-#stageWrap.senHide #senPh{display:flex;position:absolute;inset:0;z-index:40;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;background:radial-gradient(circle at 50% 30%,rgba(212,175,55,.18),transparent 65%),#0a0a0e;color:#f1ece0}
-#senPh .phI{font-size:42px;line-height:1}
-#senPh p{margin:0;font-size:13px;line-height:1.8;max-width:320px;opacity:.9;overflow-wrap:anywhere;unicode-bidi:plaintext}
-#senPh button{font:inherit;font-size:13px;font-weight:600;color:#fff;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);border-radius:999px;padding:8px 18px;cursor:pointer;white-space:nowrap}
-#senPh button[data-ph=go]{background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));color:#1a1200;border:0}`;
-document.head.appendChild(css);
-function build(){
-  if(ui)return true;
-  w=document.getElementById('stageWrap');if(!w)return false;
-  stg=document.getElementById('stage')||w;
-  if(getComputedStyle(w).position==='static')w.style.position='relative';
-  if(getComputedStyle(stg).position==='static')stg.style.position='relative';
-  ui=document.createElement('div');ui.id='senUI';ui.dir='ltr';
-  ui.innerHTML=
-  '<div class="sc-shield"></div>'+
-  '<div class="sc-top"><button class="sc-b sc-exit" data-c="fs">'+ic('xfs')+'</button><div class="sc-title" dir="auto"></div><button class="sc-b sc-lockb" data-c="lock">'+ic('lock')+'</button><button class="sc-b" data-c="menu">'+ic('gear')+'</button></div>'+
-  '<button class="sc-big" data-c="play">'+ic('play')+'</button>'+
-  '<div class="sc-warn" hidden><span>'+esc(T('pl.codec'))+'</span><button data-c="warnx">✕</button></div>'+
-  '<div class="sc-sub" dir="auto" hidden></div><div class="sc-menu" hidden></div>'+
-  '<div class="sc-lk"><div class="sc-pill"><span>'+esc(T('pl.unlock'))+'</span><div class="sc-knob">'+ic('next')+'</div></div></div>'+
-  '<div class="sc-mini"><i></i></div>'+
-  '<div class="sc-needbar"><button data-c="src">🔄 <span data-k="change_src"></span></button></div>'+
-  '<div class="sc-bot">'+
-  '<div class="sc-act"><button data-c="src">🔄 <span data-k="change_src"></span></button><button data-c="sync">⏱ <span data-k="sync_now"></span></button><button data-c="again">📁 <span data-k="pick_again"></span></button><button data-c="aud">🎧 <span data-k="pl.audio"></span></button><button data-c="lsync">⏱ <span data-k="sh_lsync"></span></button><button data-c="lq">📶 <span data-k="sh_lq"></span></button><button data-c="lstop">⏹ <span data-k="sh_lstop"></span></button></div>'+
-  '<div class="sc-seek"><span class="sc-t1">0:00</span><div class="sc-bar" data-c="seek"><div class="sc-tr"><i class="sc-buf"></i><i class="sc-fill"></i></div><b class="sc-thumb"></b></div><span class="sc-t2">0:00</span></div>'+
-  '<div class="sc-row"><button class="sc-b" data-c="prev">'+ic('prev')+'</button><button class="sc-b" data-c="b10">'+ic('b10')+'</button><button class="sc-b sc-pp" data-c="play">'+ic('play','i-play')+ic('pause','i-pause')+'</button><button class="sc-b" data-c="f10">'+ic('f10')+'</button><button class="sc-b" data-c="next">'+ic('next')+'</button><span class="sc-sp"></span><button class="sc-b" data-c="mute">'+ic('vol','i-vol')+ic('mute','i-mute')+'</button><input class="sc-vol" type="range" min="0" max="1" step="0.02"><button class="sc-b" data-c="fs">'+ic('fs','i-fs')+ic('xfs','i-xfs')+'</button></div></div>';
-  stg.appendChild(ui);
-  fill=q('.sc-fill',ui);thumb=q('.sc-thumb',ui);buf=q('.sc-buf',ui);t1=q('.sc-t1',ui);t2=q('.sc-t2',ui);bar=q('.sc-bar',ui);
-  menu=q('.sc-menu',ui);sub=q('.sc-sub',ui);warn=q('.sc-warn',ui);knob=q('.sc-knob',ui);pill=q('.sc-pill',ui);titleEl=q('.sc-title',ui);vol=q('.sc-vol',ui);mini=q('.sc-mini i',ui);
-  vol.value=S.vol;ui.style.setProperty('--sz',S.subSize+'px');
-  SEN.stage=w;
-  vt=document.createElement('div');vt.id='senVT';vt.dir='ltr';
-  vt.innerHTML='<button type="button" data-v="video"></button><button type="button" data-v="audio"></button>';
-  if(w.parentNode)w.parentNode.insertBefore(vt,w);
-  vt.addEventListener('click',function(e){
-    var b=e.target.closest('[data-v]');if(!b)return;
-    var d=b.getAttribute('data-v');setView(d);
-    if((S.tabn==='movie'||S.tabn==='music')&&SEN.showTab)SEN.showTab(d==='audio'?'music':'movie');
-  });
-  ph=document.createElement('div');ph.id='senPh';
-  ph.innerHTML='<div class="phI"></div><p></p><button type="button" data-ph="go"></button><button type="button" data-ph="pick"></button>';
-  w.appendChild(ph);
-  ph.addEventListener('click',function(e){
-    var b=e.target.closest('[data-ph]');if(!b)return;
-    if(b.getAttribute('data-ph')==='go')setView(mkind());
-    else{try{SEN.player.openSources()}catch(x){}}
-  });
-  ui.addEventListener('click',function(e){
-    if(S.lock&&!e.target.closest('.sc-lk')){e.stopPropagation();show();return}
-    var b=e.target.closest('[data-c]');if(!b||b.getAttribute('data-c')==='seek')return;
-    var c=b.getAttribute('data-c');
-    if(c==='play'){var to=document.getElementById('tapOv'),tb=document.getElementById('tapBtn');if(to&&!to.hidden&&tb)tb.click();else toggle()}
-    else if(c==='b10')skip(-10);else if(c==='f10')skip(10);
-    else if(c==='prev')nav(-1);else if(c==='next')nav(1);
-    else if(c==='mute'){S.muted=!S.muted;applyVol()}
-    else if(c==='fs')toggleFs();else if(c==='lock')lock();
-    else if(c==='menu'){if(S.kind==='audio')return;S.menu?closeMenu():openMenu()}
-    else if(c==='src'){try{SEN.player.openSources()}catch(x){}}
-    else if(c==='sync')proxy('⏱');else if(c==='again')proxy('📁');
-    else if(c==='lsync'){if(SEN.live)SEN.live.sync()}
-    else if(c==='lq'){S.menu?closeMenu():openMenu()}
-    else if(c==='lstop'){if(SEN.live){SEN.live.stop();try{SEN.player.openSources()}catch(x){}}}
-    else if(c==='aud'){if(S.kind==='audio')return;S.menu?closeMenu():openMenu('audio')}
-    else if(c==='warnx'){S.warnOff=mk(SEN.player.media);warn.hidden=true}
-    show();
-  });
-  vol.addEventListener('input',function(){if(S.lock)return;S.vol=+vol.value;S.muted=false;applyVol();try{localStorage.setItem('sen-vol',S.vol)}catch(e){}});
-  function frac(e){var r=bar.getBoundingClientRect();return rotd()?Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)):Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))}
-  bar.addEventListener('pointerdown',function(e){if(S.lock||!dur())return;S.drag=true;try{bar.setPointerCapture(e.pointerId)}catch(x){}S.df=frac(e);paint(S.df);show()});
-  bar.addEventListener('pointermove',function(e){if(S.drag){S.df=frac(e);paint(S.df)}});
-  bar.addEventListener('pointerup',function(){
-    if(!S.drag)return;S.drag=false;
-    if(isLive())SEN.live.ctl('seek',S.df*dur());else SEN.send({t:'seek',pos:S.df*dur()});
-    show();
-  });
-  bar.addEventListener('pointercancel',function(){S.drag=false});
-  var kx=0,kd=false;
-  function kc(e){return rotd()?e.clientY:e.clientX}
-  function kmax(){return pill.clientWidth-knob.clientWidth-6}
-  knob.addEventListener('pointerdown',function(e){kd=true;kx=kc(e);try{knob.setPointerCapture(e.pointerId)}catch(x){}clearTimeout(S.lkT)});
-  knob.addEventListener('pointermove',function(e){if(!kd)return;var d=Math.min(kmax(),Math.max(0,kc(e)-kx));knob.style.transform='translateX('+d+'px)'});
-  function kend(e){if(!kd)return;kd=false;var d=Math.min(kmax(),Math.max(0,kc(e)-kx));if(d>=kmax()*.85)unlock();else{knob.style.transform='';show()}}
-  knob.addEventListener('pointerup',kend);knob.addEventListener('pointercancel',function(){kd=false;knob.style.transform=''});
-  menu.addEventListener('click',function(e){e.stopPropagation();var b=e.target.closest('[data-m]');if(b)menuAct(b.getAttribute('data-m'))});
-  w.addEventListener('pointerdown',function(e){S.pt=e.pointerType},true);
-  w.addEventListener('pointermove',function(e){if(e.pointerType==='mouse'&&Date.now()-S.mm>400){S.mm=Date.now();show()}});
-  w.addEventListener('click',function(e){
-    if(!SEN.player||SEN.player.mode==='empty')return;
-    if(S.lock){if(!e.target.closest('.sc-lk'))show();return}
-    if(e.target.closest('button,input,a,label,.sc-menu,.sc-bot,.sc-top,.sc-lk,.sc-warn,.sc-needbar,.lbPoll'))return;
-    if(S.menu){closeMenu();return}
-    if(S.pt==='mouse'){show();return}
-    ui.classList.contains('on')?hide():show();
-  });
-  return true;
-}
-function place(k){
-  if(!ui||!w)return;
-  var mp=SEN.player.mode,t=(k==='audio'&&(mp==='play'||mp==='need'||mp==='live'))?w:(stg||w);
-  if(ui.parentNode!==t)t.appendChild(ui);
-}
-function pos(){return v?v.currentTime:0}
-function toggle(){
-  if(S.lock)return;
-  if(isLive()){var ls=SEN.live.state();SEN.live.ctl(ls&&!ls.paused?'pause':'play');return}
-  if(!v)return;
-  SEN.send({t:(v.paused||v.ended)?'play':'pause',pos:pos()});
-}
-function skip(d){
-  if(S.lock)return;
-  if(isLive()){var ls=SEN.live.state();if(!ls)return;SEN.live.ctl('seek',Math.max(0,Math.min(ls.d||1e9,ls.t+d)));return}
-  if(!v)return;
-  SEN.send({t:'seek',pos:Math.max(0,Math.min(dur()||1e9,v.currentTime+d))});
-}
-function nav(d){if(S.lock)return;var b=document.querySelector('.lbNav button[data-n="'+d+'"]');if(b)b.click();else if(SEN.toast)SEN.toast(T('pl.nonav'))}
-function proxy(em){
-  if(S.lock)return;
-  var l=[].slice.call(document.querySelectorAll('#nowBar button.chip')).filter(function(x){return x.textContent.indexOf(em)===0});
-  if(l[0])l[0].click();
-}
-function paint(f){f=Math.max(0,Math.min(1,f||0));fill.style.width=f*100+'%';thumb.style.left=f*100+'%';t1.textContent=fmt(f*dur());if(mini)mini.style.width=f*100+'%'}
-function applyVol(){
-  if(!v)return;
-  if(S.dub){v.muted=true;S.dub.a.volume=S.vol;S.dub.a.muted=S.muted}else{v.muted=S.muted;v.volume=S.vol}
-  ui.classList.toggle('muted',S.muted||S.vol===0);
-}
-function show(){
-  if(!ui)return;
-  if(S.lock){ui.classList.add('lkOn');clearTimeout(S.lkT);S.lkT=setTimeout(function(){ui.classList.remove('lkOn')},2500);return}
-  ui.classList.add('on');clearTimeout(S.hideT);
-  if(v&&!v.paused&&!S.menu&&!S.drag&&S.kind!=='audio')S.hideT=setTimeout(hide,3500);
-}
-function hide(){if(S.menu||S.drag||S.kind==='audio')return;ui.classList.remove('on')}
-function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||null}
-function isFs(){return fsEl()===w||S.cssfs}
-function rotd(){return !!(w&&w.classList.contains('senRot'))}
-function rotChk(){
-  if(!w)return;
-  var need=false;
-  try{need=isFs()&&matchMedia('(pointer:coarse)').matches&&innerHeight>innerWidth}catch(e){}
-  if(w.classList.contains('senRot')!==need)w.classList.toggle('senRot',need);
-}
-window.addEventListener('resize',function(){setTimeout(rotChk,200)});
-window.addEventListener('orientationchange',function(){setTimeout(rotChk,300)});
-function webOri(on){
-  try{
-    if(!matchMedia('(pointer:coarse)').matches)return;
-    var o=screen.orientation;if(!o)return;
-    if(on){if(o.lock)o.lock('landscape').catch(function(){})}else if(o.unlock)o.unlock();
-  }catch(e){}
-}
-var _oriP=null;
-function natOri(on){
-  try{
-    var C=window.Capacitor;if(!C)return false;
-    var P=_oriP||(C.Plugins&&C.Plugins.ScreenOrientation)||null;
-    if(!P&&C.registerPlugin){try{P=C.registerPlugin('ScreenOrientation')}catch(e){P=null}}
-    if(!P)return false;
-    _oriP=P;
-    var r=on?P.lock({orientation:'landscape'}):P.unlock();
-    if(r&&r.catch)r.catch(function(){webOri(on)});
-    return true;
-  }catch(e){return false}
-}
-function enterFs(){
-  if(!w)return;
-  var f=w.requestFullscreen||w.webkitRequestFullscreen;
-  if(f){
-    try{Promise.resolve(f.call(w)).catch(function(){cssFs(true)});setTimeout(function(){if(!isFs())cssFs(true)},700)}catch(e){cssFs(true)}
-  }else cssFs(true);
-}
-function exitFs(){
-  if(S.cssfs)cssFs(false);
-  if(fsEl()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
-}
-function toggleFs(){if(S.lock)return;isFs()?exitFs():enterFs()}
-function cssFs(on){S.cssfs=on;w.classList.toggle('senFsCss',on);onFs()}
-function onFs(){
-  var f=isFs(),tc=document.getElementById('toasts');
-  w.classList.toggle('senFs',f);ui.classList.toggle('fs',f);
-  if(tc){if(f)w.appendChild(tc);else if(tc.parentNode!==document.body)document.body.appendChild(tc)}
-  if(!natOri(f))webOri(f);
-  if(!f){rotChk();if(S.lock)unlock()}else{setTimeout(rotChk,500);setTimeout(rotChk,1500)}
-  show();
-}
-document.addEventListener('fullscreenchange',function(){if(ui)onFs()});
-document.addEventListener('webkitfullscreenchange',function(){if(ui)onFs()});
-function lock(){
-  if(!isFs())return;
-  S.lock=true;ui.classList.add('locked');w.classList.add('lockW');ui.classList.remove('on');
-  S.menu=false;if(menu)menu.hidden=true;
-  show();
-}
-function unlock(){S.lock=false;ui.classList.remove('locked','lkOn');w.classList.remove('lockW');knob.style.transform='';show()}
-var wl=null;
-function wake(on){try{if(on&&navigator.wakeLock&&!wl){navigator.wakeLock.request('screen').then(function(l){wl=l;l.addEventListener('release',function(){wl=null})}).catch(function(){})}else if(!on&&wl){wl.release();wl=null}}catch(e){}}
-['keydown','keyup','keypress'].forEach(function(n){window.addEventListener(n,function(e){if(S.lock){e.preventDefault();e.stopImmediatePropagation()}},true)});
-['pointerdown','pointerup','pointermove','mousedown','mouseup','click','dblclick','auxclick','contextmenu','touchstart','touchmove','touchend','wheel','dragstart'].forEach(function(n){
-  window.addEventListener(n,function(e){
-    if(!S.lock)return;
-    var t=e.target;
-    if(t&&t.closest&&t.closest('#senUI .sc-lk'))return;
-    if(e.cancelable)e.preventDefault();
-    e.stopImmediatePropagation();
-    if((n==='pointerdown'||n==='touchstart')&&w&&t&&w.contains(t))show();
-  },{capture:true,passive:false});
-});
-document.addEventListener('keydown',function(e){
-  if(S.lock)return;
-  var t=e.target;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;
-  if(!v||!SEN.player||(SEN.player.mode!=='play'&&!isLive()))return;
-  if(e.key===' '&&!(t&&t.tagName==='BUTTON')){e.preventDefault();toggle()}
-  else if(e.key==='ArrowRight')skip(10);else if(e.key==='ArrowLeft')skip(-10);
-  else if(e.key==='f'||e.key==='F')toggleFs();else if(e.key==='m'||e.key==='M'){S.muted=!S.muted;applyVol()}
-  else return;
-  show();
-});
-function kind(){
-  var p=SEN.player,m=p&&p.media;if(!m||p.mode==='empty')return '';
-  var e=extOf(m.name)||extOf(m.url),lv=p.mode==='live';
-  if(AX[e]||(lv&&m.type==='audio'))return 'audio';
-  if(lv)return '';
-  if(VX[e])return 'video';
-  if(v&&v.readyState>=1)return v.videoWidth>0?'video':'audio';
-  return m.type==='audio'?'audio':'video';
-}
-function mob(){try{return matchMedia('(max-width:900px)').matches}catch(e){return false}}
-function mkind(){var p=SEN.player;if(!p||p.mode==='empty'||!p.media)return '';return S.kind||'video'}
-function setView(x){S.view=x;S.vsync=0;if(ui)applyKind()}
-function viewUI(hid,mkd){
-  if(!vt||!ph)return;
-  var bs=vt.children;
-  for(var i=0;i<bs.length;i++){var d=bs[i].getAttribute('data-v');bs[i].classList.toggle('on',d===S.view);bs[i].classList.toggle('pl',d===mkd)}
-  var lb0='🎬 '+T('vt.video'),lb1='🎵 '+T('vt.audio');
-  if(bs[0].textContent!==lb0)bs[0].textContent=lb0;
-  if(bs[1].textContent!==lb1)bs[1].textContent=lb1;
-  if(!hid)return;
-  var nm=cleanName(SEN.player.media&&SEN.player.media.name),a=S.view==='audio';
-  var key=S.view+'|'+nm+'|'+((SEN.st&&SEN.st.lang)||'');
-  if(key===S.phk)return;S.phk=key;
-  ph.children[0].textContent=a?'🎵':'🎬';
-  ph.children[1].textContent=TP(a?'pv.noA':'pv.noV',{name:nm});
-  ph.children[2].textContent=(a?'🎬 ':'🎵 ')+T(a?'pv.goV':'pv.goA');
-  ph.children[3].textContent=(a?'🎵 ':'🎬 ')+T(a?'pv.pickA':'pv.pickV');
-}
-function applyKind(){
-  var k=kind(),mp=SEN.player.mode,pl=mp==='play'||mp==='live';
-  if(k!==S.kind){S.kind=k;if(k)S.view=k;else if(mp==='live')S.view='video';if(SEN.emit)SEN.emit('kind',k)}
-  var mk0=(mp==='empty'||!SEN.player.media)?'':(k||'video');
-  if(S.vsync&&mk0){S.view=mk0;S.vsync=0}
-  SEN.player.want=mob()?S.view:'';
-  var hid=mob()&&!isFs()&&!!mk0&&mk0!==S.view;
-  w.classList.toggle('senHide',hid);
-  w.classList.toggle('senMusic',k==='audio'&&(pl||mp==='need')&&!hid);
-  w.classList.toggle('mplay',k==='audio'&&pl&&!hid);
-  ui.classList.toggle('aud',k==='audio');
-  if(k==='audio'&&S.menu&&mp!=='live'){S.menu=false;menu.hidden=true}
-  if(w.classList.contains('amode'))w.classList.remove('amode');
-  place(k);viewUI(hid,mk0);
-  return k;
-}
-function tm(a){var m=String(a).trim().match(/(?:(\d+):)?(\d+):(\d+)[.,](\d+)/);if(!m)return NaN;return (+m[1]||0)*3600+(+m[2])*60+(+m[3])+parseFloat('0.'+m[4])}
-function clean(t){return t.replace(/\{[^}]*\}/g,'').replace(/\\N/g,'\n').replace(/\\n/g,'\n').replace(/<[^>]+>/g,'').trim()}
-function parseSub(tx){
-  tx=tx.replace(/^\uFEFF/,'').replace(/\r/g,'');var out=[];
-  if(/^Dialogue:/m.test(tx)){
-    tx.split('\n').forEach(function(l){
-      if(l.indexOf('Dialogue:')!==0)return;
-      var p=l.slice(9).trim().split(','),s=tm(p[1]),e=tm(p[2]),t=clean(p.slice(9).join(','));
-      if(t&&!isNaN(s)&&!isNaN(e))out.push({s:s,e:e,t:t});
-    });
-  }else{
-    tx.split(/\n\s*\n/).forEach(function(b){
-      var ls=b.split('\n'),i=0;while(i<ls.length&&ls[i].indexOf('-->')<0)i++;
-      if(i>=ls.length)return;
-      var a=ls[i].split('-->'),s=tm(a[0]),e=tm(a[1]),t=clean(ls.slice(i+1).join('\n'));
-      if(t&&!isNaN(s)&&!isNaN(e))out.push({s:s,e:e,t:t});
-    });
+function addFiles(fl, did, only) {
+  let n = 0; const have = new Set(mine.map((x) => x.k));
+  for (const f of fl) {
+    if (!isMed(f)) continue;
+    const k = fkey(f);
+    if (only && !have.has(k)) continue;
+    fobj.set(k, f);
+    if (!have.has(k) && mine.length < 3000) { have.add(k); mine.push({ k, n: f.name.slice(0, 160), s: f.size, t: isAud(f) ? 'a' : 'v', d: did || '', sh: 0 }); n++; }
   }
-  out.sort(function(a,b){return a.s-b.s});return out;
+  saveMine();
+  const c = SEN.player && SEN.player.media;
+  if (c && SEN.player.mode === 'need') SEN.emit('ws:media', { media: c }); // دوباره دنبال فایل می‌گردد
+  render();
+  return n;
 }
-function readText(file){
-  return file.arrayBuffer().then(function(b){
-    var u=new Uint8Array(b);
-    if(u[0]===0xFF&&u[1]===0xFE)return new TextDecoder('utf-16le').decode(b);
-    if(u[0]===0xFE&&u[1]===0xFF)return new TextDecoder('utf-16be').decode(b);
-    try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}
-    catch(e){try{return new TextDecoder('windows-1256').decode(b)}catch(e2){return new TextDecoder().decode(b)}}
-  });
-}
-function embOff(){var tt=v&&v.textTracks;if(tt)for(var i=0;i<tt.length;i++){try{tt[i].mode='disabled';tt[i].oncuechange=null}catch(e){}}S.embIdx=-1;S.embText=''}
-function embOn(i){
-  embOff();var tr=v.textTracks[i];if(!tr)return;
-  S.cues=null;S.mkSel=null;S.mkScan=0;S.embIdx=i;tr.mode='hidden';
-  tr.oncuechange=function(){var a=this.activeCues,s=[];for(var j=0;a&&j<a.length;j++)s.push(a[j].text);S.embText=s.join('\n').replace(/<[^>]+>/g,'')};
-}
-function subTick(){
-  var t='';
-  if(S.cues&&v){var x=tnow()-S.subOff;for(var i=0;i<S.cues.length;i++){var c=S.cues[i];if(c.s>x)break;if(x<c.e)t+=(t?'\n':'')+c.t}}
-  else if(S.embIdx>=0)t=S.embText;
-  if(t!==S.shown){S.shown=t;sub.textContent=t;sub.hidden=!t}
-}
-var blobs={};
-(function(){
-  var c=URL.createObjectURL,r=URL.revokeObjectURL;
-  URL.createObjectURL=function(o){var u=c.apply(URL,arguments);try{if(o&&typeof o.size==='number'&&o.slice)blobs[u]=o}catch(e){}return u};
-  URL.revokeObjectURL=function(u){try{delete blobs[u]}catch(e){}return r.apply(URL,arguments)};
-})();
-function rdr(b){
-  var bf=null,bs=0,CH=8*1048576;
-  return {size:b.size,get:async function(p,l){
-    if(p>=b.size)return new Uint8Array(0);
-    if(!bf||p<bs||(p+l>bs+bf.length&&bs+bf.length<b.size)){
-      var e=Math.min(b.size,p+Math.max(l,CH));
-      bf=new Uint8Array(await b.slice(p,e).arrayBuffer());bs=p;
+async function scanDir(d, only) {
+  const out = [];
+  const walk = async (h, depth) => {
+    for await (const [n, e] of h.entries()) {
+      if (e.kind === 'file') { if (AUDX.test(n) || VIDX.test(n)) { try { out.push(await e.getFile()); } catch {} } }
+      else if (depth < 4) await walk(e, depth + 1);
     }
-    return bf.subarray(p-bs,Math.min(bf.length,p-bs+l));
-  }};
+  };
+  await walk(d.handle, 0);
+  const n = addFiles(out, d.id, only);
+  if (!only) SEN.toast(n ? T('lb.n', { n: SEN.num(String(n)) }) : T('lb.nomedia'));
 }
-function vlen(b){for(var i=0;i<8;i++)if(b&(0x80>>i))return i+1;return 0}
-function vid(a,o){var l=vlen(a[o]);if(!l||l>4||o+l>a.length)return null;var id=0;for(var i=0;i<l;i++)id=id*256+a[o+i];return {id:id,l:l}}
-function vsz(a,o){
-  var l=vlen(a[o]);if(!l||o+l>a.length)return null;
-  var m=0xFF>>l,v0=a[o]&m,unk=(v0===m);
-  for(var i=1;i<l;i++){v0=v0*256+a[o+i];if(a[o+i]!==255)unk=false}
-  return {v:unk?-1:v0,l:l};
+async function addDir() {
+  let h; try { h = await window.showDirectoryPicker({ mode: 'read' }); } catch { return; }
+  const d = { id: 'd' + Date.now().toString(36), name: h.name, handle: h };
+  try { await dbPut(d); } catch {}
+  dirs.push(d);
+  SEN.toast(T('lb.scan'));
+  try { await scanDir(d, false); } catch {}
 }
-function uint(a,s,e){var x=0;for(var i=s;i<e;i++)x=x*256+a[i];return x}
-function bstr(a,s,e){return new TextDecoder().decode(a.subarray(s,e))}
-function walk(a,s,e,fn){
-  var o=s;
-  while(o<e){
-    var i=vid(a,o);if(!i)break;
-    var z=vsz(a,o+i.l);if(!z)break;
-    var b=o+i.l+z.l,n=z.v<0?e-b:z.v;
-    fn(i.id,b,Math.min(b+n,e));o=b+n;
+async function refreshPerm() {
+  const n = [];
+  for (const d of dirs) { try { if ((await d.handle.queryPermission({ mode: 'read' })) !== 'granted') n.push(d); } catch { n.push(d); } }
+  needPerm = n; render();
+}
+async function regain() {
+  for (const d of dirs) {
+    try {
+      let p = await d.handle.queryPermission({ mode: 'read' });
+      if (p !== 'granted') p = await d.handle.requestPermission({ mode: 'read' });
+      if (p === 'granted') await scanDir(d, true);
+    } catch {}
   }
+  await refreshPerm();
 }
-async function hdr(R,p){
-  var a=await R.get(p,12);if(a.length<2)return null;
-  var i=vid(a,0);if(!i)return null;
-  var z=vsz(a,i.l);if(!z)return null;
-  return {id:i.id,hl:i.l+z.l,size:z.v};
+async function findLocal(key, name) {
+  let f = findSync(key, name); if (f) return f;
+  if (dirs.length) { await regain(); f = findSync(key, name); }
+  return f;
 }
-async function mkvProbe(f){
-  var R=rdr(f),p=0,seg=null,scale=1000000,tracks=[],cl=0;
-  var head=await R.get(0,4);
-  if(!(head[0]===0x1A&&head[1]===0x45&&head[2]===0xDF&&head[3]===0xA3))return null;
-  while(p<R.size){
-    var h=await hdr(R,p);if(!h)break;
-    if(h.id===0x18538067){seg={s:p+h.hl,e:h.size<0?R.size:Math.min(R.size,p+h.hl+h.size)};break}
-    if(h.size<0)break;
-    p+=h.hl+h.size;
-  }
-  if(!seg)return null;
-  p=seg.s;
-  while(p<seg.e){
-    var h2=await hdr(R,p);if(!h2)break;
-    var bs=p+h2.hl;
-    if(h2.id===0x1F43B675){cl=p;break}
-    if(h2.size<0)break;
-    if((h2.id===0x1549A966||h2.id===0x1654AE6B)&&h2.size<4194304){
-      var a=await R.get(bs,h2.size);
-      if(h2.id===0x1549A966)walk(a,0,a.length,function(id,s,e){if(id===0x2AD7B1)scale=uint(a,s,e)});
-      else walk(a,0,a.length,function(id,s,e){
-        if(id!==0xAE)return;
-        var t={};
-        walk(a,s,e,function(i2,s2,e2){
-          if(i2===0xD7)t.n=uint(a,s2,e2);
-          else if(i2===0x83)t.type=uint(a,s2,e2);
-          else if(i2===0x86)t.codec=bstr(a,s2,e2);
-          else if(i2===0x536E)t.name=bstr(a,s2,e2);
-          else if(i2===0x22B59C)t.lang=bstr(a,s2,e2);
-          else if(i2===0x22B59D)t.lang2=bstr(a,s2,e2);
-          else if(i2===0x55AA)t.forced=uint(a,s2,e2);
-        });
-        tracks.push(t);
-      });
-    }
-    p=bs+h2.size;
-  }
-  return {seg:seg,scale:scale,tracks:tracks,cl:cl};
+const mkIn = (id, multi, dir) => {
+  const i = document.createElement('input'); i.type = 'file'; i.id = id; i.className = 'lbIn';
+  if (multi) i.multiple = true;
+  if (dir) { i.setAttribute('webkitdirectory', ''); i.multiple = true; } else if (!isMob) i.accept = ACC;
+  document.body.appendChild(i); return i;
+};
+const inF = mkIn('lbPickF', true), inD = mkIn('lbPickD', true, true), inR = mkIn('lbPickR', true);
+[inF, inD].forEach((i) => { i.onchange = () => { const fl = Array.from(i.files || []); i.value = ''; const n = addFiles(fl, '', false); SEN.toast(n ? T('lb.n', { n: SEN.num(String(n)) }) : T('lb.nomedia')); }; });
+inR.onchange = () => {
+  const fl = Array.from(inR.files || []); inR.value = '';
+  addFiles(fl, '', false);
+  if (!pending) return;
+  const f = findSync(pending.key, pending.name);
+  if (f) { pending.c.remove(); pending = null; startShare(f); }
+};
+
+/* ───────── امشب و دوستان ───────── */
+const plKey = () => 'pl_' + hs(meName());
+const myPl = () => { const v = kv[plKey()]; return v && Array.isArray(v.items) ? v.items : []; };
+function addTonight(it) {
+  const l = myPl();
+  if (l.some((x) => x.k === it.k || x.n === it.n)) { SEN.toast(T('lb.dup')); return; }
+  const x = { k: it.k, n: it.n, s: it.s, t: it.t, o: it.o || meName(), by: meName(), ts: Date.now() };
+  if (it.u) x.u = it.u;
+  SEN.send({ t: 'set', key: plKey(), value: { by: meName(), items: l.concat(x).slice(-200) } });
+  SEN.toast(T('lb.added'));
 }
-async function mkvCues(f,inf,tr,prog,id){
-  var R=rdr(f),p=inf.cl,end=inf.seg.e,ct=0,cues=[],last=null,k=inf.scale/1e9,n=0;
-  var isAss=/ASS|SSA/.test(tr.codec||''),dec=new TextDecoder('utf-8');
-  if(!p)return [];
-  while(p<end){
-    if(S.mkScan!==id)return null;
-    var h=await hdr(R,p);if(!h)break;
-    var bs=p+h.hl;
-    if(h.id===0x1F43B675||h.id===0xA0){p=bs;continue}
-    if(h.size<0)break;
-    if(h.id===0xE7){var a=await R.get(bs,h.size);ct=uint(a,0,a.length);last=null}
-    else if(h.id===0xA3||h.id===0xA1){
-      var b=await R.get(bs,Math.min(h.size,16));
-      var l=vlen(b[0]),tn=-1;
-      if(l&&l<=8){tn=b[0]&(0xFF>>l);for(var i=1;i<l;i++)tn=tn*256+b[i]}
-      last=null;
-      if(tn===tr.n&&h.size>l+3){
-        var rel=(b[l]<<8)|b[l+1];if(rel&0x8000)rel-=0x10000;
-        var d=await R.get(bs+l+3,h.size-l-3);
-        var t=dec.decode(d);
-        if(isAss)t=t.split(',').slice(8).join(',');
-        t=clean(t);
-        var s=(ct+rel)*k;
-        if(t){last={s:s,e:s+3,t:t};cues.push(last)}
-      }
-    }
-    else if(h.id===0x9B&&last){var a2=await R.get(bs,h.size);last.e=last.s+uint(a2,0,a2.length)*k}
-    p=bs+h.size;
-    if(++n%400===0){prog(p/end);await new Promise(function(r){setTimeout(r,0)})}
-  }
-  cues.sort(function(x,y){return x.s-y.s});
-  return cues;
+function rmTonight(x) {
+  const v = kv[x.pk]; if (!v) return;
+  const items = v.items.filter((y) => !(y.k === x.k && y.ts === x.ts));
+  SEN.send({ t: 'set', key: x.pk, value: items.length ? { by: v.by, items } : null });
 }
-var LN={per:'فارسی',fas:'فارسی',fa:'فارسی',eng:'English',en:'English',ara:'العربية',ar:'العربية',tur:'Türkçe',tr:'Türkçe',fre:'Français',fra:'Français',fr:'Français',ger:'Deutsch',deu:'Deutsch',de:'Deutsch',spa:'Español',es:'Español',rus:'Русский',ru:'Русский',ita:'Italiano',it:'Italiano',jpn:'日本語',ja:'日本語',kor:'한국어',ko:'한국어',chi:'中文',zho:'中文',zh:'中文',hin:'हिन्दी',hi:'हिन्दी',und:''};
-function trLabel(t){
-  var l=String(t.lang2||t.lang||'').toLowerCase().split('-')[0];
-  var ln=LN[l]!==undefined?LN[l]:l,nm=t.name||'',s;
-  if(nm&&ln&&nm.toLowerCase().indexOf(ln.toLowerCase())<0)s=nm+' · '+ln;else s=nm||ln||('#'+t.n);
-  if(t.forced)s+=' ★';
-  return s;
-}
-function probe(){
-  S.mk=null;ffProbe();
-  var f=v&&blobs[v.currentSrc];if(!f)return;
-  mkvProbe(f).then(function(inf){
-    if(!inf||!v||blobs[v.currentSrc]!==f)return;
-    inf.file=f;
-    inf.subs=inf.tracks.filter(function(t){return t.type===17});
-    inf.auds=inf.tracks.filter(function(t){return t.type===2});
-    S.mk=inf;renderMenu();
-  }).catch(function(){});
-}
-function startMk(tn){
-  var inf=S.mk;if(!inf)return;
-  var tr=inf.subs.filter(function(t){return t.n===tn})[0];if(!tr)return;
-  if(!/^S_TEXT\//.test(tr.codec||'')){SEN.toast&&SEN.toast(T('pl.mkImg'));return}
-  var id=++S.mkId;S.mkScan=id;S.mkPct=0;S.mkSel=null;renderMenu();
-  mkvCues(inf.file,inf,tr,function(fr){var pc=Math.round(fr*100);if(pc!==S.mkPct){S.mkPct=pc;if(S.menu)renderMenu()}},id).then(function(c){
-    if(S.mkScan!==id)return;
-    S.mkScan=0;
-    if(!c||!c.length){SEN.toast&&SEN.toast(T('pl.mkErr'));renderMenu();return}
-    embOff();S.cues=c;S.subName=trLabel(tr);S.subOff=0;S.mkSel=tn;renderMenu();
-  }).catch(function(){if(S.mkScan===id){S.mkScan=0;SEN.toast&&SEN.toast(T('pl.mkErr'));renderMenu()}});
-}
-var _ffok=null;
-function ffOk(){if(_ffok===null){try{_ffok=!!(SA&&SA.dubOk&&SA.dubOk())}catch(e){_ffok=false}}return _ffok}
-function srcDesc(){
-  if(!v)return null;
-  var f=blobs[v.currentSrc];
-  if(f){
-    var p='';
-    try{p=f.path||''}catch(e){}
-    if(!p&&SA&&SA.path){try{p=SA.path(f)}catch(e){}}
-    return p?{path:p}:{err:'nopath'};
-  }
-  if(/^https?:\/\//i.test(v.currentSrc||''))return {url:v.currentSrc};
-  return null;
-}
-function ffProbe(){
-  if(!ffOk()||!v)return;
-  S.ffSrc=v.currentSrc||'';
-  var d=srcDesc();
-  if(!d){S.ff=null;return}
-  if(d.err){S.ff={err:d.err};renderMenu();return}
-  var id=++S.ffId;
-  SA.dubProbe(d).then(function(r){
-    if(id!==S.ffId)return;
-    S.ff=(r&&r.ok)?{src:d,streams:r.streams||[]}:{err:(r&&r.err)||'x'};
-    renderMenu();
-  }).catch(function(){if(id===S.ffId){S.ff={err:'x'};renderMenu()}});
-}
-function ffName(st){
-  var lg=String(st.lang||'').toLowerCase().split('-')[0];
-  var ln=LN[lg]!==undefined?LN[lg]:lg,nm=st.title||'',s;
-  if(nm&&ln&&nm.toLowerCase().indexOf(ln.toLowerCase())<0)s=nm+' · '+ln;else s=nm||ln||('#'+(st.i+1));
-  return s;
-}
-function ffLabel(st){var inf=String(st.codec||'').toUpperCase()+(st.ch?' · '+st.ch:'');return ffName(st)+(inf?' ('+inf+')':'')}
-function ownFF(){
-  if(!(isLive()&&SEN.live.own&&SEN.live.own()&&SEN.live.path))return null;
-  var p=SEN.live.path();if(!p)return null;
-  return {src:{path:p},streams:SEN.live.dubs()};
-}
-function ffMake(i){
-  var ff=ownFF()||S.ff;if(!ff||!ff.src||!SA)return;
-  if(S.fx){SEN.toast&&SEN.toast(T('dx.busy'));return}
-  var st=null;ff.streams.forEach(function(x){if(x.i===i)st=x});if(!st)return;
-  var tk=++S.fxId;S.fx={i:i};renderMenu();
-  SA.dubOpen(ff.src,i).then(function(r){
-    if(tk!==S.fxId)return;
-    S.fx=null;
-    if(r&&r.ok)useDubStream(r.url,ffName(st),i);
-    else SEN.toast&&SEN.toast(T('dx.err')+(r&&r.err?' ('+r.err+')':''),8000);
-    renderMenu();
-  }).catch(function(){if(tk===S.fxId){S.fx=null;SEN.toast&&SEN.toast(T('dx.err'));renderMenu()}});
-}
-function clearDub(){
-  var d=S.dub;if(!d)return;
-  S.dub=null;
-  try{
-    if(d.relay){if(SEN.dr&&SEN.dr.stop)SEN.dr.stop()}
-    else if(d.live){if(SEN.live&&SEN.live.pickDub)SEN.live.pickDub(-1)}
-    else if(d.stream){d.a.pause();d.a.removeAttribute('src');d.a.load()}
-    else{d.a.pause();URL.revokeObjectURL(d.url)}
-  }catch(e){}
-  applyVol();
-}
-function useDubStream(base,name,ix){
-  clearDub();
-  var a=new Audio();a.preload='auto';
-  var d=S.dub={a:a,name:name,url:'',ix:ix,stream:true,base:base,t0:0,n:0,rs:0,run0:false,lm:0,lw:null};
-  a.addEventListener('playing',function(){
-    if(S.dub!==d||!d.run0||d.lm)return;
-    d.lm=1;
-    var l=(Date.now()-d.rs)/1000;
-    S.dubLat=Math.min(2.5,Math.max(.15,S.dubLat*.4+l*.6));
-  });
-  S.dubOff=0;applyVol();dubStart();renderMenu();
-}
-function dubStart(){
-  var d=S.dub;if(!d||!d.stream||!v)return;
-  var L=isLive()?SEN.live.state():null;
-  var run=L?!L.paused:(!v.paused&&!v.seeking&&!v.ended);
-  var t=Math.max(0,tnow()+S.dubOff+(run?S.dubLat:0));
-  d.t0=t;d.rs=Date.now();d.run0=run;d.lm=0;
-  d.a.src=d.base+'?t='+t.toFixed(2)+'&n='+(++d.n);
-  if(run)d.a.play().catch(function(){});
-}
-function dubRe(){if(S.dub&&S.dub.stream)dubStart()}
-function useDubUrl(url,name,ix){
-  clearDub();var a=new Audio();a.preload='auto';a.src=url;
-  S.dub={a:a,name:name,url:url,ix:ix};S.dubOff=0;applyVol();
-  try{a.currentTime=Math.max(0,tnow())}catch(e){}
-  var L=isLive()?SEN.live.state():null;
-  if(L?!L.paused:(v&&!v.paused))a.play().catch(function(){});
-  renderMenu();
-}
-function useLiveDub(i){
-  var l=(SEN.live&&SEN.live.dubs)?SEN.live.dubs():[],st=null;
-  l.forEach(function(x){if(x.i===i)st=x});
-  if(!st)return;
-  clearDub();
-  var a=SEN.live.pickDub(i);if(!a)return;
-  S.dub={a:a,name:ffName(st),url:'',ix:'L'+i,live:true};S.dubOff=0;applyVol();renderMenu();
-}
-function useRelay(from,i){
-  if(!SEN.dr)return;
-  var x0=null;
-  SEN.dr.offers().forEach(function(o){if(o.from===from)(o.list||[]).forEach(function(x){if(x.i===i)x0=x})});
-  if(!x0)return;
-  clearDub();
-  var a=SEN.dr.pick(from,i);if(!a)return;
-  S.dub={a:a,name:ffName(x0),url:'',ix:'R'+from+':'+i,live:true,relay:true};S.dubOff=0;applyVol();renderMenu();
-}
-function setDub(file){useDubUrl(URL.createObjectURL(file),file.name,null)}
-function dubTick(){
-  var d=S.dub;if(!d||!v||d.live)return;
-  var a=d.a,L=isLive()?SEN.live.state():null;
-  var want=(L?L.t:v.currentTime)+S.dubOff;
-  var run=L?!L.paused:(!v.paused&&!v.seeking&&!v.ended);
-  var pr=L?1:(v.playbackRate||1);
-  if(d.stream){
-    if(!run){if(!a.paused)a.pause();return}
-    if(a.paused&&a.readyState>=2)a.play().catch(function(){});
-    if(L){if(d.lw!=null&&Math.abs(want-d.lw)>1.2){d.lw=want;dubStart();return}d.lw=want}
-    var since=Date.now()-d.rs,diff=want-(d.t0+a.currentTime);
-    if((a.currentTime>.3||since>6000)&&since>2500&&Math.abs(diff)>.4){dubStart();return}
-    a.playbackRate=pr*(1+((a.currentTime>.3&&Math.abs(diff)>.06)?Math.max(-.06,Math.min(.06,diff*.4)):0));
+const tonight = (ty) => {
+  const out = [];
+  for (const k of Object.keys(kv)) if (k.startsWith('pl_') && kv[k] && Array.isArray(kv[k].items)) kv[k].items.forEach((x) => out.push({ ...x, pk: k, o: x.o || x.by }));
+  out.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  return ty ? out.filter((x) => x.t === ty) : out;
+};
+const mineList = (ty) => mine.filter((x) => x.t === ty).map((x) => ({ ...x, o: meName() }));
+const friendLibs = () => Object.keys(kv).filter((k) => k.startsWith('lib_') && kv[k] && Array.isArray(kv[k].items) && lc(kv[k].by) !== lc(meName())).map((k) => ({ by: kv[k].by, items: kv[k].items }));
+
+/* ───────── پخش ───────── */
+async function playItem(it) {
+  const mineIt = !it.o || lc(it.o) === lc(meName());
+  if (mineIt && !it.u && !haveLocal(it) && dirs.length) await regain();
+  if (it.u || mineIt || haveLocal(it) || !online(it.o)) {
+    if (!SEN.send({ t: 'media', media: mediaOf(it) })) SEN.toast(T('offline'));
     return;
   }
-  a.playbackRate=pr;
-  if(run){
-    if(a.paused)a.play().catch(function(){});
-    if(Math.abs(a.currentTime-want)>.3)try{a.currentTime=want}catch(e){}
-  }else{
-    if(!a.paused)a.pause();
-    if(Math.abs(a.currentTime-want)>.3)try{a.currentTime=want}catch(e){}
-  }
+  askOwner(it);
 }
-function opt(k,l,on){return '<button class="mi'+(on?' on':'')+'" data-m="'+k+'">'+(on?'✓ ':'')+esc(l)+'</button>'}
-function row(l,m1,val,m2){return '<div class="mr"><span>'+esc(l)+'</span><button data-m="'+m1+'">−</button><b>'+val+'</b><button data-m="'+m2+'">+</button></div>'}
-function liveInfo(i){return '👥 '+TP('sh_viewers',{n:i.n})+(i.txt?' · '+i.txt:'')}
-function dubTail(h){
-  if(S.dub){
-    if(S.dub.ix==null)h+=opt('dub:x',S.dub.name,true);
-    if(!S.dub.live||S.dub.relay)h+=row(T('pl.delay'),'do-',(S.dubOff>0?'+':'')+S.dubOff.toFixed(1)+'s','do+');
-    h+='<button class="mi" data-m="dub:rm">✕ '+esc(T('pl.rm'))+'</button>';
-  }
-  return h+'<button class="mi" data-m="adddub">＋ '+esc(T('pl.addDub'))+'</button><p class="mh">'+esc(T('pl.dubHint'))+'</p>';
+function askOwner(it) {
+  const m = (st.members || []).find((x) => lc(x.name) === lc(it.o));
+  if (!m) { SEN.toast(T('lb.offl', { name: it.o })); return; }
+  SEN.send({ t: 'sig', to: m.id, data: { k: 'lib-need', key: it.k, name: it.n } });
+  SEN.toast(T('lb.asked', { name: it.o }));
 }
-function setMenu(h){var keep=menu.scrollTop;menu.innerHTML=h;menu.scrollTop=keep}
-function renderLiveMenu(){
-  var L=SEN.live,i=L&&L.info();
-  menu.dir=(SEN.st&&SEN.st.lang==='en')?'ltr':'rtl';
-  if(!i){menu.innerHTML='';return}
-  var h='<h4>'+esc(T('sh_q'))+'</h4>';
-  [['auto','sh_qa'],['low','sh_ql'],['mid','sh_qm'],['high','sh_qh'],['max','sh_qx']].forEach(function(x){h+=opt('lq:'+x[0],T(x[1]),i.q===x[0])});
-  h+='<p class="mh" data-li>'+esc(liveInfo(i))+'</p><h4 data-sec="audio">'+esc(T('pl.audio'))+'</h4>'+opt('aud:orig',T('pl.orig'),!S.dub);
-  var od=(L.dubs?L.dubs():[]);
-  if(ffOk()&&od.length){
-    od.forEach(function(x){h+=opt('dx:'+x.i,ffLabel(x),!!(S.dub&&S.dub.stream&&S.dub.ix===x.i))});
-    h+=S.fx?'<p class="mh">⏳ '+esc(T('dx.open'))+'</p>':'<p class="mh">'+esc(T('dx.hint'))+'</p>';
-  }else h+='<p class="mh">'+esc(T('dx.ownnone'))+'</p>';
-  if(S.dub){
-    if(S.dub.ix==null)h+=opt('dub:x',S.dub.name,true);
-    h+=row(T('pl.delay'),'do-',(S.dubOff>0?'+':'')+S.dubOff.toFixed(1)+'s','do+')+'<button class="mi" data-m="dub:rm">✕ '+esc(T('pl.rm'))+'</button>';
-  }
-  h+='<button class="mi" data-m="adddub">＋ '+esc(T('pl.addDub'))+'</button><p class="mh">'+esc(T('pl.dubHint'))+'</p>';
-  setMenu(h);
+function card(build) {
+  let box = $('#lbAsk');
+  if (!box) { box = el('div'); box.id = 'lbAsk'; document.body.appendChild(box); }
+  const c = el('div', 'lbCard'); build(c); box.appendChild(c); return c;
 }
-function audLabel(at,i){
-  var mka=S.mk&&S.mk.auds?S.mk.auds:null;
-  if(mka&&mka.length===at.length)return trLabel(mka[i])+(mka[i].codec?' ('+mka[i].codec+')':'');
-  var lg=at[i].language||'';if(LN[lg]!==undefined)lg=LN[lg];
-  return [at[i].label,lg].filter(Boolean).join(' · ')||('#'+(i+1));
-}
-function renderMenu(){
-  if(!S.menu||!v)return;
-  var live=!!(SEN.player&&SEN.player.mode==='live');
-  if(live&&SEN.live&&SEN.live.own()){renderLiveMenu();return}
-  menu.dir=(SEN.st&&SEN.st.lang==='en')?'ltr':'rtl';
-  var h='<h4>'+esc(T('pl.subs'))+'</h4>',tt=v.textTracks||[],i;
-  h+=opt('sub:off',T('pl.off'),!S.cues&&S.embIdx<0);
-  for(i=0;i<tt.length;i++){if(tt[i].kind==='subtitles'||tt[i].kind==='captions')h+=opt('emb:'+i,(tt[i].label||tt[i].language||('#'+(i+1)))+' ('+T('pl.embSub')+')',S.embIdx===i)}
-  if(S.mk&&S.mk.subs&&S.mk.subs.length){
-    h+='<h4>'+esc(T('pl.mkSub'))+'</h4>';
-    S.mk.subs.forEach(function(t){
-      if(/^S_TEXT\//.test(t.codec||''))h+=opt('mks:'+t.n,trLabel(t),S.mkSel===t.n);
-      else h+='<p class="mh">'+esc(trLabel(t))+' — '+esc(T('pl.mkImg'))+'</p>';
-    });
-    if(S.mkScan)h+='<p class="mh">⏳ '+esc(T('pl.mkBusy'))+' … '+S.mkPct+'%</p>';
-  }
-  if(S.cues&&S.mkSel==null)h+=opt('sub:ext',S.subName,true);
-  h+='<button class="mi" data-m="addsub">＋ '+esc(T('pl.addSub'))+'</button>';
-  if(S.cues||S.embIdx>=0)h+=row(T('pl.delay'),'so-',(S.subOff>0?'+':'')+S.subOff.toFixed(1)+'s','so+')+row(T('pl.size'),'sz-',S.subSize,'sz+');
-  h+='<p class="mh">'+esc(T('pl.subHint'))+'</p><h4 data-sec="audio">'+esc(T('pl.audio'))+'</h4>';
-  var useFF=!live&&ffOk(),at=live?null:v.audioTracks,na=at?at.length:0,mka=(S.mk&&S.mk.auds)?S.mk.auds:[];
-  if(live){
-    h+=opt('aud:orig',T('pl.orig'),!S.dub);
-    var ld=(SEN.live&&SEN.live.dubs)?SEN.live.dubs():[];
-    ld.forEach(function(x){h+=opt('lv:'+x.i,ffLabel(x),!!(S.dub&&S.dub.live&&S.dub.ix==='L'+x.i))});
-    h+='<p class="mh">'+esc(T(ld.length?'dx.lvhint':'dx.lvnone'))+'</p>';
-  }else if(useFF){
-    h+=opt('aud:orig',T('pl.orig'),!S.dub);
-    var ff=S.ff;
-    if(!ff){if(srcDesc())h+='<p class="mh">⏳ '+esc(T('dx.look'))+'</p>'}
-    else if(ff.err==='nopath')h+='<p class="mh">'+esc(T('dx.nopath'))+'</p>';
-    else if(ff.err)h+='<p class="mh">'+esc(T('dx.err'))+' ('+esc(ff.err)+')</p>';
-    else if(!ff.streams.length)h+='<p class="mh">'+esc(T('dx.none'))+'</p>';
-    else ff.streams.forEach(function(st){h+=opt('dx:'+st.i,ffLabel(st),!!(S.dub&&S.dub.stream&&S.dub.ix===st.i))});
-    if(S.fx)h+='<p class="mh">⏳ '+esc(T('dx.open'))+'</p>';
-    else if(ff&&ff.streams&&ff.streams.length)h+='<p class="mh">'+esc(T('dx.hint'))+'</p>';
-  }else{
-    if(na>1){for(i=0;i<na;i++)h+=opt('aud:'+i,audLabel(at,i),!S.dub&&at[i].enabled)}
-    else h+=opt('aud:orig',T('pl.orig'),!S.dub);
-    if(mka.length>Math.max(1,na)){
-      h+='<h4>'+esc(T('pl.mkAud'))+'</h4>';
-      mka.forEach(function(t){h+='<p class="mh">🔈 '+esc(trLabel(t))+(t.codec?' ('+esc(t.codec)+')':'')+'</p>'});
-      h+='<p class="mh">'+esc(TN(na>1?'pl.mkAudLost':'pl.mkAudNote'))+'</p>';
-    }else if(na<=1)h+='<p class="mh">'+esc(TN('pl.noTracks'))+'</p>';
-    if(na<=1){
-      var rl=(SEN.dr&&SEN.dr.offers)?SEN.dr.offers():[];
-      if(rl.length){
-        h+='<h4>'+esc(T('dr.title'))+'</h4>';
-        rl.forEach(function(o){(o.list||[]).forEach(function(x){
-          h+=opt('rl:'+encodeURIComponent(o.from)+':'+x.i,(o.name?o.name+' · ':'')+ffLabel(x),!!(S.dub&&S.dub.relay&&S.dub.ix==='R'+o.from+':'+x.i));
-        })});
-        h+='<p class="mh">'+esc(T('dr.hint'))+'</p>';
-      }else h+='<p class="mh">'+esc(T('dr.none'))+'</p>';
-    }
-  }
-  setMenu(dubTail(h));
-}
-function openMenu(sec){
-  if(S.lock||(S.kind==='audio'&&!isLive()))return;
-  S.menu=true;menu.hidden=false;
-  if(v&&ffOk()&&!S.ff&&S.ffSrc!==(v.currentSrc||'')&&v.readyState>=1)ffProbe();
-  renderMenu();clearTimeout(S.hideT);
-  if(sec){var el=menu.querySelector('[data-sec="'+sec+'"]');if(el)menu.scrollTop=Math.max(0,el.offsetTop-10)}
-}
-function closeMenu(){S.menu=false;if(menu)menu.hidden=true;show()}
-function pickFile(accept,cb){var i=document.createElement('input');i.type='file';i.accept=accept;i.onchange=function(){var f=i.files&&i.files[0];if(f)cb(f)};i.click()}
-function menuAct(a){
-  var p=a.split(':'),k=p[0],x=p[1];
-  if(k==='lq'){if(SEN.live)SEN.live.setQ(x)}
-  else if(a==='sub:off'){S.cues=null;S.mkSel=null;S.mkScan=0;embOff()}
-  else if(k==='emb')embOn(+x);
-  else if(k==='mks')startMk(+x);
-  else if(a==='addsub')pickFile('.srt,.vtt,.ass,.ssa,.txt,text/*',function(f){
-    readText(f).then(function(tx){var c=parseSub(tx);if(!c.length){SEN.toast&&SEN.toast(T('pl.badSub'));return}embOff();S.mkSel=null;S.mkScan=0;S.cues=c;S.subName=f.name;S.subOff=0;renderMenu()});
+function startShare(f) { if (SEN.share && SEN.share.start) SEN.share.start(f); else SEN.toast(T('lb.noshare')); }
+function pickCard(key, name) {
+  const c = card((c) => {
+    c.appendChild(el('div', 'lbCt', T('lb.pickT', { file: name })));
+    const r = el('div', 'lbRow'), lab = el('label', 'lbB gold', T('lb.pickB')); lab.htmlFor = 'lbPickR';
+    r.append(lab, btn(T('lb.deny'), () => { c.remove(); pending = null; }));
+    c.appendChild(r);
   });
-  else if(a==='so-')S.subOff-=.5;else if(a==='so+')S.subOff+=.5;
-  else if(a==='sz-'||a==='sz+'){S.subSize=Math.max(14,Math.min(44,S.subSize+(a==='sz+'?2:-2)));ui.style.setProperty('--sz',S.subSize+'px');try{localStorage.setItem('sen-subsz',S.subSize)}catch(e){}}
-  else if(a==='aud:orig'||a==='dub:rm')clearDub();
-  else if(k==='dx')ffMake(+x);
-  else if(k==='lv')useLiveDub(+x);
-  else if(k==='rl')useRelay(decodeURIComponent(x),+p[2]);
-  else if(k==='aud'){clearDub();var at=v.audioTracks;if(at)for(var i=0;i<at.length;i++)at[i].enabled=(i===+x)}
-  else if(a==='adddub')pickFile('audio/*,.mka,.m4a,.mp3,.aac,.flac,.ogg,.opus,.wav',setDub);
-  else if(a==='do-'||a==='do+'){
-    S.dubOff+=(a==='do+'?.2:-.2);
-    if(S.dub&&S.dub.relay){if(SEN.dr)SEN.dr.off(S.dubOff)}else dubRe();
-  }
-  renderMenu();
+  pending = { key, name, c };
 }
-function resetTracks(){
-  clearDub();S.cues=null;S.subOff=0;S.mk=null;S.mkSel=null;S.mkScan=0;S.mkPct=0;
-  S.ffId++;S.ff=null;S.ffSrc='';S.fxId++;S.fx=null;
-  if(v)embOff();S.shown=null;if(sub){sub.textContent='';sub.hidden=true}if(menu&&S.menu)closeMenu();
+async function serve(key, name) {
+  const f = await findLocal(key, name);
+  if (f) startShare(f); else pickCard(key, name);
 }
-function attach(){
-  var vv=V();if(!vv||v===vv)return;v=vv;
-  v.controls=false;v.removeAttribute('controls');v.setAttribute('playsinline','');
-  v.addEventListener('play',function(){if(S.dub&&S.dub.a.paused)S.dub.a.play().catch(function(){});wake(true);show()});
-  v.addEventListener('playing',function(){ui.classList.remove('wait')});
-  v.addEventListener('pause',function(){if(S.dub&&!S.dub.live)S.dub.a.pause();wake(false);show()});
-  v.addEventListener('seeked',function(){
-    var d=S.dub;if(!d||d.live)return;
-    if(d.stream)dubStart();else try{d.a.currentTime=tnow()+S.dubOff}catch(e){}
+function askCard(key, name, who) {
+  const c = card((c) => {
+    c.appendChild(el('div', 'lbCt', T('lb.ask', { name: who, file: name })));
+    const r = el('div', 'lbRow');
+    r.append(
+      btn(T('lb.once'), () => { c.remove(); serve(key, name); }, 'lbB gold'),
+      btn(T('lb.always'), () => { const l = getOk(); if (!l.includes(lc(who))) { l.push(lc(who)); LP('sen-libok', l); } c.remove(); render(); serve(key, name); }),
+      btn(T('lb.deny'), () => c.remove()));
+    c.appendChild(r);
   });
-  v.addEventListener('waiting',function(){ui.classList.add('wait')});
-  v.addEventListener('canplay',function(){ui.classList.remove('wait')});
-  v.addEventListener('loadedmetadata',function(){applyKind();probe()});
 }
-function labels(){
-  var l=ui.querySelectorAll('[data-k]');
-  for(var i=0;i<l.length;i++){var t=T(l[i].getAttribute('data-k'));if(l[i].textContent!==t)l[i].textContent=t}
-}
-function dedupe(){
-  if(!w||!ui)return;
-  var l=w.querySelectorAll('button');
-  for(var i=0;i<l.length;i++){
-    var b=l[i];
-    if(ui.contains(b)||b.dataset.dup)continue;
-    if(/^\s*(🔄|⏱|📁)/.test(b.textContent)){b.dataset.dup='1';b.style.display='none'}
-  }
-}
-function upd(){
-  if(!build())return;
-  var p=SEN.player;if(!p)return;
-  if(!v){attach();if(!v)return}
-  if(v.controls)v.controls=false;
-  if(S.lock&&!isFs())unlock();
-  var mode=p.mode;
-  ui.classList.toggle('m-play',mode==='play');ui.classList.toggle('m-live',mode==='live');ui.classList.toggle('m-need',mode==='need');
-  labels();dedupe();
-  if(S.dub&&!v.muted)applyVol();
-  var ag=q('.sc-act [data-c=again]',ui);if(ag){var hh=!(p.media&&p.media.mode==='file');if(ag.hidden!==hh)ag.hidden=hh}
-  var k=applyKind();
-  if(mode==='play'){
-    var d=dur();
-    if(!S.drag)paint(d?v.currentTime/d:0);
-    t2.textContent=fmt(d);
-    var b=v.buffered;buf.style.width=(b&&b.length&&d?Math.min(100,b.end(b.length-1)/d*100):0)+'%';
-    ui.classList.toggle('playing',!v.paused&&!v.ended);
-    var tl=cleanName(p.media&&p.media.name);if(tl!==S.title){S.title=tl;titleEl.textContent=tl}
-    if(k==='audio'&&!S.lock)ui.classList.add('on');
-    var wn=k==='video'&&v.readyState>=2&&v.videoWidth===0&&!v.paused&&v.currentTime>1&&S.warnOff!==mk(p.media);
-    if(warn.hidden===wn)warn.hidden=!wn;
-    subTick();dubTick();
-    if(S.menu&&SEN.dr&&!ffOk()){
-      var sg=SEN.dr.offers().map(function(o){return o.from+'#'+o.list.length}).join(',');
-      if(sg!==S.drSig){S.drSig=sg;renderMenu()}
-    }
-  }
-  if(mode==='live'){
-    var L=SEN.live,ls=L?L.state():null,own=!!(L&&L.own());
-    ui.classList.toggle('l-own',own);
-    var d2=dur();
-    if(!S.drag)paint(d2&&ls?ls.t/d2:0);
-    t2.textContent=fmt(d2);buf.style.width='0%';
-    ui.classList.toggle('playing',ls?!ls.paused:true);
-    if(k==='audio'&&!S.lock)ui.classList.add('on');
-    var inf=own&&L.info();
-    var full=cleanName(p.media&&p.media.name)+(inf&&inf.n?'  ·  👥 '+inf.n:'');
-    if(full!==S.title){S.title=full;titleEl.textContent=full}
-    if(S.menu&&inf){var li=menu.querySelector('[data-li]');if(li){var tx=liveInfo(inf);if(li.textContent!==tx)li.textContent=tx}}
-    if(!own&&S.menu){var ln=(L&&L.dubs)?L.dubs().length:0;if(ln!==S.lvn){S.lvn=ln;renderMenu()}}
-    subTick();dubTick();
-  }
-}
-setInterval(upd,250);
-SEN.on('player:media',function(){
-  var p=SEN.player,k=mk(p&&p.media);
-  if(k!==S.curKey){
-    var prev=S.curKey;S.curKey=k;S.lastMedia=Date.now();S.warnOff='';S.vsync=1;resetTracks();
-    if(prev!==null&&k&&p&&p.media&&p.media.mode!=='live'&&p.isLeader&&p.isLeader())setTimeout(function(){SEN.send({t:'seek',pos:0})},350);
-  }
-  try{var m=p&&p.media;if(m&&navigator.mediaSession)navigator.mediaSession.metadata=new MediaMetadata({title:cleanName(m.name),artist:'SENParty'})}catch(e){}
-  if(ui)show();
+SEN.on('ws:sig', (m) => {
+  const d = m && m.data; if (!d || d.k !== 'lib-need') return;
+  const fr = (st.members || []).find((x) => x.id === m.from); if (!fr) return;
+  const key = String(d.key || '').slice(0, 200), name = String(d.name || '').slice(0, 160);
+  if (getOk().includes(lc(fr.name))) serve(key, name); else askCard(key, name, fr.name);
 });
-SEN.on('room:enter',function(){S.curKey=null;S.kind='';S.view='video';S.vsync=0});
-SEN.on('room:leave',function(){S.curKey=null;resetTracks()});
-SEN.on('tab',function(n){S.tabn=n;if(n==='movie')setView('video');else if(n==='music')setView('audio')});
-SEN.on('dr:end',function(){if(S.dub&&S.dub.relay){clearDub();renderMenu()}});
-if(typeof SEN.sys==='function'){var _sys=SEN.sys;SEN.sys=function(k){if(Date.now()-S.lastMedia<3000&&/seek/i.test(String(k)))return;return _sys.apply(SEN,arguments)}}
-try{
-  var ms=navigator.mediaSession;
-  ms.setActionHandler('play',function(){if(S.lock)return;if(isLive()){SEN.live.ctl('play');return}SEN.send({t:'play',pos:pos()})});
-  ms.setActionHandler('pause',function(){if(S.lock)return;if(isLive()){SEN.live.ctl('pause');return}SEN.send({t:'pause',pos:pos()})});
-  ms.setActionHandler('seekbackward',function(){skip(-10)});ms.setActionHandler('seekforward',function(){skip(10)});
-  ms.setActionHandler('seekto',function(d){if(S.lock)return;if(isLive()){SEN.live.ctl('seek',d.seekTime);return}SEN.send({t:'seek',pos:d.seekTime})});
-}catch(e){}
-SEN.ctl={show:show,isFs:isFs,enterFs:enterFs,exitFs:exitFs,lock:lock,unlock:unlock};
-SEN.dubInfo=function(){
-  var p=SEN.player;
-  if(!p||p.mode!=='play'||!p.media||!ffOk())return null;
-  var f=S.ff;
-  if(!f||f.err||!f.src||!f.streams||!f.streams.length)return null;
-  return {key:mk(p.media),src:f.src,streams:f.streams};
+
+/* ───────── مورد بعدی و قبلی ───────── */
+function queueOf(m) {
+  if (!m || m.mode === 'live') return null;
+  const ty = m.type === 'audio' ? 'a' : 'v';
+  const lists = [['pl', tonight(ty)], ['me', mineList(ty)]].concat(friendLibs().map((f) => ['fr', f.items.filter((x) => x.t === ty).map((x) => ({ ...x, o: f.by }))]));
+  for (const [src, list] of lists) { const i = list.findIndex((x) => same(x, m)); if (i >= 0) return { src, list, i }; }
+  return null;
+}
+const nextIt = (q, d) => {
+  const L = q.list, j = q.i + d;
+  if (L[j]) return L[j];
+  return q.src === 'pl' && L.length > 1 && L[0].t === 'a' ? L[d > 0 ? 0 : L.length - 1] : null;
 };
-function fixDir(r){
-  if(!r||!r.querySelectorAll)return;
-  r.querySelectorAll('input:not([type]),input[type=text],textarea').forEach(function(i){if(!i.hasAttribute('dir'))i.setAttribute('dir','auto')});
+function step(d) {
+  const q = queueOf(SEN.player.media), it = q && nextIt(q, d);
+  if (!it) { SEN.toast(T('lb.nonext')); return; }
+  playItem(it);
 }
-function fixMsg(n){
-  if(!n||n.nodeType!==1)return;
-  [n].concat([].slice.call(n.querySelectorAll('*'))).forEach(function(x){if(!x.children.length&&x.textContent.trim()&&!x.hasAttribute('dir'))x.setAttribute('dir','auto')});
+SEN.on('player:ended', (m) => {
+  const q = queueOf(m), it = q && nextIt(q, 1); if (!it) return;
+  const me = meId(), ids = (st.members || []).map((x) => x.id).concat(me).sort(), rank = Math.max(0, ids.indexOf(me));
+  setTimeout(() => {
+    const c = SEN.player.media;
+    if (!c || c.id !== m.id) return; // دستگاه دیگری زودتر رفته
+    SEN.send({ t: 'ended', mid: m.id, next: mediaOf(it) });
+  }, 700 + rank * 1500);
+});
+SEN.player.lookup = (m) => findSync(m.key, m.name);
+
+/* ───────── ساخت صفحهٔ کتابخانه ───────── */
+const pLib = $('#pLib');
+if (pLib) {
+  const root = el('div'); root.id = 'lbRoot';
+  const nav = el('div', 'lbNav');
+  const pv = btn('⏮', () => step(-1)), nx = btn('⏭', () => step(1));
+  pv.dataset.n = '-1'; nx.dataset.n = '1';
+  navT = el('span'); nav.append(pv, navT, nx);
+  libBody = el('div');
+  root.append(nav, libBody); pLib.appendChild(root);
 }
-var rq=0;
-new MutationObserver(function(){if(rq)return;rq=1;requestAnimationFrame(function(){rq=0;fixDir(document)})}).observe(document.body,{childList:true,subtree:true});
-function watchMsgs(){var m=document.getElementById('msgs');if(!m)return setTimeout(watchMsgs,800);fixMsg(m);new MutationObserver(function(l){l.forEach(function(r){r.addedNodes.forEach(fixMsg)})}).observe(m,{childList:true})}
-watchMsgs();fixDir(document);
-function langUI(){
-  var b=document.getElementById('langBtn'),m=document.getElementById('langMenu');
-  if(!b||!m||b._ok)return;b._ok=1;
-  function cur(){return (SEN.st&&SEN.st.lang)||LSg('sen-lang','fa')}
-  function lab(){
-    var l=cur(),tx=document.getElementById('langTxt');
-    if(tx)tx.textContent={fa:'فا',en:'EN',ar:'ع'}[l]||l;
-    [].forEach.call(m.querySelectorAll('button'),function(x){x.classList.toggle('on',x.getAttribute('data-l')===l)});
+const lab = (id, txt) => { const l = el('label', 'lbB gold', txt); l.htmlFor = id; return l; };
+function renderLib() {
+  if (!libBody) return;
+  const ty = tab === 'music' ? 'a' : 'v', me = meName(), cur = SEN.player.media, b = libBody;
+  navT.textContent = cur ? cur.name : '';
+  b.textContent = '';
+  const sec = (title) => { const s = el('section', 'lbSec'); s.appendChild(el('h4', null, title)); b.appendChild(s); return s; };
+  const empty = (s, k) => s.appendChild(el('small', 'lbHint', T(k || 'lb.empty')));
+  const row = (it, acts, sub, num) => {
+    const r = el('div', 'lbItem' + (same(it, cur) ? ' on' : '')), t = el('div', 'lbT');
+    t.appendChild(el('b', null, (num ? SEN.num(String(num)) + '. ' : '') + (it.t === 'a' ? '🎵 ' : '🎬 ') + it.n));
+    const meta = [fmtSize(it.s), sub].filter(Boolean).join(' · ');
+    if (meta) t.appendChild(el('small', null, meta));
+    r.appendChild(t); acts.forEach((a) => r.appendChild(a));
+    return r;
+  };
+  /* امشب */
+  const s1 = sec('🌙 ' + T('lb.tonight')), tl = tonight(ty);
+  if (!tl.length) empty(s1);
+  tl.slice(0, 400).forEach((x, i) => {
+    const acts = [btn('▶', () => playItem(x))];
+    if (lc(x.by) === lc(me) || isOwner()) acts.push(btn('✕', () => rmTonight(x)));
+    s1.appendChild(row(x, acts, x.by, i + 1));
+  });
+  /* کتابخانهٔ من */
+  const s2 = sec('📚 ' + T('lb.mine'));
+  if (needPerm.length && !permHide) {
+    const w = el('div', 'lbWarn'); w.appendChild(el('div', null, T('lb.permT')));
+    const r = el('div', 'lbRow'); r.append(btn(T('lb.permB'), () => regain(), 'lbB gold'), btn(T('lb.permNo'), () => { permHide = true; render(); }));
+    w.appendChild(r); s2.appendChild(w);
   }
-  b.addEventListener('click',function(e){
-    e.stopPropagation();
-    if(!m.hidden){m.hidden=true;return}
-    var r=b.getBoundingClientRect();m.hidden=false;
-    m.style.top=(r.bottom+6)+'px';
-    var wd=m.offsetWidth,l=Math.min(Math.max(8,r.left+r.width/2-wd/2),innerWidth-wd-8);
-    m.style.left=l+'px';
+  const r1 = el('div', 'lbRow');
+  if (hasDir) r1.appendChild(btn('📁 ' + T('lb.addDir'), addDir, 'lbB gold'));
+  else if (!isMob) r1.appendChild(lab('lbPickD', '📁 ' + T('lb.addDir')));
+  r1.appendChild(lab('lbPickF', '➕ ' + T('lb.addFiles')));
+  s2.appendChild(r1);
+  s2.appendChild(el('small', 'lbHint', T(isMob ? 'lb.hintMob' : 'lb.hint')));
+  const ml = mine.filter((x) => x.t === ty);
+  if (ml.length) {
+    const setSh = (on) => { if (on && !canShare()) return; ml.forEach((x) => { x.sh = on ? 1 : 0; }); saveMine(); render(); };
+    const r2 = el('div', 'lbRow'); r2.append(btn(T('lb.selAll'), () => setSh(true)), btn(T('lb.selNone'), () => setSh(false)));
+    s2.appendChild(r2);
+  } else empty(s2);
+  ml.slice(0, 400).forEach((x) => {
+    const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!x.sh; cb.title = T('lb.share');
+    cb.onchange = () => { if (cb.checked && !canShare()) { cb.checked = false; return; } x.sh = cb.checked ? 1 : 0; saveMine(); render(); };
+    const it = { ...x, o: me };
+    s2.appendChild(row(it, [cb, btn('▶', () => playItem(it)), btn('＋', () => addTonight(it)), btn('✕', () => { mine = mine.filter((y) => y !== x); saveMine(); render(); })], haveLocal(x) ? '' : T('lb.cold')));
   });
-  m.addEventListener('click',function(e){
-    e.stopPropagation();
-    var x=e.target.closest('[data-l]');if(!x)return;
-    var l=x.getAttribute('data-l');m.hidden=true;
-    if(typeof SEN.setLang==='function')SEN.setLang(l);
-    else{var s=document.getElementById('langSel');if(s){s.value=l;s.dispatchEvent(new Event('change',{bubbles:true}))}}
-    var s2=document.getElementById('langSel');if(s2)s2.value=l;
-    lab();
-  });
-  document.addEventListener('click',function(){m.hidden=true});
-  SEN.on('lang',lab);lab();
-}
-langUI();logoUI();
-var ISAND=!ISAPP&&!!(window.Capacitor||/;\s*wv\)/.test(UA));
-var ONLINE='https://senparty.efmfib-1373.workers.dev';
-var LOCALPAGE=/^(\d{1,3}\.){3}\d{1,3}$|^localhost$|\.local$/i.test(location.hostname||'');
-function netInfo(){try{return SA.info()||{mode:'online',addrs:[]}}catch(e){return {mode:'online',addrs:[]}}}
-var NM=SA?netInfo().mode:(LOCALPAGE?'local':'online');
-function idHash(){try{return SEN.localHash?SEN.localHash():''}catch(e){return ''}}
-function ask(msg,yes){
-  var o=document.createElement('div');
-  o.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
-  var rtl=!(SEN.st&&SEN.st.lang==='en');
-  o.innerHTML='<div dir="'+(rtl?'rtl':'ltr')+'" style="max-width:420px;width:100%;background:#17140d;border:1px solid rgba(255,215,130,.4);border-radius:18px;padding:18px;color:#fff;line-height:1.9;font-size:14px;font-family:inherit"><p style="margin:0 0 14px" data-p></p><div style="display:flex;gap:8px;justify-content:flex-end"><button data-n style="font:inherit;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 16px;cursor:pointer"></button><button data-y style="font:inherit;color:#1a1200;font-weight:700;background:linear-gradient(135deg,#f5d77a,#d4af37);border:0;border-radius:12px;padding:8px 16px;cursor:pointer"></button></div></div>';
-  o.querySelector('[data-p]').textContent=msg;
-  o.querySelector('[data-n]').textContent=T('nm.no');
-  o.querySelector('[data-y]').textContent=T('nm.go');
-  o.addEventListener('click',function(e){
-    if(e.target.closest('[data-y]')){o.remove();yes()}
-    else if(e.target.closest('[data-n]')||e.target===o)o.remove();
-  });
-  document.body.appendChild(o);
-}
-function goTo(url){try{SEN.closeAll&&SEN.closeAll()}catch(e){}location.href=url}
-function netSwitch(){
-  if(!SA)return;
-  var toLocal=NM!=='local';
-  ask(T(toLocal?'nm.cfmLocal':'nm.cfmOnline'),function(){
-    try{SEN.closeAll&&SEN.closeAll()}catch(e){}
-    SA.setMode(toLocal?'local':'online').then(function(r){if(r&&r.err)SEN.toast(T('nm.fail')+': '+r.err)}).catch(function(){SEN.toast(T('nm.fail'))});
-  });
-}
-function lanNorm(s){
-  s=String(s||'').trim().replace(/[۰-۹]/g,function(c){return String(c.charCodeAt(0)-1776)}).replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-1632)}).replace(/\s+/g,'');
-  if(!s)return '';
-  if(!/^https?:\/\//i.test(s))s='http://'+s;
-  var u;try{u=new URL(s)}catch(e){return ''}
-  if(!u.hostname||u.hostname.indexOf('.')<0&&u.hostname!=='localhost')return '';
-  return 'http://'+u.hostname+':'+(u.port||'8787');
-}
-function anGo(){
-  var i=document.getElementById('anIn'),u=lanNorm(i&&i.value);
-  if(!u){SEN.toast&&SEN.toast(T('an.bad'));return}
-  try{localStorage.setItem('sen-lan',u)}catch(e){}
-  ask(T(ISAND?'an.cfm':'an.cfmWeb'),function(){var h=idHash();goTo(u+'/'+h)});
-}
-function phGo(){ask(T('ph.cfm'),function(){var h=idHash();goTo('http://127.0.0.1:8787/'+h)})}
-function anBack(){ask(T('an.cfmBack'),function(){goTo(ONLINE+'/')})}
-function regNet(){
-  if(!SEN.sources)return;
-  if(SEN.sources.some(function(x){return x&&x.id==='netmode'}))return;
-  var o={id:'netmode',run:function(){
-    try{SEN.closeModal&&SEN.closeModal('mSrc')}catch(e){}
-    if(SA){netSwitch();return}
-    if(NM==='local'){anBack();return}
-    setTimeout(function(){var sb=document.getElementById('setBtn');if(sb)sb.click();setTimeout(renderNet,120)},150);
-  }};
-  Object.defineProperty(o,'icon',{enumerable:true,get:function(){return NM==='local'?'🌐':'📶'}});
-  Object.defineProperty(o,'t',{enumerable:true,get:function(){return T(NM==='local'?'nm.toOnline':'nm.toLocal')}});
-  Object.defineProperty(o,'d',{enumerable:true,get:function(){return SA||NM==='local'?T(NM==='local'?'nm.toOnlineD':'nm.toLocalD'):T('an.toLocalD')}});
-  SEN.sources.push(o);
-}
-function netBox(){
-  var m=document.getElementById('mSet');if(!m)return null;
-  var b=document.getElementById('netBox');
-  if(!b){
-    b=document.createElement('div');b.id='netBox';
-    var a=document.getElementById('stickyChk'),row=a&&(a.closest('label')||a.parentElement);
-    if(row&&row.parentNode)row.parentNode.insertBefore(b,row.nextSibling);
-    else (m.querySelector('.box,.card,.sheet')||m.firstElementChild||m).appendChild(b);
-    b.addEventListener('click',function(e){
-      var s=e.target.closest('[data-nm]'),c=e.target.closest('[data-ad]'),g=e.target.closest('[data-an-go]'),k=e.target.closest('[data-an-back]'),ph=e.target.closest('[data-ph-go]');
-      if(s)netSwitch();
-      else if(ph)phGo();
-      else if(g)anGo();
-      else if(k)anBack();
-      else if(c){try{SA.copy(c.getAttribute('data-ad'))}catch(x){}SEN.toast&&SEN.toast(T('nm.copied'))}
+  const ok = getOk();
+  if (ok.length) {
+    s2.appendChild(el('small', 'lbHint', T('lb.allowed')));
+    const w = el('div', 'lbRow');
+    ok.forEach((n) => w.appendChild(btn(n + ' ✕ ' + T('lb.revoke'), () => { LP('sen-libok', getOk().filter((y) => y !== n)); render(); })));
+    s2.appendChild(w);
+  }
+  /* دوستان */
+  const s3 = sec('👥 ' + T('lb.friends')), fl = friendLibs();
+  if (!fl.length) empty(s3, 'lb.nofr');
+  fl.forEach((f) => {
+    const items = f.items.filter((x) => x.t === ty), on = online(f.by);
+    if (!items.length) return;
+    s3.appendChild(el('div', 'lbFr', (on ? '🟢 ' : '⚪ ') + f.by));
+    items.slice(0, 400).forEach((x) => {
+      const it = { ...x, o: f.by }, acts = [btn('▶', () => playItem(it))];
+      if (on) acts.push(btn('📡', () => askOwner(it)));
+      acts.push(btn('＋', () => addTonight(it)));
+      s3.appendChild(row(it, acts, ''));
     });
-  }
-  return b;
+  });
 }
-function renderAnd(b){
-  var old=document.getElementById('anIn'),val=old?old.value:LSg('sen-lan','');
-  var loc=NM==='local';
-  var h='<h4>'+esc(T('nm.title'))+'</h4><div class="nmCur">'+esc(T('nm.cur'))+': <b>'+esc(T(loc?'nm.local':'nm.online'))+'</b></div>';
-  if(loc){
-    h+='<div class="nmCur">'+esc(T('an.cur'))+'</div><div class="nmAd">'+esc(location.origin)+'</div>';
-    h+='<button type="button" class="nmSw" data-an-back="1">'+esc(T('an.back'))+'</button>';
-  }else{
-    if(ISAND)h+='<button type="button" class="nmSw" data-ph-go="1">'+esc(T('ph.go'))+'</button><p class="nmHelp">'+esc(T('ph.help'))+'</p>';
-    h+='<div class="nmCur">'+esc(T('an.addr'))+'</div>';
-    h+='<input id="anIn" class="nmIn" type="text" dir="ltr" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.5:8787">';
-    h+='<button type="button" class="nmSw" data-an-go="1">'+esc(T('an.go'))+'</button>';
+
+/* ───────── رأی‌گیری ───────── */
+const KINDS = [['pv', 'vp.tv', 'rank_v', 'rank_lv'], ['pa', 'vp.ta', 'rank_a', 'rank_la']];
+const VB = {};
+const activePoll = (kind) => Object.values(polls).find((p) => p.kind === kind);
+const shrink = (f) => new Promise((ok) => {
+  const im = new Image(), u = URL.createObjectURL(f);
+  im.onload = () => {
+    const r = Math.min(1, 480 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(im.width * r)); c.height = Math.max(1, Math.round(im.height * r));
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.6));
+  };
+  im.onerror = () => { URL.revokeObjectURL(u); ok(''); };
+  im.src = u;
+});
+async function submitOpt(kind, f) {
+  const label = f.nm.value.trim().slice(0, 100);
+  if (!label) { SEN.toast(T('vp.needName')); return; }
+  const o = { k: 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), label, desc: f.ds.value.trim().slice(0, 200), tz: null };
+  const lk = f.lk.value.trim();
+  if (lk) {
+    if (!/^https?:\/\/\S+$/i.test(lk) || lk.length > 500) { SEN.toast(T('vp.badLink')); return; }
+    o.tz = { t: 'link', url: lk };
+  } else if (f.im.files && f.im.files[0]) {
+    const d = await shrink(f.im.files[0]);
+    if (d && d.length < 550000) { const key = 'tz_' + Math.random().toString(36).slice(2, 12); SEN.send({ t: 'set', key, value: d }); o.tz = { t: 'img', key }; }
   }
-  h+='<p class="nmHelp">'+esc(T(ISAND?'an.help':'an.helpWeb'))+'</p>';
-  b.innerHTML=h;
-  var inp=document.getElementById('anIn');if(inp)inp.value=val||'';
+  const p = activePoll(kind);
+  if (p) SEN.send({ t: 'poll-add', id: p.id, options: [o] });
+  else SEN.send({ t: 'poll-start', poll: { kind, options: [o] } });
+  f.nm.value = ''; f.ds.value = ''; f.lk.value = ''; f.im.value = '';
 }
-function renderNet(){
-  var b=netBox();if(!b)return;
-  if(!SA){renderAnd(b);return}
-  var i=netInfo(),loc=i.mode==='local';
-  var h='<h4>'+esc(T('nm.title'))+'</h4><div class="nmCur">'+esc(T('nm.cur'))+': <b>'+esc(T(loc?'nm.local':'nm.online'))+'</b></div>';
-  h+='<button type="button" class="nmSw" data-nm="1">'+esc(T(loc?'nm.toOnline':'nm.toLocal'))+'</button>';
-  if(loc){
-    h+='<div class="nmCur">'+esc(T('nm.addr'))+'</div>';
-    if(i.addrs&&i.addrs.length)i.addrs.forEach(function(a){h+='<button type="button" class="nmAd" data-ad="'+esc(a)+'">'+esc(a)+'</button>'});
-    else h+='<p class="nmHelp">'+esc(T('nm.noaddr'))+'</p>';
-    h+='<p class="nmHelp">'+esc(T('nm.help'))+'</p>';
+function buildVote() {
+  const root = $('#pVote'); if (!root) return;
+  const box = el('div'); box.id = 'vpRoot'; root.appendChild(box);
+  KINDS.forEach(([kind]) => {
+    const s = el('section', 'lbSec'), h = el('h4'), info = el('div'), form = el('div', 'vpForm'), rank = el('div');
+    const f = { nm: el('input'), ds: el('input'), lk: el('input'), im: el('input') };
+    f.nm.maxLength = 100; f.ds.maxLength = 200; f.lk.maxLength = 500; f.lk.dir = 'ltr';
+    f.im.type = 'file'; f.im.accept = 'image/*';
+    const imL = el('small', 'lbHint'), go = btn('', () => submitOpt(kind, f), 'lbB gold');
+    form.append(f.nm, f.ds, f.lk, imL, f.im, go);
+    s.append(h, info, form, rank); box.appendChild(s);
+    VB[kind] = { h, info, form, rank, f, go, imL };
+  });
+}
+const link = (url, txt) => { const a = el('a', null, txt); a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; };
+function stars(p, o) {
+  const my = ((p.rates || {})[o.k] || {})[lc(meName())] || 0, w = el('div', 'vpStars');
+  for (let i = 1; i <= 5; i++) {
+    const b = el('button', 'vpS', i <= my ? '★' : '☆'); b.type = 'button';
+    b.onclick = () => SEN.send({ t: 'rate', id: p.id, k: o.k, v: my === i ? 0 : i });
+    w.appendChild(b);
   }
-  b.innerHTML=h;
+  w.appendChild(el('small', null, my ? T(my <= 2 ? 'vp.low' : my === 3 ? 'vp.mid' : 'vp.high') : ''));
+  return w;
 }
-function modeChip(){
-  if(!(SA||ISAND||LOCALPAGE))return;
-  var c=document.getElementById('modeChip'),rc=document.getElementById('roomChip');
-  if(!c){
-    if(!rc||!rc.parentNode)return;
-    c=document.createElement('span');c.id='modeChip';
-    rc.parentNode.insertBefore(c,rc.nextSibling);
+function rankView(box, rkKey, lastKey) {
+  const rk = kv[rkKey], ls = kv[lastKey], own = isOwner();
+  const list = (title, arr, key, wrap) => {
+    box.appendChild(el('h5', null, title));
+    arr.forEach((x, i) => {
+      const r = el('div', 'lbItem'), t = el('div', 'lbT');
+      t.appendChild(el('b', null, SEN.num(String(i + 1)) + '. ' + x.n));
+      const avg = x.a != null ? x.a : (x.c ? x.s / x.c : 0);
+      t.appendChild(el('small', null, '★ ' + SEN.num(Number(avg).toFixed(1)) + ' · ' + SEN.num(String(x.c || 0)) + ' ' + T('vp.votes') + (x.d ? ' · ' + x.d : '')));
+      r.appendChild(t);
+      if (x.z) r.appendChild(link(x.z, '🔗'));
+      if (own) r.appendChild(btn('✕', () => { const rest = arr.filter((y) => y !== x); SEN.send({ t: 'set', key, value: rest.length ? wrap(rest) : null }); }));
+      box.appendChild(r);
+    });
+  };
+  if (rk && Array.isArray(rk.l) && rk.l.length) {
+    list(T('vp.rank'), rk.l, rkKey, (l) => ({ l }));
+    if (own) box.appendChild(btn(T('vp.clear'), () => { if (confirm(T('vp.sure'))) SEN.send({ t: 'set', key: rkKey, value: null }); }));
   }
-  var tx=T(NM==='local'?'an.chipL':'an.chipO');
-  if(c.textContent!==tx)c.textContent=tx;
-  var cl=NM==='local'?'loc':'';
-  if(c.className!==cl)c.className=cl;
+  if (ls && Array.isArray(ls.l) && ls.l.length) list(T('vp.last'), ls.l, lastKey, (l) => ({ ...ls, l }));
 }
-setInterval(regNet,1500);regNet();
-document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#setBtn'))setTimeout(renderNet,60)});
-SEN.on('lang',function(){setTimeout(renderNet,30)});
-renderNet();
-if(SA||ISAND||LOCALPAGE){setInterval(modeChip,1500);modeChip();SEN.on('lang',function(){setTimeout(modeChip,30)})}
-['/app4j.js?v=5','/app4n.js?v=5'].forEach(function(u){var s=document.createElement('script');s.src=u;document.head.appendChild(s)});
+function renderVote() {
+  const own = isOwner(), me = meName();
+  KINDS.forEach(([kind, tk, rk, lk]) => {
+    const v = VB[kind]; if (!v) return;
+    const p = activePoll(kind);
+    v.h.textContent = T(tk);
+    v.f.nm.placeholder = T('vp.name'); v.f.ds.placeholder = T('vp.desc'); v.f.lk.placeholder = T('vp.link'); v.imL.textContent = T('vp.img');
+    v.form.hidden = !!p && p.phase !== 'add';
+    v.go.textContent = T(p ? 'vp.addB' : 'vp.start');
+    v.info.textContent = ''; v.rank.textContent = '';
+    if (p) {
+      v.info.appendChild(el('small', 'lbHint', T(p.phase === 'add' ? 'vp.phAdd' : 'vp.phVote')));
+      p.options.forEach((o) => {
+        const c = el('div', 'vpOpt');
+        c.appendChild(el('b', null, o.label));
+        if (o.desc) c.appendChild(el('small', null, o.desc));
+        if (o.tz && o.tz.t === 'link') c.appendChild(link(o.tz.url, '🔗 ' + T('vp.teaser')));
+        else if (o.tz && o.tz.t === 'img' && typeof kv[o.tz.key] === 'string') { const im = el('img', 'vpImg'); im.src = kv[o.tz.key]; c.appendChild(im); }
+        if (o.by) c.appendChild(el('small', null, '— ' + o.by));
+        if (p.phase === 'vote') {
+          c.appendChild(stars(p, o));
+          const rs = (p.rates || {})[o.k] || {}, ns = Object.keys(rs), sum = ns.reduce((a, n) => a + rs[n], 0);
+          if (ns.length) c.appendChild(el('small', null, '★ ' + SEN.num((sum / ns.length).toFixed(1)) + ' (' + SEN.num(String(ns.length)) + ')'));
+        }
+        if (own || (p.phase === 'add' && o.by === me)) c.appendChild(btn('✕', () => SEN.send({ t: 'poll-rm', id: p.id, k: o.k })));
+        v.info.appendChild(c);
+      });
+      if (own) {
+        const r = el('div', 'lbRow');
+        if (p.phase === 'add') r.appendChild(btn(T('vp.lock'), () => SEN.send({ t: 'poll-lock', id: p.id }), 'lbB gold'));
+        else r.appendChild(btn(T('vp.end'), () => { if (confirm(T('vp.sure'))) SEN.send({ t: 'poll-end', id: p.id }); }, 'lbB gold'));
+        r.appendChild(btn(T('vp.del'), () => { if (confirm(T('vp.sure'))) SEN.send({ t: 'poll-del', id: p.id }); }));
+        v.info.appendChild(r);
+      }
+    }
+    rankView(v.rank, rk, lk);
+  });
+}
+
+/* ───────── چت در گوشی: کادر نوشتن زیر صفحه نرود ───────── */
+function fit() {
+  const side = $('#side'), inp = $('#chatIn'); if (!side) return;
+  const small = window.matchMedia('(max-width:900px)').matches;
+  if (small && inp && document.activeElement === inp) {
+    const vv = window.visualViewport, vh = vv ? vv.height : innerHeight, r = side.getBoundingClientRect();
+    if (r.top > 0 && r.top < vh - 220) side.style.setProperty('height', Math.round(vh - r.top - 2) + 'px', 'important');
+    else side.style.removeProperty('height');
+    const f = $('#chatForm'); if (f) f.scrollIntoView({ block: 'end' });
+  } else side.style.removeProperty('height');
+}
+const fitLater = () => { setTimeout(fit, 120); setTimeout(fit, 450); };
+document.addEventListener('focusin', fitLater);
+document.addEventListener('focusout', fitLater);
+if (window.visualViewport) { window.visualViewport.addEventListener('resize', fit); window.visualViewport.addEventListener('scroll', fit); }
+window.addEventListener('resize', fit);
+
+/* ───────── رویدادها ───────── */
+const reset = () => { kv = {}; polls = {}; room = {}; ME = { id: '', name: '' }; render(); };
+SEN.on('room:enter', reset);
+SEN.on('room:leave', reset);
+SEN.on('ws:init', (m) => {
+  if (m.you) ME = m.you;
+  room = m.room || {}; polls = {};
+  (m.polls || []).forEach((p) => { polls[p.id] = p; });
+  render(); setTimeout(publish, 2500);
+});
+SEN.on('ws:room', (m) => { room = m; render(); });
+SEN.on('ws:set', (m) => { if (m.value === null || m.value === undefined) delete kv[m.key]; else kv[m.key] = m.value; render(); });
+SEN.on('ws:poll', (m) => { if (m.poll) { polls[m.poll.id] = m.poll; render(); } });
+SEN.on('ws:poll-tie', (m) => { if (m.poll) { polls[m.poll.id] = m.poll; render(); } });
+SEN.on('ws:poll-end', (m) => { delete polls[m.id]; if (m.k === 'rank') SEN.toast(T('vp.ended')); render(); });
+SEN.on('ws:log', render);
+SEN.on('player:media', render);
+SEN.on('lang', render);
+SEN.on('tab', (name) => { if (name === 'music') tab = 'music'; else if (name === 'movie' || name === 'lib') tab = 'movie'; render(); });
+
+buildVote();
+if (hasDir) dbAll().then(async (a) => {
+  dirs = a || [];
+  for (const d of dirs) { try { if ((await d.handle.queryPermission({ mode: 'read' })) === 'granted') await scanDir(d, true); } catch {} }
+  refreshPerm();
+}).catch(() => {});
+render();
 })();
