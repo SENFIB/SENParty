@@ -10,11 +10,16 @@ fa:{'lib.tonight':'امشب','lib.mine':'کتابخانهٔ من','lib.friends':
 'lib.addDir':'افزودن پوشه','lib.addFiles':'افزودن فایل‌ها','lib.rescan':'به‌روزرسانی','lib.perm':'فعال‌سازی دسترسی','lib.noDirs':'هنوز پوشه‌ای اضافه نشده است.',
 'lib.noFriends':'هنوز دوستی کتابخانه‌ای به اشتراک نگذاشته است.',
 'lib.hint':'پوشه را باز کنید و فقط فایل‌های دلخواه را تیک بزنید؛ دوستان فقط فایل‌های تیک‌دار را در فهرست خود می‌بینند. خود فایل‌ها هرگز آپلود نمی‌شوند؛ فقط نامشان دیده می‌شود.',
-'lib.hintMob':'این مرورگر از پوشهٔ دائمی پشتیبانی نمی‌کند؛ فایل‌های انتخاب‌شده تا بستن برنامه می‌مانند. برای پوشهٔ دائمی از Chrome یا Edge رایانه یا برنامهٔ ویندوز استفاده کنید.',
+'lib.hintMob':'در گوشی پوشه باز نمی‌شود؛ چند فایل (مثلاً همهٔ قسمت‌های یک سریال) را با هم انتخاب کنید. فهرست نام‌ها می‌ماند و دوستان آن را می‌بینند، ولی برای پخش از دستگاه شما باید فایل دوباره انتخاب شود.',
 'lib.noNext':'آیتم بعدی در لیست امشب نیست.','lib.noPrev':'آیتم قبلی در لیست امشب نیست.','lib.noCur':'ابتدا چیزی را پخش کنید.',
 'lib.dup':'این مورد قبلاً در لیست هست.','lib.added':'به لیست امشب اضافه شد.','lib.scanning':'در حال بررسی پوشه‌ها…',
-'lib.needperm':'برای پخش خودکار از کتابخانه، در بخش «کتابخانهٔ من» دسترسی را فعال کنید.','lib.session':'فایل‌های این نشست',
-'lib.shared':'برای دوستان قابل‌مشاهده','lib.all':'انتخاب همه','lib.none':'برداشتن همه'},
+'lib.needperm':'برای پخش خودکار از کتابخانه، در بخش «کتابخانهٔ من» دسترسی را فعال کنید.','lib.session':'فایل‌های انتخاب‌شده',
+'lib.shared':'برای دوستان قابل‌مشاهده','lib.all':'انتخاب همه','lib.none':'برداشتن همه',
+'lib.mobDir':'در گوشی پوشه باز نمی‌شود. چند فایل (مثلاً همهٔ قسمت‌های یک سریال) را با هم انتخاب کنید.',
+'lib.fromDev':'پخش از دستگاه او (فقط وقتی آنلاین است)','lib.ownerOff':'صاحب این فایل اکنون آنلاین نیست.',
+'lib.askSent':'درخواست برای {n} فرستاده شد؛ منتظر تأیید او باشید.','lib.askT':'{n} می‌خواهد «{f}» را از دستگاه تو برای همه پخش کند.',
+'lib.askGo':'پخش','lib.askNo':'رد','lib.askBad':'فایل انتخاب‌شده «{f}» نیست. همان فایل را انتخاب کن.','lib.askDeny':'{n} درخواست را رد کرد.',
+'lib.cold':'فایل‌هایی که بعد از بستن برنامه فقط نامشان مانده است، هنگام درخواست دوست یک‌بار از شما خواسته می‌شود دوباره انتخاب شوند.'},
 en:{'lib.tonight':'Tonight','lib.mine':'My library','lib.friends':'Friends','lib.movies':'Movies','lib.music':'Music',
 'lib.empty':'The list is empty. Add items from "My library" or "Friends".','lib.addLink':'Add link','lib.linkName':'Name (optional)','lib.add':'Add',
 'lib.badLink':'The link must start with http or https.','lib.poll':'Poll from this list','lib.pollV':'What do we watch tonight?','lib.pollM':'What do we listen to tonight?',
@@ -22,11 +27,16 @@ en:{'lib.tonight':'Tonight','lib.mine':'My library','lib.friends':'Friends','lib
 'lib.addDir':'Add folder','lib.addFiles':'Add files','lib.rescan':'Refresh','lib.perm':'Enable access','lib.noDirs':'No folders added yet.',
 'lib.noFriends':'No friend has shared a library yet.',
 'lib.hint':'Open a folder and tick only the files you want; friends see only the ticked files in their list. Files are never uploaded; only names are shown.',
-'lib.hintMob':'This browser has no persistent folder support; picked files last until you close the app. Use desktop Chrome/Edge or the Windows app for permanent folders.',
+'lib.hintMob':'On a phone folders cannot be opened; pick several files together (e.g. all episodes of a series). The name list is kept and friends can see it, but to play from your device you must pick the file again.',
 'lib.noNext':'No next item in tonight list.','lib.noPrev':'No previous item in tonight list.','lib.noCur':'Play something first.',
 'lib.dup':'Already in the list.','lib.added':'Added to tonight list.','lib.scanning':'Scanning folders…',
-'lib.needperm':'For auto-play from your library, enable access in "My library".','lib.session':'Files this session',
-'lib.shared':'visible to friends','lib.all':'Select all','lib.none':'Clear all'},
+'lib.needperm':'For auto-play from your library, enable access in "My library".','lib.session':'Picked files',
+'lib.shared':'visible to friends','lib.all':'Select all','lib.none':'Clear all',
+'lib.mobDir':'Folders cannot be opened on a phone. Pick several files together (e.g. all episodes of a series).',
+'lib.fromDev':'Play from their device (only while online)','lib.ownerOff':'The owner of this file is not online now.',
+'lib.askSent':'Request sent to {n}; wait for approval.','lib.askT':'{n} wants to play "{f}" from your device for everyone.',
+'lib.askGo':'Play','lib.askNo':'Decline','lib.askBad':'The selected file is not "{f}". Pick that exact file.','lib.askDeny':'{n} declined the request.',
+'lib.cold':'Files that only kept their name after the app was closed will ask you once to pick them again when a friend requests them.'},
 ar:{'lib.tonight':'الليلة','lib.mine':'مكتبتي','lib.friends':'الأصدقاء','lib.movies':'الأفلام','lib.music':'الموسيقى',
 'lib.empty':'القائمة فارغة. أضف عناصر من «مكتبتي» أو «الأصدقاء».','lib.addLink':'إضافة رابط','lib.linkName':'الاسم (اختياري)','lib.add':'إضافة',
 'lib.badLink':'يجب أن يبدأ الرابط بـ http أو https.','lib.poll':'تصويت من هذه القائمة','lib.pollV':'ماذا نشاهد الليلة؟','lib.pollM':'ماذا نسمع الليلة؟',
@@ -34,15 +44,21 @@ ar:{'lib.tonight':'الليلة','lib.mine':'مكتبتي','lib.friends':'الأ
 'lib.addDir':'إضافة مجلد','lib.addFiles':'إضافة ملفات','lib.rescan':'تحديث','lib.perm':'تفعيل الوصول','lib.noDirs':'لم تتم إضافة مجلدات بعد.',
 'lib.noFriends':'لم يشارك أي صديق مكتبة بعد.',
 'lib.hint':'افتح المجلد وحدّد الملفات المطلوبة فقط؛ يرى الأصدقاء الملفات المحددة فقط. لا يتم رفع الملفات أبداً؛ تظهر الأسماء فقط.',
-'lib.hintMob':'هذا المتصفح لا يدعم المجلدات الدائمة؛ الملفات المختارة تبقى حتى إغلاق التطبيق.',
+'lib.hintMob':'في الهاتف لا يمكن فتح المجلدات؛ اختر عدة ملفات معاً (مثل كل حلقات مسلسل). تبقى قائمة الأسماء ويراها الأصدقاء، ولكن للتشغيل من جهازك يجب اختيار الملف مرة أخرى.',
 'lib.noNext':'لا يوجد عنصر تالٍ في قائمة الليلة.','lib.noPrev':'لا يوجد عنصر سابق في قائمة الليلة.','lib.noCur':'شغّل شيئاً أولاً.',
 'lib.dup':'موجود في القائمة.','lib.added':'تمت الإضافة إلى قائمة الليلة.','lib.scanning':'جارٍ فحص المجلدات…',
-'lib.needperm':'للتشغيل التلقائي من مكتبتك، فعّل الوصول في «مكتبتي».','lib.session':'ملفات هذه الجلسة',
-'lib.shared':'ظاهر للأصدقاء','lib.all':'تحديد الكل','lib.none':'إلغاء الكل'}
+'lib.needperm':'للتشغيل التلقائي من مكتبتك، فعّل الوصول في «مكتبتي».','lib.session':'الملفات المختارة',
+'lib.shared':'ظاهر للأصدقاء','lib.all':'تحديد الكل','lib.none':'إلغاء الكل',
+'lib.mobDir':'لا يمكن فتح المجلدات في الهاتف. اختر عدة ملفات معاً (مثل كل حلقات مسلسل).',
+'lib.fromDev':'التشغيل من جهازه (فقط أثناء اتصاله)','lib.ownerOff':'صاحب هذا الملف غير متصل الآن.',
+'lib.askSent':'تم إرسال الطلب إلى {n}؛ انتظر موافقته.','lib.askT':'{n} يريد تشغيل «{f}» من جهازك للجميع.',
+'lib.askGo':'تشغيل','lib.askNo':'رفض','lib.askBad':'الملف المختار ليس «{f}». اختر الملف نفسه.','lib.askDeny':'رفض {n} الطلب.',
+'lib.cold':'الملفات التي بقي اسمها فقط بعد إغلاق التطبيق سيُطلب منك اختيارها مرة أخرى عند طلب صديق.'}
 });
-var T=function(k){return SEN.t(k)};
+var T=function(k,p){return SEN.t(k,p)};
 /* ---------- state ---------- */
-var kv={}, seg='video', sub='tonight', dirs=[], memDirs=[], idx=new Map(), scanning=false, reg=[], dirty=false, linkOpen=false;
+var kv={}, seg='video', sub='tonight', dirs=[], memDirs=[], idx=new Map(), scanning=false, reg=[], dirty=false, linkOpen=false, loaded=false;
+var isMob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 var shares={}; try{shares=JSON.parse(localStorage.getItem('sen-libshare')||'{}')||{}}catch(e){}
 var openSet=new Set();
 function saveShares(){try{localStorage.setItem('sen-libshare',JSON.stringify(shares))}catch(e){}}
@@ -59,17 +75,22 @@ function uid(){return hash(myName().toLowerCase()).toString(36)}
 function parse(v){if(typeof v==='string'){try{return JSON.parse(v)}catch(e){return v}}return v}
 function setKV(key,val){kv[key]=parse(val);SEN.send({t:'set',key:key,value:val});onKV()}
 function memberCount(){var m=st.members;return Array.isArray(m)?m.length:(m?Object.keys(m).length:1)}
+function memberByName(n){var m=st.members,me=st.me&&st.me.id;return Array.isArray(m)?(m.filter(function(x){return x.name===n&&x.id!==me})[0]||null):null}
+function nameOf(id){var m=Array.isArray(st.members)?st.members.filter(function(x){return x.id===id})[0]:null;return m?(m.name||''):''}
 function fmtSize(b){if(!b)return'';return b>1e9?(b/1e9).toFixed(1)+'GB':(b/1e6).toFixed(b<1e7?1:0)+'MB'}
 function ikey(i){return i.u?i.u:i.s+':'+i.n}
 function cur(){return SEN.player&&SEN.player.media||null}
 function mkey(m){return m?(m.key||m.url||((m.size||'')+':'+m.name)):''}
 function mty(m){return tyOf(m.name||'')||tyOf(m.url||'')||m.type||'video'}
 function leader(){return !!(SEN.player&&SEN.player.isLeader&&SEN.player.isLeader())}
-/* ---------- IndexedDB (folder handles) ---------- */
+/* ---------- IndexedDB (folder handles + saved name lists) ---------- */
 function idb(){return new Promise(function(res,rej){var r=indexedDB.open('sen-lib',1);r.onupgradeneeded=function(){r.result.createObjectStore('dirs',{keyPath:'id'})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
 function dbAll(){return idb().then(function(d){return new Promise(function(res){var q=d.transaction('dirs').objectStore('dirs').getAll();q.onsuccess=function(){res(q.result||[])};q.onerror=function(){res([])}})}).catch(function(){return[]})}
 function dbPut(o){return idb().then(function(d){return new Promise(function(res){var q=d.transaction('dirs','readwrite').objectStore('dirs').put(o);q.onsuccess=q.onerror=function(){res()}})}).catch(function(){})}
 function dbDel(id){return idb().then(function(d){return new Promise(function(res){var q=d.transaction('dirs','readwrite').objectStore('dirs').delete(id);q.onsuccess=q.onerror=function(){res()}})}).catch(function(){})}
+function toCat(fl){return (fl||[]).slice(0,4000).map(function(f){return[f.n,f.s,f.ty==='video'?'v':'a',f.p]})}
+function fromCat(c,id){return (c||[]).map(function(a){return{n:a[0],s:a[1],ty:a[2]==='a'?'audio':'video',p:a[3]||'',d:id}})}
+function saveDir(d){return dbPut(d.handle?{id:d.id,name:d.name,handle:d.handle,cat:toCat(d.files)}:{id:d.id,name:d.name,mem:true,cat:toCat(d.files)})}
 /* ---------- scanning ---------- */
 function allDirs(){return dirs.concat(memDirs)}
 function perm(h,ask){return Promise.resolve().then(function(){return h.queryPermission({mode:'read'})}).then(function(p){
@@ -88,12 +109,13 @@ async function scan(ask){
   if(scanning)return;scanning=true;if(ask!==undefined)render();
   for(var i=0;i<dirs.length;i++){
     var d=dirs[i],ok=await perm(d.handle,ask);d.state=ok?'ok':'prompt';
-    if(ok){try{var out=[];await walk(d.handle,'',d,out);d.files=out}catch(e){d.state='err'}}
+    if(ok){try{var out=[];await walk(d.handle,'',d,out);d.files=out;saveDir(d)}catch(e){d.state='err'}}
   }
   rebuildIdx();scanning=false;publishLib();render();
 }
 function rebuildIdx(){idx=new Map();allDirs().forEach(function(d){(d.files||[]).forEach(function(f){idx.set(f.s+':'+f.n,f)})})}
-function getFile(rec){return rec.f?Promise.resolve(rec.f):rec.h.getFile()}
+function warm(rec){return !!(rec&&(rec.f||rec.h))}
+function getFile(rec){return rec.f?Promise.resolve(rec.f):rec.h?rec.h.getFile():Promise.reject()}
 async function addFolder(){
   if(window.showDirectoryPicker){
     try{
@@ -103,22 +125,31 @@ async function addFolder(){
       openSet.add('D|'+d.id);await scan(false);return;
     }catch(e){if(e&&e.name==='AbortError')return}
   }
+  if(isMob){SEN.toast(T('lib.mobDir'),6000);pickInput(false);return}
   pickInput(true);
 }
 function pickInput(folder){
-  var i=document.createElement('input');i.type='file';i.multiple=true;
-  if(folder){i.webkitdirectory=true}else{i.accept=seg==='audio'?'audio/*,.flac,.opus,.m4a':'video/*,.mkv'}
+  Array.prototype.forEach.call(document.querySelectorAll('input.lbPick'),function(x){x.remove()});
+  var i=document.createElement('input');i.type='file';i.multiple=true;i.className='lbPick';i.style.display='none';
+  if(folder){i.webkitdirectory=true}else{i.accept=seg==='audio'?'audio/*,.mp3,.flac,.opus,.m4a':'video/*,.mkv,.mp4'}
+  document.body.appendChild(i);
+  i.addEventListener('cancel',function(){i.remove()});
   i.onchange=function(){
-    var fs=Array.prototype.slice.call(i.files||[]);if(!fs.length)return;
+    var fs=Array.prototype.slice.call(i.files||[]);i.remove();if(!fs.length)return;
     var root=(folder&&fs[0].webkitRelativePath)?fs[0].webkitRelativePath.split('/')[0]:T('lib.session');
-    var d=memDirs.filter(function(x){return x.name===root})[0];
-    if(!d){d={id:'m'+hash(root).toString(36),name:root,mem:true,state:'ok',files:[]};memDirs.push(d)}
+    var id=folder?'m'+hash(root).toString(36):'mfiles';
+    var d=memDirs.filter(function(x){return x.id===id})[0];
+    if(!d){d={id:id,name:root,mem:true,state:'ok',files:[]};memDirs.push(d)}
+    d.name=root;
     fs.forEach(function(f){
       var ty=tyOf(f.name)||(/^video\//.test(f.type)?'video':/^audio\//.test(f.type)?'audio':'');if(!ty)return;
       var rel=f.webkitRelativePath?f.webkitRelativePath.split('/').slice(1,-1).join('/'):'';
-      if(d.files.some(function(x){return x.n===f.name&&x.s===f.size&&x.p===rel}))return;
-      d.files.push({n:f.name,p:rel,s:f.size,ty:ty,f:f,d:d.id});
+      var old=d.files.filter(function(x){return x.n===f.name&&x.s===f.size&&x.p===rel})[0];
+      var rec=old||{n:f.name,p:rel,s:f.size,ty:ty,d:d.id};
+      rec.f=f;if(!old)d.files.push(rec);
+      if(!folder)shares[d.id+'|'+fileFull(rec)]=true;
     });
+    saveShares();saveDir(d);
     openSet.add('D|'+d.id);rebuildIdx();publishLib();render();
   };
   i.click();
@@ -144,7 +175,7 @@ var pubT=0,lastPub='';
 function publishLib(){
   clearTimeout(pubT);
   pubT=setTimeout(function(){
-    if(!st.room)return;
+    if(!loaded||!st.room)return;
     if(!st.connected){pubT=setTimeout(publishLib,2000);return}
     var it=[];
     allDirs().forEach(function(d){(d.files||[]).forEach(function(f){if(eff(d.id,fileFull(f)))it.push([f.n,f.s,f.ty==='video'?'v':'a',f.p])})});
@@ -198,13 +229,13 @@ function playItem(i){
   if(!i)return;
   if(i.u){SEN.send({t:'media',mode:'url',type:i.ty,name:i.n,size:0,dur:0,key:i.u,url:i.u});return}
   var rec=idx.get(ikey(i));
-  if(rec){playRec(rec).then(function(ok){if(!ok)sendRaw(i)})}else sendRaw(i);
+  if(warm(rec)){playRec(rec).then(function(ok){if(!ok)sendRaw(i)})}else sendRaw(i);
 }
 var warned=false;
 function autoMatch(){
   var p=SEN.player;if(!p||p.mode!=='need'||!p.media)return;
   if(p.media.mode&&p.media.mode!=='file')return;
-  var rec=idx.get(mkey(p.media));if(!rec)return;
+  var rec=idx.get(mkey(p.media));if(!warm(rec))return;
   playRec(rec).then(function(ok){if(!ok&&!warned){warned=true;SEN.toast(T('lib.needperm'))}});
 }
 function step(dir,auto,m0){
@@ -229,6 +260,49 @@ document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('.lbNav button');if(!b)return;
   e.stopPropagation();step(+b.getAttribute('data-n'));
 },true);
+/* ---------- play from a friend's device ---------- */
+function sendSig(to,data){SEN.send({t:'sig',to:to,data:data})}
+function askOwner(k,x){
+  var v=kv[k],m=v&&memberByName(v.o);
+  if(!m)return SEN.toast(T('lib.ownerOff'));
+  sendSig(m.id,{k:'lib-ask',n:x.n,s:x.s,ty:x.ty});
+  SEN.toast(T('lib.askSent',{n:v.o}));
+}
+function startShare(f){
+  if(SEN.share&&SEN.share.start)SEN.share.start(f);
+}
+function pickAsk(d,rec){
+  var i=document.createElement('input');i.type='file';i.style.display='none';
+  i.accept=d.ty==='audio'?'audio/*,.mp3,.flac,.opus,.m4a':'video/*,.mkv,.mp4';
+  document.body.appendChild(i);
+  i.addEventListener('cancel',function(){i.remove()});
+  i.onchange=function(){
+    var f=i.files&&i.files[0];i.remove();if(!f)return;
+    if(f.name!==d.n){SEN.toast(T('lib.askBad',{f:d.n}),6000);return}
+    rec.f=f;startShare(f);
+  };
+  i.click();
+}
+function onAsk(from,d){
+  var n=String(d.n||'').slice(0,200),ty=d.ty==='audio'?'audio':'video',s=Number(d.s)||0;
+  var rec=idx.get(s+':'+n);
+  if(!n||!rec){sendSig(from,{k:'lib-no'});return}
+  var old=document.getElementById('lbAsk');if(old)old.remove();
+  var c=document.createElement('div');c.id='lbAsk';c.className='lbAsk';
+  c.innerHTML='<div>📡 '+esc(T('lib.askT',{n:nameOf(from)||'?',f:n}))+'</div><div class="bt"><button class="go">'+T('lib.askGo')+'</button><button class="no">'+T('lib.askNo')+'</button></div>';
+  document.body.appendChild(c);
+  var tm=setTimeout(function(){c.remove()},60000);
+  c.querySelector('.go').onclick=function(){
+    clearTimeout(tm);c.remove();
+    getFile(rec).then(function(f){rec.f=f;startShare(f)}).catch(function(){pickAsk({n:n,ty:ty,s:s},rec)});
+  };
+  c.querySelector('.no').onclick=function(){clearTimeout(tm);c.remove();sendSig(from,{k:'lib-no'})};
+}
+SEN.on('ws:sig',function(m){
+  var d=m&&m.data;if(!d||typeof d!=='object')return;
+  if(d.k==='lib-ask')onAsk(m.from,d);
+  else if(d.k==='lib-no')SEN.toast(T('lib.askDeny',{n:nameOf(m.from)||'?'}));
+});
 /* ---------- tonight poll ---------- */
 function tally(p){
   var c=p.opts.map(function(){return 0}),total=0;
@@ -317,7 +391,9 @@ function treeHTML(node,pre,path,mode,owner){
     var r=reg.push(x)-1;
     h+='<div class="lbF">';
     if(mode==='mine')h+='<input type="checkbox" data-sh="1" data-d="'+esc(owner)+'" data-p="'+esc(fileFull(x))+'"'+(eff(owner,fileFull(x))?' checked':'')+'>';
-    h+='<span class="nm">'+(x.ty==='audio'?'🎵':'🎬')+' '+esc(x.n)+'<small>'+fmtSize(x.s)+'</small></span><button class="sm" data-a="fplay" data-r="'+r+'">▶</button><button class="sm" data-a="fadd" data-r="'+r+'">＋</button></div>';
+    h+='<span class="nm">'+(x.ty==='audio'?'🎵':'🎬')+' '+esc(x.n)+'<small>'+fmtSize(x.s)+'</small></span>';
+    if(mode==='fr')h+='<button class="sm" title="'+esc(T('lib.fromDev'))+'" data-a="fdev" data-r="'+r+'" data-o="'+esc(owner)+'">📡</button>';
+    h+='<button class="sm" data-a="fplay" data-r="'+r+'">▶</button><button class="sm" data-a="fadd" data-r="'+r+'">＋</button></div>';
   });
   return h;
 }
@@ -343,6 +419,7 @@ function mineHTML(){
   h+='<p class="lbHint">'+T('lib.hint')+(window.showDirectoryPicker?'':' '+T('lib.hintMob'))+'</p>';
   var ds=allDirs();
   if(!ds.length)return h+'<p class="lbHint">'+T('lib.noDirs')+'</p>';
+  if(ds.some(function(d){return(d.files||[]).some(function(f){return !warm(f)})}))h+='<p class="lbHint">'+T('lib.cold')+'</p>';
   ds.forEach(function(d){
     var k='D|'+d.id,op=openSet.has(k);
     var fl=(d.files||[]).filter(function(f){return f.ty===seg});
@@ -364,7 +441,7 @@ function friendsHTML(){
     if(!files.length)return;
     any=true;
     var kk='F|'+k,op=openSet.has(kk);
-    h+='<details class="lbRoot" data-k="'+esc(kk)+'"'+(op?' open':'')+'><summary>👤 '+esc(v.o||'')+'<small>'+files.length+'</small></summary>';
+    h+='<details class="lbRoot" data-k="'+esc(kk)+'"'+(op?' open':'')+'><summary>👤 '+esc(v.o||'')+(memberByName(v.o)?' 🟢':'')+'<small>'+files.length+'</small></summary>';
     if(op)h+=treeHTML(buildTree(files),kk,'','fr',k);
     h+='</details>';
   });
@@ -404,7 +481,10 @@ function css(){
   '.lbF{margin:4px 0;background:transparent;border-color:transparent;padding:4px 2px}.lb input[type=text],.lbLink input{width:100%;box-sizing:border-box;margin:4px 0;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit}'+
   '.lb input[type=checkbox]{accent-color:var(--gold);width:17px;height:17px}.lbNav{margin-inline-start:8px;display:inline-flex;gap:4px}'+
   '.lbNav button{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:8px;cursor:pointer;padding:1px 7px}'+
-  '.lbPoll{position:fixed;z-index:90;bottom:84px;left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 20px));background:var(--bg);border:1px solid var(--gold);border-radius:16px;padding:12px;box-shadow:0 10px 40px rgba(0,0,0,.45);color:var(--text)}'+
+  '.lbPoll,.lbAsk{position:fixed;z-index:90;left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 20px));background:var(--bg);border:1px solid var(--gold);border-radius:16px;padding:12px;box-shadow:0 10px 40px rgba(0,0,0,.45);color:var(--text)}'+
+  '.lbPoll{bottom:84px}.lbAsk{top:70px;z-index:95;line-height:1.8}.lbAsk .bt{display:flex;gap:8px;margin-top:8px}'+
+  '.lbAsk button{flex:1;font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer}'+
+  '.lbAsk .go{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1200;border-color:transparent;font-weight:700}'+
   '.lbPoll .hd{display:flex;justify-content:space-between;align-items:center}.lbPoll .x{cursor:pointer;opacity:.7;padding:2px 6px}'+
   '.lbPoll .o{position:relative;display:flex;justify-content:space-between;gap:8px;padding:8px 10px;margin-top:6px;border:1px solid var(--line);border-radius:10px;cursor:pointer;overflow:hidden}'+
   '.lbPoll .o i{position:absolute;inset:0 auto 0 0;background:var(--gold);opacity:.22;transition:width .3s}.lbPoll .o span,.lbPoll .o em{position:relative;font-style:normal}'+
@@ -444,6 +524,7 @@ function init(){
       dirs=dirs.filter(function(d){return d.id!==did});memDirs=memDirs.filter(function(d){return d.id!==did});
       dbDel(did);rebuildIdx();publishLib();render();
     }
+    else if(a==='fdev'&&x)askOwner(b.getAttribute('data-o'),x);
     else if(a==='fplay'&&x)playItem({n:x.n,s:x.s,ty:x.ty});
     else if(a==='fadd'&&x)addToTonight({n:x.n,s:x.s,ty:x.ty});
   });
@@ -459,7 +540,11 @@ function init(){
   P.addEventListener('focusout',function(){setTimeout(function(){if(dirty)render()},200)});
   render();
   dbAll().then(function(rows){
-    dirs=rows.map(function(r){return{id:r.id,name:r.name,handle:r.handle,state:'prompt',files:[]}});
+    rows.forEach(function(r){
+      if(r.mem)memDirs.push({id:r.id,name:r.name,mem:true,state:'ok',files:fromCat(r.cat,r.id)});
+      else dirs.push({id:r.id,name:r.name,handle:r.handle,state:'prompt',files:fromCat(r.cat,r.id)});
+    });
+    loaded=true;rebuildIdx();render();
     return scan(false);
   });
   setInterval(function(){var p=document.getElementById('pLib');if(p&&p.offsetParent!==null&&!scanning&&sub==='mine')scan(false)},60000);
@@ -472,7 +557,7 @@ SEN.on('ws:set',function(m){
 SEN.on('ws:init',function(m){
   if(m&&m.kv&&typeof m.kv==='object'){Object.keys(m.kv).forEach(function(k){kv[k.replace(/^kv:/,'')]=parse(m.kv[k])});onKV()}
 });
-SEN.on('ws:log',function(){setTimeout(checkPoll,400)});
+SEN.on('ws:log',function(){setTimeout(checkPoll,400);render()});
 SEN.on('room:enter',function(){kv={};lastPub='';render();pollCard();publishLib()});
 SEN.on('room:leave',function(){kv={};render();pollCard()});
 SEN.on('lang',render);
