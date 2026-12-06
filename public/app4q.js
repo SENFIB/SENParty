@@ -343,7 +343,7 @@ function rxPanel() {
     const n = Date.now();
     if (n - lastRx < 300) return;
     lastRx = n;
-    SEN.send({ t: 'react', i: Number(b.dataset.i) });
+    { const k = Number(b.dataset.i); SEN.send({ t: 'react', i: k, e: RXL[k] }); }
   });
   return p;
 }
