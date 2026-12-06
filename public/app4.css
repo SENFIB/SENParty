@@ -206,3 +206,10 @@ button,.chip,.btn,.seg button,#tabs button{font-weight:700;letter-spacing:.1px}
 #stageWrap:-webkit-full-screen #stage{width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0;border:0}
 #stageWrap:fullscreen .nowbar{display:none}
 #stageWrap:-webkit-full-screen .nowbar{display:none}
+/* ---- موبایل: پلیر موزیک روی تب‌ها و فهرست نیفتد، فهرست‌ها اسکرول شوند ---- */
+@media (max-width:900px){
+  body #stageWrap.senMusic{height:min(50vh,380px)!important;min-height:300px!important}
+  body.sticky #stageWrap.senMusic,body.sticky #stageWrap.senHide{position:relative;top:auto}
+  body.sticky #stageWrap.senMusic~#side,body.sticky #stageWrap.senHide~#side{height:70dvh}
+  #side .panel:not(#pChat){overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+}
