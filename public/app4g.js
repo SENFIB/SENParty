@@ -1,601 +1,513 @@
-(() => {
+(function(){
 'use strict';
-const SEN = window.SEN; if (!SEN) return;
-const { $, st } = SEN;
-const T = (k, p) => SEN.t(k, p);
-const lc = (s) => String(s || '').toLowerCase();
-const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-const btn = (txt, fn, cls) => { const b = el('button', cls || 'lbB', txt); b.type = 'button'; b.onclick = fn; return b; };
-const LG = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
-const LP = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-const hs = (s) => { s = lc(s); let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (((a << 5) + a) ^ c) >>> 0; b = (((b << 5) + b) ^ c) >>> 0; } return a.toString(36) + b.toString(36); };
-const isMob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
-const hasDir = !!window.showDirectoryPicker && !isMob;
-
+var SEN=window.SEN; if(!SEN||!SEN.addI18n) return;
+var st=SEN.st, esc=SEN.esc;
 SEN.addI18n({
-  fa: {
-    'lb.tonight': 'امشب', 'lb.mine': 'کتابخانهٔ من', 'lb.friends': 'دوستان',
-    'lb.addDir': 'افزودن پوشه', 'lb.addFiles': 'افزودن فایل‌ها',
-    'lb.hintMob': 'در گوشی نمی‌شود پوشه باز کرد؛ همهٔ فایل‌های همان پوشه را با هم انتخاب کن.',
-    'lb.hint': 'با تیک زدن، دوستانت آن مورد را در کتابخانهٔ تو می‌بینند (ویژهٔ نسخهٔ Premium).',
-    'lb.empty': 'چیزی در این فهرست نیست', 'lb.selAll': 'تیک همه', 'lb.selNone': 'برداشتن تیک‌ها',
-    'lb.share': 'نمایش برای دوستان', 'lb.rm': 'حذف از فهرست', 'lb.addT': 'افزودن به امشب', 'lb.dev': 'پخش از دستگاه او',
-    'lb.cold': 'برای پخش باید فایل را دوباره انتخاب کنی',
-    'lb.dup': 'این مورد قبلاً در فهرست امشب هست', 'lb.added': 'به فهرست امشب اضافه شد',
-    'lb.offl': '{name} الان آنلاین نیست', 'lb.asked': 'درخواست برای دستگاه {name} فرستاده شد',
-    'lb.ask': '{name} می‌خواهد فایل «{file}» از دستگاه تو برای همه پخش شود',
-    'lb.once': 'فقط این بار', 'lb.always': 'همیشه مجاز', 'lb.deny': 'رد',
-    'lb.pickT': 'فایل «{file}» را انتخاب کن تا برای همه پخش شود', 'lb.pickB': 'انتخاب فایل',
-    'lb.noshare': 'پخش از دستگاه در این نسخه فعال نیست',
-    'lb.permT': 'برای پخش از پوشه‌های ذخیره‌شده باید دوباره اجازهٔ دسترسی بدهی', 'lb.permB': 'فعال‌سازی دسترسی', 'lb.permNo': 'رد',
-    'lb.allowed': 'افراد مجاز', 'lb.revoke': 'لغو',
-    'lb.nonext': 'مورد بعدی یا قبلی در فهرست نیست', 'lb.n': '{n} فایل اضافه شد', 'lb.nomedia': 'فایل آهنگ یا فیلمی پیدا نشد',
-    'lb.scan': 'در حال خواندن پوشه…', 'lb.nofr': 'هنوز دوستی کتابخانه‌اش را نمایش نداده',
-    'vp.tv': '🎬 امشب چی ببینیم؟', 'vp.ta': '🎵 امشب چی گوش بدیم؟',
-    'vp.name': 'نام', 'vp.desc': 'توضیح (اختیاری)', 'vp.link': 'لینک تیزر یا تریلر (اختیاری)', 'vp.img': 'عکس (اختیاری)',
-    'vp.start': 'شروع رأی‌گیری با این گزینه', 'vp.addB': 'افزودن گزینه',
-    'vp.lock': 'پایان افزودن و شروع امتیازدهی', 'vp.end': 'پایان رأی‌گیری و ثبت رتبه', 'vp.del': 'حذف رأی‌گیری',
-    'vp.phAdd': 'همه گزینه‌ها را معرفی می‌کنند؛ بعد مدیر امتیازدهی را شروع می‌کند', 'vp.phVote': 'به هر گزینه ستاره بده',
-    'vp.low': 'کم', 'vp.mid': 'متوسط', 'vp.high': 'زیاد', 'vp.needName': 'نام گزینه را بنویس', 'vp.badLink': 'لینک معتبر نیست',
-    'vp.rank': 'رتبه‌بندی', 'vp.last': 'نتیجهٔ آخرین رأی‌گیری', 'vp.clear': 'پاک‌کردن همهٔ رتبه‌ها', 'vp.ended': 'رأی‌گیری تمام شد و رتبه‌ها ثبت شد',
-    'vp.sure': 'مطمئنی؟', 'vp.votes': 'رأی', 'vp.teaser': 'تیزر',
-  },
-  en: {
-    'lb.tonight': 'Tonight', 'lb.mine': 'My library', 'lb.friends': 'Friends',
-    'lb.addDir': 'Add folder', 'lb.addFiles': 'Add files',
-    'lb.hintMob': 'A phone cannot open folders; select all the files of that folder together.',
-    'lb.hint': 'Ticked items are visible to your friends (Premium).',
-    'lb.empty': 'Nothing in this list', 'lb.selAll': 'Tick all', 'lb.selNone': 'Untick all',
-    'lb.share': 'Show to friends', 'lb.rm': 'Remove from list', 'lb.addT': 'Add to tonight', 'lb.dev': 'Play from their device',
-    'lb.cold': 'Choose the file again to play it',
-    'lb.dup': 'Already in tonight list', 'lb.added': 'Added to tonight list',
-    'lb.offl': '{name} is offline', 'lb.asked': 'Request sent to {name}',
-    'lb.ask': '{name} wants to play "{file}" from your device for everyone',
-    'lb.once': 'Only this time', 'lb.always': 'Always allow', 'lb.deny': 'Deny',
-    'lb.pickT': 'Choose "{file}" to play it for everyone', 'lb.pickB': 'Choose file',
-    'lb.noshare': 'Playing from a device is not available in this version',
-    'lb.permT': 'Allow access again to play from saved folders', 'lb.permB': 'Enable access', 'lb.permNo': 'Dismiss',
-    'lb.allowed': 'Allowed people', 'lb.revoke': 'Revoke',
-    'lb.nonext': 'No next or previous item in the list', 'lb.n': '{n} files added', 'lb.nomedia': 'No audio or video files found',
-    'lb.scan': 'Reading folder…', 'lb.nofr': 'No friend has shared a library yet',
-    'vp.tv': '🎬 What do we watch tonight?', 'vp.ta': '🎵 What do we listen to tonight?',
-    'vp.name': 'Name', 'vp.desc': 'Description (optional)', 'vp.link': 'Teaser or trailer link (optional)', 'vp.img': 'Picture (optional)',
-    'vp.start': 'Start voting with this option', 'vp.addB': 'Add option',
-    'vp.lock': 'Close adding and start rating', 'vp.end': 'End voting and save ranking', 'vp.del': 'Delete poll',
-    'vp.phAdd': 'Everyone introduces options; then the admin starts rating', 'vp.phVote': 'Give each option stars',
-    'vp.low': 'Low', 'vp.mid': 'Medium', 'vp.high': 'High', 'vp.needName': 'Type the option name', 'vp.badLink': 'Invalid link',
-    'vp.rank': 'Ranking', 'vp.last': 'Last poll result', 'vp.clear': 'Clear all rankings', 'vp.ended': 'Voting ended and the ranking was saved',
-    'vp.sure': 'Are you sure?', 'vp.votes': 'votes', 'vp.teaser': 'Teaser',
-  },
-  ar: {
-    'lb.tonight': 'الليلة', 'lb.mine': 'مكتبتي', 'lb.friends': 'الأصدقاء',
-    'lb.addDir': 'إضافة مجلد', 'lb.addFiles': 'إضافة ملفات',
-    'lb.hintMob': 'لا يمكن فتح المجلدات في الهاتف؛ اختر كل ملفات المجلد معاً.',
-    'lb.hint': 'العناصر المحددة يراها أصدقاؤك (Premium).',
-    'lb.empty': 'لا شيء في هذه القائمة', 'lb.selAll': 'تحديد الكل', 'lb.selNone': 'إلغاء التحديد',
-    'lb.share': 'إظهار للأصدقاء', 'lb.rm': 'حذف من القائمة', 'lb.addT': 'إضافة إلى الليلة', 'lb.dev': 'تشغيل من جهازه',
-    'lb.cold': 'اختر الملف مرة أخرى لتشغيله',
-    'lb.dup': 'موجود في قائمة الليلة', 'lb.added': 'تمت الإضافة إلى قائمة الليلة',
-    'lb.offl': '{name} غير متصل', 'lb.asked': 'تم إرسال الطلب إلى {name}',
-    'lb.ask': '{name} يريد تشغيل «{file}» من جهازك للجميع',
-    'lb.once': 'هذه المرة فقط', 'lb.always': 'السماح دائماً', 'lb.deny': 'رفض',
-    'lb.pickT': 'اختر «{file}» ليُشغَّل للجميع', 'lb.pickB': 'اختيار ملف',
-    'lb.noshare': 'التشغيل من الجهاز غير متاح في هذه النسخة',
-    'lb.permT': 'اسمح بالوصول مرة أخرى للتشغيل من المجلدات المحفوظة', 'lb.permB': 'تفعيل الوصول', 'lb.permNo': 'تجاهل',
-    'lb.allowed': 'الأشخاص المسموح لهم', 'lb.revoke': 'إلغاء',
-    'lb.nonext': 'لا يوجد عنصر تالٍ أو سابق في القائمة', 'lb.n': 'تمت إضافة {n} ملف', 'lb.nomedia': 'لم يتم العثور على ملفات صوت أو فيديو',
-    'lb.scan': 'جارٍ قراءة المجلد…', 'lb.nofr': 'لم يشارك أي صديق مكتبته بعد',
-    'vp.tv': '🎬 ماذا نشاهد الليلة؟', 'vp.ta': '🎵 ماذا نستمع الليلة؟',
-    'vp.name': 'الاسم', 'vp.desc': 'وصف (اختياري)', 'vp.link': 'رابط مقطع تشويقي (اختياري)', 'vp.img': 'صورة (اختياري)',
-    'vp.start': 'ابدأ التصويت بهذا الخيار', 'vp.addB': 'إضافة خيار',
-    'vp.lock': 'إنهاء الإضافة وبدء التقييم', 'vp.end': 'إنهاء التصويت وحفظ الترتيب', 'vp.del': 'حذف التصويت',
-    'vp.phAdd': 'الجميع يقدمون الخيارات ثم يبدأ المدير التقييم', 'vp.phVote': 'أعطِ كل خيار نجوماً',
-    'vp.low': 'قليل', 'vp.mid': 'متوسط', 'vp.high': 'كثير', 'vp.needName': 'اكتب اسم الخيار', 'vp.badLink': 'رابط غير صالح',
-    'vp.rank': 'الترتيب', 'vp.last': 'نتيجة آخر تصويت', 'vp.clear': 'مسح كل الترتيبات', 'vp.ended': 'انتهى التصويت وتم حفظ الترتيب',
-    'vp.sure': 'هل أنت متأكد؟', 'vp.votes': 'صوت', 'vp.teaser': 'مقطع تشويقي',
-  },
+fa:{'lib.tonight':'امشب','lib.mine':'کتابخانهٔ من','lib.friends':'دوستان','lib.movies':'فیلم‌ها','lib.music':'موسیقی',
+'lib.empty':'لیست خالی است. از «کتابخانهٔ من» یا «دوستان» آیتم اضافه کنید.','lib.addLink':'افزودن لینک','lib.linkName':'نام (اختیاری)','lib.add':'افزودن',
+'lib.badLink':'لینک باید با http یا https شروع شود.','lib.poll':'رای‌گیری از این لیست','lib.pollV':'امشب چه ببینیم؟','lib.pollM':'امشب چه گوش دهیم؟',
+'lib.pollNeed':'برای رای‌گیری دست‌کم دو آیتم در لیست لازم است.','lib.pollNew':'رای‌گیری تازه','lib.end':'پایان رای‌گیری','lib.win':'برنده','lib.tie':'(تساوی؛ به‌صورت تصادفی انتخاب شد)',
+'lib.addDir':'افزودن پوشه','lib.addFiles':'افزودن فایل‌ها','lib.rescan':'به‌روزرسانی','lib.perm':'فعال‌سازی دسترسی','lib.noDirs':'هنوز پوشه‌ای اضافه نشده است.',
+'lib.noFriends':'هنوز دوستی کتابخانه‌ای به اشتراک نگذاشته است.',
+'lib.hint':'تیک کنار هر پوشه یا فایل یعنی دوستان آن را در فهرست خود می‌بینند. خود فایل‌ها هرگز آپلود نمی‌شوند؛ فقط نامشان دیده می‌شود.',
+'lib.hintMob':'این مرورگر از پوشهٔ دائمی پشتیبانی نمی‌کند؛ فایل‌های انتخاب‌شده تا بستن برنامه می‌مانند. برای پوشهٔ دائمی از Chrome یا Edge رایانه یا برنامهٔ ویندوز استفاده کنید.',
+'lib.noNext':'آیتم بعدی در لیست امشب نیست.','lib.noPrev':'آیتم قبلی در لیست امشب نیست.','lib.noCur':'ابتدا چیزی را پخش کنید.',
+'lib.dup':'این مورد قبلاً در لیست هست.','lib.added':'به لیست امشب اضافه شد.','lib.scanning':'در حال بررسی پوشه‌ها…',
+'lib.needperm':'برای پخش خودکار از کتابخانه، در بخش «کتابخانهٔ من» دسترسی را فعال کنید.','lib.session':'فایل‌های این نشست'},
+en:{'lib.tonight':'Tonight','lib.mine':'My library','lib.friends':'Friends','lib.movies':'Movies','lib.music':'Music',
+'lib.empty':'The list is empty. Add items from "My library" or "Friends".','lib.addLink':'Add link','lib.linkName':'Name (optional)','lib.add':'Add',
+'lib.badLink':'The link must start with http or https.','lib.poll':'Poll from this list','lib.pollV':'What do we watch tonight?','lib.pollM':'What do we listen to tonight?',
+'lib.pollNeed':'You need at least two items in the list for a poll.','lib.pollNew':'New poll','lib.end':'End poll','lib.win':'Winner','lib.tie':'(tie; picked randomly)',
+'lib.addDir':'Add folder','lib.addFiles':'Add files','lib.rescan':'Refresh','lib.perm':'Enable access','lib.noDirs':'No folders added yet.',
+'lib.noFriends':'No friend has shared a library yet.',
+'lib.hint':'A checked folder or file is visible to friends in their list. Files are never uploaded; only names are shown.',
+'lib.hintMob':'This browser has no persistent folder support; picked files last until you close the app. Use desktop Chrome/Edge or the Windows app for permanent folders.',
+'lib.noNext':'No next item in tonight list.','lib.noPrev':'No previous item in tonight list.','lib.noCur':'Play something first.',
+'lib.dup':'Already in the list.','lib.added':'Added to tonight list.','lib.scanning':'Scanning folders…',
+'lib.needperm':'For auto-play from your library, enable access in "My library".','lib.session':'Files this session'},
+ar:{'lib.tonight':'الليلة','lib.mine':'مكتبتي','lib.friends':'الأصدقاء','lib.movies':'الأفلام','lib.music':'الموسيقى',
+'lib.empty':'القائمة فارغة. أضف عناصر من «مكتبتي» أو «الأصدقاء».','lib.addLink':'إضافة رابط','lib.linkName':'الاسم (اختياري)','lib.add':'إضافة',
+'lib.badLink':'يجب أن يبدأ الرابط بـ http أو https.','lib.poll':'تصويت من هذه القائمة','lib.pollV':'ماذا نشاهد الليلة؟','lib.pollM':'ماذا نسمع الليلة؟',
+'lib.pollNeed':'يلزم عنصران على الأقل في القائمة للتصويت.','lib.pollNew':'تصويت جديد','lib.end':'إنهاء التصويت','lib.win':'الفائز','lib.tie':'(تعادل؛ اختير عشوائياً)',
+'lib.addDir':'إضافة مجلد','lib.addFiles':'إضافة ملفات','lib.rescan':'تحديث','lib.perm':'تفعيل الوصول','lib.noDirs':'لم تتم إضافة مجلدات بعد.',
+'lib.noFriends':'لم يشارك أي صديق مكتبة بعد.',
+'lib.hint':'العنصر المحدد يراه الأصدقاء في قائمتهم. لا يتم رفع الملفات أبداً؛ تظهر الأسماء فقط.',
+'lib.hintMob':'هذا المتصفح لا يدعم المجلدات الدائمة؛ الملفات المختارة تبقى حتى إغلاق التطبيق.',
+'lib.noNext':'لا يوجد عنصر تالٍ في قائمة الليلة.','lib.noPrev':'لا يوجد عنصر سابق في قائمة الليلة.','lib.noCur':'شغّل شيئاً أولاً.',
+'lib.dup':'موجود في القائمة.','lib.added':'تمت الإضافة إلى قائمة الليلة.','lib.scanning':'جارٍ فحص المجلدات…',
+'lib.needperm':'للتشغيل التلقائي من مكتبتك، فعّل الوصول في «مكتبتي».','lib.session':'ملفات هذه الجلسة'}
 });
-
-SEN.addCss(`
-#lbRoot,#vpRoot{padding:10px;display:flex;flex-direction:column;gap:12px}
-.lbNav{display:flex;gap:8px;align-items:center}
-.lbNav span{flex:1;text-align:center;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lbSec{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card2)}
-.lbSec h4,.lbSec h5{margin:0 0 8px;font-size:14px}
-.lbItem{display:flex;align-items:center;gap:6px;padding:7px 4px;border-bottom:1px solid var(--line)}
-.lbItem:last-child{border-bottom:0}
-.lbItem.on{background:#d4af3718;border-radius:8px}
-.lbT{flex:1;min-width:0}
-.lbT b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
-.lbT small,.lbHint,.vpOpt small{color:var(--muted);font-size:11px}
-.lbHint{display:block;margin:4px 0}
-.lbB{display:inline-flex;align-items:center;justify-content:center;height:32px;min-width:32px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:inherit;cursor:pointer;font:inherit;font-size:12px;white-space:nowrap}
-.lbB.gold{border-color:var(--gold)}
-.lbRow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
-.lbFr{font-weight:700;font-size:13px;margin:8px 0 2px}
-.lbWarn{border:1px solid var(--gold);border-radius:12px;padding:8px;margin-bottom:8px;font-size:12px}
-.lbIn{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0}
-#lbAsk{position:fixed;top:10px;inset-inline:10px;z-index:100;display:flex;flex-direction:column;gap:8px;pointer-events:none}
-.lbCard{pointer-events:auto;padding:12px;border-radius:14px;background:#14141a;border:1px solid #d4af37;color:#f1ece0;box-shadow:0 8px 30px #000a}
-.lbCt{margin-bottom:8px;font-size:13px;line-height:1.7}
-.vpOpt{border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
-.vpImg{max-width:100%;max-height:160px;object-fit:contain;border-radius:8px}
-.vpStars{display:flex;align-items:center;gap:2px;direction:ltr}
-.vpS{background:none;border:0;font-size:24px;color:#d4af37;cursor:pointer;padding:0 2px}
-.vpForm{margin-top:8px}
-.vpForm input{width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:inherit;font:inherit;margin-bottom:6px}
-@media (max-width:900px){
-  body #stageWrap.senMusic{height:min(50vh,380px)!important;min-height:300px!important}
-  body.sticky #stageWrap.senMusic,body.sticky #stageWrap.senHide{position:relative;top:auto}
-  body.sticky #stageWrap.senMusic~#side,body.sticky #stageWrap.senHide~#side{height:70dvh}
-  #side .panel:not(#pChat){overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+var T=function(k){return SEN.t(k)};
+/* ---------- state ---------- */
+var kv={}, seg='video', sub='tonight', dirs=[], memDirs=[], idx=new Map(), scanning=false, reg=[], dirty=false, linkOpen=false;
+var shares={}; try{shares=JSON.parse(localStorage.getItem('sen-libshare')||'{}')||{}}catch(e){}
+var openSet=new Set();
+function saveShares(){try{localStorage.setItem('sen-libshare',JSON.stringify(shares))}catch(e){}}
+var VEXT=/\.(mp4|mkv|webm|mov|avi|m4v|wmv|flv|3gp|mpg|mpeg)$/i, AEXT=/\.(mp3|m4a|aac|wav|flac|ogg|oga|opus|wma|amr)$/i;
+function tyOf(n){return VEXT.test(n||'')?'video':AEXT.test(n||'')?'audio':''}
+function hash(s){var h=5381;s=String(s);for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h}
+function myName(){
+  var u=st.user||st.me;
+  if(u&&typeof u==='object')u=u.name||u.username||u.user||u.u;
+  if(!u){try{var r=localStorage.getItem('sen-user');try{r=JSON.parse(r)}catch(e){}u=(r&&typeof r==='object')?(r.name||r.username):r}catch(e){}}
+  return String(u||'user');
 }
-`);
-
-/* ───────── وضعیت ───────── */
-let ME = { id: '', name: '' }, kv = {}, polls = {}, room = {}, tab = 'movie', dirs = [], needPerm = [], permHide = false, pending = null, libBody = null, navT = null;
-let mine = LG('sen-lib4', []); // [{k,n,s,t,d,sh}]
-const fobj = new Map(); // کلید → فایل (فقط تا بستن برنامه)
-const meName = () => ME.name || (st.me && st.me.name) || '';
-const meId = () => ME.id || (st.me && st.me.id) || '';
-const online = (n) => (st.members || []).some((x) => lc(x.name) === lc(n));
-const isOwner = () => !!room.owner && lc(room.owner) === lc(meName());
-const getOk = () => LG('sen-libok', []);
-const fkey = (f) => (f.size + ':' + f.name).slice(0, 200);
-const AUDX = /\.(mp3|m4a|aac|wav|flac|ogg|oga|opus|wma|weba)$/i, VIDX = /\.(mkv|mp4|webm|mov|avi|m4v|ts|wmv|mpg|mpeg|3gp)$/i;
-const isAud = (f) => (f.type && f.type.startsWith('audio')) || AUDX.test(f.name);
-const isMed = (f) => isAud(f) || (f.type && f.type.startsWith('video')) || VIDX.test(f.name);
-const ACC = 'video/*,audio/*,.mkv,.mp3,.m4a,.flac,.opus,.wav,.ogg,.aac,.mp4,.webm';
-const fmtSize = (b) => { if (!b) return ''; const mb = b / 1048576; return SEN.num(mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : Math.round(mb) + ' MB'); };
-const findSync = (key, name) => fobj.get(key) || [...fobj.values()].find((f) => f.name === name) || null;
-const haveLocal = (it) => !!findSync(it.k, it.n);
-const same = (x, m) => !!m && ((m.key && x.k === m.key) || (m.url && x.u === m.url) || x.n === m.name);
-const mediaOf = (it) => {
-  const m = { mode: it.u ? 'url' : 'file', type: it.t === 'a' ? 'audio' : 'video', name: String(it.n).slice(0, 160) };
-  if (it.u) m.url = it.u; else { m.size = it.s; m.key = it.k; }
-  return m;
-};
-let rt = 0;
-const render = () => { clearTimeout(rt); rt = setTimeout(() => { try { renderLib(); renderVote(); } catch (e) { console.error(e); } }, 40); };
-const canShare = () => { let p = false; try { p = !!SEN.premium(); } catch {} if (!p) { try { SEN.needPrem('host'); } catch {} } return p; };
-
-/* ───────── ذخیرهٔ پوشه‌ها (کامپیوتر) ───────── */
-const idb = () => new Promise((ok, no) => { const r = indexedDB.open('sen-lib2', 1); r.onupgradeneeded = () => r.result.createObjectStore('dirs', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-const dbDo = (mode, fn) => idb().then((d) => new Promise((ok, no) => { const t = d.transaction('dirs', mode), q = fn(t.objectStore('dirs')); t.oncomplete = () => ok(q && q.result); t.onerror = () => no(t.error); }));
-const dbAll = () => dbDo('readonly', (s) => s.getAll());
-const dbPut = (v) => dbDo('readwrite', (s) => s.put(v));
-
-/* ───────── کتابخانهٔ من ───────── */
-let pt = 0;
-const pubLater = () => { clearTimeout(pt); pt = setTimeout(publish, 600); };
-function saveMine() { LP('sen-lib4', mine); pubLater(); }
-function publish() {
-  const me = meName(); if (!me || !st.connected || !st.room) return;
-  const items = mine.filter((x) => x.sh).slice(0, 1500).map((x) => ({ k: x.k, n: x.n, s: x.s, t: x.t }));
-  const key = 'lib_' + hs(me);
-  if (!items.length && !kv[key]) return;
-  SEN.send({ t: 'set', key, value: items.length ? { by: me, ts: Date.now(), items } : null });
-}
-function addFiles(fl, did, only) {
-  let n = 0; const have = new Set(mine.map((x) => x.k));
-  for (const f of fl) {
-    if (!isMed(f)) continue;
-    const k = fkey(f);
-    if (only && !have.has(k)) continue;
-    fobj.set(k, f);
-    if (!have.has(k) && mine.length < 3000) { have.add(k); mine.push({ k, n: f.name.slice(0, 160), s: f.size, t: isAud(f) ? 'a' : 'v', d: did || '', sh: 0 }); n++; }
+function uid(){return hash(myName().toLowerCase()).toString(36)}
+function parse(v){if(typeof v==='string'){try{return JSON.parse(v)}catch(e){return v}}return v}
+function setKV(key,val){kv[key]=parse(val);SEN.send({t:'set',key:key,value:val});onKV()}
+function memberCount(){var m=st.members;return Array.isArray(m)?m.length:(m?Object.keys(m).length:1)}
+function fmtSize(b){if(!b)return'';return b>1e9?(b/1e9).toFixed(1)+'GB':(b/1e6).toFixed(b<1e7?1:0)+'MB'}
+function ikey(i){return i.u?i.u:i.s+':'+i.n}
+function cur(){return SEN.player&&SEN.player.media||null}
+function mkey(m){return m?(m.key||m.url||((m.size||'')+':'+m.name)):''}
+function mty(m){return tyOf(m.name||'')||tyOf(m.url||'')||m.type||'video'}
+function leader(){return !!(SEN.player&&SEN.player.isLeader&&SEN.player.isLeader())}
+/* ---------- IndexedDB (folder handles) ---------- */
+function idb(){return new Promise(function(res,rej){var r=indexedDB.open('sen-lib',1);r.onupgradeneeded=function(){r.result.createObjectStore('dirs',{keyPath:'id'})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+function dbAll(){return idb().then(function(d){return new Promise(function(res){var q=d.transaction('dirs').objectStore('dirs').getAll();q.onsuccess=function(){res(q.result||[])};q.onerror=function(){res([])}})}).catch(function(){return[]})}
+function dbPut(o){return idb().then(function(d){return new Promise(function(res){var q=d.transaction('dirs','readwrite').objectStore('dirs').put(o);q.onsuccess=q.onerror=function(){res()}})}).catch(function(){})}
+function dbDel(id){return idb().then(function(d){return new Promise(function(res){var q=d.transaction('dirs','readwrite').objectStore('dirs').delete(id);q.onsuccess=q.onerror=function(){res()}})}).catch(function(){})}
+/* ---------- scanning ---------- */
+function allDirs(){return dirs.concat(memDirs)}
+function perm(h,ask){return Promise.resolve().then(function(){return h.queryPermission({mode:'read'})}).then(function(p){
+  if(p==='granted')return true;
+  if(ask)return h.requestPermission({mode:'read'}).then(function(q){return q==='granted'});
+  return false}).catch(function(){return false})}
+async function walk(h,path,d,out){
+  for await(var ent of h.entries()){
+    if(out.length>4000)return;
+    var name=ent[0],e=ent[1];
+    if(e.kind==='directory'){await walk(e,path?path+'/'+name:name,d,out)}
+    else{var ty=tyOf(name);if(!ty)continue;try{var f=await e.getFile();out.push({n:name,p:path,s:f.size,ty:ty,h:e,d:d.id})}catch(_){}}
   }
-  saveMine();
-  const c = SEN.player && SEN.player.media;
-  if (c && SEN.player.mode === 'need') SEN.emit('ws:media', { media: c }); // دوباره دنبال فایل می‌گردد
+}
+async function scan(ask){
+  if(scanning)return;scanning=true;if(ask!==undefined)render();
+  for(var i=0;i<dirs.length;i++){
+    var d=dirs[i],ok=await perm(d.handle,ask);d.state=ok?'ok':'prompt';
+    if(ok){try{var out=[];await walk(d.handle,'',d,out);d.files=out}catch(e){d.state='err'}}
+  }
+  rebuildIdx();scanning=false;publishLib();render();
+}
+function rebuildIdx(){idx=new Map();allDirs().forEach(function(d){(d.files||[]).forEach(function(f){idx.set(f.s+':'+f.n,f)})})}
+function getFile(rec){return rec.f?Promise.resolve(rec.f):rec.h.getFile()}
+async function addFolder(){
+  if(window.showDirectoryPicker){
+    try{
+      var h=await window.showDirectoryPicker({mode:'read'});
+      var d={id:'d'+Date.now().toString(36),name:h.name,handle:h};
+      await dbPut(d);dirs.push({id:d.id,name:d.name,handle:h,state:'ok',files:[]});
+      openSet.add('D|'+d.id);await scan(false);return;
+    }catch(e){if(e&&e.name==='AbortError')return}
+  }
+  pickInput(true);
+}
+function pickInput(folder){
+  var i=document.createElement('input');i.type='file';i.multiple=true;
+  if(folder){i.webkitdirectory=true}else{i.accept=seg==='audio'?'audio/*,.flac,.opus,.m4a':'video/*,.mkv'}
+  i.onchange=function(){
+    var fs=Array.prototype.slice.call(i.files||[]);if(!fs.length)return;
+    var root=(folder&&fs[0].webkitRelativePath)?fs[0].webkitRelativePath.split('/')[0]:T('lib.session');
+    var d=memDirs.filter(function(x){return x.name===root})[0];
+    if(!d){d={id:'m'+hash(root).toString(36),name:root,mem:true,state:'ok',files:[]};memDirs.push(d)}
+    fs.forEach(function(f){
+      var ty=tyOf(f.name)||(/^video\//.test(f.type)?'video':/^audio\//.test(f.type)?'audio':'');if(!ty)return;
+      var rel=f.webkitRelativePath?f.webkitRelativePath.split('/').slice(1,-1).join('/'):'';
+      if(d.files.some(function(x){return x.n===f.name&&x.s===f.size&&x.p===rel}))return;
+      d.files.push({n:f.name,p:rel,s:f.size,ty:ty,f:f,d:d.id});
+    });
+    openSet.add('D|'+d.id);rebuildIdx();publishLib();render();
+  };
+  i.click();
+}
+/* ---------- sharing ---------- */
+function fileFull(f){return f.p?f.p+'/'+f.n:f.n}
+function eff(d,full){
+  var p=full;
+  while(true){var k=d+'|'+p;if(k in shares)return !!shares[k];if(p==='')return false;var i=p.lastIndexOf('/');p=i<0?'':p.slice(0,i)}
+}
+function setShare(d,path,val){
+  var pre=path===''?d+'|':d+'|'+path+'/';
+  Object.keys(shares).forEach(function(k){if(k!==d+'|'+path&&k.indexOf(pre)===0)delete shares[k]});
+  shares[d+'|'+path]=val;saveShares();publishLib();
+}
+var pubT=0,lastPub='';
+function publishLib(){
+  clearTimeout(pubT);
+  pubT=setTimeout(function(){
+    if(!st.room)return;
+    if(!st.connected){pubT=setTimeout(publishLib,2000);return}
+    var it=[];
+    allDirs().forEach(function(d){(d.files||[]).forEach(function(f){if(eff(d.id,fileFull(f)))it.push([f.n,f.s,f.ty==='video'?'v':'a',f.p])})});
+    if(!it.length&&!kv['lib_'+uid()])return;
+    var val=JSON.stringify({o:myName(),it:it});
+    while(val.length>500000&&it.length>10){it=it.slice(0,Math.floor(it.length*.8));val=JSON.stringify({o:myName(),it:it})}
+    if(val===lastPub)return;lastPub=val;setKV('lib_'+uid(),val);
+  },1200);
+}
+/* ---------- tonight list ---------- */
+function merged(){
+  var out=[],me='pl_'+uid();
+  Object.keys(kv).forEach(function(k){
+    if(k.indexOf('pl_')!==0)return;var v=kv[k];if(!v||!v.it)return;
+    v.it.forEach(function(i){out.push({n:i.n,s:i.s,ty:i.ty,u:i.u,t:i.t,id:k+':'+i.t,by:v.o||'',own:k===me})});
+  });
+  out.sort(function(a,b){return a.t-b.t});return out;
+}
+function addToTonight(o){
+  var key=ikey(o);
+  if(merged().some(function(i){return ikey(i)===key&&i.ty===o.ty}))return SEN.toast(T('lib.dup'));
+  var k='pl_'+uid(),v=kv[k]||{o:myName(),it:[]};v.o=myName();
+  if(v.it.length>=150)v.it.shift();
+  v.it.push({n:o.n,s:o.s||0,ty:o.ty,u:o.u||'',t:SEN.srvNow()});
+  setKV(k,JSON.stringify(v));SEN.toast(T('lib.added'));
+}
+function removeMine(id){
+  var k='pl_'+uid();if(id.indexOf(k+':')!==0)return;var t=id.slice(k.length+1),v=kv[k];if(!v)return;
+  v.it=v.it.filter(function(i){return String(i.t)!==t});setKV(k,JSON.stringify(v));
+}
+/* ---------- playing ---------- */
+var pend=null,oc=HTMLInputElement.prototype.click;
+HTMLInputElement.prototype.click=function(){
+  if(pend&&this.type==='file'){
+    var f=pend;pend=null;
+    try{var dt=new DataTransfer();dt.items.add(f);this.files=dt.files;this.dispatchEvent(new Event('change',{bubbles:true}));return}catch(e){}
+  }
+  return oc.apply(this,arguments);
+};
+function inject(file){
+  var S=SEN.sources||[];
+  var s=S.filter(function(x){return x.id==='file'})[0]||S.filter(function(x){return /📁/.test(x.icon||'')})[0];
+  if(!s)return false;
+  pend=file;setTimeout(function(){pend=null},700);
+  try{s.run()}catch(e){}
+  return !pend;
+}
+function playRec(rec){return getFile(rec).then(inject).catch(function(){return false})}
+function sendRaw(i){SEN.send({t:'media',mode:'file',type:i.ty,name:i.n,size:i.s,dur:0,key:ikey(i)})}
+function playItem(i){
+  if(!i)return;
+  if(i.u){SEN.send({t:'media',mode:'url',type:i.ty,name:i.n,size:0,dur:0,key:i.u,url:i.u});return}
+  var rec=idx.get(ikey(i));
+  if(rec){playRec(rec).then(function(ok){if(!ok)sendRaw(i)})}else sendRaw(i);
+}
+var warned=false;
+function autoMatch(){
+  var p=SEN.player;if(!p||p.mode!=='need'||!p.media)return;
+  if(p.media.mode&&p.media.mode!=='file')return;
+  var rec=idx.get(mkey(p.media));if(!rec)return;
+  playRec(rec).then(function(ok){if(!ok&&!warned){warned=true;SEN.toast(T('lib.needperm'))}});
+}
+/* فهرست هم‌پوشهٔ آیتم جاری (کتابخانهٔ خودم یا کتابخانهٔ دوستان) برای پخش خودکار */
+function folderList(m,ty,k){
+  var rec=idx.get(k),L=null;
+  if(rec){
+    L=[];
+    allDirs().forEach(function(d){(d.files||[]).forEach(function(f){if(f.d===rec.d&&f.p===rec.p&&f.ty===ty)L.push({n:f.n,s:f.s,ty:ty})})});
+  }else{
+    Object.keys(kv).forEach(function(q){
+      if(L||q.indexOf('lib_')!==0)return;
+      var v=kv[q];if(!v||!v.it)return;
+      var a=v.it.filter(function(x){return x[0]===m.name&&String(x[1])===String(m.size)})[0];
+      if(a)L=v.it.filter(function(x){return (x[3]||'')===(a[3]||'')&&(x[2]==='a'?'audio':'video')===ty}).map(function(x){return{n:x[0],s:x[1],ty:ty}});
+    });
+  }
+  if(L)L.sort(function(a,b){return a.n<b.n?-1:1});
+  return L;
+}
+function step(dir,auto,m0){
+  var m=m0||cur();
+  if(!m){if(!auto)SEN.toast(T('lib.noCur'));return false}
+  var ty=mty(m),L=merged().filter(function(i){return i.ty===ty}),k=mkey(m),ix=-1;
+  for(var j=0;j<L.length;j++){if(ikey(L[j])===k||(L[j].n===m.name&&String(L[j].s)===String(m.size))){ix=j;break}}
+  if(ix<0&&auto){
+    var F=folderList(m,ty,k),fi=-1;
+    if(F)for(var q=0;q<F.length;q++){if(F[q].n===m.name&&String(F[q].s)===String(m.size)){fi=q;break}}
+    if(fi<0)return false;
+    var fn=fi+dir;
+    if(fn>=F.length||fn<0){if(ty==='audio'&&F.length>1)fn=(fn+F.length)%F.length;else return false}
+    playItem(F[fn]);return true;
+  }
+  if(ix<0){if(!L.length){SEN.toast(dir>0?T('lib.noNext'):T('lib.noPrev'));return false}ix=dir>0?-1:L.length}
+  var n=ix+dir;
+  if(n>=L.length||n<0){
+    if(ty==='audio'&&L.length>1){n=(n+L.length)%L.length}
+    else{if(!auto)SEN.toast(dir>0?T('lib.noNext'):T('lib.noPrev'));return false}
+  }
+  playItem(L[n]);return true;
+}
+function hookNav(){
+  try{navigator.mediaSession.setActionHandler('nexttrack',function(){step(1)});navigator.mediaSession.setActionHandler('previoustrack',function(){step(-1)})}catch(e){}
+  var nb=document.getElementById('nowBar');
+  if(nb&&!nb.querySelector('.lbNav')){var d=document.createElement('span');d.className='lbNav';d.innerHTML='<button data-n="-1">⏮</button><button data-n="1">⏭</button>';nb.appendChild(d)}
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.lbNav button');if(!b)return;
+  e.stopPropagation();step(+b.getAttribute('data-n'));
+},true);
+/* ---------- tonight poll ---------- */
+function tally(p){
+  var c=p.opts.map(function(){return 0}),total=0;
+  Object.keys(kv).forEach(function(k){
+    if(k.indexOf('vv_')!==0)return;var v=kv[k];
+    if(v&&v.p===p.id&&c[v.i]!==undefined){c[v.i]++;total++}
+  });
+  return{c:c,total:total};
+}
+function startPoll(){
+  var L=merged().filter(function(i){return i.ty===seg});
+  if(L.length<2)return SEN.toast(T('lib.pollNeed'));
+  var p={id:SEN.srvNow().toString(36),title:T(seg==='audio'?'lib.pollM':'lib.pollV'),ty:seg,
+    opts:L.slice(0,12).map(function(i){return{n:i.n,s:i.s,ty:i.ty,u:i.u||''}}),by:myName(),at:SEN.srvNow()};
+  setKV('vp',JSON.stringify(p));
+}
+function vote(i){
+  var p=kv.vp;if(!p||p.done)return;
+  setKV('vv_'+uid(),JSON.stringify({p:p.id,i:i}));
+}
+function finish(p){
+  if(!kv.vp||kv.vp.done||kv.vp.id!==p.id)return;
+  var t=tally(p),c=t.c;
+  if(!t.total){setKV('vp',JSON.stringify(Object.assign({},p,{done:1,win:-1,dat:SEN.srvNow()})));return}
+  var max=Math.max.apply(null,c),tied=[];c.forEach(function(x,i){if(x===max)tied.push(i)});
+  var w=tied[hash(p.id)%tied.length];
+  setKV('vp',JSON.stringify(Object.assign({},p,{done:1,win:w,tie:tied.length>1,dat:SEN.srvNow()})));
+  playItem(p.opts[w]);
+}
+function checkPoll(){
+  var p=kv.vp;if(!p||!p.opts||p.done)return;
+  if(tally(p).total>=Math.max(1,memberCount())&&leader())finish(p);
+}
+var dismissed={},lastPoll='',doneTimer={};
+function pollCard(){
+  var c=document.getElementById('lbPoll'),p=kv.vp,show=false;
+  if(p&&p.opts&&!dismissed[p.id]){
+    var now=SEN.srvNow();
+    if(!p.done&&now-p.at<6*3600e3)show=true;
+    if(p.done&&now-(p.dat||0)<12000){show=true;if(!doneTimer[p.id]){doneTimer[p.id]=1;setTimeout(pollCard,12100)}}
+  }
+  if(!show){if(c)c.remove();return}
+  if(p.id!==lastPoll){lastPoll=p.id;if(!p.done&&p.by!==myName())SEN.toast('🗳️ '+T('lib.pollNew')+': '+p.title)}
+  var t=tally(p),mine=kv['vv_'+uid()],h='<div class="hd"><b>🗳️ '+esc(p.title)+'</b><span class="x" data-x="1">✕</span></div>';
+  p.opts.forEach(function(o,i){
+    var pc=t.total?Math.round(t.c[i]*100/t.total):0;
+    h+='<div class="o'+(mine&&mine.p===p.id&&mine.i===i?' me':'')+(p.done&&p.win===i?' win':'')+'" data-i="'+i+'"><i style="width:'+pc+'%"></i><span>'+esc(o.n)+'</span><em>'+t.c[i]+'</em></div>';
+  });
+  if(p.done){if(p.win>=0)h+='<div class="rs">🏆 '+T('lib.win')+': '+esc(p.opts[p.win].n)+(p.tie?' '+T('lib.tie'):'')+'</div>'}
+  else h+='<button class="fin" data-e="1">'+T('lib.end')+'</button>';
+  if(!c){
+    c=document.createElement('div');c.id='lbPoll';c.className='lbPoll';document.body.appendChild(c);
+    c.addEventListener('click',function(e){
+      var q=kv.vp;if(!q)return;
+      if(e.target.closest('[data-x]')){dismissed[q.id]=1;pollCard();return}
+      if(e.target.closest('[data-e]')){finish(q);return}
+      var o=e.target.closest('.o');if(o)vote(+o.getAttribute('data-i'));
+    });
+  }
+  c.innerHTML=h;
+}
+/* ---------- rendering ---------- */
+function segHead(){
+  return '<div class="lbHead">'+(seg==='audio'?'🎵 '+T('lib.music'):'🎬 '+T('lib.movies'))+'</div>';
+}
+function buildTree(files){
+  var root={f:{},a:[],c:0};
+  files.forEach(function(x){
+    var n=root;n.c++;
+    if(x.p)x.p.split('/').forEach(function(s){n=n.f[s]||(n.f[s]={f:{},a:[],c:0});n.c++});
+    n.a.push(x);
+  });
+  return root;
+}
+function treeHTML(node,pre,path,mode,owner){
+  var h='';
+  Object.keys(node.f).sort().forEach(function(name){
+    var ch=node.f[name],p=path?path+'/'+name:name,k=pre+'|'+p,op=openSet.has(k);
+    h+='<details data-k="'+esc(k)+'"'+(op?' open':'')+'><summary>';
+    if(mode==='mine')h+='<input type="checkbox" data-sh="1" data-d="'+esc(owner)+'" data-p="'+esc(p)+'"'+(eff(owner,p)?' checked':'')+'> ';
+    h+='📁 '+esc(name)+'<small>'+ch.c+'</small></summary>';
+    if(op)h+=treeHTML(ch,pre,p,mode,owner);
+    h+='</details>';
+  });
+  node.a.sort(function(a,b){return a.n<b.n?-1:1}).forEach(function(x){
+    var r=reg.push(x)-1;
+    h+='<div class="lbF">';
+    if(mode==='mine')h+='<input type="checkbox" data-sh="1" data-d="'+esc(owner)+'" data-p="'+esc(fileFull(x))+'"'+(eff(owner,fileFull(x))?' checked':'')+'>';
+    h+='<span class="nm">'+(x.ty==='audio'?'🎵':'🎬')+' '+esc(x.n)+'<small>'+fmtSize(x.s)+'</small></span><button class="sm" data-a="fplay" data-r="'+r+'">▶</button><button class="sm" data-a="fadd" data-r="'+r+'">＋</button></div>';
+  });
+  return h;
+}
+function tonightHTML(){
+  var L=merged().filter(function(i){return i.ty===seg}),m=cur(),ck=m?mkey(m):'';
+  var h='<div class="lbBar"><button data-a="prev">⏮</button><button data-a="next">⏭</button><button data-a="poll">🗳️ '+T('lib.poll')+'</button></div>';
+  if(!L.length)h+='<p class="lbHint">'+T('lib.empty')+'</p>';
+  else{
+    h+='<ol class="lbList">';
+    L.forEach(function(i,n){
+      h+='<li class="lbIt'+(ck&&ikey(i)===ck?' cur':'')+'"><span class="no">'+(n+1)+'</span><span class="nm">'+esc(i.n)+'<small>'+esc(i.by)+'</small></span><button class="sm" data-a="play" data-id="'+esc(i.id)+'">▶</button>'+(i.own?'<button class="sm" data-a="del" data-id="'+esc(i.id)+'">✕</button>':'')+'</li>';
+    });
+    h+='</ol>';
+  }
+  h+='<details class="lbLink"'+(linkOpen?' open':'')+'><summary>🔗 '+T('lib.addLink')+'</summary><input id="lbU" dir="ltr" placeholder="https://…"><input id="lbN" placeholder="'+esc(T('lib.linkName'))+'"><button data-a="addlink">'+T('lib.add')+'</button></details>';
+  return h;
+}
+function mineHTML(){
+  var h='<div class="lbBar"><button data-a="addDir">📁 '+T('lib.addDir')+'</button><button data-a="addFiles">'+(seg==='audio'?'🎵':'🎞️')+' '+T('lib.addFiles')+'</button><button data-a="rescan">↻ '+T('lib.rescan')+'</button>';
+  if(dirs.some(function(d){return d.state==='prompt'}))h+='<button data-a="perm" class="on">🔓 '+T('lib.perm')+'</button>';
+  h+='</div>';
+  if(scanning)h+='<p class="lbHint">'+T('lib.scanning')+'</p>';
+  h+='<p class="lbHint">'+T('lib.hint')+(window.showDirectoryPicker?'':' '+T('lib.hintMob'))+'</p>';
+  var ds=allDirs();
+  if(!ds.length)return h+'<p class="lbHint">'+T('lib.noDirs')+'</p>';
+  ds.forEach(function(d){
+    var k='D|'+d.id,op=openSet.has(k);
+    var fl=(d.files||[]).filter(function(f){return f.ty===seg});
+    h+='<details class="lbRoot" data-k="'+esc(k)+'"'+(op?' open':'')+'><summary><input type="checkbox" data-sh="1" data-d="'+esc(d.id)+'" data-p=""'+(eff(d.id,'')?' checked':'')+'> 💽 '+esc(d.name)+(d.state==='prompt'?' 🔒':'')+'<small>'+fl.length+'</small><button class="sm" data-a="rmdir" data-d="'+esc(d.id)+'">✕</button></summary>';
+    if(op)h+=treeHTML(buildTree(fl),k,'','mine',d.id);
+    h+='</details>';
+  });
+  return h;
+}
+function friendsHTML(){
+  var h='',me='lib_'+uid(),any=false;
+  Object.keys(kv).sort().forEach(function(k){
+    if(k.indexOf('lib_')!==0||k===me)return;var v=kv[k];if(!v||!v.it||!v.it.length)return;
+    var files=v.it.map(function(a){return{n:a[0],s:a[1],ty:a[2]==='a'?'audio':'video',p:a[3]||''}}).filter(function(f){return f.ty===seg});
+    if(!files.length)return;
+    any=true;
+    var kk='F|'+k,op=openSet.has(kk);
+    h+='<details class="lbRoot" data-k="'+esc(kk)+'"'+(op?' open':'')+'><summary>👤 '+esc(v.o||'')+'<small>'+files.length+'</small></summary>';
+    if(op)h+=treeHTML(buildTree(files),kk,'','fr',k);
+    h+='</details>';
+  });
+  return any?h:'<p class="lbHint">'+T('lib.noFriends')+'</p>';
+}
+function render(){
+  var P=document.getElementById('pLib'),body=document.getElementById('lbBody');if(!P||!body)return;
+  var ae=document.activeElement;
+  if(ae&&body.contains(ae)&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.type!=='checkbox'){dirty=true;return}
+  dirty=false;reg=[];
+  var sc=[P,document.getElementById('side')].map(function(e){return e?e.scrollTop:0});
+  P.querySelectorAll('.lbTabs button').forEach(function(b){
+    b.classList.toggle('on',b.getAttribute('data-s')===sub);
+    var k={tonight:'lib.tonight',mine:'lib.mine',friends:'lib.friends'}[b.getAttribute('data-s')];
+    b.textContent={tonight:'🌙 ',mine:'📚 ',friends:'👥 '}[b.getAttribute('data-s')]+T(k);
+  });
+  body.innerHTML=segHead()+(sub==='tonight'?tonightHTML():sub==='mine'?mineHTML():friendsHTML());
+  [P,document.getElementById('side')].forEach(function(e,i){if(e)e.scrollTop=sc[i]});
+}
+var rT=0;
+function onKV(){clearTimeout(rT);rT=setTimeout(function(){render();pollCard();checkPoll()},60)}
+/* ---------- init ---------- */
+function css(){
+  var s=document.createElement('style');
+  s.textContent='.lb{padding:10px;display:flex;flex-direction:column;gap:10px}.lbTabs,.lbSeg,.lbBar{display:flex;gap:6px;flex-wrap:wrap}'+
+  '.lbHead{font-weight:800;color:var(--gold);font-size:15px;padding:2px 2px 0}'+
+  '.lb button{font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 11px;cursor:pointer}'+
+  '.lb button.on{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1200;border-color:transparent;font-weight:700}'+
+  '.lbTabs button,.lbSeg button{flex:1}.lb .sm{padding:3px 9px;flex:none}'+
+  '.lbList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}'+
+  '.lbIt,.lbF{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line)}'+
+  '.lbIt.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}.lbIt .no{color:var(--gold);min-width:18px;text-align:center}'+
+  '.lb .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb small{color:var(--muted);margin-inline-start:6px}'+
+  '.lbHint{color:var(--muted);font-size:12.5px;line-height:1.8;margin:0}.lb summary{cursor:pointer;display:flex;align-items:center;gap:6px;padding:6px 2px}'+
+  '.lb summary small{margin-inline-start:auto}.lb details details{margin-inline-start:14px}.lbRoot{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 10px}'+
+  '.lbF{margin:4px 0;background:transparent;border-color:transparent;padding:4px 2px}.lb input[type=text],.lbLink input{width:100%;box-sizing:border-box;margin:4px 0;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit}'+
+  '.lb input[type=checkbox]{accent-color:var(--gold);width:17px;height:17px}.lbNav{margin-inline-start:8px;display:inline-flex;gap:4px}'+
+  '.lbNav button{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:8px;cursor:pointer;padding:1px 7px}'+
+  '.lbPoll{position:fixed;z-index:90;bottom:84px;left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 20px));background:var(--bg);border:1px solid var(--gold);border-radius:16px;padding:12px;box-shadow:0 10px 40px rgba(0,0,0,.45);color:var(--text)}'+
+  '.lbPoll .hd{display:flex;justify-content:space-between;align-items:center}.lbPoll .x{cursor:pointer;opacity:.7;padding:2px 6px}'+
+  '.lbPoll .o{position:relative;display:flex;justify-content:space-between;gap:8px;padding:8px 10px;margin-top:6px;border:1px solid var(--line);border-radius:10px;cursor:pointer;overflow:hidden}'+
+  '.lbPoll .o i{position:absolute;inset:0 auto 0 0;background:var(--gold);opacity:.22;transition:width .3s}.lbPoll .o span,.lbPoll .o em{position:relative;font-style:normal}'+
+  '.lbPoll .o.me{border-color:var(--gold)}.lbPoll .o.win{border-color:var(--gold);box-shadow:0 0 12px var(--gold)}'+
+  '.lbPoll .rs{margin-top:8px;color:var(--gold);font-weight:700}.lbPoll .fin{margin-top:8px;width:100%;font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px;cursor:pointer}';
+  document.head.appendChild(s);
+}
+function init(){
+  var P=document.getElementById('pLib');if(!P)return;
+  css();
+  P.innerHTML='<div class="lb"><div class="lbTabs"><button data-s="tonight"></button><button data-s="mine"></button><button data-s="friends"></button></div><div id="lbBody"></div></div>';
+  P.addEventListener('click',function(e){
+    var b=e.target.closest('[data-s],[data-a]');if(!b)return;
+    if(b.hasAttribute('data-s')){sub=b.getAttribute('data-s');render();if(sub==='mine')scan(false);return}
+    var a=b.getAttribute('data-a'),id=b.getAttribute('data-id');
+    var x=b.hasAttribute('data-r')?reg[+b.getAttribute('data-r')]:null;
+    if(a==='play'){playItem(merged().filter(function(i){return i.id===id})[0])}
+    else if(a==='del')removeMine(id);
+    else if(a==='prev')step(-1);
+    else if(a==='next')step(1);
+    else if(a==='poll')startPoll();
+    else if(a==='addlink'){
+      var u=(document.getElementById('lbU').value||'').trim();
+      if(!/^https?:\/\//i.test(u))return SEN.toast(T('lib.badLink'));
+      var n=(document.getElementById('lbN').value||'').trim();
+      if(!n){try{n=decodeURIComponent(u.split('?')[0].split('/').pop())||u}catch(_){n=u}}
+      linkOpen=false;addToTonight({n:n,s:0,ty:tyOf(n)||seg,u:u});
+    }
+    else if(a==='addDir')addFolder();
+    else if(a==='addFiles')pickInput(false);
+    else if(a==='rescan')scan(false);
+    else if(a==='perm')scan(true);
+    else if(a==='rmdir'){
+      e.preventDefault();var did=b.getAttribute('data-d');
+      dirs=dirs.filter(function(d){return d.id!==did});memDirs=memDirs.filter(function(d){return d.id!==did});
+      dbDel(did);rebuildIdx();publishLib();render();
+    }
+    else if(a==='fplay'&&x)playItem({n:x.n,s:x.s,ty:x.ty});
+    else if(a==='fadd'&&x)addToTonight({n:x.n,s:x.s,ty:x.ty});
+  });
+  P.addEventListener('change',function(e){
+    var c=e.target;if(c.getAttribute&&c.getAttribute('data-sh')){setShare(c.getAttribute('data-d'),c.getAttribute('data-p'),c.checked);render()}
+  });
+  P.addEventListener('toggle',function(e){
+    var d=e.target;if(!d.getAttribute)return;var k=d.getAttribute('data-k');
+    if(k){if(d.classList.contains('lbLink')){linkOpen=d.open;return}
+      if(d.open){if(!openSet.has(k)){openSet.add(k);render()}}else openSet.delete(k)}
+    else if(d.classList&&d.classList.contains('lbLink'))linkOpen=d.open;
+  },true);
+  P.addEventListener('focusout',function(){setTimeout(function(){if(dirty)render()},200)});
   render();
-  return n;
-}
-async function scanDir(d, only) {
-  const out = [];
-  const walk = async (h, depth) => {
-    for await (const [n, e] of h.entries()) {
-      if (e.kind === 'file') { if (AUDX.test(n) || VIDX.test(n)) { try { out.push(await e.getFile()); } catch {} } }
-      else if (depth < 4) await walk(e, depth + 1);
-    }
-  };
-  await walk(d.handle, 0);
-  const n = addFiles(out, d.id, only);
-  if (!only) SEN.toast(n ? T('lb.n', { n: SEN.num(String(n)) }) : T('lb.nomedia'));
-}
-async function addDir() {
-  let h; try { h = await window.showDirectoryPicker({ mode: 'read' }); } catch { return; }
-  const d = { id: 'd' + Date.now().toString(36), name: h.name, handle: h };
-  try { await dbPut(d); } catch {}
-  dirs.push(d);
-  SEN.toast(T('lb.scan'));
-  try { await scanDir(d, false); } catch {}
-}
-async function refreshPerm() {
-  const n = [];
-  for (const d of dirs) { try { if ((await d.handle.queryPermission({ mode: 'read' })) !== 'granted') n.push(d); } catch { n.push(d); } }
-  needPerm = n; render();
-}
-async function regain() {
-  for (const d of dirs) {
-    try {
-      let p = await d.handle.queryPermission({ mode: 'read' });
-      if (p !== 'granted') p = await d.handle.requestPermission({ mode: 'read' });
-      if (p === 'granted') await scanDir(d, true);
-    } catch {}
-  }
-  await refreshPerm();
-}
-async function findLocal(key, name) {
-  let f = findSync(key, name); if (f) return f;
-  if (dirs.length) { await regain(); f = findSync(key, name); }
-  return f;
-}
-const mkIn = (id, multi, dir) => {
-  const i = document.createElement('input'); i.type = 'file'; i.id = id; i.className = 'lbIn';
-  if (multi) i.multiple = true;
-  if (dir) { i.setAttribute('webkitdirectory', ''); i.multiple = true; } else if (!isMob) i.accept = ACC;
-  document.body.appendChild(i); return i;
-};
-const inF = mkIn('lbPickF', true), inD = mkIn('lbPickD', true, true), inR = mkIn('lbPickR', true);
-[inF, inD].forEach((i) => { i.onchange = () => { const fl = Array.from(i.files || []); i.value = ''; const n = addFiles(fl, '', false); SEN.toast(n ? T('lb.n', { n: SEN.num(String(n)) }) : T('lb.nomedia')); }; });
-inR.onchange = () => {
-  const fl = Array.from(inR.files || []); inR.value = '';
-  addFiles(fl, '', false);
-  if (!pending) return;
-  const f = findSync(pending.key, pending.name);
-  if (f) { pending.c.remove(); pending = null; startShare(f); }
-};
-
-/* ───────── امشب و دوستان ───────── */
-const plKey = () => 'pl_' + hs(meName());
-const myPl = () => { const v = kv[plKey()]; return v && Array.isArray(v.items) ? v.items : []; };
-function addTonight(it) {
-  const l = myPl();
-  if (l.some((x) => x.k === it.k || x.n === it.n)) { SEN.toast(T('lb.dup')); return; }
-  const x = { k: it.k, n: it.n, s: it.s, t: it.t, o: it.o || meName(), by: meName(), ts: Date.now() };
-  if (it.u) x.u = it.u;
-  SEN.send({ t: 'set', key: plKey(), value: { by: meName(), items: l.concat(x).slice(-200) } });
-  SEN.toast(T('lb.added'));
-}
-function rmTonight(x) {
-  const v = kv[x.pk]; if (!v) return;
-  const items = v.items.filter((y) => !(y.k === x.k && y.ts === x.ts));
-  SEN.send({ t: 'set', key: x.pk, value: items.length ? { by: v.by, items } : null });
-}
-const tonight = (ty) => {
-  const out = [];
-  for (const k of Object.keys(kv)) if (k.startsWith('pl_') && kv[k] && Array.isArray(kv[k].items)) kv[k].items.forEach((x) => out.push({ ...x, pk: k, o: x.o || x.by }));
-  out.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-  return ty ? out.filter((x) => x.t === ty) : out;
-};
-const mineList = (ty) => mine.filter((x) => x.t === ty).map((x) => ({ ...x, o: meName() }));
-const friendLibs = () => Object.keys(kv).filter((k) => k.startsWith('lib_') && kv[k] && Array.isArray(kv[k].items) && lc(kv[k].by) !== lc(meName())).map((k) => ({ by: kv[k].by, items: kv[k].items }));
-
-/* ───────── پخش ───────── */
-async function playItem(it) {
-  const mineIt = !it.o || lc(it.o) === lc(meName());
-  if (mineIt && !it.u && !haveLocal(it) && dirs.length) await regain();
-  if (it.u || mineIt || haveLocal(it) || !online(it.o)) {
-    if (!SEN.send({ t: 'media', media: mediaOf(it) })) SEN.toast(T('offline'));
-    return;
-  }
-  askOwner(it);
-}
-function askOwner(it) {
-  const m = (st.members || []).find((x) => lc(x.name) === lc(it.o));
-  if (!m) { SEN.toast(T('lb.offl', { name: it.o })); return; }
-  SEN.send({ t: 'sig', to: m.id, data: { k: 'lib-need', key: it.k, name: it.n } });
-  SEN.toast(T('lb.asked', { name: it.o }));
-}
-function card(build) {
-  let box = $('#lbAsk');
-  if (!box) { box = el('div'); box.id = 'lbAsk'; document.body.appendChild(box); }
-  const c = el('div', 'lbCard'); build(c); box.appendChild(c); return c;
-}
-function startShare(f) { if (SEN.share && SEN.share.start) SEN.share.start(f); else SEN.toast(T('lb.noshare')); }
-function pickCard(key, name) {
-  const c = card((c) => {
-    c.appendChild(el('div', 'lbCt', T('lb.pickT', { file: name })));
-    const r = el('div', 'lbRow'), lab = el('label', 'lbB gold', T('lb.pickB')); lab.htmlFor = 'lbPickR';
-    r.append(lab, btn(T('lb.deny'), () => { c.remove(); pending = null; }));
-    c.appendChild(r);
+  dbAll().then(function(rows){
+    dirs=rows.map(function(r){return{id:r.id,name:r.name,handle:r.handle,state:'prompt',files:[]}});
+    return scan(false);
   });
-  pending = { key, name, c };
+  setInterval(function(){var p=document.getElementById('pLib');if(p&&p.offsetParent!==null&&!scanning&&sub==='mine')scan(false)},60000);
+  setInterval(hookNav,2000);
 }
-async function serve(key, name) {
-  const f = await findLocal(key, name);
-  if (f) startShare(f); else pickCard(key, name);
-}
-function askCard(key, name, who) {
-  const c = card((c) => {
-    c.appendChild(el('div', 'lbCt', T('lb.ask', { name: who, file: name })));
-    const r = el('div', 'lbRow');
-    r.append(
-      btn(T('lb.once'), () => { c.remove(); serve(key, name); }, 'lbB gold'),
-      btn(T('lb.always'), () => { const l = getOk(); if (!l.includes(lc(who))) { l.push(lc(who)); LP('sen-libok', l); } c.remove(); render(); serve(key, name); }),
-      btn(T('lb.deny'), () => c.remove()));
-    c.appendChild(r);
-  });
-}
-SEN.on('ws:sig', (m) => {
-  const d = m && m.data; if (!d || d.k !== 'lib-need') return;
-  const fr = (st.members || []).find((x) => x.id === m.from); if (!fr) return;
-  const key = String(d.key || '').slice(0, 200), name = String(d.name || '').slice(0, 160);
-  if (getOk().includes(lc(fr.name))) serve(key, name); else askCard(key, name, fr.name);
+SEN.on('ws:set',function(m){
+  if(!m||m.key==null)return;
+  kv[String(m.key).replace(/^kv:/,'')]=parse(m.value);onKV();
 });
-
-/* ───────── مورد بعدی و قبلی ───────── */
-function queueOf(m) {
-  if (!m || m.mode === 'live') return null;
-  const ty = m.type === 'audio' ? 'a' : 'v';
-  const lists = [['pl', tonight(ty)], ['me', mineList(ty)]].concat(friendLibs().map((f) => ['fr', f.items.filter((x) => x.t === ty).map((x) => ({ ...x, o: f.by }))]));
-  for (const [src, list] of lists) { const i = list.findIndex((x) => same(x, m)); if (i >= 0) return { src, list, i }; }
-  return null;
-}
-const nextIt = (q, d) => {
-  const L = q.list, j = q.i + d;
-  if (L[j]) return L[j];
-  return q.src === 'pl' && L.length > 1 && L[0].t === 'a' ? L[d > 0 ? 0 : L.length - 1] : null;
-};
-function step(d) {
-  const q = queueOf(SEN.player.media), it = q && nextIt(q, d);
-  if (!it) { SEN.toast(T('lb.nonext')); return; }
-  playItem(it);
-}
-SEN.on('player:ended', (m) => {
-  const q = queueOf(m), it = q && nextIt(q, 1); if (!it) return;
-  const me = meId(), ids = (st.members || []).map((x) => x.id).concat(me).sort(), rank = Math.max(0, ids.indexOf(me));
-  setTimeout(() => {
-    const c = SEN.player.media;
-    if (!c || c.id !== m.id) return; // دستگاه دیگری زودتر رفته
-    SEN.send({ t: 'ended', mid: m.id, next: mediaOf(it) });
-  }, 700 + rank * 1500);
+SEN.on('ws:init',function(m){
+  if(m&&m.kv&&typeof m.kv==='object'){Object.keys(m.kv).forEach(function(k){kv[k.replace(/^kv:/,'')]=parse(m.kv[k])});onKV()}
 });
-SEN.player.lookup = (m) => findSync(m.key, m.name);
-
-/* ───────── ساخت صفحهٔ کتابخانه ───────── */
-const pLib = $('#pLib');
-if (pLib) {
-  const root = el('div'); root.id = 'lbRoot';
-  const nav = el('div', 'lbNav');
-  const pv = btn('⏮', () => step(-1)), nx = btn('⏭', () => step(1));
-  pv.dataset.n = '-1'; nx.dataset.n = '1';
-  navT = el('span'); nav.append(pv, navT, nx);
-  libBody = el('div');
-  root.append(nav, libBody); pLib.appendChild(root);
-}
-const lab = (id, txt) => { const l = el('label', 'lbB gold', txt); l.htmlFor = id; return l; };
-function renderLib() {
-  if (!libBody) return;
-  const ty = tab === 'music' ? 'a' : 'v', me = meName(), cur = SEN.player.media, b = libBody;
-  navT.textContent = cur ? cur.name : '';
-  b.textContent = '';
-  const sec = (title) => { const s = el('section', 'lbSec'); s.appendChild(el('h4', null, title)); b.appendChild(s); return s; };
-  const empty = (s, k) => s.appendChild(el('small', 'lbHint', T(k || 'lb.empty')));
-  const row = (it, acts, sub, num) => {
-    const r = el('div', 'lbItem' + (same(it, cur) ? ' on' : '')), t = el('div', 'lbT');
-    t.appendChild(el('b', null, (num ? SEN.num(String(num)) + '. ' : '') + (it.t === 'a' ? '🎵 ' : '🎬 ') + it.n));
-    const meta = [fmtSize(it.s), sub].filter(Boolean).join(' · ');
-    if (meta) t.appendChild(el('small', null, meta));
-    r.appendChild(t); acts.forEach((a) => r.appendChild(a));
-    return r;
-  };
-  /* امشب */
-  const s1 = sec('🌙 ' + T('lb.tonight')), tl = tonight(ty);
-  if (!tl.length) empty(s1);
-  tl.slice(0, 400).forEach((x, i) => {
-    const acts = [btn('▶', () => playItem(x))];
-    if (lc(x.by) === lc(me) || isOwner()) acts.push(btn('✕', () => rmTonight(x)));
-    s1.appendChild(row(x, acts, x.by, i + 1));
-  });
-  /* کتابخانهٔ من */
-  const s2 = sec('📚 ' + T('lb.mine'));
-  if (needPerm.length && !permHide) {
-    const w = el('div', 'lbWarn'); w.appendChild(el('div', null, T('lb.permT')));
-    const r = el('div', 'lbRow'); r.append(btn(T('lb.permB'), () => regain(), 'lbB gold'), btn(T('lb.permNo'), () => { permHide = true; render(); }));
-    w.appendChild(r); s2.appendChild(w);
-  }
-  const r1 = el('div', 'lbRow');
-  if (hasDir) r1.appendChild(btn('📁 ' + T('lb.addDir'), addDir, 'lbB gold'));
-  else if (!isMob) r1.appendChild(lab('lbPickD', '📁 ' + T('lb.addDir')));
-  r1.appendChild(lab('lbPickF', '➕ ' + T('lb.addFiles')));
-  s2.appendChild(r1);
-  s2.appendChild(el('small', 'lbHint', T(isMob ? 'lb.hintMob' : 'lb.hint')));
-  const ml = mine.filter((x) => x.t === ty);
-  if (ml.length) {
-    const setSh = (on) => { if (on && !canShare()) return; ml.forEach((x) => { x.sh = on ? 1 : 0; }); saveMine(); render(); };
-    const r2 = el('div', 'lbRow'); r2.append(btn(T('lb.selAll'), () => setSh(true)), btn(T('lb.selNone'), () => setSh(false)));
-    s2.appendChild(r2);
-  } else empty(s2);
-  ml.slice(0, 400).forEach((x) => {
-    const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!x.sh; cb.title = T('lb.share');
-    cb.onchange = () => { if (cb.checked && !canShare()) { cb.checked = false; return; } x.sh = cb.checked ? 1 : 0; saveMine(); render(); };
-    const it = { ...x, o: me };
-    s2.appendChild(row(it, [cb, btn('▶', () => playItem(it)), btn('＋', () => addTonight(it)), btn('✕', () => { mine = mine.filter((y) => y !== x); saveMine(); render(); })], haveLocal(x) ? '' : T('lb.cold')));
-  });
-  const ok = getOk();
-  if (ok.length) {
-    s2.appendChild(el('small', 'lbHint', T('lb.allowed')));
-    const w = el('div', 'lbRow');
-    ok.forEach((n) => w.appendChild(btn(n + ' ✕ ' + T('lb.revoke'), () => { LP('sen-libok', getOk().filter((y) => y !== n)); render(); })));
-    s2.appendChild(w);
-  }
-  /* دوستان */
-  const s3 = sec('👥 ' + T('lb.friends')), fl = friendLibs();
-  if (!fl.length) empty(s3, 'lb.nofr');
-  fl.forEach((f) => {
-    const items = f.items.filter((x) => x.t === ty), on = online(f.by);
-    if (!items.length) return;
-    s3.appendChild(el('div', 'lbFr', (on ? '🟢 ' : '⚪ ') + f.by));
-    items.slice(0, 400).forEach((x) => {
-      const it = { ...x, o: f.by }, acts = [btn('▶', () => playItem(it))];
-      if (on) acts.push(btn('📡', () => askOwner(it)));
-      acts.push(btn('＋', () => addTonight(it)));
-      s3.appendChild(row(it, acts, ''));
-    });
-  });
-}
-
-/* ───────── رأی‌گیری ───────── */
-const KINDS = [['pv', 'vp.tv', 'rank_v', 'rank_lv'], ['pa', 'vp.ta', 'rank_a', 'rank_la']];
-const VB = {};
-const activePoll = (kind) => Object.values(polls).find((p) => p.kind === kind);
-const shrink = (f) => new Promise((ok) => {
-  const im = new Image(), u = URL.createObjectURL(f);
-  im.onload = () => {
-    const r = Math.min(1, 480 / Math.max(im.width, im.height)), c = document.createElement('canvas');
-    c.width = Math.max(1, Math.round(im.width * r)); c.height = Math.max(1, Math.round(im.height * r));
-    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-    URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.6));
-  };
-  im.onerror = () => { URL.revokeObjectURL(u); ok(''); };
-  im.src = u;
+SEN.on('ws:log',function(){setTimeout(checkPoll,400)});
+SEN.on('room:enter',function(){kv={};lastPub='';render();pollCard();publishLib()});
+SEN.on('room:leave',function(){kv={};render();pollCard()});
+SEN.on('lang',render);
+/* تب فیلم = فقط فیلم‌ها، تب موزیک = فقط آهنگ‌ها */
+SEN.on('tab',function(t){
+  if(t==='movie')seg='video';
+  else if(t==='music')seg='audio';
+  else if(t!=='lib')return;
+  render();scan(false);
 });
-async function submitOpt(kind, f) {
-  const label = f.nm.value.trim().slice(0, 100);
-  if (!label) { SEN.toast(T('vp.needName')); return; }
-  const o = { k: 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), label, desc: f.ds.value.trim().slice(0, 200), tz: null };
-  const lk = f.lk.value.trim();
-  if (lk) {
-    if (!/^https?:\/\/\S+$/i.test(lk) || lk.length > 500) { SEN.toast(T('vp.badLink')); return; }
-    o.tz = { t: 'link', url: lk };
-  } else if (f.im.files && f.im.files[0]) {
-    const d = await shrink(f.im.files[0]);
-    if (d && d.length < 550000) { const key = 'tz_' + Math.random().toString(36).slice(2, 12); SEN.send({ t: 'set', key, value: d }); o.tz = { t: 'img', key }; }
+SEN.on('player:media',function(){setTimeout(autoMatch,250);setTimeout(autoMatch,1500);hookNav();render()});
+/* پایان پخش: سرپرست بعد از ۰٫۷ ثانیه؛ بقیه به ترتیب شناسه با تأخیر بیشتر، فقط اگر مورد بعدی هنوز شروع نشده باشد */
+SEN.on('player:ended',function(){
+  var m=cur();if(!m)return;
+  var r=0;
+  if(!leader()){
+    var me=st.me&&st.me.id,ms=Array.isArray(st.members)?st.members:Object.keys(st.members||{}).map(function(k){return st.members[k]});
+    ms.forEach(function(x){if(x&&me&&x.id<me)r++});
+    r=Math.max(r,1);
   }
-  const p = activePoll(kind);
-  if (p) SEN.send({ t: 'poll-add', id: p.id, options: [o] });
-  else SEN.send({ t: 'poll-start', poll: { kind, options: [o] } });
-  f.nm.value = ''; f.ds.value = ''; f.lk.value = ''; f.im.value = '';
-}
-function buildVote() {
-  const root = $('#pVote'); if (!root) return;
-  const box = el('div'); box.id = 'vpRoot'; root.appendChild(box);
-  KINDS.forEach(([kind]) => {
-    const s = el('section', 'lbSec'), h = el('h4'), info = el('div'), form = el('div', 'vpForm'), rank = el('div');
-    const f = { nm: el('input'), ds: el('input'), lk: el('input'), im: el('input') };
-    f.nm.maxLength = 100; f.ds.maxLength = 200; f.lk.maxLength = 500; f.lk.dir = 'ltr';
-    f.im.type = 'file'; f.im.accept = 'image/*';
-    const imL = el('small', 'lbHint'), go = btn('', () => submitOpt(kind, f), 'lbB gold');
-    form.append(f.nm, f.ds, f.lk, imL, f.im, go);
-    s.append(h, info, form, rank); box.appendChild(s);
-    VB[kind] = { h, info, form, rank, f, go, imL };
-  });
-}
-const link = (url, txt) => { const a = el('a', null, txt); a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; };
-function stars(p, o) {
-  const my = ((p.rates || {})[o.k] || {})[lc(meName())] || 0, w = el('div', 'vpStars');
-  for (let i = 1; i <= 5; i++) {
-    const b = el('button', 'vpS', i <= my ? '★' : '☆'); b.type = 'button';
-    b.onclick = () => SEN.send({ t: 'rate', id: p.id, k: o.k, v: my === i ? 0 : i });
-    w.appendChild(b);
-  }
-  w.appendChild(el('small', null, my ? T(my <= 2 ? 'vp.low' : my === 3 ? 'vp.mid' : 'vp.high') : ''));
-  return w;
-}
-function rankView(box, rkKey, lastKey) {
-  const rk = kv[rkKey], ls = kv[lastKey], own = isOwner();
-  const list = (title, arr, key, wrap) => {
-    box.appendChild(el('h5', null, title));
-    arr.forEach((x, i) => {
-      const r = el('div', 'lbItem'), t = el('div', 'lbT');
-      t.appendChild(el('b', null, SEN.num(String(i + 1)) + '. ' + x.n));
-      const avg = x.a != null ? x.a : (x.c ? x.s / x.c : 0);
-      t.appendChild(el('small', null, '★ ' + SEN.num(Number(avg).toFixed(1)) + ' · ' + SEN.num(String(x.c || 0)) + ' ' + T('vp.votes') + (x.d ? ' · ' + x.d : '')));
-      r.appendChild(t);
-      if (x.z) r.appendChild(link(x.z, '🔗'));
-      if (own) r.appendChild(btn('✕', () => { const rest = arr.filter((y) => y !== x); SEN.send({ t: 'set', key, value: rest.length ? wrap(rest) : null }); }));
-      box.appendChild(r);
-    });
-  };
-  if (rk && Array.isArray(rk.l) && rk.l.length) {
-    list(T('vp.rank'), rk.l, rkKey, (l) => ({ l }));
-    if (own) box.appendChild(btn(T('vp.clear'), () => { if (confirm(T('vp.sure'))) SEN.send({ t: 'set', key: rkKey, value: null }); }));
-  }
-  if (ls && Array.isArray(ls.l) && ls.l.length) list(T('vp.last'), ls.l, lastKey, (l) => ({ ...ls, l }));
-}
-function renderVote() {
-  const own = isOwner(), me = meName();
-  KINDS.forEach(([kind, tk, rk, lk]) => {
-    const v = VB[kind]; if (!v) return;
-    const p = activePoll(kind);
-    v.h.textContent = T(tk);
-    v.f.nm.placeholder = T('vp.name'); v.f.ds.placeholder = T('vp.desc'); v.f.lk.placeholder = T('vp.link'); v.imL.textContent = T('vp.img');
-    v.form.hidden = !!p && p.phase !== 'add';
-    v.go.textContent = T(p ? 'vp.addB' : 'vp.start');
-    v.info.textContent = ''; v.rank.textContent = '';
-    if (p) {
-      v.info.appendChild(el('small', 'lbHint', T(p.phase === 'add' ? 'vp.phAdd' : 'vp.phVote')));
-      p.options.forEach((o) => {
-        const c = el('div', 'vpOpt');
-        c.appendChild(el('b', null, o.label));
-        if (o.desc) c.appendChild(el('small', null, o.desc));
-        if (o.tz && o.tz.t === 'link') c.appendChild(link(o.tz.url, '🔗 ' + T('vp.teaser')));
-        else if (o.tz && o.tz.t === 'img' && typeof kv[o.tz.key] === 'string') { const im = el('img', 'vpImg'); im.src = kv[o.tz.key]; c.appendChild(im); }
-        if (o.by) c.appendChild(el('small', null, '— ' + o.by));
-        if (p.phase === 'vote') {
-          c.appendChild(stars(p, o));
-          const rs = (p.rates || {})[o.k] || {}, ns = Object.keys(rs), sum = ns.reduce((a, n) => a + rs[n], 0);
-          if (ns.length) c.appendChild(el('small', null, '★ ' + SEN.num((sum / ns.length).toFixed(1)) + ' (' + SEN.num(String(ns.length)) + ')'));
-        }
-        if (own || (p.phase === 'add' && o.by === me)) c.appendChild(btn('✕', () => SEN.send({ t: 'poll-rm', id: p.id, k: o.k })));
-        v.info.appendChild(c);
-      });
-      if (own) {
-        const r = el('div', 'lbRow');
-        if (p.phase === 'add') r.appendChild(btn(T('vp.lock'), () => SEN.send({ t: 'poll-lock', id: p.id }), 'lbB gold'));
-        else r.appendChild(btn(T('vp.end'), () => { if (confirm(T('vp.sure'))) SEN.send({ t: 'poll-end', id: p.id }); }, 'lbB gold'));
-        r.appendChild(btn(T('vp.del'), () => { if (confirm(T('vp.sure'))) SEN.send({ t: 'poll-del', id: p.id }); }));
-        v.info.appendChild(r);
-      }
-    }
-    rankView(v.rank, rk, lk);
-  });
-}
-
-/* ───────── چت در گوشی: کادر نوشتن زیر صفحه نرود ───────── */
-function fit() {
-  const side = $('#side'), inp = $('#chatIn'); if (!side) return;
-  const small = window.matchMedia('(max-width:900px)').matches;
-  if (small && inp && document.activeElement === inp) {
-    const vv = window.visualViewport, vh = vv ? vv.height : innerHeight, r = side.getBoundingClientRect();
-    if (r.top > 0 && r.top < vh - 220) side.style.setProperty('height', Math.round(vh - r.top - 2) + 'px', 'important');
-    else side.style.removeProperty('height');
-    const f = $('#chatForm'); if (f) f.scrollIntoView({ block: 'end' });
-  } else side.style.removeProperty('height');
-}
-const fitLater = () => { setTimeout(fit, 120); setTimeout(fit, 450); };
-document.addEventListener('focusin', fitLater);
-document.addEventListener('focusout', fitLater);
-if (window.visualViewport) { window.visualViewport.addEventListener('resize', fit); window.visualViewport.addEventListener('scroll', fit); }
-window.addEventListener('resize', fit);
-
-/* ───────── رویدادها ───────── */
-const reset = () => { kv = {}; polls = {}; room = {}; ME = { id: '', name: '' }; render(); };
-SEN.on('room:enter', reset);
-SEN.on('room:leave', reset);
-SEN.on('ws:init', (m) => {
-  if (m.you) ME = m.you;
-  room = m.room || {}; polls = {};
-  (m.polls || []).forEach((p) => { polls[p.id] = p; });
-  render(); setTimeout(publish, 2500);
+  setTimeout(function(){
+    var c=cur();
+    if(c&&mkey(c)!==mkey(m))return;
+    if(c&&c.id&&m.id&&c.id!==m.id)return;
+    step(1,true,m);
+  },700+r*2500);
 });
-SEN.on('ws:room', (m) => { room = m; render(); });
-SEN.on('ws:set', (m) => { if (m.value === null || m.value === undefined) delete kv[m.key]; else kv[m.key] = m.value; render(); });
-SEN.on('ws:poll', (m) => { if (m.poll) { polls[m.poll.id] = m.poll; render(); } });
-SEN.on('ws:poll-tie', (m) => { if (m.poll) { polls[m.poll.id] = m.poll; render(); } });
-SEN.on('ws:poll-end', (m) => { delete polls[m.id]; if (m.k === 'rank') SEN.toast(T('vp.ended')); render(); });
-SEN.on('ws:log', render);
-SEN.on('player:media', render);
-SEN.on('lang', render);
-SEN.on('tab', (name) => { if (name === 'music') tab = 'music'; else if (name === 'movie' || name === 'lib') tab = 'movie'; render(); });
-
-buildVote();
-if (hasDir) dbAll().then(async (a) => {
-  dirs = a || [];
-  for (const d of dirs) { try { if ((await d.handle.queryPermission({ mode: 'read' })) === 'granted') await scanDir(d, true); } catch {} }
-  refreshPerm();
-}).catch(() => {});
-render();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
