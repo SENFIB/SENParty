@@ -22,33 +22,27 @@ jobs:
           java-version: 17
       - name: Check signing secrets exist
         env:
-          K1: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          K2: ${{ secrets.ANDROID_KEY_ALIAS }}
-          K3: ${{ secrets.ANDROID_STORE_PASSWORD }}
-          K4: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          [ -n "$K1" ] || { echo "::error::Secret ANDROID_KEYSTORE_BASE64 is missing or empty"; exit 1; }
-          [ -n "$K2" ] || { echo "::error::Secret ANDROID_KEY_ALIAS is missing or empty"; exit 1; }
-          [ -n "$K3" ] || { echo "::error::Secret ANDROID_STORE_PASSWORD is missing or empty"; exit 1; }
-          [ -n "$K4" ] || { echo "::error::Secret ANDROID_KEY_PASSWORD is missing or empty"; exit 1; }
+          for v in ANDROID_KEYSTORE_BASE64 ANDROID_KEY_ALIAS ANDROID_STORE_PASSWORD ANDROID_KEY_PASSWORD; do
+            [ -n "${!v}" ] || { echo "::error::Secret $v is missing or empty"; exit 1; }
+          done
           echo "all 4 signing secrets are present"
       - name: Phone server files
         run: |
           cd app-android
           mkdir -p www/nodejs
-          if [ ! -f www/index.html ]; then
-            mkdir -p www
-            echo '<!doctype html><html><body>SENParty</body></html>' > www/index.html
-          fi
-          cp nodejs/index.js www/nodejs/index.js
-          cp nodejs/package.json www/nodejs/package.json
+          [ -f www/index.html ] || echo '<!doctype html><html><body>SENParty</body></html>' > www/index.html
+          cp nodejs/index.js nodejs/package.json www/nodejs/
           cp ../app-windows/localserver.js www/nodejs/localserver.js
           rm -rf www/nodejs/site
           cp -r ../public www/nodejs/site
           cd www/nodejs
           npm install --omit=dev
-          mkdir -p /tmp/es
-          cd /tmp/es
+          mkdir -p /tmp/es && cd /tmp/es
           npm init -y > /dev/null
           npm install esbuild@0.21.5
           cd "$GITHUB_WORKSPACE/app-android/www/nodejs"
@@ -61,9 +55,7 @@ jobs:
           cd "$GITHUB_WORKSPACE/app-android/www/nodejs"
           B0=$(du -sk . | cut -f1)
           rm -f site/admin4.html site/admin-app.json site/admin-icon.svg site/admin-sw.js
-          if [ -d node_modules/vazirmatn ]; then
-            find node_modules/vazirmatn -type f \( -name '*.ttf' -o -name '*.otf' -o -name '*.eot' -o -name '*.zip' \) -delete
-          fi
+          [ -d node_modules/vazirmatn ] && find node_modules/vazirmatn -type f \( -name '*.ttf' -o -name '*.otf' -o -name '*.eot' -o -name '*.zip' \) -delete
           rm -rf /tmp/bt /tmp/bd
           mkdir -p /tmp/bt/node_modules
           if ! /tmp/es/node_modules/.bin/esbuild index.js --bundle --platform=node --target=node12 --external:bufferutil --external:utf-8-validate --outfile=/tmp/bt/index.js; then
@@ -71,7 +63,7 @@ jobs:
             exit 0
           fi
           cp -r site /tmp/bt/site
-          if [ -d node_modules/vazirmatn ]; then cp -r node_modules/vazirmatn /tmp/bt/node_modules/; fi
+          [ -d node_modules/vazirmatn ] && cp -r node_modules/vazirmatn /tmp/bt/node_modules/
           cd /tmp/bt
           DATADIR=/tmp/bd node index.js > /tmp/bt.log 2>&1 &
           NP=$!
@@ -80,8 +72,8 @@ jobs:
           DBG=$(curl -s -m 5 http://127.0.0.1:8787/api/debug || true)
           kill $NP 2>/dev/null || true
           echo "bundle test: HTTP [$CODE] [$DBG]"
+          cd "$GITHUB_WORKSPACE/app-android/www/nodejs"
           if [ "$CODE" = "200" ] && echo "$DBG" | grep -q '"local"'; then
-            cd "$GITHUB_WORKSPACE/app-android/www/nodejs"
             cp /tmp/bt/index.js index.js
             rm -f localserver.js
             find node_modules -mindepth 1 -maxdepth 1 ! -name vazirmatn -exec rm -rf {} +
@@ -90,87 +82,45 @@ jobs:
             echo "::warning::Bundle test failed. Keeping the normal server files."
             tail -20 /tmp/bt.log || true
           fi
-          cd "$GITHUB_WORKSPACE/app-android/www/nodejs"
           B1=$(du -sk . | cut -f1)
           { echo '## Phone server folder'; echo "before: ${B0} KB, after: ${B1} KB"; } >> "$GITHUB_STEP_SUMMARY"
       - name: Add Node plugin
-        id: plugin
         continue-on-error: true
         run: |
           cd app-android
           npm install
-          npm install capacitor-nodejs --legacy-peer-deps
-      - name: Warning if plugin failed
-        if: steps.plugin.outcome == 'failure'
-        run: echo "::warning::Node plugin install FAILED. APK will have no phone server."
+          npm install capacitor-nodejs --legacy-peer-deps || echo "::warning::Node plugin install FAILED. APK will have no phone server."
       - name: Shrink native Node library
         continue-on-error: true
         run: |
           cd app-android
           ST=$(ls "$ANDROID_NDK_HOME"/toolchains/llvm/prebuilt/*/bin/llvm-strip 2>/dev/null | head -1)
-          echo "strip tool: [$ST]"
-          if [ -z "$ST" ] || [ ! -d node_modules/capacitor-nodejs ]; then
-            echo "skip (no strip tool or no plugin)"
-            exit 0
-          fi
+          if [ -z "$ST" ] || [ ! -d node_modules/capacitor-nodejs ]; then echo "skip (no strip tool or no plugin)"; exit 0; fi
           echo '## libnode.so size' >> "$GITHUB_STEP_SUMMARY"
           find node_modules/capacitor-nodejs -name 'libnode.so' | while read -r f; do
             B=$(du -k "$f" | cut -f1)
             "$ST" --strip-unneeded "$f" || true
-            A=$(du -k "$f" | cut -f1)
-            echo "$f: ${B} KB -> ${A} KB"
-            echo "${f##*/node_modules/}: ${B} KB -> ${A} KB" >> "$GITHUB_STEP_SUMMARY"
+            echo "${f##*/node_modules/}: ${B} KB -> $(du -k "$f" | cut -f1) KB" >> "$GITHUB_STEP_SUMMARY"
           done
-      - name: Add screen orientation plugin
-        id: orient
+      - name: Add orientation and device plugins
         continue-on-error: true
         run: |
           cd app-android
           V=$(node -p "require('./node_modules/@capacitor/core/package.json').version.split('.')[0]" 2>/dev/null || true)
-          echo "capacitor major: [$V]"
-          if [ -n "$V" ]; then
-            npm install "@capacitor/screen-orientation@$V" --legacy-peer-deps
-          else
-            echo "capacitor core not found"
-            exit 1
-          fi
-      - name: Warning if orientation plugin failed
-        if: steps.orient.outcome == 'failure'
-        run: echo "::warning::Screen orientation plugin install FAILED. Landscape fullscreen will not work."
-      - name: Add device id plugin
-        id: device
-        continue-on-error: true
-        run: |
-          cd app-android
-          V=$(node -p "require('./node_modules/@capacitor/core/package.json').version.split('.')[0]" 2>/dev/null || true)
-          echo "capacitor major: [$V]"
-          if [ -n "$V" ]; then
-            npm install "@capacitor/device@$V" --legacy-peer-deps
-          else
-            echo "capacitor core not found"
-            exit 1
-          fi
-      - name: Warning if device plugin failed
-        if: steps.device.outcome == 'failure'
-        run: echo "::warning::Device id plugin install FAILED. The 7-day free trial will not work in this APK."
+          [ -n "$V" ] || { echo "::warning::capacitor core not found. Orientation and device plugins skipped."; exit 0; }
+          for p in screen-orientation device; do
+            npm install "@capacitor/$p@$V" --legacy-peer-deps || echo "::warning::@capacitor/$p install FAILED."
+          done
       - name: Fix plugin file names (Linux is case sensitive)
         continue-on-error: true
         run: |
           cd app-android
           P=node_modules/capacitor-nodejs/android
-          if [ -d "$P" ]; then
-            find "$P" -path '*/libnode' -prune -o -type f \( -name '*.h' -o -name '*.hpp' \) -print | while read -r f; do
-              d=$(dirname "$f")
-              b=$(basename "$f")
-              l=$(echo "$b" | tr 'A-Z' 'a-z')
-              if [ "$b" != "$l" ] && [ ! -e "$d/$l" ]; then
-                cp "$f" "$d/$l"
-                echo "copied $f -> $d/$l"
-              fi
-            done
-          else
-            echo "plugin folder not found"
-          fi
+          [ -d "$P" ] || { echo "plugin folder not found"; exit 0; }
+          find "$P" -path '*/libnode' -prune -o -type f \( -name '*.h' -o -name '*.hpp' \) -print | while read -r f; do
+            d=$(dirname "$f"); b=$(basename "$f"); l=$(echo "$b" | tr 'A-Z' 'a-z')
+            if [ "$b" != "$l" ] && [ ! -e "$d/$l" ]; then cp "$f" "$d/$l"; fi
+          done
           exit 0
       - name: Set edition (package name and User-Agent marker)
         run: |
@@ -178,13 +128,12 @@ jobs:
           cat > /tmp/ed.js <<'EOF'
           const fs=require('fs');
           const c=JSON.parse(fs.readFileSync('capacitor.config.json','utf8'));
-          const ed=process.env.ED;
-          const ua='SEN'+ed.toUpperCase();
+          const ed=process.env.ED, ua='SEN'+ed.toUpperCase();
           if(ed==='pro'){c.appId='com.sen.party.pro';c.appName='SENParty Pro';}
           c.appendUserAgent=ua;
           c.android=Object.assign({},c.android||{},{appendUserAgent:ua});
           fs.writeFileSync('capacitor.config.json',JSON.stringify(c,null,2));
-          console.log('edition',ed,'appId',c.appId,'appName',c.appName,'marker',ua);
+          console.log('edition',ed,'appId',c.appId,'marker',ua);
           EOF
           node /tmp/ed.js
       - name: Add Android
@@ -198,8 +147,117 @@ jobs:
           if ! grep -q "RECORD_AUDIO" "$M"; then
             sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n    <application#' "$M"
           fi
-          echo "--- manifest permissions"
           grep -n "uses-permission\|uses-feature" "$M"
+      - name: Keep phone network alive (foreground service)
+        continue-on-error: true
+        run: |
+          cd app-android
+          PK=$(node -p "require('./capacitor.config.json').appId")
+          D=android/app/src/main/java/$(echo "$PK" | tr . /)
+          M=android/app/src/main/AndroidManifest.xml
+          [ -f "$D/MainActivity.java" ] || { echo "::warning::MainActivity.java not found. Keep-alive skipped."; exit 0; }
+          mkdir -p /tmp/orig
+          cp "$M" /tmp/orig/AndroidManifest.xml
+          cp "$D/MainActivity.java" /tmp/orig/MainActivity.java
+          cat > /tmp/unbg.sh <<EOF
+          cd "$GITHUB_WORKSPACE/app-android"
+          cp /tmp/orig/AndroidManifest.xml $M
+          cp /tmp/orig/MainActivity.java $D/MainActivity.java
+          rm -f $D/KeepAliveService.java
+          EOF
+          cat > "$D/KeepAliveService.java" <<'EOF'
+          package __PK__;
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.app.Service;
+          import android.content.Intent;
+          import android.net.wifi.WifiManager;
+          import android.os.Build;
+          import android.os.IBinder;
+          import android.os.PowerManager;
+          public class KeepAliveService extends Service {
+            private PowerManager.WakeLock wl;
+            private WifiManager.WifiLock fl;
+            @Override public IBinder onBind(Intent i) { return null; }
+            @Override public int onStartCommand(Intent in, int flags, int id) {
+              Notification.Builder b;
+              if (Build.VERSION.SDK_INT >= 26) {
+                NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                nm.createNotificationChannel(new NotificationChannel("senparty_net", "SENParty", NotificationManager.IMPORTANCE_LOW));
+                b = new Notification.Builder(this, "senparty_net");
+              } else { b = new Notification.Builder(this); }
+              Intent li = getPackageManager().getLaunchIntentForPackage(getPackageName());
+              if (li != null) b.setContentIntent(PendingIntent.getActivity(this, 0, li, PendingIntent.FLAG_IMMUTABLE));
+              b.setContentTitle("SENParty").setContentText("Network is running").setSmallIcon(android.R.drawable.ic_media_play).setOngoing(true);
+              startForeground(7787, b.build());
+              if (wl == null) {
+                PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+                wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "senparty:net");
+                wl.setReferenceCounted(false);
+                wl.acquire();
+                WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+                if (wm != null) {
+                  fl = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "senparty:wifi");
+                  fl.setReferenceCounted(false);
+                  fl.acquire();
+                }
+              }
+              return START_STICKY;
+            }
+            @Override public void onTaskRemoved(Intent r) {
+              stopSelf();
+              android.os.Process.killProcess(android.os.Process.myPid());
+            }
+            @Override public void onDestroy() {
+              if (wl != null && wl.isHeld()) wl.release();
+              if (fl != null && fl.isHeld()) fl.release();
+              super.onDestroy();
+            }
+          }
+          EOF
+          cat > "$D/MainActivity.java" <<'EOF'
+          package __PK__;
+          import android.Manifest;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.os.PowerManager;
+          import android.provider.Settings;
+          import com.getcapacitor.BridgeActivity;
+          public class MainActivity extends BridgeActivity {
+            @Override public void onCreate(Bundle s) {
+              super.onCreate(s);
+              try {
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != 0)
+                  requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 77);
+                Intent i = new Intent(this, KeepAliveService.class);
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
+                final SharedPreferences sp = getSharedPreferences("sen", MODE_PRIVATE);
+                PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                if (Build.VERSION.SDK_INT >= 23 && !sp.getBoolean("bat", false) && !pm.isIgnoringBatteryOptimizations(getPackageName())) {
+                  sp.edit().putBoolean("bat", true).apply();
+                  new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                    public void run() {
+                      try { startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))); } catch (Exception e) {}
+                    }
+                  }, 6000);
+                }
+              } catch (Exception e) {}
+            }
+          }
+          EOF
+          sed -i "s/__PK__/$PK/" "$D/KeepAliveService.java" "$D/MainActivity.java"
+          sed -i "s#<application#<uses-permission android:name=\"android.permission.FOREGROUND_SERVICE\" />\n    <uses-permission android:name=\"android.permission.FOREGROUND_SERVICE_SPECIAL_USE\" />\n    <uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\" />\n    <uses-permission android:name=\"android.permission.WAKE_LOCK\" />\n    <uses-permission android:name=\"android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS\" />\n    <application#" "$M"
+          sed -i "s#</application>#<service android:name=\"$PK.KeepAliveService\" android:exported=\"false\" android:foregroundServiceType=\"specialUse\"><property android:name=\"android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE\" android:value=\"local-network-server\" /></service></application>#" "$M"
+          grep -n "KeepAlive\|FOREGROUND\|WAKE_LOCK" "$M"
+          echo "keep-alive service added for $PK"
       - name: Set app version
         continue-on-error: true
         run: |
@@ -207,12 +265,7 @@ jobs:
           VC=$((GITHUB_RUN_NUMBER + 100))
           VN="1.0.$GITHUB_RUN_NUMBER"
           sed -i "s/versionCode [0-9][0-9]*/versionCode $VC/;s/versionName \"[^\"]*\"/versionName \"$VN\"/" build.gradle
-          grep -n "versionCode\|versionName\|applicationId" build.gradle
-          {
-            echo "## Edition: $ED"
-            echo "App version: $VN (code $VC)"
-            echo "Package: $(grep -o 'applicationId "[^"]*"' build.gradle)"
-          } >> "$GITHUB_STEP_SUMMARY"
+          { echo "## Edition: $ED"; echo "App version: $VN (code $VC)"; echo "Package: $(grep -o 'applicationId "[^"]*"' build.gradle)"; } >> "$GITHUB_STEP_SUMMARY"
       - name: Decode keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -221,14 +274,8 @@ jobs:
         run: |
           cd app-android/android/app
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > release.jks
-          if [ ! -s release.jks ]; then
-            echo "::error::release.jks is empty. ANDROID_KEYSTORE_BASE64 is not valid Base64."
-            exit 1
-          fi
-          if ! keytool -list -keystore release.jks -storetype PKCS12 -storepass:env ANDROID_STORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" > /tmp/kt.log 2>&1; then
-            echo "::error::Keystore could not be opened. Check the store password, the alias name, and that the file is PKCS12."
-            exit 1
-          fi
+          [ -s release.jks ] || { echo "::error::release.jks is empty. ANDROID_KEYSTORE_BASE64 is not valid Base64."; exit 1; }
+          keytool -list -keystore release.jks -storetype PKCS12 -storepass:env ANDROID_STORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" > /tmp/kt.log 2>&1 || { echo "::error::Keystore could not be opened. Check the password, the alias and that the file is PKCS12."; exit 1; }
           echo "keystore opened OK and alias exists"
       - name: Add release signingConfig to app/build.gradle
         run: |
@@ -245,21 +292,15 @@ jobs:
           console.log('signingConfig release added');
           EOF
           node /tmp/sign.js app-android/android/app/build.gradle
-          echo "--- patched part of build.gradle (no secrets in it)"
-          grep -n -B1 -A14 "signingConfigs {" app-android/android/app/build.gradle
       - name: Make icons
         continue-on-error: true
         run: |
-          mkdir -p /tmp/ic
-          cd /tmp/ic
+          mkdir -p /tmp/ic && cd /tmp/ic
           npm init -y > /dev/null
           npm install sharp@0.33.5
           cat > /tmp/ic/mk.js <<'EOF'
-          const sharp=require('sharp');
-          const fs=require('fs');
-          const path=require('path');
-          const res=process.argv[2];
-          const svg=fs.readFileSync(process.argv[3]);
+          const sharp=require('sharp'),fs=require('fs'),path=require('path');
+          const res=process.argv[2],svg=fs.readFileSync(process.argv[3]);
           const sz={mdpi:48,hdpi:72,xhdpi:96,xxhdpi:144,xxxhdpi:192};
           (async()=>{
             for(const [d,s] of Object.entries(sz)){
@@ -269,8 +310,7 @@ jobs:
               fs.writeFileSync(path.join(dir,'ic_launcher.png'),png);
               fs.writeFileSync(path.join(dir,'ic_launcher_foreground.png'),png);
               const mask=Buffer.from('<svg width="'+s+'" height="'+s+'"><circle cx="'+(s/2)+'" cy="'+(s/2)+'" r="'+(s/2)+'"/></svg>');
-              const round=await sharp(png).composite([{input:mask,blend:'dest-in'}]).png().toBuffer();
-              fs.writeFileSync(path.join(dir,'ic_launcher_round.png'),round);
+              fs.writeFileSync(path.join(dir,'ic_launcher_round.png'),await sharp(png).composite([{input:mask,blend:'dest-in'}]).png().toBuffer());
             }
             console.log('icons ok');
           })().catch(e=>{console.error(e);process.exit(1)});
@@ -279,8 +319,6 @@ jobs:
           RES="android/app/src/main/res"
           NODE_PATH=/tmp/ic/node_modules node /tmp/ic/mk.js "$RES" ../public/icon.svg
           rm -f "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
-          echo "--- icons made ---"
-          ls -la "$RES/mipmap-xxxhdpi" || true
       - name: Build signed release APK
         env:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -289,57 +327,37 @@ jobs:
         run: |
           cd app-android
           npx cap sync android
-          {
-            echo "## Edition marker check ($ED)"
-            echo '```'
-            grep -n "appendUserAgent\|appId" android/app/src/main/assets/capacitor.config.json || echo 'marker NOT found in capacitor.config.json'
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          { echo "## Edition marker check ($ED)"; echo '```'; grep -n "appendUserAgent\|appId" android/app/src/main/assets/capacitor.config.json || echo 'marker NOT found in capacitor.config.json'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           cd android
           chmod +x gradlew
           set +e
-          ./gradlew assembleRelease 2>&1 | tee /tmp/g1.log
-          R=${PIPESTATUS[0]}
-          set -e
+          ./gradlew assembleRelease > /tmp/g.log 2>&1; R=$?
           if [ "$R" != "0" ]; then
-            {
-              echo '## First build FAILED (with plugin)'
-              echo '```'
-              grep -n -A30 "What went wrong" /tmp/g1.log | head -70
-              echo '--- FAILED / error lines'
-              grep -n "FAILED\|error:" /tmp/g1.log | head -20
-              echo '```'
-            } >> "$GITHUB_STEP_SUMMARY"
-            echo "::warning::Build with Node plugin FAILED. Building APK without phone server."
-            cd ..
+            tail -40 /tmp/g.log
+            echo "::warning::Build failed. Retrying without the keep-alive service."
+            [ -f /tmp/unbg.sh ] && sh /tmp/unbg.sh
+            cd "$GITHUB_WORKSPACE/app-android/android"
+            ./gradlew assembleRelease > /tmp/g.log 2>&1; R=$?
+          fi
+          if [ "$R" != "0" ]; then
+            { echo '## Build FAILED (with plugin)'; echo '```'; grep -n -A30 "What went wrong" /tmp/g.log | head -60; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Retrying without the Node plugin. APK will have no phone server."
+            cd "$GITHUB_WORKSPACE/app-android"
             npm uninstall capacitor-nodejs --legacy-peer-deps
             npx cap sync android
             cd android
+            set -e
             ./gradlew clean
             ./gradlew assembleRelease
           fi
       - name: Verify APK signature (not debug)
         run: |
           APK="app-android/android/app/build/outputs/apk/release/app-release.apk"
-          if [ ! -f "$APK" ]; then
-            echo "::error::app-release.apk was not produced (maybe it is app-release-unsigned.apk)"
-            ls -la app-android/android/app/build/outputs/apk/release/ || true
-            exit 1
-          fi
+          [ -f "$APK" ] || { echo "::error::app-release.apk was not produced"; ls -la app-android/android/app/build/outputs/apk/release/ || true; exit 1; }
           AS=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          echo "apksigner: $AS"
           "$AS" verify --verbose --print-certs "$APK" | tee /tmp/sig.log
-          if grep -qi "Android Debug" /tmp/sig.log; then
-            echo "::error::APK is signed with the DEBUG key, not your key"
-            exit 1
-          fi
-          {
-            echo "## APK signature ($ED)"
-            echo '```'
-            grep -E "Verifies|Verified using|certificate SHA-256|certificate DN" /tmp/sig.log
-            echo '```'
-            echo 'Keep the SHA-256 above. Every future build must show the same value.'
-          } >> "$GITHUB_STEP_SUMMARY"
+          if grep -qi "Android Debug" /tmp/sig.log; then echo "::error::APK is signed with the DEBUG key, not your key"; exit 1; fi
+          { echo "## APK signature ($ED)"; echo '```'; grep -E "Verifies|Verified using|certificate SHA-256|certificate DN" /tmp/sig.log; echo '```'; echo 'Keep the SHA-256 above. Every future build must show the same value.'; } >> "$GITHUB_STEP_SUMMARY"
       - name: APK size report
         continue-on-error: true
         run: |
@@ -347,9 +365,10 @@ jobs:
           {
             echo "## APK size ($ED)"
             echo "total: $(du -h "$APK" | cut -f1)"
-            echo 'biggest parts (compressed MB):'
             echo '```'
             unzip -lv "$APK" | awk 'NR>3 && $3+0>0 {printf "%.1f MB  %s\n",$3/1048576,$8}' | sort -rn | head -15
+            echo "--- keep-alive service in APK:"
+            unzip -l "$APK" | grep -c classes || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload signed APK
@@ -359,82 +378,6 @@ jobs:
           path: app-android/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
-      - name: Old Node test
-        if: always() && matrix.edition == 'free'
-        continue-on-error: true
-        run: |
-          W="$GITHUB_WORKSPACE"
-          PL="$W/app-android/node_modules/capacitor-nodejs"
-          H="$PL/android/libnode/include/node/node_version.h"
-          {
-            echo '## Old Node test'
-            echo '```'
-            if [ -f "$H" ]; then
-              grep -E "define NODE_(MAJOR|MINOR|PATCH)_VERSION" "$H"
-            else
-              echo 'node_version.h not found'
-            fi
-            MAJ=$(grep -E "define NODE_MAJOR_VERSION" "$H" 2>/dev/null | awk '{print $3}')
-            echo "major: [$MAJ]"
-            if [ -n "$MAJ" ]; then
-              mkdir -p /tmp/nt
-              cd /tmp/nt
-              npm init -y > /dev/null 2>&1
-              npm install "node@$MAJ" > /tmp/nt/inst.log 2>&1 || tail -8 /tmp/nt/inst.log
-              OLD=/tmp/nt/node_modules/node/bin/node
-              "$OLD" -v || echo 'old node not available'
-              rm -rf /tmp/t12
-              cp -r "$W/app-android/www/nodejs" /tmp/t12
-              rm -f /tmp/t12/site/_info.json
-              cd /tmp/t12
-              DATADIR=/tmp/dd12 "$OLD" index.js > /tmp/node12.log 2>&1 &
-              NP=$!
-              sleep 10
-              echo '--- main page status'
-              curl -s -m 5 -o /dev/null -w "HTTP %{http_code}\n" http://127.0.0.1:8787/ || echo 'curl failed'
-              echo '--- page start (first 300 chars)'
-              curl -s -m 5 http://127.0.0.1:8787/ | head -c 300 || true
-              echo
-              echo '--- api/ice'
-              curl -s -m 5 http://127.0.0.1:8787/api/ice || true
-              echo
-              echo '--- info'
-              curl -s -m 5 http://127.0.0.1:8787/_info.json || true
-              echo
-              echo '--- diagnostic page? (should say NO)'
-              curl -s -m 5 http://127.0.0.1:8787/ | grep -c "DIAGNOSTIC" || true
-              echo '--- node log'
-              tail -30 /tmp/node12.log || true
-              kill $NP 2>/dev/null || true
-            fi
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-          exit 0
-      - name: Diagnostics
-        if: always()
-        continue-on-error: true
-        run: |
-          W="$GITHUB_WORKSPACE"
-          APK="$W/app-android/android/app/build/outputs/apk/release/app-release.apk"
-          {
-            echo "## Diagnostics ($ED)"
-            echo '### registered native plugins'
-            echo '```'
-            cat "$W/app-android/android/app/src/main/assets/capacitor.plugins.json" 2>/dev/null || echo 'capacitor.plugins.json not found'
-            echo '```'
-            echo '### plugins in gradle'
-            echo '```'
-            grep -n "include" "$W/app-android/android/capacitor.settings.gradle" 2>/dev/null || echo 'capacitor.settings.gradle not found'
-            echo '```'
-            echo '### APK'
-            echo '```'
-            ls -la "$APK" 2>/dev/null || echo 'APK not found'
-            if [ -f "$APK" ]; then
-              unzip -l "$APK" | grep -E "libnode|libnative-lib|nodejs/index.js|nodejs/localserver.js" | head -10 || true
-            fi
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-          exit 0
       - name: Remove keystore from runner
         if: always()
         run: rm -f app-android/android/app/release.jks
