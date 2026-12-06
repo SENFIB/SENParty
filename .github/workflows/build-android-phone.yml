@@ -122,18 +122,19 @@ jobs:
             if [ "$b" != "$l" ] && [ ! -e "$d/$l" ]; then cp "$f" "$d/$l"; fi
           done
           exit 0
-      - name: Set edition (package name and User-Agent marker)
+      - name: Set edition (package name, app name, User-Agent marker, http links)
         run: |
           cd app-android
           cat > /tmp/ed.js <<'EOF'
           const fs=require('fs');
           const c=JSON.parse(fs.readFileSync('capacitor.config.json','utf8'));
           const ed=process.env.ED, ua='SEN'+ed.toUpperCase();
-          if(ed==='pro'){c.appId='com.sen.party.pro';c.appName='SENParty Pro';}
+          if(ed==='pro'){c.appId='com.sen.party.pro';}
+          c.appName=ed==='pro'?'ESMAIRO Party Pro':'ESMAIRO Party';
           c.appendUserAgent=ua;
-          c.android=Object.assign({},c.android||{},{appendUserAgent:ua});
+          c.android=Object.assign({},c.android||{},{appendUserAgent:ua,allowMixedContent:true});
           fs.writeFileSync('capacitor.config.json',JSON.stringify(c,null,2));
-          console.log('edition',ed,'appId',c.appId,'marker',ua);
+          console.log('edition',ed,'appId',c.appId,'name',c.appName,'marker',ua);
           EOF
           node /tmp/ed.js
       - name: Add Android
@@ -148,6 +149,15 @@ jobs:
             sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n    <application#' "$M"
           fi
           grep -n "uses-permission\|uses-feature" "$M"
+      - name: Set app name on the phone (Persian and English)
+        continue-on-error: true
+        run: |
+          cd app-android/android/app/src/main/res
+          if [ "$ED" = "pro" ]; then EN='ESMAIRO Party Pro'; FA='اسمایرو پارتی پرو'; else EN='ESMAIRO Party'; FA='اسمایرو پارتی'; fi
+          sed -i "s#<string name=\"app_name\">[^<]*</string>#<string name=\"app_name\">$EN</string>#;s#<string name=\"title_activity_main\">[^<]*</string>#<string name=\"title_activity_main\">$EN</string>#" values/strings.xml
+          mkdir -p values-fa
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">%s</string>\n    <string name="title_activity_main">%s</string>\n</resources>\n' "$FA" "$FA" > values-fa/strings.xml
+          { echo "## App name ($ED)"; echo '```'; grep -h "app_name\|title_activity_main" values/strings.xml values-fa/strings.xml; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Keep phone network alive (foreground service)
         continue-on-error: true
         run: |
@@ -327,7 +337,7 @@ jobs:
         run: |
           cd app-android
           npx cap sync android
-          { echo "## Edition marker check ($ED)"; echo '```'; grep -n "appendUserAgent\|appId" android/app/src/main/assets/capacitor.config.json || echo 'marker NOT found in capacitor.config.json'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "## Edition marker check ($ED)"; echo '```'; grep -n "appendUserAgent\|appId\|allowMixedContent" android/app/src/main/assets/capacitor.config.json || echo 'marker NOT found in capacitor.config.json'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           cd android
           chmod +x gradlew
           set +e
