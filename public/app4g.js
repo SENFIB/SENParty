@@ -15,9 +15,13 @@ fa:{'lib.tonight':'امشب','lib.mine':'کتابخانهٔ من','lib.friends':
 'lib.dup':'این مورد قبلاً در لیست هست.','lib.added':'به لیست امشب اضافه شد.','lib.scanning':'در حال بررسی پوشه‌ها…',
 'lib.needperm':'برای پخش خودکار از کتابخانه، در بخش «کتابخانهٔ من» دسترسی را فعال کنید.','lib.session':'فایل‌های انتخاب‌شده',
 'lib.shared':'برای دوستان قابل‌مشاهده','lib.all':'انتخاب همه','lib.none':'برداشتن همه',
-'lib.mobDir':'در گوشی پوشه باز نمی‌شود. چند فایل (مثلاً همهٔ قسمت‌های یک سریال) را با هم انتخاب کنید.',
+'lib.mobDir':'در گوشی پوشه باز نمی‌شود. همهٔ فایل‌های دلخواه را با هم انتخاب کنید.',
+'lib.picked':'{n} فایل اضافه شد.',
 'lib.fromDev':'پخش از دستگاه او (فقط وقتی آنلاین است)','lib.ownerOff':'صاحب این فایل اکنون آنلاین نیست.',
 'lib.askSent':'درخواست برای {n} فرستاده شد؛ منتظر تأیید او باشید.','lib.askT':'{n} می‌خواهد «{f}» را از دستگاه تو برای همه پخش کند.',
+'lib.needT':'{n} فایل «{f}» را ندارد. از دستگاه تو برای همه پخش شود؟',
+'lib.auto':'«{f}» را همه ندارند؛ از دستگاه تو برای همه پخش می‌شود.',
+'lib.noShare':'پخش از دستگاه شما در این نسخه یا حساب ممکن نیست.',
 'lib.askGo':'پخش','lib.askNo':'رد','lib.askBad':'فایل انتخاب‌شده «{f}» نیست. همان فایل را انتخاب کن.','lib.askDeny':'{n} درخواست را رد کرد.',
 'lib.cold':'فایل‌هایی که بعد از بستن برنامه فقط نامشان مانده است، هنگام درخواست دوست یک‌بار از شما خواسته می‌شود دوباره انتخاب شوند.'},
 en:{'lib.tonight':'Tonight','lib.mine':'My library','lib.friends':'Friends','lib.movies':'Movies','lib.music':'Music',
@@ -32,9 +36,13 @@ en:{'lib.tonight':'Tonight','lib.mine':'My library','lib.friends':'Friends','lib
 'lib.dup':'Already in the list.','lib.added':'Added to tonight list.','lib.scanning':'Scanning folders…',
 'lib.needperm':'For auto-play from your library, enable access in "My library".','lib.session':'Picked files',
 'lib.shared':'visible to friends','lib.all':'Select all','lib.none':'Clear all',
-'lib.mobDir':'Folders cannot be opened on a phone. Pick several files together (e.g. all episodes of a series).',
+'lib.mobDir':'Folders cannot be opened on a phone. Pick all the files you want together.',
+'lib.picked':'{n} files added.',
 'lib.fromDev':'Play from their device (only while online)','lib.ownerOff':'The owner of this file is not online now.',
 'lib.askSent':'Request sent to {n}; wait for approval.','lib.askT':'{n} wants to play "{f}" from your device for everyone.',
+'lib.needT':'{n} does not have "{f}". Play it from your device for everyone?',
+'lib.auto':'Not everyone has "{f}"; it is now played from your device for everyone.',
+'lib.noShare':'Playing from your device is not possible in this version or account.',
 'lib.askGo':'Play','lib.askNo':'Decline','lib.askBad':'The selected file is not "{f}". Pick that exact file.','lib.askDeny':'{n} declined the request.',
 'lib.cold':'Files that only kept their name after the app was closed will ask you once to pick them again when a friend requests them.'},
 ar:{'lib.tonight':'الليلة','lib.mine':'مكتبتي','lib.friends':'الأصدقاء','lib.movies':'الأفلام','lib.music':'الموسيقى',
@@ -49,14 +57,17 @@ ar:{'lib.tonight':'الليلة','lib.mine':'مكتبتي','lib.friends':'الأ
 'lib.dup':'موجود في القائمة.','lib.added':'تمت الإضافة إلى قائمة الليلة.','lib.scanning':'جارٍ فحص المجلدات…',
 'lib.needperm':'للتشغيل التلقائي من مكتبتك، فعّل الوصول في «مكتبتي».','lib.session':'الملفات المختارة',
 'lib.shared':'ظاهر للأصدقاء','lib.all':'تحديد الكل','lib.none':'إلغاء الكل',
-'lib.mobDir':'لا يمكن فتح المجلدات في الهاتف. اختر عدة ملفات معاً (مثل كل حلقات مسلسل).',
+'lib.mobDir':'لا يمكن فتح المجلدات في الهاتف. اختر كل الملفات المطلوبة معاً.',
+'lib.picked':'تمت إضافة {n} ملفات.',
 'lib.fromDev':'التشغيل من جهازه (فقط أثناء اتصاله)','lib.ownerOff':'صاحب هذا الملف غير متصل الآن.',
 'lib.askSent':'تم إرسال الطلب إلى {n}؛ انتظر موافقته.','lib.askT':'{n} يريد تشغيل «{f}» من جهازك للجميع.',
+'lib.needT':'{n} لا يملك الملف «{f}». هل تشغّله من جهازك للجميع؟',
+'lib.auto':'ليس لدى الجميع «{f}»؛ يتم تشغيله الآن من جهازك للجميع.',
+'lib.noShare':'التشغيل من جهازك غير ممكن في هذه النسخة أو الحساب.',
 'lib.askGo':'تشغيل','lib.askNo':'رفض','lib.askBad':'الملف المختار ليس «{f}». اختر الملف نفسه.','lib.askDeny':'رفض {n} الطلب.',
 'lib.cold':'الملفات التي بقي اسمها فقط بعد إغلاق التطبيق سيُطلب منك اختيارها مرة أخرى عند طلب صديق.'}
 });
 var T=function(k,p){return SEN.t(k,p)};
-/* ---------- state ---------- */
 var kv={}, seg='video', sub='tonight', dirs=[], memDirs=[], idx=new Map(), scanning=false, reg=[], dirty=false, linkOpen=false, loaded=false;
 var isMob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 var shares={}; try{shares=JSON.parse(localStorage.getItem('sen-libshare')||'{}')||{}}catch(e){}
@@ -83,7 +94,7 @@ function cur(){return SEN.player&&SEN.player.media||null}
 function mkey(m){return m?(m.key||m.url||((m.size||'')+':'+m.name)):''}
 function mty(m){return tyOf(m.name||'')||tyOf(m.url||'')||m.type||'video'}
 function leader(){return !!(SEN.player&&SEN.player.isLeader&&SEN.player.isLeader())}
-/* ---------- IndexedDB (folder handles + saved name lists) ---------- */
+/* ---------- IndexedDB ---------- */
 function idb(){return new Promise(function(res,rej){var r=indexedDB.open('sen-lib',1);r.onupgradeneeded=function(){r.result.createObjectStore('dirs',{keyPath:'id'})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
 function dbAll(){return idb().then(function(d){return new Promise(function(res){var q=d.transaction('dirs').objectStore('dirs').getAll();q.onsuccess=function(){res(q.result||[])};q.onerror=function(){res([])}})}).catch(function(){return[]})}
 function dbPut(o){return idb().then(function(d){return new Promise(function(res){var q=d.transaction('dirs','readwrite').objectStore('dirs').put(o);q.onsuccess=q.onerror=function(){res()}})}).catch(function(){})}
@@ -117,30 +128,28 @@ function rebuildIdx(){idx=new Map();allDirs().forEach(function(d){(d.files||[]).
 function warm(rec){return !!(rec&&(rec.f||rec.h))}
 function getFile(rec){return rec.f?Promise.resolve(rec.f):rec.h?rec.h.getFile():Promise.reject()}
 async function addFolder(){
-  if(window.showDirectoryPicker){
-    try{
-      var h=await window.showDirectoryPicker({mode:'read'});
-      var d={id:'d'+Date.now().toString(36),name:h.name,handle:h};
-      await dbPut(d);dirs.push({id:d.id,name:d.name,handle:h,state:'ok',files:[]});
-      openSet.add('D|'+d.id);await scan(false);return;
-    }catch(e){if(e&&e.name==='AbortError')return}
-  }
-  if(isMob){SEN.toast(T('lib.mobDir'),6000);pickInput(false);return}
-  pickInput(true);
+  try{
+    var h=await window.showDirectoryPicker({mode:'read'});
+    var d={id:'d'+Date.now().toString(36),name:h.name,handle:h};
+    await dbPut(d);dirs.push({id:d.id,name:d.name,handle:h,state:'ok',files:[]});
+    openSet.add('D|'+d.id);await scan(false);
+  }catch(e){if(e&&e.name==='AbortError')return;SEN.toast('⚠ '+((e&&e.message)||e),6000)}
 }
-function pickInput(folder){
-  Array.prototype.forEach.call(document.querySelectorAll('input.lbPick'),function(x){x.remove()});
-  var i=document.createElement('input');i.type='file';i.multiple=true;i.className='lbPick';i.style.display='none';
-  if(folder){i.webkitdirectory=true}else{i.accept=seg==='audio'?'audio/*,.mp3,.flac,.opus,.m4a':'video/*,.mkv,.mp4'}
+/* انتخاب فایل: ورودی‌های ثابت بیرون از لیست؛ دکمه‌ها label هستند و مستقیم انتخاب‌گر گوشی را باز می‌کنند */
+function mkIn(id,dir){
+  var i=document.createElement('input');i.type='file';i.id=id;i.multiple=true;
+  i.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+  if(dir)i.webkitdirectory=true;
   document.body.appendChild(i);
-  i.addEventListener('cancel',function(){i.remove()});
-  i.onchange=function(){
-    var fs=Array.prototype.slice.call(i.files||[]);i.remove();if(!fs.length)return;
+  i.addEventListener('change',function(){var fs=Array.prototype.slice.call(i.files||[]);i.value='';if(fs.length)picked(fs,dir)});
+}
+function picked(fs,folder){
+  try{
     var root=(folder&&fs[0].webkitRelativePath)?fs[0].webkitRelativePath.split('/')[0]:T('lib.session');
     var id=folder?'m'+hash(root).toString(36):'mfiles';
     var d=memDirs.filter(function(x){return x.id===id})[0];
     if(!d){d={id:id,name:root,mem:true,state:'ok',files:[]};memDirs.push(d)}
-    d.name=root;
+    d.name=root;var n=0;
     fs.forEach(function(f){
       var ty=tyOf(f.name)||(/^video\//.test(f.type)?'video':/^audio\//.test(f.type)?'audio':'');if(!ty)return;
       var rel=f.webkitRelativePath?f.webkitRelativePath.split('/').slice(1,-1).join('/'):'';
@@ -148,11 +157,12 @@ function pickInput(folder){
       var rec=old||{n:f.name,p:rel,s:f.size,ty:ty,d:d.id};
       rec.f=f;if(!old)d.files.push(rec);
       if(!folder)shares[d.id+'|'+fileFull(rec)]=true;
+      n++;
     });
     saveShares();saveDir(d);
     openSet.add('D|'+d.id);rebuildIdx();publishLib();render();
-  };
-  i.click();
+    SEN.toast(T('lib.picked',{n:n}));
+  }catch(e){SEN.toast('⚠ '+((e&&e.message)||e),8000)}
 }
 /* ---------- sharing ---------- */
 function fileFull(f){return f.p?f.p+'/'+f.n:f.n}
@@ -165,7 +175,6 @@ function setShare(d,path,val){
   Object.keys(shares).forEach(function(k){if(k!==d+'|'+path&&k.indexOf(pre)===0)delete shares[k]});
   shares[d+'|'+path]=val;saveShares();publishLib();
 }
-/* انتخاب یا برداشتن همهٔ فایل‌های همین نوع (فیلم یا آهنگ) در یک پوشه */
 function selectAll(did,val){
   var d=allDirs().filter(function(x){return x.id===did})[0];if(!d)return;
   (d.files||[]).forEach(function(f){if(f.ty===seg)shares[did+'|'+fileFull(f)]=!!val});
@@ -207,7 +216,7 @@ function removeMine(id){
   v.it=v.it.filter(function(i){return String(i.t)!==t});setKV(k,JSON.stringify(v));
 }
 /* ---------- playing ---------- */
-var pend=null,oc=HTMLInputElement.prototype.click;
+var pend=null,oc=HTMLInputElement.prototype.click,mine=null;
 HTMLInputElement.prototype.click=function(){
   if(pend&&this.type==='file'){
     var f=pend;pend=null;
@@ -215,27 +224,36 @@ HTMLInputElement.prototype.click=function(){
   }
   return oc.apply(this,arguments);
 };
-function inject(file){
+function inject(file,id){
   var S=SEN.sources||[];
-  var s=S.filter(function(x){return x.id==='file'})[0]||S.filter(function(x){return /📁/.test(x.icon||'')})[0];
+  var s=S.filter(function(x){return x.id===(id||'file')})[0]||(id?null:S.filter(function(x){return /📁/.test(x.icon||'')})[0]);
   if(!s)return false;
   pend=file;setTimeout(function(){pend=null},700);
   try{s.run()}catch(e){}
   return !pend;
 }
-function playRec(rec){return getFile(rec).then(inject).catch(function(){return false})}
+function playRec(rec){return getFile(rec).then(function(f){return inject(f)}).catch(function(){return false})}
 function sendRaw(i){SEN.send({t:'media',mode:'file',type:i.ty,name:i.n,size:i.s,dur:0,key:ikey(i)})}
 function playItem(i){
   if(!i)return;
   if(i.u){SEN.send({t:'media',mode:'url',type:i.ty,name:i.n,size:0,dur:0,key:i.u,url:i.u});return}
   var rec=idx.get(ikey(i));
+  mine={k:ikey(i),t:Date.now()};
   if(warm(rec)){playRec(rec).then(function(ok){if(!ok)sendRaw(i)})}else sendRaw(i);
 }
-var warned=false;
-function autoMatch(){
+var warned=false,needSent='';
+function sendSig(to,data){SEN.send({t:'sig',to:to,data:data})}
+function reportNeed(m){
+  var k=mkey(m);if(needSent===k)return;needSent=k;
+  var me=st.me&&st.me.id,ms=Array.isArray(st.members)?st.members:[];
+  ms.forEach(function(x){if(x.id!==me)sendSig(x.id,{k:'lib-need',n:m.name,s:m.size||0,ty:m.type==='audio'?'audio':'video'})});
+}
+function autoMatch(last){
   var p=SEN.player;if(!p||p.mode!=='need'||!p.media)return;
-  if(p.media.mode&&p.media.mode!=='file')return;
-  var rec=idx.get(mkey(p.media));if(!warm(rec))return;
+  var m=p.media;
+  if(m.mode&&m.mode!=='file')return;
+  var rec=idx.get(mkey(m))||idx.get((m.size||'')+':'+m.name);
+  if(!warm(rec)){if(last===true)reportNeed(m);return}
   playRec(rec).then(function(ok){if(!ok&&!warned){warned=true;SEN.toast(T('lib.needperm'))}});
 }
 function step(dir,auto,m0){
@@ -260,8 +278,7 @@ document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('.lbNav button');if(!b)return;
   e.stopPropagation();step(+b.getAttribute('data-n'));
 },true);
-/* ---------- play from a friend's device ---------- */
-function sendSig(to,data){SEN.send({t:'sig',to:to,data:data})}
+/* ---------- پخش از دستگاهِ دارندهٔ فایل ---------- */
 function askOwner(k,x){
   var v=kv[k],m=v&&memberByName(v.o);
   if(!m)return SEN.toast(T('lib.ownerOff'));
@@ -269,7 +286,8 @@ function askOwner(k,x){
   SEN.toast(T('lib.askSent',{n:v.o}));
 }
 function startShare(f){
-  if(SEN.share&&SEN.share.start)SEN.share.start(f);
+  if(SEN.share&&SEN.share.start){SEN.share.start(f);return}
+  if(!inject(f,'share'))SEN.toast(T('lib.noShare'),6000);
 }
 function pickAsk(d,rec){
   var i=document.createElement('input');i.type='file';i.style.display='none';
@@ -281,26 +299,40 @@ function pickAsk(d,rec){
     if(f.name!==d.n){SEN.toast(T('lib.askBad',{f:d.n}),6000);return}
     rec.f=f;startShare(f);
   };
-  i.click();
+  oc.call(i);
 }
-function onAsk(from,d){
+var needAt={};
+function offer(from,d,need){
   var n=String(d.n||'').slice(0,200),ty=d.ty==='audio'?'audio':'video',s=Number(d.s)||0;
   var rec=idx.get(s+':'+n);
-  if(!n||!rec){sendSig(from,{k:'lib-no'});return}
+  if(!n||!rec){if(!need)sendSig(from,{k:'lib-no'});return}
+  if(need){
+    var m=cur();
+    if(!m||m.name!==n||(SEN.player&&SEN.player.mode==='live'))return;
+    if(needAt[n]&&Date.now()-needAt[n]<20000)return;
+    needAt[n]=Date.now();
+    if(mine&&mine.k===s+':'+n&&Date.now()-mine.t<6e5&&warm(rec)){
+      SEN.toast(T('lib.auto',{f:n}),5000);
+      getFile(rec).then(startShare).catch(function(){});
+      return;
+    }
+  }
   var old=document.getElementById('lbAsk');if(old)old.remove();
   var c=document.createElement('div');c.id='lbAsk';c.className='lbAsk';
-  c.innerHTML='<div>📡 '+esc(T('lib.askT',{n:nameOf(from)||'?',f:n}))+'</div><div class="bt"><button class="go">'+T('lib.askGo')+'</button><button class="no">'+T('lib.askNo')+'</button></div>';
+  c.innerHTML='<div>📡 '+esc(T(need?'lib.needT':'lib.askT',{n:nameOf(from)||'?',f:n}))+'</div><div class="bt"><button class="go">'+T('lib.askGo')+'</button><button class="no">'+T('lib.askNo')+'</button></div>';
   document.body.appendChild(c);
   var tm=setTimeout(function(){c.remove()},60000);
   c.querySelector('.go').onclick=function(){
     clearTimeout(tm);c.remove();
-    getFile(rec).then(function(f){rec.f=f;startShare(f)}).catch(function(){pickAsk({n:n,ty:ty,s:s},rec)});
+    if(warm(rec))getFile(rec).then(function(f){rec.f=f;startShare(f)}).catch(function(){pickAsk({n:n,ty:ty,s:s},rec)});
+    else pickAsk({n:n,ty:ty,s:s},rec);
   };
-  c.querySelector('.no').onclick=function(){clearTimeout(tm);c.remove();sendSig(from,{k:'lib-no'})};
+  c.querySelector('.no').onclick=function(){clearTimeout(tm);c.remove();if(!need)sendSig(from,{k:'lib-no'})};
 }
 SEN.on('ws:sig',function(m){
   var d=m&&m.data;if(!d||typeof d!=='object')return;
-  if(d.k==='lib-ask')onAsk(m.from,d);
+  if(d.k==='lib-ask')offer(m.from,d,false);
+  else if(d.k==='lib-need')offer(m.from,d,true);
   else if(d.k==='lib-no')SEN.toast(T('lib.askDeny',{n:nameOf(m.from)||'?'}));
 });
 /* ---------- tonight poll ---------- */
@@ -346,10 +378,10 @@ function pollCard(){
   }
   if(!show){if(c)c.remove();return}
   if(p.id!==lastPoll){lastPoll=p.id;if(!p.done&&p.by!==myName())SEN.toast('🗳️ '+T('lib.pollNew')+': '+p.title)}
-  var t=tally(p),mine=kv['vv_'+uid()],h='<div class="hd"><b>🗳️ '+esc(p.title)+'</b><span class="x" data-x="1">✕</span></div>';
+  var t=tally(p),mn=kv['vv_'+uid()],h='<div class="hd"><b>🗳️ '+esc(p.title)+'</b><span class="x" data-x="1">✕</span></div>';
   p.opts.forEach(function(o,i){
     var pc=t.total?Math.round(t.c[i]*100/t.total):0;
-    h+='<div class="o'+(mine&&mine.p===p.id&&mine.i===i?' me':'')+(p.done&&p.win===i?' win':'')+'" data-i="'+i+'"><i style="width:'+pc+'%"></i><span>'+esc(o.n)+'</span><em>'+t.c[i]+'</em></div>';
+    h+='<div class="o'+(mn&&mn.p===p.id&&mn.i===i?' me':'')+(p.done&&p.win===i?' win':'')+'" data-i="'+i+'"><i style="width:'+pc+'%"></i><span>'+esc(o.n)+'</span><em>'+t.c[i]+'</em></div>';
   });
   if(p.done){if(p.win>=0)h+='<div class="rs">🏆 '+T('lib.win')+': '+esc(p.opts[p.win].n)+(p.tie?' '+T('lib.tie'):'')+'</div>'}
   else h+='<button class="fin" data-e="1">'+T('lib.end')+'</button>';
@@ -411,8 +443,10 @@ function tonightHTML(){
   h+='<details class="lbLink"'+(linkOpen?' open':'')+'><summary>🔗 '+T('lib.addLink')+'</summary><input id="lbU" dir="ltr" placeholder="https://…"><input id="lbN" placeholder="'+esc(T('lib.linkName'))+'"><button data-a="addlink">'+T('lib.add')+'</button></details>';
   return h;
 }
+function lab(id,ico,key,a){return '<label class="b" for="'+id+'"'+(a?' data-a="'+a+'"':'')+'>'+ico+' '+T(key)+'</label>'}
 function mineHTML(){
-  var h='<div class="lbBar"><button data-a="addDir">📁 '+T('lib.addDir')+'</button><button data-a="addFiles">'+(seg==='audio'?'🎵':'🎞️')+' '+T('lib.addFiles')+'</button><button data-a="rescan">↻ '+T('lib.rescan')+'</button>';
+  var h='<div class="lbBar">'+(window.showDirectoryPicker?'<button data-a="addDir">📁 '+T('lib.addDir')+'</button>':isMob?lab('lbPickF','📁','lib.addDir','mobhint'):lab('lbPickD','📁','lib.addDir'))+
+    lab('lbPickF',seg==='audio'?'🎵':'🎞️','lib.addFiles')+'<button data-a="rescan">↻ '+T('lib.rescan')+'</button>';
   if(dirs.some(function(d){return d.state==='prompt'}))h+='<button data-a="perm" class="on">🔓 '+T('lib.perm')+'</button>';
   h+='</div>';
   if(scanning)h+='<p class="lbHint">'+T('lib.scanning')+'</p>';
@@ -453,6 +487,7 @@ function render(){
   if(ae&&body.contains(ae)&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.type!=='checkbox'){dirty=true;return}
   dirty=false;reg=[];
   var sc=[P,document.getElementById('side')].map(function(e){return e?e.scrollTop:0});
+  var pf=document.getElementById('lbPickF');if(pf)pf.accept=seg==='audio'?'audio/*,.mp3,.flac,.opus,.m4a,.mka':'video/*,.mkv,.mp4';
   P.querySelectorAll('.lbTabs button').forEach(function(b){
     b.classList.toggle('on',b.getAttribute('data-s')===sub);
     var k={tonight:'lib.tonight',mine:'lib.mine',friends:'lib.friends'}[b.getAttribute('data-s')];
@@ -468,7 +503,8 @@ function css(){
   var s=document.createElement('style');
   s.textContent='.lb{padding:10px;display:flex;flex-direction:column;gap:10px}.lbTabs,.lbSeg,.lbBar{display:flex;gap:6px;flex-wrap:wrap}'+
   '.lbHead{font-weight:800;color:var(--gold);font-size:15px;padding:2px 2px 0}'+
-  '.lb button{font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 11px;cursor:pointer}'+
+  '.lb button,.lb label.b{font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 11px;cursor:pointer}'+
+  '.lb label.b{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}'+
   '.lb button.on{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1200;border-color:transparent;font-weight:700}'+
   '.lbTabs button,.lbSeg button{flex:1}.lb .sm{padding:3px 9px;flex:none}'+
   '.lbList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}'+
@@ -489,12 +525,19 @@ function css(){
   '.lbPoll .o{position:relative;display:flex;justify-content:space-between;gap:8px;padding:8px 10px;margin-top:6px;border:1px solid var(--line);border-radius:10px;cursor:pointer;overflow:hidden}'+
   '.lbPoll .o i{position:absolute;inset:0 auto 0 0;background:var(--gold);opacity:.22;transition:width .3s}.lbPoll .o span,.lbPoll .o em{position:relative;font-style:normal}'+
   '.lbPoll .o.me{border-color:var(--gold)}.lbPoll .o.win{border-color:var(--gold);box-shadow:0 0 12px var(--gold)}'+
-  '.lbPoll .rs{margin-top:8px;color:var(--gold);font-weight:700}.lbPoll .fin{margin-top:8px;width:100%;font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px;cursor:pointer}';
+  '.lbPoll .rs{margin-top:8px;color:var(--gold);font-weight:700}.lbPoll .fin{margin-top:8px;width:100%;font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px;cursor:pointer}'+
+  /* اصلاح اسکرول و پلیر موزیک در موبایل */
+  '#pLib{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0}'+
+  '@media (max-width:900px){'+
+  'body #stageWrap.senMusic{height:min(46vh,340px)!important;min-height:280px!important}'+
+  'body.sticky #stageWrap.senMusic,body.sticky #stageWrap.senHide{position:relative!important;top:auto!important}'+
+  'body.sticky #stageWrap.senMusic~#side,body.sticky #stageWrap.senHide~#side{height:72dvh!important}'+
+  '#side .panel:not(#pChat){overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}';
   document.head.appendChild(s);
 }
 function init(){
   var P=document.getElementById('pLib');if(!P)return;
-  css();
+  css();mkIn('lbPickF',false);if(!isMob)mkIn('lbPickD',true);
   P.innerHTML='<div class="lb"><div class="lbTabs"><button data-s="tonight"></button><button data-s="mine"></button><button data-s="friends"></button></div><div id="lbBody"></div></div>';
   P.addEventListener('click',function(e){
     var b=e.target.closest('[data-s],[data-a]');if(!b)return;
@@ -514,7 +557,7 @@ function init(){
       linkOpen=false;addToTonight({n:n,s:0,ty:tyOf(n)||seg,u:u});
     }
     else if(a==='addDir')addFolder();
-    else if(a==='addFiles')pickInput(false);
+    else if(a==='mobhint')SEN.toast(T('lib.mobDir'),5000);
     else if(a==='rescan')scan(false);
     else if(a==='perm')scan(true);
     else if(a==='selall')selectAll(b.getAttribute('data-d'),true);
@@ -558,17 +601,16 @@ SEN.on('ws:init',function(m){
   if(m&&m.kv&&typeof m.kv==='object'){Object.keys(m.kv).forEach(function(k){kv[k.replace(/^kv:/,'')]=parse(m.kv[k])});onKV()}
 });
 SEN.on('ws:log',function(){setTimeout(checkPoll,400);render()});
-SEN.on('room:enter',function(){kv={};lastPub='';render();pollCard();publishLib()});
+SEN.on('room:enter',function(){kv={};lastPub='';needSent='';needAt={};render();pollCard();publishLib()});
 SEN.on('room:leave',function(){kv={};render();pollCard()});
 SEN.on('lang',render);
-/* تب فیلم = فقط فیلم‌ها، تب موزیک = فقط آهنگ‌ها */
 SEN.on('tab',function(t){
   if(t==='movie')seg='video';
   else if(t==='music')seg='audio';
   else if(t!=='lib')return;
   render();scan(false);
 });
-SEN.on('player:media',function(){setTimeout(autoMatch,250);setTimeout(autoMatch,1500);hookNav();render()});
+SEN.on('player:media',function(){setTimeout(autoMatch,250);setTimeout(function(){autoMatch(true)},1800);hookNav();render()});
 SEN.on('player:ended',function(){
   var m=cur();if(!leader())return;
   setTimeout(function(){step(1,true,m)},700);
