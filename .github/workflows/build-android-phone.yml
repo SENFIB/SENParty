@@ -14,23 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: 20
+        with: { node-version: 20 }
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - name: Check signing secrets exist
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          for v in ANDROID_KEYSTORE_BASE64 ANDROID_KEY_ALIAS ANDROID_STORE_PASSWORD ANDROID_KEY_PASSWORD; do
-            [ -n "${!v}" ] || { echo "::error::Secret $v is missing or empty"; exit 1; }
-          done
-          echo "all 4 signing secrets are present"
+        with: { distribution: temurin, java-version: 17 }
       - name: Phone server files
         run: |
           cd app-android
@@ -48,7 +34,6 @@ jobs:
           cd "$GITHUB_WORKSPACE/app-android/www/nodejs"
           /tmp/es/node_modules/.bin/esbuild localserver.js --target=node12 --platform=node --format=cjs --outfile=/tmp/ls12.js
           cp /tmp/ls12.js localserver.js
-          echo "localserver.js converted for Node 12"
       - name: Slim phone server (fewer files, faster start)
         continue-on-error: true
         run: |
@@ -58,15 +43,11 @@ jobs:
           [ -d node_modules/vazirmatn ] && find node_modules/vazirmatn -type f \( -name '*.ttf' -o -name '*.otf' -o -name '*.eot' -o -name '*.zip' \) -delete
           rm -rf /tmp/bt /tmp/bd
           mkdir -p /tmp/bt/node_modules
-          if ! /tmp/es/node_modules/.bin/esbuild index.js --bundle --platform=node --target=node12 --external:bufferutil --external:utf-8-validate --outfile=/tmp/bt/index.js; then
-            echo "::warning::Bundling failed. Keeping the normal (bigger) server files."
-            exit 0
-          fi
+          /tmp/es/node_modules/.bin/esbuild index.js --bundle --platform=node --target=node12 --external:bufferutil --external:utf-8-validate --outfile=/tmp/bt/index.js || { echo "::warning::Bundling failed. Keeping the normal (bigger) server files."; exit 0; }
           cp -r site /tmp/bt/site
           [ -d node_modules/vazirmatn ] && cp -r node_modules/vazirmatn /tmp/bt/node_modules/
           cd /tmp/bt
-          DATADIR=/tmp/bd node index.js > /tmp/bt.log 2>&1 &
-          NP=$!
+          DATADIR=/tmp/bd node index.js > /tmp/bt.log 2>&1 & NP=$!
           sleep 8
           CODE=$(curl -s -m 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/ || true)
           DBG=$(curl -s -m 5 http://127.0.0.1:8787/api/debug || true)
@@ -74,62 +55,35 @@ jobs:
           echo "bundle test: HTTP [$CODE] [$DBG]"
           cd "$GITHUB_WORKSPACE/app-android/www/nodejs"
           if [ "$CODE" = "200" ] && echo "$DBG" | grep -q '"local"'; then
-            cp /tmp/bt/index.js index.js
-            rm -f localserver.js
+            cp /tmp/bt/index.js index.js; rm -f localserver.js
             find node_modules -mindepth 1 -maxdepth 1 ! -name vazirmatn -exec rm -rf {} +
             echo "bundled OK"
-          else
-            echo "::warning::Bundle test failed. Keeping the normal server files."
-            tail -20 /tmp/bt.log || true
-          fi
-          B1=$(du -sk . | cut -f1)
-          { echo '## Phone server folder'; echo "before: ${B0} KB, after: ${B1} KB"; } >> "$GITHUB_STEP_SUMMARY"
-      - name: Add Node plugin
+          else echo "::warning::Bundle test failed. Keeping the normal server files."; tail -20 /tmp/bt.log || true; fi
+          echo "## Phone server folder: before ${B0} KB, after $(du -sk . | cut -f1) KB" >> "$GITHUB_STEP_SUMMARY"
+      - name: Add phone plugins (Node, orientation, device)
         continue-on-error: true
         run: |
           cd app-android
           npm install
           npm install capacitor-nodejs --legacy-peer-deps || echo "::warning::Node plugin install FAILED. APK will have no phone server."
-      - name: Shrink native Node library
-        continue-on-error: true
-        run: |
-          cd app-android
           ST=$(ls "$ANDROID_NDK_HOME"/toolchains/llvm/prebuilt/*/bin/llvm-strip 2>/dev/null | head -1)
-          if [ -z "$ST" ] || [ ! -d node_modules/capacitor-nodejs ]; then echo "skip (no strip tool or no plugin)"; exit 0; fi
-          echo '## libnode.so size' >> "$GITHUB_STEP_SUMMARY"
-          find node_modules/capacitor-nodejs -name 'libnode.so' | while read -r f; do
-            B=$(du -k "$f" | cut -f1)
-            "$ST" --strip-unneeded "$f" || true
-            echo "${f##*/node_modules/}: ${B} KB -> $(du -k "$f" | cut -f1) KB" >> "$GITHUB_STEP_SUMMARY"
-          done
-      - name: Add orientation and device plugins
-        continue-on-error: true
-        run: |
-          cd app-android
+          if [ -n "$ST" ] && [ -d node_modules/capacitor-nodejs ]; then find node_modules/capacitor-nodejs -name libnode.so -exec "$ST" --strip-unneeded {} \; || true; fi
           V=$(node -p "require('./node_modules/@capacitor/core/package.json').version.split('.')[0]" 2>/dev/null || true)
-          [ -n "$V" ] || { echo "::warning::capacitor core not found. Orientation and device plugins skipped."; exit 0; }
-          for p in screen-orientation device; do
-            npm install "@capacitor/$p@$V" --legacy-peer-deps || echo "::warning::@capacitor/$p install FAILED."
-          done
-      - name: Fix plugin file names (Linux is case sensitive)
-        continue-on-error: true
-        run: |
-          cd app-android
+          if [ -n "$V" ]; then for p in screen-orientation device; do npm install "@capacitor/$p@$V" --legacy-peer-deps || echo "::warning::@capacitor/$p install FAILED."; done; else echo "::warning::capacitor core not found. Orientation and device plugins skipped."; fi
           P=node_modules/capacitor-nodejs/android
-          [ -d "$P" ] || { echo "plugin folder not found"; exit 0; }
-          find "$P" -path '*/libnode' -prune -o -type f \( -name '*.h' -o -name '*.hpp' \) -print | while read -r f; do
-            d=$(dirname "$f"); b=$(basename "$f"); l=$(echo "$b" | tr 'A-Z' 'a-z')
-            if [ "$b" != "$l" ] && [ ! -e "$d/$l" ]; then cp "$f" "$d/$l"; fi
-          done
+          if [ -d "$P" ]; then
+            find "$P" -path '*/libnode' -prune -o -type f \( -name '*.h' -o -name '*.hpp' \) -print | while read -r f; do
+              d=$(dirname "$f"); b=$(basename "$f"); l=$(echo "$b" | tr 'A-Z' 'a-z')
+              if [ "$b" != "$l" ] && [ ! -e "$d/$l" ]; then cp "$f" "$d/$l"; fi
+            done
+          fi
           exit 0
       - name: Set edition (package name, app name, User-Agent marker, http links)
         run: |
           cd app-android
           cat > /tmp/ed.js <<'EOF'
-          const fs=require('fs');
-          const c=JSON.parse(fs.readFileSync('capacitor.config.json','utf8'));
-          const ed=process.env.ED, ua='SEN'+ed.toUpperCase();
-          if(ed==='pro'){c.appId='com.sen.party.pro';}
+          const fs=require('fs'),c=JSON.parse(fs.readFileSync('capacitor.config.json','utf8')),ed=process.env.ED,ua='SEN'+ed.toUpperCase();
+          if(ed==='pro')c.appId='com.sen.party.pro';
           c.appName=ed==='pro'?'ESMAIRO Party Pro':'ESMAIRO Party';
           c.appendUserAgent=ua;
           c.android=Object.assign({},c.android||{},{appendUserAgent:ua,allowMixedContent:true});
@@ -148,7 +102,6 @@ jobs:
           if ! grep -q "RECORD_AUDIO" "$M"; then
             sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n    <application#' "$M"
           fi
-          grep -n "uses-permission\|uses-feature" "$M"
       - name: Set app name on the phone (Persian and English)
         continue-on-error: true
         run: |
@@ -157,7 +110,7 @@ jobs:
           sed -i "s#<string name=\"app_name\">[^<]*</string>#<string name=\"app_name\">$EN</string>#;s#<string name=\"title_activity_main\">[^<]*</string>#<string name=\"title_activity_main\">$EN</string>#" values/strings.xml
           mkdir -p values-fa
           printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">%s</string>\n    <string name="title_activity_main">%s</string>\n</resources>\n' "$FA" "$FA" > values-fa/strings.xml
-          { echo "## App name ($ED)"; echo '```'; grep -h "app_name\|title_activity_main" values/strings.xml values-fa/strings.xml; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "## App name ($ED)"; echo '```'; grep -h "app_name" values/strings.xml values-fa/strings.xml; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Keep phone network alive (foreground service)
         continue-on-error: true
         run: |
@@ -169,24 +122,11 @@ jobs:
           mkdir -p /tmp/orig
           cp "$M" /tmp/orig/AndroidManifest.xml
           cp "$D/MainActivity.java" /tmp/orig/MainActivity.java
-          cat > /tmp/unbg.sh <<EOF
-          cd "$GITHUB_WORKSPACE/app-android"
-          cp /tmp/orig/AndroidManifest.xml $M
-          cp /tmp/orig/MainActivity.java $D/MainActivity.java
-          rm -f $D/KeepAliveService.java
-          EOF
+          echo "cd \"$GITHUB_WORKSPACE/app-android\"; cp /tmp/orig/AndroidManifest.xml $M; cp /tmp/orig/MainActivity.java $D/MainActivity.java; rm -f $D/KeepAliveService.java" > /tmp/unbg.sh
           cat > "$D/KeepAliveService.java" <<'EOF'
           package __PK__;
-          import android.app.Notification;
-          import android.app.NotificationChannel;
-          import android.app.NotificationManager;
-          import android.app.PendingIntent;
-          import android.app.Service;
-          import android.content.Intent;
-          import android.net.wifi.WifiManager;
-          import android.os.Build;
-          import android.os.IBinder;
-          import android.os.PowerManager;
+          import android.app.Notification; import android.app.NotificationChannel; import android.app.NotificationManager; import android.app.PendingIntent; import android.app.Service;
+          import android.content.Intent; import android.net.wifi.WifiManager; import android.os.Build; import android.os.IBinder; import android.os.PowerManager;
           public class KeepAliveService extends Service {
             private PowerManager.WakeLock wl;
             private WifiManager.WifiLock fl;
@@ -194,8 +134,7 @@ jobs:
             @Override public int onStartCommand(Intent in, int flags, int id) {
               Notification.Builder b;
               if (Build.VERSION.SDK_INT >= 26) {
-                NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-                nm.createNotificationChannel(new NotificationChannel("senparty_net", "SENParty", NotificationManager.IMPORTANCE_LOW));
+                ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(new NotificationChannel("senparty_net", "SENParty", NotificationManager.IMPORTANCE_LOW));
                 b = new Notification.Builder(this, "senparty_net");
               } else { b = new Notification.Builder(this); }
               Intent li = getPackageManager().getLaunchIntentForPackage(getPackageName());
@@ -203,23 +142,14 @@ jobs:
               b.setContentTitle("SENParty").setContentText("Network is running").setSmallIcon(android.R.drawable.ic_media_play).setOngoing(true);
               startForeground(7787, b.build());
               if (wl == null) {
-                PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
-                wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "senparty:net");
-                wl.setReferenceCounted(false);
-                wl.acquire();
+                wl = ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "senparty:net");
+                wl.setReferenceCounted(false); wl.acquire();
                 WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
-                if (wm != null) {
-                  fl = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "senparty:wifi");
-                  fl.setReferenceCounted(false);
-                  fl.acquire();
-                }
+                if (wm != null) { fl = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "senparty:wifi"); fl.setReferenceCounted(false); fl.acquire(); }
               }
               return START_STICKY;
             }
-            @Override public void onTaskRemoved(Intent r) {
-              stopSelf();
-              android.os.Process.killProcess(android.os.Process.myPid());
-            }
+            @Override public void onTaskRemoved(Intent r) { stopSelf(); android.os.Process.killProcess(android.os.Process.myPid()); }
             @Override public void onDestroy() {
               if (wl != null && wl.isHeld()) wl.release();
               if (fl != null && fl.isHeld()) fl.release();
@@ -229,35 +159,23 @@ jobs:
           EOF
           cat > "$D/MainActivity.java" <<'EOF'
           package __PK__;
-          import android.Manifest;
-          import android.content.Context;
-          import android.content.Intent;
-          import android.content.SharedPreferences;
-          import android.net.Uri;
-          import android.os.Build;
-          import android.os.Bundle;
-          import android.os.Handler;
-          import android.os.Looper;
-          import android.os.PowerManager;
-          import android.provider.Settings;
+          import android.Manifest; import android.content.Context; import android.content.Intent; import android.content.SharedPreferences; import android.net.Uri;
+          import android.os.Build; import android.os.Bundle; import android.os.Handler; import android.os.Looper; import android.os.PowerManager; import android.provider.Settings;
           import com.getcapacitor.BridgeActivity;
           public class MainActivity extends BridgeActivity {
             @Override public void onCreate(Bundle s) {
               super.onCreate(s);
               try {
-                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != 0)
-                  requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 77);
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != 0) requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 77);
                 Intent i = new Intent(this, KeepAliveService.class);
                 if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
                 final SharedPreferences sp = getSharedPreferences("sen", MODE_PRIVATE);
                 PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
                 if (Build.VERSION.SDK_INT >= 23 && !sp.getBoolean("bat", false) && !pm.isIgnoringBatteryOptimizations(getPackageName())) {
                   sp.edit().putBoolean("bat", true).apply();
-                  new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
-                    public void run() {
-                      try { startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))); } catch (Exception e) {}
-                    }
-                  }, 6000);
+                  new Handler(Looper.getMainLooper()).postDelayed(new Runnable() { public void run() {
+                    try { startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))); } catch (Exception e) {}
+                  } }, 6000);
                 }
               } catch (Exception e) {}
             }
@@ -266,42 +184,38 @@ jobs:
           sed -i "s/__PK__/$PK/" "$D/KeepAliveService.java" "$D/MainActivity.java"
           sed -i "s#<application#<uses-permission android:name=\"android.permission.FOREGROUND_SERVICE\" />\n    <uses-permission android:name=\"android.permission.FOREGROUND_SERVICE_SPECIAL_USE\" />\n    <uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\" />\n    <uses-permission android:name=\"android.permission.WAKE_LOCK\" />\n    <uses-permission android:name=\"android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS\" />\n    <application#" "$M"
           sed -i "s#</application>#<service android:name=\"$PK.KeepAliveService\" android:exported=\"false\" android:foregroundServiceType=\"specialUse\"><property android:name=\"android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE\" android:value=\"local-network-server\" /></service></application>#" "$M"
-          grep -n "KeepAlive\|FOREGROUND\|WAKE_LOCK" "$M"
           echo "keep-alive service added for $PK"
       - name: Set app version
         continue-on-error: true
         run: |
           cd app-android/android/app
-          VC=$((GITHUB_RUN_NUMBER + 100))
-          VN="1.0.$GITHUB_RUN_NUMBER"
+          VC=$((GITHUB_RUN_NUMBER + 100)); VN="1.0.$GITHUB_RUN_NUMBER"
           sed -i "s/versionCode [0-9][0-9]*/versionCode $VC/;s/versionName \"[^\"]*\"/versionName \"$VN\"/" build.gradle
           { echo "## Edition: $ED"; echo "App version: $VN (code $VC)"; echo "Package: $(grep -o 'applicationId "[^"]*"' build.gradle)"; } >> "$GITHUB_STEP_SUMMARY"
-      - name: Decode keystore
+      - name: Signing (check secrets, decode keystore, add signingConfig)
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          for v in ANDROID_KEYSTORE_BASE64 ANDROID_KEY_ALIAS ANDROID_STORE_PASSWORD ANDROID_KEY_PASSWORD; do
+            [ -n "${!v}" ] || { echo "::error::Secret $v is missing or empty"; exit 1; }
+          done
           cd app-android/android/app
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > release.jks
           [ -s release.jks ] || { echo "::error::release.jks is empty. ANDROID_KEYSTORE_BASE64 is not valid Base64."; exit 1; }
           keytool -list -keystore release.jks -storetype PKCS12 -storepass:env ANDROID_STORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" > /tmp/kt.log 2>&1 || { echo "::error::Keystore could not be opened. Check the password, the alias and that the file is PKCS12."; exit 1; }
-          echo "keystore opened OK and alias exists"
-      - name: Add release signingConfig to app/build.gradle
-        run: |
+          cd "$GITHUB_WORKSPACE"
           cat > /tmp/sign.js <<'EOF'
-          const fs=require('fs');
-          const f=process.argv[2];
-          let s=fs.readFileSync(f,'utf8');
-          if(s.indexOf('signingConfigs.release')>=0){console.log('already patched');process.exit(0);}
+          const fs=require('fs'),f='app-android/android/app/build.gradle';let s=fs.readFileSync(f,'utf8');
           const re=/buildTypes\s*\{\s*release\s*\{/;
-          if(!re.test(s)){console.error('ERROR: buildTypes/release block not found in build.gradle');process.exit(1);}
-          const add='signingConfigs {\n        release {\n            storeFile file("release.jks")\n            storeType "PKCS12"\n            storePassword System.getenv("ANDROID_STORE_PASSWORD")\n            keyAlias System.getenv("ANDROID_KEY_ALIAS")\n            keyPassword System.getenv("ANDROID_KEY_PASSWORD")\n        }\n    }\n    buildTypes {\n        release {\n            signingConfig signingConfigs.release';
-          s=s.replace(re,add);
-          fs.writeFileSync(f,s);
+          if(s.indexOf('signingConfigs.release')>=0){console.log('already patched');process.exit(0)}
+          if(!re.test(s)){console.error('ERROR: buildTypes/release block not found in build.gradle');process.exit(1)}
+          fs.writeFileSync(f,s.replace(re,'signingConfigs {\n        release {\n            storeFile file("release.jks")\n            storeType "PKCS12"\n            storePassword System.getenv("ANDROID_STORE_PASSWORD")\n            keyAlias System.getenv("ANDROID_KEY_ALIAS")\n            keyPassword System.getenv("ANDROID_KEY_PASSWORD")\n        }\n    }\n    buildTypes {\n        release {\n            signingConfig signingConfigs.release'));
           console.log('signingConfig release added');
           EOF
-          node /tmp/sign.js app-android/android/app/build.gradle
+          node /tmp/sign.js
       - name: Make icons
         continue-on-error: true
         run: |
@@ -309,21 +223,14 @@ jobs:
           npm init -y > /dev/null
           npm install sharp@0.33.5
           cat > /tmp/ic/mk.js <<'EOF'
-          const sharp=require('sharp'),fs=require('fs'),path=require('path');
-          const res=process.argv[2],svg=fs.readFileSync(process.argv[3]);
-          const sz={mdpi:48,hdpi:72,xhdpi:96,xxhdpi:144,xxxhdpi:192};
-          (async()=>{
-            for(const [d,s] of Object.entries(sz)){
-              const dir=path.join(res,'mipmap-'+d);
-              fs.mkdirSync(dir,{recursive:true});
-              const png=await sharp(svg,{density:384}).resize(s,s).png().toBuffer();
-              fs.writeFileSync(path.join(dir,'ic_launcher.png'),png);
-              fs.writeFileSync(path.join(dir,'ic_launcher_foreground.png'),png);
-              const mask=Buffer.from('<svg width="'+s+'" height="'+s+'"><circle cx="'+(s/2)+'" cy="'+(s/2)+'" r="'+(s/2)+'"/></svg>');
-              fs.writeFileSync(path.join(dir,'ic_launcher_round.png'),await sharp(png).composite([{input:mask,blend:'dest-in'}]).png().toBuffer());
-            }
-            console.log('icons ok');
-          })().catch(e=>{console.error(e);process.exit(1)});
+          const sharp=require('sharp'),fs=require('fs'),path=require('path'),res=process.argv[2],svg=fs.readFileSync(process.argv[3]);
+          (async()=>{for(const [d,s] of Object.entries({mdpi:48,hdpi:72,xhdpi:96,xxhdpi:144,xxxhdpi:192})){
+          const dir=path.join(res,'mipmap-'+d);fs.mkdirSync(dir,{recursive:true});
+          const png=await sharp(svg,{density:384}).resize(s,s).png().toBuffer();
+          fs.writeFileSync(path.join(dir,'ic_launcher.png'),png);fs.writeFileSync(path.join(dir,'ic_launcher_foreground.png'),png);
+          const mask=Buffer.from('<svg width="'+s+'" height="'+s+'"><circle cx="'+(s/2)+'" cy="'+(s/2)+'" r="'+(s/2)+'"/></svg>');
+          fs.writeFileSync(path.join(dir,'ic_launcher_round.png'),await sharp(png).composite([{input:mask,blend:'dest-in'}]).png().toBuffer())}
+          console.log('icons ok')})().catch(e=>{console.error(e);process.exit(1)});
           EOF
           cd "$GITHUB_WORKSPACE/app-android"
           RES="android/app/src/main/res"
@@ -360,27 +267,14 @@ jobs:
             ./gradlew clean
             ./gradlew assembleRelease
           fi
-      - name: Verify APK signature (not debug)
+      - name: Verify APK signature and size
         run: |
           APK="app-android/android/app/build/outputs/apk/release/app-release.apk"
           [ -f "$APK" ] || { echo "::error::app-release.apk was not produced"; ls -la app-android/android/app/build/outputs/apk/release/ || true; exit 1; }
           AS=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$AS" verify --verbose --print-certs "$APK" | tee /tmp/sig.log
           if grep -qi "Android Debug" /tmp/sig.log; then echo "::error::APK is signed with the DEBUG key, not your key"; exit 1; fi
-          { echo "## APK signature ($ED)"; echo '```'; grep -E "Verifies|Verified using|certificate SHA-256|certificate DN" /tmp/sig.log; echo '```'; echo 'Keep the SHA-256 above. Every future build must show the same value.'; } >> "$GITHUB_STEP_SUMMARY"
-      - name: APK size report
-        continue-on-error: true
-        run: |
-          APK="app-android/android/app/build/outputs/apk/release/app-release.apk"
-          {
-            echo "## APK size ($ED)"
-            echo "total: $(du -h "$APK" | cut -f1)"
-            echo '```'
-            unzip -lv "$APK" | awk 'NR>3 && $3+0>0 {printf "%.1f MB  %s\n",$3/1048576,$8}' | sort -rn | head -15
-            echo "--- keep-alive service in APK:"
-            unzip -l "$APK" | grep -c classes || true
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          { echo "## APK signature ($ED)"; echo '```'; grep -E "Verifies|Verified using|certificate SHA-256|certificate DN" /tmp/sig.log; echo '```'; echo "## APK size ($ED): $(du -h "$APK" | cut -f1)"; echo '```'; unzip -lv "$APK" | awk 'NR>3 && $3+0>0 {printf "%.1f MB  %s\n",$3/1048576,$8}' | sort -rn | head -15; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
