@@ -5,13 +5,12 @@ if (!SEN || SEN.share) return;
 SEN.share = { v: 2, start: (f) => { if (!st.ws || st.ws.readyState !== 1) return; if (!window.RTCPeerConnection || !(HTMLMediaElement.prototype.captureStream || HTMLMediaElement.prototype.mozCaptureStream)) { SEN.toast(SEN.t('sh_nosupport'), 6000); return; } prepare(f); } };
 const $ = SEN.$, st = SEN.st, LS = SEN.LS;
 const SA = window.senApp || null;
-/* ───────── متن‌ها ───────── */
 const TX = {
   fa: {
     sh_src_t: 'پخش فیلم از دستگاه من',
     sh_src_d: 'فیلم روی دستگاه تو می‌ماند و بقیه بدون دانلود تماشا می‌کنند',
     sh_q: 'کیفیت', sh_qa: 'خودکار', sh_ql: 'کم', sh_qm: 'متوسط', sh_qh: 'بالا', sh_qx: 'حداکثر',
-    sh_up: 'آپلود تو (Mbps)', sh_stop: 'توقف',
+    sh_stop: 'توقف',
     sh_lsync: 'همگام‌سازی', sh_lq: 'کیفیت', sh_lstop: 'توقف',
     sh_resync: 'در حال اتصال دوباره...',
     sh_viewers: '{n} بیننده',
@@ -35,7 +34,7 @@ const TX = {
     sh_src_t: 'Play a movie from my device',
     sh_src_d: 'The movie stays on your device; others watch without downloading',
     sh_q: 'Quality', sh_qa: 'Auto', sh_ql: 'Low', sh_qm: 'Medium', sh_qh: 'High', sh_qx: 'Max',
-    sh_up: 'Your upload (Mbps)', sh_stop: 'Stop',
+    sh_stop: 'Stop',
     sh_lsync: 'Sync', sh_lq: 'Quality', sh_lstop: 'Stop',
     sh_resync: 'Reconnecting...',
     sh_viewers: '{n} watching',
@@ -59,7 +58,7 @@ const TX = {
     sh_src_t: 'تشغيل فيلم من جهازي',
     sh_src_d: 'يبقى الفيلم على جهازك ويشاهده الآخرون دون تنزيل',
     sh_q: 'الجودة', sh_qa: 'تلقائي', sh_ql: 'منخفضة', sh_qm: 'متوسطة', sh_qh: 'عالية', sh_qx: 'الأقصى',
-    sh_up: 'سرعة الرفع (Mbps)', sh_stop: 'إيقاف',
+    sh_stop: 'إيقاف',
     sh_lsync: 'مزامنة', sh_lq: 'الجودة', sh_lstop: 'إيقاف',
     sh_resync: 'جارٍ إعادة الاتصال...',
     sh_viewers: '{n} يشاهدون',
@@ -87,7 +86,6 @@ SEN.addI18n(TX);
   SEN.addI18n(al);
 }
 const H = (k) => { const f = function () { return SEN.t(k); }; f.toString = f; f.valueOf = f; return f; };
-/* ───────── ظاهر ───────── */
 {
   const s = document.createElement('style');
   s.textContent =
@@ -98,7 +96,6 @@ const H = (k) => { const f = function () { return SEN.t(k); }; f.toString = f; f
     '#senLv .lv-go[hidden]{display:none}';
   document.head.appendChild(s);
 }
-/* ───────── ابزارها ───────── */
 const vidEl = () => $('#vid');
 const sig = (to, data) => SEN.send({ t: 'sig', to, data });
 const rnd = () => Math.random().toString(36).slice(2, 10);
@@ -129,7 +126,6 @@ async function isLocal(pc) {
     return !!(a && b && a.candidateType === 'host' && b.candidateType === 'host');
   } catch { return false; }
 }
-/* ───────── پیام روی تصویر (برای بیننده) ───────── */
 function ov() {
   let e = $('#senLv'); if (e) return e;
   const w = $('#stageWrap'); if (!w) return null;
@@ -147,7 +143,6 @@ function showMsg(k, bk, go) {
   e._go = go || null; e.hidden = false;
 }
 function hideMsg() { const e = $('#senLv'); if (e) e.hidden = true; }
-/* ───────── فرستنده ───────── */
 let share = null, pend = null, view = null;
 function pick() {
   if (!st.ws || st.ws.readyState !== 1) return;
@@ -171,7 +166,6 @@ function destroySrc(o) {
   const g = o.v.__g; if (g && g.ctx) { try { g.ctx.close(); } catch {} }
 }
 function dropPend() { if (pend && !pend.reuse) destroySrc(pend); pend = null; }
-/* لیست صداهای داخل فیلم (فقط وقتی فرستنده برنامهٔ ویندوز دارد) */
 async function probeDubs(f) {
   const none = { path: '', list: [] };
   try {
@@ -225,7 +219,6 @@ function stopShare(notify) {
   if (notify) s.peers.forEach((p, id) => sig(id, { k: 'bye', mid: s.mid }));
   teardown(s, false);
 }
-/* وضعیت پخش را فرستنده برای همه می‌فرستد تا نوار زمان همه درست باشد */
 function pushSt(one) {
   const s = share; if (!s) return;
   const v = s.v;
@@ -237,7 +230,6 @@ function pushSt(one) {
   const f = (p) => { if (p.dc && p.dc.readyState === 'open') { try { p.dc.send(msg); } catch {} } };
   if (one) f(one); else s.peers.forEach(f);
 }
-/* دستور هر کسی (پخش، توقف، جلو/عقب) روی فایل فرستنده اجرا می‌شود */
 function doCtl(m) {
   const s = share; if (!s || !m) return;
   const v = s.v;
@@ -252,7 +244,6 @@ function doCtl(m) {
     }
   } catch {}
 }
-/* ───────── دوبلهٔ داخل فیلم برای بیننده‌ها (فقط وقتی فرستنده برنامهٔ ویندوز دارد) ───────── */
 function dubNeed(s, d) { let n = 0; s.peers.forEach((p) => { if (p.dub === d.i) n++; }); return n; }
 function dubStop(d) {
   const a = d.a; d.a = null;
@@ -329,7 +320,6 @@ function sendDubs(s, p) {
     }));
   } catch {}
 }
-/* فعال یا غیرفعال بودن مسیر هر دوبله برای یک بیننده */
 function encDubs(s, p) {
   s.dubs.forEach(async (d) => {
     const sd = p.dsd && p.dsd[d.i]; if (!sd) return;
@@ -389,7 +379,6 @@ async function startShare(media) {
   tr.forEach((t) => { if (t.kind === 'video') { try { t.contentHint = 'motion'; } catch {} } });
   const stream = new MediaStream(tr);
   const old = p.reuse;
-  /* صداهای داخل فیلم: برای هر کدام یک مسیر صدای ساکت از قبل ساخته می‌شود و فقط وقتی کسی انتخابش کند فعال می‌شود */
   const dl = [];
   if (g.ctx && p.path && p.type === 'video' && p.dubs && p.dubs.length) {
     g.dn = g.dn || {};
@@ -404,7 +393,6 @@ async function startShare(media) {
     mid: media.id, v, f: p.f, url: p.url, type: p.type, name: p.name, stream, peers: new Map(), info: '',
     path: p.path || '', dubs: dl, g,
     q: old ? old.q : LS.get('sen-shq', 'auto'),
-    up: old ? old.up : (parseFloat(LS.get('sen-up', '0.77')) || 0.77),
   };
   s.iv = setInterval(() => tune(), 5000);
   s.iv2 = setInterval(() => pushSt(), 1000);
@@ -415,7 +403,6 @@ async function startShare(media) {
   getIce();
   if (!old) SEN.toast(SEN.t('sh_ready'));
 }
-/* اتصال به هر بیننده */
 function closePeer(id, only) {
   const s = share; if (!s) return;
   const p = s.peers.get(id); if (!p || (only && only !== p)) return;
@@ -472,7 +459,7 @@ async function addPeer(id) {
     sig(id, { k: 'offer', mid: s.mid, sid: p.sid, main: s.stream.id, d: { type: 'offer', sdp: pc.localDescription.sdp } });
   } catch { closePeer(id, p); }
 }
-/* کیفیت خودکار بر پایه‌ی آپلود؛ شبکه‌ی محلی = کیفیت بالا */
+/* کیفیت: خودکار = سقف ثابت برای هر بیننده و بقیه را خودِ مرورگر بر پایهٔ سرعت واقعی تنظیم می‌کند؛ شبکهٔ محلی = کیفیت بالا */
 const HT = (k) => (k < 200 ? 240 : k < 450 ? 360 : k < 900 ? 480 : k < 2200 ? 720 : 1080);
 const QK = { low: 350, mid: 1200, high: 3500, max: 9000 };
 async function tune(force) {
@@ -481,16 +468,14 @@ async function tune(force) {
   for (const p of ps) { if (p.local === null && p.pc.connectionState === 'connected') p.local = await isLocal(p.pc); }
   if (share !== s) return;
   const rem = ps.filter((p) => p.local !== true).length || 1;
-  const budget = Math.max(150, s.up * 1000 * 0.8);
   const srcH = s.v.videoHeight || 0;
   const infos = [];
   for (const p of ps) {
-    let k;
-    const dubCost = p.dub >= 0 ? 60 : 0;
-    if (s.q !== 'auto') k = QK[s.q] || 1200;
-    else if (p.local) k = 10000;
-    else k = Math.max(120, Math.floor(budget / rem) - 64 - dubCost);
-    const h = HT(k), sc = srcH ? Math.max(1, +(srcH / h).toFixed(2)) : 1, fps = k < 900 ? 24 : 30;
+    let k, kh;
+    if (s.q !== 'auto') kh = k = QK[s.q] || 1200;
+    else if (p.local) kh = k = 10000;
+    else { k = Math.max(300, Math.floor(4000 / rem) - (p.dub >= 0 ? 60 : 0)); kh = Math.min(k, 1500); }
+    const h = HT(kh), sc = srcH ? Math.max(1, +(srcH / h).toFixed(2)) : 1, fps = kh < 900 ? 24 : 30;
     infos.push(p.local ? 'LAN' : h + 'p');
     const key = k + '|' + sc + '|' + fps;
     if (!force && p.qk === key) continue;
@@ -510,7 +495,6 @@ async function tune(force) {
   }
   s.info = [...new Set(infos)].join(' / ');
 }
-/* ───────── بیننده ───────── */
 function wantLoop(v) {
   if (view !== v || v.dead) return;
   if (v.pc && v.pc.connectionState === 'connected') return;
@@ -576,7 +560,6 @@ function bindDub(v) {
   if (v.da.srcObject !== ms) v.da.srcObject = ms;
   v.da.play().catch(() => {});
 }
-/* هفت ثانیه پس از انتخاب دوبله بررسی می‌شود صدا رسیده یا نه و در صورت خرابی پیام می‌دهد */
 function dubCheck(v, i) {
   clearTimeout(v.dck);
   if (i < 0) return;
@@ -646,7 +629,6 @@ function onOffer(from, d) {
     .then(() => sig(from, { k: 'answer', mid: v.mid, sid: d.sid, d: { type: 'answer', sdp: pc.localDescription.sdp } }))
     .catch(() => {});
 }
-/* ───────── رابط برای نوار دکمه‌های پلیر (app4d) ───────── */
 function liveState() {
   if (share) {
     const v = share.v;
@@ -684,23 +666,16 @@ SEN.live = {
   info() {
     const s = share; if (!s) return null;
     const n = [...s.peers.values()].filter((x) => x.pc.connectionState === 'connected').length;
-    return { q: s.q, up: s.up, n, txt: s.info };
+    return { q: s.q, up: 0, n, txt: s.info };
   },
   setQ(k) { if (!share) return; share.q = k; LS.set('sen-shq', k); tune(true); },
-  setUp(x) {
-    if (!share) return;
-    x = Math.min(100, Math.max(0.2, +x || 0.77));
-    share.up = x; LS.set('sen-up', String(x)); tune(true);
-  },
+  setUp() {},
   stop: () => stopShare(true),
-  /* فهرست دوبله‌ها: برای بیننده، آنچه فرستنده اعلام کرده؛ برای خودِ فرستنده، صداهای داخل فایل خودش */
   dubs() {
     if (share) return (share.dubs || []).map((d) => ({ i: d.i, codec: d.codec, lang: d.lang, ch: d.ch, title: d.title }));
     const v = view; return (v && !v.dead && v.dubList) ? v.dubList : [];
   },
-  /* مسیر فایل روی دستگاه فرستنده (فقط برای خودِ فرستنده؛ برای خواندن صدا با ffmpeg) */
   path() { return share ? (share.path || '') : ''; },
-  /* انتخاب دوبله؛ عنصر صدا را برمی‌گرداند (یا null برای صدای اصلی) */
   pickDub(i) {
     const v = view; if (!v) return null;
     i = Number.isInteger(i) ? i : -1;
@@ -713,7 +688,6 @@ SEN.live = {
     return v.da;
   },
 };
-/* ───────── پیام‌های سیگنال ───────── */
 SEN.on('ws:sig', (m) => {
   const d = m.data; if (!d || typeof d !== 'object') return;
   switch (d.k) {
@@ -752,7 +726,6 @@ SEN.on('ws:sig', (m) => {
     }
   }
 });
-/* ───────── تغییر منبع در اتاق ───────── */
 function onMedia(media) {
   if (!media || media.mode !== 'live') {
     if (share) stopShare(false);
@@ -767,7 +740,6 @@ function onMedia(media) {
   if (!media.owner) return;
   startView(media);
 }
-/* این‌ها باید پیش از پخش‌کننده‌ی اصلی اجرا شوند تا تصویر زنده درست جابه‌جا شود */
 const first = (t, f) => { (SEN.ev[t] = SEN.ev[t] || []).unshift(f); };
 first('ws:media', (m) => onMedia(m.media));
 first('ws:state', (m) => onMedia(m.media));
@@ -781,7 +753,6 @@ SEN.on('ws:log', () => {
   if (view && !view.dead && view.owner && !ids.has(view.owner)) showMsg('sh_off', 'sh_retry', () => { if (view) restartView(view); });
 });
 SEN.on('room:leave', () => { if (share) teardown(share, false); detachView(); dropPend(); });
-/* اگر مرورگر خودش تصویر زنده را متوقف کرد (مثلاً پس‌زمینه رفتن)، دوباره پخش می‌شود */
 document.addEventListener('pause', (e) => {
   const vd = e.target;
   if (!vd || vd.id !== 'vid' || !vd.srcObject || Date.now() < quietUntil) return;
@@ -790,7 +761,6 @@ document.addEventListener('pause', (e) => {
   if (!mine && !theirs) return;
   setTimeout(() => { if (vd.paused && vd.srcObject) { quiet(); vd.play().catch(() => {}); } }, 80);
 }, true);
-/* ───────── ثبت دکمه در فهرست منبع‌ها ───────── */
 const entry = { id: 'share', icon: '🎬', t: H('sh_src_t'), d: H('sh_src_d'), run: () => pick() };
 let rt = 0;
 const reg = () => {
