@@ -14,8 +14,9 @@ SEN.addI18n({
     src_file: 'فایل از دستگاه من', src_file_d: 'همه همین فایل را از دستگاه خودشان انتخاب می‌کنند و همزمان پخش می‌شود',
     src_url: 'لینک', src_url_d: 'لینک یوتیوب، آپارات یا آدرس مستقیم فایل فیلم و آهنگ (https)',
     url_go: 'پخش برای همه', bad_url: 'لینک معتبر نیست؛ باید با http یا https شروع شود',
-    need_desc: '{name} این را انتخاب کرده. همین فایل را از دستگاه خودت انتخاب کن تا همزمان ببینید',
-    need_btn: 'انتخاب همان فایل', file_diff: 'این فایل با فایل انتخاب‌شده فرق دارد و ممکن است هماهنگ نباشد',
+    need_desc: '{name} این را انتخاب کرده. فایل را از دستگاه خودت انتخاب کن؛ می‌توانی چند فایل را با هم انتخاب کنی تا از این به بعد خودکار پخش شوند',
+    need_btn: 'انتخاب فایل (یک یا چند تا)', need_none: 'بین فایل‌های انتخاب‌شده «{name}» پیدا نشد',
+    file_diff: 'این فایل با فایل انتخاب‌شده فرق دارد و ممکن است هماهنگ نباشد',
     tap_play: 'برای پخش ضربه بزن', change_src: 'تغییر منبع', sync_now: 'همگام‌سازی', synced: 'همگام شد ✅',
     bad_format: 'این فرمت روی دستگاه تو پخش نمی‌شود',
     link_fail: 'لینک باز نشد. لینک یوتیوب، آپارات یا آدرس خودِ فایل (آخرش .mp4 یا .mp3 و مانند آن) بده؛ صفحهٔ بقیهٔ سایت‌ها پخش نمی‌شود',
@@ -30,8 +31,9 @@ SEN.addI18n({
     src_file: 'File from my device', src_file_d: 'Everyone picks the same file on their own device and it plays in sync',
     src_url: 'Link', src_url_d: 'A YouTube or Aparat link, or the direct address of a movie or song file (https)',
     url_go: 'Play for everyone', bad_url: 'Invalid link; it must start with http or https',
-    need_desc: '{name} picked this. Choose the same file from your device so you can watch together',
-    need_btn: 'Choose the same file', file_diff: 'This file differs from the selected one and may go out of sync',
+    need_desc: '{name} picked this. Choose the file from your device; you can pick several files at once so they play automatically from now on',
+    need_btn: 'Choose file(s)', need_none: '"{name}" was not found among the chosen files',
+    file_diff: 'This file differs from the selected one and may go out of sync',
     tap_play: 'Tap to play', change_src: 'Change source', sync_now: 'Sync now', synced: 'Synced ✅',
     bad_format: 'This format cannot be played on your device',
     link_fail: 'The link did not open. Use a YouTube or Aparat link, or the address of the file itself (ending in .mp4, .mp3 and so on); other web pages cannot be played',
@@ -46,8 +48,9 @@ SEN.addI18n({
     src_file: 'ملف من جهازي', src_file_d: 'يختار الجميع نفس الملف من أجهزتهم ويُشغَّل بتزامن',
     src_url: 'رابط', src_url_d: 'رابط يوتيوب أو آپارات أو عنوان مباشر لملف فيلم أو أغنية (https)',
     url_go: 'تشغيل للجميع', bad_url: 'الرابط غير صالح؛ يجب أن يبدأ بـ http أو https',
-    need_desc: '{name} اختار هذا. اختر نفس الملف من جهازك لتشاهدوا معاً',
-    need_btn: 'اختيار نفس الملف', file_diff: 'هذا الملف يختلف عن الملف المختار وقد لا يتزامن',
+    need_desc: '{name} اختار هذا. اختر الملف من جهازك؛ يمكنك اختيار عدة ملفات معاً لتعمل تلقائياً من الآن',
+    need_btn: 'اختيار ملف أو أكثر', need_none: 'لم يتم العثور على «{name}» بين الملفات المختارة',
+    file_diff: 'هذا الملف يختلف عن الملف المختار وقد لا يتزامن',
     tap_play: 'اضغط للتشغيل', change_src: 'تغيير المصدر', sync_now: 'مزامنة', synced: 'تمت المزامنة ✅',
     bad_format: 'هذه الصيغة لا تعمل على جهازك',
     link_fail: 'تعذّر فتح الرابط. استخدم رابط يوتيوب أو آپارات أو عنوان الملف نفسه (ينتهي بـ .mp4 أو .mp3 ونحوها)؛ لا يمكن تشغيل صفحات المواقع الأخرى',
@@ -131,7 +134,7 @@ let curType = 'video';
 let mode = 'empty';      // empty | need | play | live
 let ready = false, tapOn = false, progSeekUntil = 0, onMeta = null, purpose = 'new', needMedia = null, forceNext = false;
 let ytP = null, ytReady = false, ytKind = '', ytGuard = 0, ytPlayed = false, lastT = 0, lastAt = 0; // ytKind: 'yt' هماهنگ | 'frame' بدون هماهنگی
-const files = new Map(); // key → { url }
+const files = new Map(); // key → { url, name }
 const AUD = /\.(mp3|m4a|aac|wav|flac|ogg|oga|opus|wma|weba)$/i;
 const target = () => (S.playing ? S.pos + (SEN.srvNow() - S.at) / 1000 : S.pos);
 const setPlay = (p) => { if (!p) return; S.playing = !!p.playing; S.pos = Number(p.pos) || 0; S.at = Number(p.at) || SEN.srvNow(); };
@@ -139,6 +142,19 @@ const fmtSize = (b) => {
   if (!b) return '';
   const mb = b / 1048576;
   return SEN.num(mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : Math.round(mb) + ' MB');
+};
+const fkey = (f) => (f.size + ':' + f.name).slice(0, 200);
+/* فایل را به خاطر می‌سپارد؛ هر بار همین فایل از اتاق خواسته شد، خودکار پخش می‌شود */
+const store = (f) => {
+  const k = fkey(f); let e = files.get(k);
+  if (!e) { e = { url: URL.createObjectURL(f), name: f.name }; files.set(k, e); }
+  return e;
+};
+/* اول با اندازه و نام، بعد فقط با نام */
+const findFile = (m) => {
+  const e = files.get(m.key); if (e) return e;
+  for (const v of files.values()) if (v.name === m.name) return v;
+  return null;
 };
 /* want: نوع انتخاب‌شده در پلیر بالا ('video' | 'audio' | '') ؛ app4d آن را تنظیم می‌کند */
 SEN.player = {
@@ -154,6 +170,7 @@ SEN.player = {
 };
 const pickFile = (p) => {
   purpose = p;
+  fileIn.multiple = p === 'match';
   fileIn.accept = p === 'new' ? (ACC[SEN.player.want] || ACC.all) : ACC.all;
   fileIn.click();
 };
@@ -352,7 +369,7 @@ function onMedia(m, play, fresh) {
     const y = ytId(m.url), a = y ? '' : apId(m.url);
     if (y) loadEmbed(key, 'yt', y); else if (a) loadEmbed(key, 'frame', a); else loadSrc(key, m.url, m.type);
   } else {
-    const f = files.get(m.key);
+    const f = findFile(m);
     if (f) { needMedia = null; loadSrc(key, f.url, m.type); } else showNeed(m);
   }
   renderNow();
@@ -448,7 +465,6 @@ function openSources() {
 }
 $('#emptyPlay').onclick = openSources;
 const isAudioFile = (f) => (f.type && f.type.startsWith('audio')) || AUD.test(f.name);
-const fkey = (f) => (f.size + ':' + f.name).slice(0, 200);
 /* مدت فایل را بدون دست‌زدن به پلیر اصلی می‌خواند (null = فایل پخش‌شدنی نیست) */
 function probeDur(url, cb) {
   const pv = document.createElement('video');
@@ -470,8 +486,7 @@ function probeDur(url, cb) {
 function useNew(f) {
   const type = isAudioFile(f) ? 'audio' : 'video';
   const key = fkey(f);
-  let ent = files.get(key);
-  if (!ent) { ent = { url: URL.createObjectURL(f) }; files.set(key, ent); }
+  const ent = store(f);
   probeDur(ent.url, (d) => {
     if (d === null) {
       try { URL.revokeObjectURL(ent.url); } catch {}
@@ -484,9 +499,8 @@ function useNew(f) {
 }
 function useMatch(f) {
   const m = needMedia; if (!m) return;
-  if (fkey(f) !== m.key) SEN.toast(SEN.t('file_diff'), 5000);
-  const old = files.get(m.key); if (old) { try { URL.revokeObjectURL(old.url); } catch {} }
-  const ent = { url: URL.createObjectURL(f) };
+  if (f.name !== m.name) SEN.toast(SEN.t('file_diff'), 5000);
+  const ent = store(f);
   files.set(m.key, ent);
   needMedia = null;
   loadSrc('f:' + m.key, ent.url, m.type, () => {
@@ -494,9 +508,14 @@ function useMatch(f) {
   });
 }
 fileIn.onchange = () => {
-  const f = fileIn.files && fileIn.files[0]; fileIn.value = '';
-  if (!f) return;
-  if (purpose === 'match' && needMedia) useMatch(f); else useNew(f);
+  const fl = Array.from(fileIn.files || []); fileIn.value = '';
+  if (!fl.length) return;
+  if (purpose === 'match' && needMedia) {
+    const m = needMedia;
+    fl.forEach(store);
+    const f = fl.find((x) => fkey(x) === m.key) || fl.find((x) => x.name === m.name) || (fl.length === 1 ? fl[0] : null);
+    if (f) useMatch(f); else SEN.toast(SEN.t('need_none', { name: m.name }), 6000);
+  } else useNew(fl[0]);
 };
 $('#needBtn').onclick = () => pickFile('match');
 function nameFromUrl(u) {
