@@ -56,7 +56,6 @@ function tok() {
   if (t && t[0] === '"') { try { t = JSON.parse(t); } catch (e) {} }
   return String(t);
 }
-/* شبکهٔ محلی: بدون STUN/TURN (اتصال مستقیم داخل همان شبکه)؛ آنلاین: STUN و در صورت وجود TURN */
 async function getIce() {
   if (ice) return ice;
   if (isLocal()) { ice = []; return ice; }
@@ -74,7 +73,6 @@ function stopLocal() {
   try { if (vTrack) vTrack.stop(); } catch (e) {}
   aTrack = null; vTrack = null;
 }
-/* سقف سرعت تصویر: بسته به تعداد نفرها */
 function tune(s) {
   try {
     const pr = s.getParameters();
@@ -83,7 +81,6 @@ function tune(s) {
     s.setParameters(pr).catch(() => {});
   } catch (e) {}
 }
-/* ───────── اتصال با هر نفر ───────── */
 async function doOffer(p, restart) {
   try {
     const o = await p.pc.createOffer(restart ? { iceRestart: true } : undefined);
@@ -102,10 +99,8 @@ function createPeer(id) {
     if (!p.stream.getTracks().includes(e.track)) p.stream.addTrack(e.track);
     renderTiles();
   };
-  /* فقط یک بار ICE restart؛ حلقهٔ نامحدود نداریم */
   pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' && p.off && p.tries++ < 1) doOffer(p, true); };
   if (p.off) {
-    /* کوچک‌تر بودن شناسه یعنی پیشنهاد دهنده؛ هیچ‌وقت دو طرف هم‌زمان پیشنهاد نمی‌دهند */
     const at = pc.addTransceiver(aTrack || 'audio', { direction: 'sendrecv' });
     const vt = pc.addTransceiver(vTrack || 'video', { direction: 'sendrecv' });
     p.as = at.sender; p.vs = vt.sender;
@@ -149,7 +144,6 @@ SEN.on('ws:csig', async (m) => {
     }
   } catch (e) {}
 });
-/* ───────── فهرست حاضران در تماس ───────── */
 function onList(l) {
   list = Array.isArray(l) ? l : [];
   if (me.joined) {
@@ -168,7 +162,6 @@ SEN.on('ws:call-no', (m) => {
   SEN.toast(msg);
   if (free && SEN.prem && SEN.prem.open) { try { SEN.prem.open(msg); } catch (e) {} }
 });
-/* ───────── دکمه‌ها ───────── */
 async function join(withCam) {
   if (busy || me.joined) return;
   if (!window.RTCPeerConnection || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || window.isSecureContext === false) { SEN.toast(T('cl.insecure')); return; }
@@ -226,7 +219,6 @@ function toggleMute() {
   aTrack.enabled = !muted;
   ui(); renderTiles();
 }
-/* ───────── ظاهر ───────── */
 function ui() {
   const v = $('#cVoice'), c = $('#cVideo'), mu = $('#cMute');
   if (!v || !c || !mu) return;
@@ -296,15 +288,31 @@ function renderTiles() {
   box.classList.toggle('nov', !anyV);
 }
 /* ───────── واکنش‌ها روی تصویر ───────── */
+(function () {
+  const s = document.createElement('style');
+  s.textContent =
+    '#rxPanel{position:fixed;z-index:60;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:10px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);width:min(320px,calc(100vw - 16px));box-sizing:border-box}'
+    + '#rxPanel[hidden],#emoPanel[hidden]{display:none!important}'
+    + '#rxPanel button{border:0;background:none;font-size:28px;line-height:1.3;padding:6px 0;border-radius:12px;cursor:pointer;transition:transform .12s}'
+    + '#rxPanel button:hover{background:var(--card2)}#rxPanel button:active{transform:scale(1.3)}#rxBtn{font-size:16px}'
+    + '#rxLayer{position:absolute;inset:0;z-index:40;pointer-events:none;overflow:hidden}'
+    + '.rxf{position:absolute;bottom:6%;display:flex;flex-direction:column;align-items:center;animation:rxUp 2.6s ease-out forwards}'
+    + '.rxf b{font-size:38px;line-height:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}'
+    + '.rxf small{font-size:11px;color:#fff;background:rgba(0,0,0,.55);padding:1px 7px;border-radius:9px;margin-top:2px;white-space:nowrap}'
+    + '@keyframes rxUp{0%{opacity:0;transform:translateY(0) scale(.5)}12%{opacity:1;transform:translateY(-12px) scale(1.15)}100%{opacity:0;transform:translateY(-190px) scale(1)}}';
+  document.head.appendChild(s);
+})();
+function rxHost() {
+  const f = document.fullscreenElement || document.webkitFullscreenElement;
+  if (f && f.tagName !== 'VIDEO' && f !== document.documentElement && f !== document.body) return f;
+  return $('#stageWrap') || $('#stage');
+}
 function fx(e, name) {
-  const st = $('#stage');
-  if (!st) return;
+  const h = rxHost();
+  if (!h) return;
   let L = $('#rxLayer');
-  if (!L || !L.isConnected) {
-    L = document.createElement('div');
-    L.id = 'rxLayer';
-    st.appendChild(L);
-  }
+  if (!L) { L = document.createElement('div'); L.id = 'rxLayer'; }
+  if (L.parentNode !== h) h.appendChild(L);
   const el = document.createElement('div');
   el.className = 'rxf';
   el.style.insetInlineStart = (6 + Math.random() * 82) + '%';
@@ -312,22 +320,15 @@ function fx(e, name) {
   const s = document.createElement('small'); s.textContent = name || '';
   el.append(b, s);
   L.appendChild(el);
-  setTimeout(() => el.remove(), 2600);
+  setTimeout(() => el.remove(), 2700);
 }
 SEN.on('ws:react', (m) => { if (m && m.e) fx(m.e, m.name); });
 let lastRx = 0;
-/* ۲۰ واکنش احساسی؛ ترتیب باید دقیقاً با فهرست سرور (RX) یکی باشد */
+/* ۲۰ واکنش؛ ترتیب باید دقیقاً با فهرست سرور (RX) یکی باشد */
 const RXL = ['❤️', '😂', '👏', '🔥', '😍', '🥰', '😭', '😢', '😱', '😮', '🤯', '😡', '😴', '🥳', '🎉', '💔', '🙏', '👍', '👎', '💯'];
-(function () {
-  const s = document.createElement('style');
-  s.textContent = '#rxPanel{position:absolute;inset-inline:8px;top:46px;z-index:9;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:10px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}'
-    + '#rxPanel button{border:0;background:none;font-size:28px;line-height:1.3;padding:6px 0;border-radius:12px;cursor:pointer;transition:transform .12s}'
-    + '#rxPanel button:hover{background:var(--card2)}#rxPanel button:active{transform:scale(1.3)}#rxBtn{font-size:16px}';
-  document.head.appendChild(s);
-})();
 function rxPanel() {
   let p = $('#rxPanel');
-  if (p && p.isConnected) return p;
+  if (p) return p;
   p = document.createElement('div');
   p.id = 'rxPanel';
   p.hidden = true;
@@ -336,18 +337,30 @@ function rxPanel() {
     b.type = 'button'; b.textContent = e; b.dataset.i = i;
     p.appendChild(b);
   });
-  ($('#pChat') || document.body).appendChild(p);
+  document.body.appendChild(p);
   p.addEventListener('click', (ev) => {
     const b = ev.target.closest('button[data-i]');
     if (!b) return;
     const n = Date.now();
     if (n - lastRx < 300) return;
     lastRx = n;
-    { const k = Number(b.dataset.i); SEN.send({ t: 'react', i: k, e: RXL[k] }); }
+    const k = Number(b.dataset.i);
+    SEN.send({ t: 'react', i: k, e: RXL[k] });
   });
   return p;
 }
-/* دکمهٔ «واکنش» جای ۴ دکمهٔ قبلی می‌نشیند */
+function placeRx(p) {
+  const b = $('#rxBtn');
+  if (!b) return;
+  const r = b.getBoundingClientRect(), w = Math.min(320, window.innerWidth - 16), h = p.offsetHeight || 200;
+  let l = r.left;
+  if (l + w > window.innerWidth - 8) l = window.innerWidth - 8 - w;
+  if (l < 8) l = 8;
+  let t = r.bottom + 4;
+  if (t + h > window.innerHeight - 8) t = Math.max(8, r.top - h - 4);
+  p.style.left = l + 'px';
+  p.style.top = t + 'px';
+}
 function mkRxBtn() {
   const bar = $('#callBar');
   if (!bar) return null;
@@ -375,7 +388,7 @@ function emoPanel() {
     b.type = 'button'; b.textContent = e; b.dataset.e = e;
     p.appendChild(b);
   });
-  (($('#pChat')) || document.body).appendChild(p);
+  ($('#pChat') || document.body).appendChild(p);
   p.addEventListener('click', (ev) => {
     const b = ev.target.closest('button[data-e]');
     const i = $('#chatIn');
@@ -389,7 +402,6 @@ function emoPanel() {
   });
   return p;
 }
-/* ───────── اتصال دکمه‌ها ───────── */
 function wire() {
   const v = $('#cVoice'), c = $('#cVideo'), mu = $('#cMute'), eb = $('#emoBtn');
   if (!v || !c) return;
@@ -399,10 +411,10 @@ function wire() {
   const rb = mkRxBtn();
   if (rb) rb.onclick = (e) => {
     e.stopPropagation();
-    const p = rxPanel(), bar = $('#callBar'), ep = $('#emoPanel');
+    const p = rxPanel(), ep = $('#emoPanel');
     if (ep) ep.hidden = true;
-    if (p.hidden && bar) p.style.top = (bar.offsetTop + bar.offsetHeight + 4) + 'px';
     p.hidden = !p.hidden;
+    if (!p.hidden) placeRx(p);
   };
   if (eb) eb.onclick = (e) => {
     e.stopPropagation();
@@ -417,6 +429,7 @@ function wire() {
     const r = $('#rxPanel');
     if (r && !r.hidden && !e.target.closest('#rxPanel') && !e.target.closest('#rxBtn')) r.hidden = true;
   });
+  window.addEventListener('resize', () => { const r = $('#rxPanel'); if (r && !r.hidden) placeRx(r); });
   const f = $('#chatForm');
   if (f) f.addEventListener('submit', () => { const p = $('#emoPanel'); if (p) p.hidden = true; });
   ui();
@@ -424,7 +437,6 @@ function wire() {
 SEN.on('ws:init', (m, re) => {
   if (m && m.you) myId = m.you.id;
   if (re && me.joined) {
-    /* اتصال دوباره: شناسهٔ ما عوض شده؛ ارتباط‌های قبلی بسته و دوباره ساخته می‌شوند */
     peers.forEach(closePeer);
     SEN.send({ t: 'call-join', v: vTrack ? 1 : 0 });
   }
