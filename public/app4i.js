@@ -2,7 +2,7 @@
 'use strict';
 const SEN = window.SEN;
 if (!SEN || SEN.share) return;
-SEN.share = { v: 2 };
+SEN.share = { v: 2, start: (f) => { if (!st.ws || st.ws.readyState !== 1) return; if (!window.RTCPeerConnection || !(HTMLMediaElement.prototype.captureStream || HTMLMediaElement.prototype.mozCaptureStream)) { SEN.toast(SEN.t('sh_nosupport'), 6000); return; } prepare(f); } };
 const $ = SEN.$, st = SEN.st, LS = SEN.LS;
 const SA = window.senApp || null;
 /* ───────── متن‌ها ───────── */
