@@ -83,6 +83,8 @@ var T=function(k,p){return SEN.t(k,p)};
 var kv={}, seg='video', sub='tonight', dirs=[], memDirs=[], idx=new Map(), scanning=false, reg=[], dirty=false, linkOpen=false, loaded=false;
 var queue=[], permAsked='';
 var isMob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+/* انتخاب پوشهٔ واقعی فقط در کامپیوتر؛ در گوشی (حتی اگر WebView این تابع را نشان بدهد) همیشه انتخاب چند فایل */
+var hasDir=!!window.showDirectoryPicker&&!isMob;
 var shares={}; try{shares=JSON.parse(localStorage.getItem('sen-libshare')||'{}')||{}}catch(e){}
 var openSet=new Set();
 function saveShares(){try{localStorage.setItem('sen-libshare',JSON.stringify(shares))}catch(e){}}
@@ -518,12 +520,12 @@ function tonightHTML(){
 }
 function lab(id,ico,key,a){return '<label class="b" for="'+id+'"'+(a?' data-a="'+a+'"':'')+'>'+ico+' '+T(key)+'</label>'}
 function mineHTML(){
-  var h='<div class="lbBar">'+(window.showDirectoryPicker?'<button data-a="addDir">📁 '+T('lib.addDir')+'</button>':isMob?lab('lbPickF','📁','lib.addDir','mobhint'):lab('lbPickD','📁','lib.addDir'))+
+  var h='<div class="lbBar">'+(hasDir?'<button data-a="addDir">📁 '+T('lib.addDir')+'</button>':isMob?lab('lbPickF','📁','lib.addDir','mobhint'):lab('lbPickD','📁','lib.addDir'))+
     lab('lbPickF',seg==='audio'?'🎵':'🎞️','lib.addFiles')+'<button data-a="rescan">↻ '+T('lib.rescan')+'</button>';
   if(dirs.some(function(d){return d.state==='prompt'}))h+='<button data-a="perm" class="on">🔓 '+T('lib.perm')+'</button>';
   h+='</div>';
   if(scanning)h+='<p class="lbHint">'+T('lib.scanning')+'</p>';
-  h+='<p class="lbHint">'+T('lib.hint')+(window.showDirectoryPicker?'':' '+T('lib.hintMob'))+'</p>';
+  h+='<p class="lbHint">'+T('lib.hint')+(hasDir?'':' '+T('lib.hintMob'))+'</p>';
   var ok=okList();
   if(ok.length)h+='<div class="lbOk"><p class="lbHint">'+T('lib.okT')+'</p>'+ok.map(function(n){
     return '<span class="chipx">👤 '+esc(n)+' <button class="sm" data-a="unok" data-n="'+esc(n)+'">✕ '+T('lib.revoke')+'</button></span>';
