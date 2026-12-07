@@ -31,6 +31,7 @@ function media(){return SEN.player&&SEN.player.media||null}
 function mkey(){var m=media();return m?String(m.name||'')+'|'+(m.size||0):''}
 function kvKey(){var k=mkey();return k?'ly_'+hash(k).toString(36):''}
 function pv(v){if(typeof v==='string'){try{return JSON.parse(v)}catch(e){return null}}return v}
+function wide(){return !!(window.matchMedia&&window.matchMedia('(min-width:901px)').matches)}
 /* ---------- تجزیهٔ LRC ---------- */
 function parseText(text){
   var lines=String(text).split(/\r?\n/), out=[], off=0, re=/\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g;
@@ -55,25 +56,38 @@ function parseText(text){
 /* ---------- ظاهر ---------- */
 var css=D.createElement('style');
 css.textContent=
-'#senLy{position:absolute;inset:0;z-index:25;display:flex;flex-direction:column;gap:10px;padding:58px 14px 178px;background:rgba(8,6,16,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;border-radius:inherit}'+
-'@media (max-width:900px){#senLy{padding-bottom:132px}}'+
-'#senLy .ly-h{display:flex;align-items:center;gap:10px}'+
+'#senLy{position:absolute;inset:0;z-index:25;display:flex;flex-direction:column;gap:10px;padding:58px 14px 178px;background:rgba(8,6,16,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;border-radius:inherit;overflow:hidden}'+
+'#senLy[hidden]{display:none!important}'+
+'#senLy .ly-h{display:flex;align-items:center;gap:8px;flex:none}'+
 '#senLy .ly-hh{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}'+
 '#senLy .ly-n{color:var(--gold2,#f5d77a);font-weight:800;word-break:break-word;unicode-bidi:plaintext}'+
 '#senLy .ly-by{font-size:12px;opacity:.65}'+
-'#senLy .ly-x{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;font-size:14px}'+
-'#senLy .ly-box{position:relative;flex:1;min-height:90px;overflow-y:auto;text-align:center;font-size:17px;line-height:2.1;padding:10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}'+
+'#senLy .ly-x{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;font-size:14px;padding:0}'+
+'#senLy .ly-pp{display:none}'+
+'#senLy .ly-box{position:relative;flex:1;min-height:60px;overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:center;font-size:17px;line-height:2.1;padding:10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}'+
 '#senLy .ly-l{opacity:.5;transition:opacity .25s,color .25s,font-size .25s;padding:0 4px;word-break:break-word}'+
 '#senLy .ly-l.on{opacity:1;color:var(--gold2,#f5d77a);font-size:20px;font-weight:800}'+
 '#senLy .ly-p{padding:0 4px;word-break:break-word;min-height:1.4em}'+
 '#senLy .ly-empty{opacity:.7;padding:26px 8px;font-size:14px}'+
-'#senLy .ly-ed{flex:none;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px 10px;background:rgba(255,255,255,.06)}'+
+'#senLy .ly-ed{flex:none;max-height:55%;overflow-y:auto;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px 10px;background:rgba(255,255,255,.06)}'+
 '#senLy .ly-ed summary{cursor:pointer;font-weight:700;padding:4px 0;font-size:13px}'+
-'#senLy .ly-ed textarea{width:100%;height:84px;margin-top:6px;padding:9px;border-radius:12px;background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.16);resize:none;font:inherit;font-size:14px;outline:none}'+
+'#senLy .ly-ed textarea{width:100%;box-sizing:border-box;height:84px;margin-top:6px;padding:9px;border-radius:12px;background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.16);resize:none;font:inherit;font-size:14px;outline:none}'+
 '#senLy .ly-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}'+
 '#senLy .ly-b button{flex:1 1 auto;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.16);font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}'+
 '#senLy .ly-b .ly-gold{background:linear-gradient(135deg,var(--gold2,#f5d77a),var(--gold,#d4af37));color:#1a1200;border-color:transparent;font-weight:700}'+
 '#senLy .ly-hint{opacity:.6;font-size:11.5px;line-height:1.8;margin-top:4px}'+
+/* گوشی: تمام‌صفحه، جمع‌وجور */
+'@media (max-width:900px){'+
+'#senLy{position:fixed;z-index:400;border-radius:0;gap:8px;background:rgba(8,6,16,.95);padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 12px)}'+
+'#senLy .ly-n{font-size:15px}'+
+'#senLy .ly-x,#senLy .ly-pp{width:40px;height:40px;font-size:16px}'+
+'#senLy .ly-pp{display:inline-flex;align-items:center;justify-content:center}'+
+'#senLy .ly-box{font-size:16px;line-height:2;padding:8px}'+
+'#senLy .ly-l.on{font-size:18px}'+
+'#senLy .ly-ed textarea{height:64px;font-size:13px}'+
+'#senLy .ly-b button{font-size:12px;padding:8px 6px;white-space:normal}'+
+'#senLy .ly-hint{font-size:11px;line-height:1.6}'+
+'}'+
 /* دکمهٔ متن آهنگ در نوار پلیر: فقط برای آهنگ */
 '#senUI .sc-act [data-c=lyr]{display:none}'+
 '#senUI.aud .sc-act [data-c=lyr]{display:inline-flex}'+
@@ -86,13 +100,17 @@ function ensure(){
   if(getComputedStyle(w).position==='static') w.style.position='relative';
   el=D.createElement('div'); el.id='senLy'; el.hidden=true;
   el.innerHTML=
-  '<div class="ly-h"><div class="ly-hh"><b class="ly-n" dir="auto"></b><small class="ly-by"></small></div><button type="button" class="ly-x" aria-label="close">✕</button></div>'+
+  '<div class="ly-h"><div class="ly-hh"><b class="ly-n" dir="auto"></b><small class="ly-by"></small></div><button type="button" class="ly-x ly-pp" aria-label="play/pause">⏯</button><button type="button" class="ly-x ly-cl" aria-label="close">✕</button></div>'+
   '<div class="ly-box"></div>'+
   '<details class="ly-ed"><summary></summary><textarea dir="auto"></textarea>'+
   '<div class="ly-b"><button type="button" class="ly-gold" data-a="save"></button><button type="button" data-a="file"></button><button type="button" data-a="clr"></button></div>'+
   '<div class="ly-hint"></div></details>';
   w.appendChild(el);
-  q('.ly-x').onclick=function(){setOpen(false)};
+  q('.ly-cl').onclick=function(){setOpen(false)};
+  q('.ly-pp').onclick=function(){
+    var v=SEN.player&&SEN.player.video; if(!v) return;
+    if(v.paused){var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause();
+  };
   q('[data-a=save]').onclick=function(){save(q('textarea').value)};
   q('[data-a=file]').onclick=pickFile;
   q('[data-a=clr]').onclick=clearLy;
@@ -146,7 +164,8 @@ function setOpen(on){
     if(!ensure()){open=false;return}
     refresh();
     var k=kvKey(), rec=k?pv(map[k]):null;
-    if(!rec||!rec.x) q('.ly-ed').open=true;
+    /* در گوشی خودکار باز نمی‌شود تا جا را نگیرد */
+    q('.ly-ed').open=(!rec||!rec.x)&&wide();
   }
   sync();
 }
