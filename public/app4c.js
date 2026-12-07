@@ -242,8 +242,13 @@ function setMode(m) {
   video.classList.toggle('aud', aud);
 }
 function showTap(on) {
+  const was = tapOn;
   tapOn = on; tapOv.hidden = !on;
-  if (on) $('#tapT').textContent = SEN.t('tap_play');
+  if (on) {
+    $('#tapT').textContent = SEN.t('tap_play');
+    /* اعلان بالای صفحه: دکمهٔ ضربه ممکن است پشت صفحهٔ جلوه‌های موزیک پنهان بماند */
+    if (!was) SEN.toast(SEN.t('tap_play'), 4000);
+  }
 }
 function renderNow() {
   const bar = $('#nowBar'); bar.textContent = '';
@@ -464,6 +469,8 @@ $('#tapBtn').onclick = () => {
   if (ytKind === 'yt') { applyYT(true); if (ytP && ytP.playVideo) { ytGuard = Date.now() + 1500; ytP.playVideo(); } return; }
   apply(true); if (S.playing && video.paused) tryPlay();
 };
+/* وقتی پخش خودکار بسته شده، لمس یا کلیک هر جای صفحه پخش را ادامه می‌دهد */
+document.addEventListener('pointerdown', () => { if (tapOn) $('#tapBtn').click(); }, true);
 /* حلقه‌ی اصلاح تاخیر */
 setInterval(() => {
   if (mode !== 'play' || !ready || !S.playing || video.paused || video.seeking || video.readyState < 3) return;
