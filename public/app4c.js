@@ -95,6 +95,7 @@ const ACC = {
   audio: 'audio/*,.mp3,.m4a,.flac,.opus,.wav,.ogg,.aac,.wma',
   video: 'video/*,.mkv,.mp4,.webm,.mov,.avi,.m4v',
 };
+const MS = navigator.mediaSession || null; // کنترل و نام آهنگ در صفحهٔ قفل
 const stage = $('#stage');
 const video = document.createElement('video');
 video.id = 'vid';
@@ -179,6 +180,29 @@ SEN.sources = [
   { id: 'file', icon: '📁', t: 'src_file', d: 'src_file_d', run: () => pickFile('new') },
   { id: 'url', icon: '🔗', t: 'src_url', d: 'src_url_d', run: () => { $('#urlBox').hidden = false; $('#urlErr').textContent = ''; setTimeout(() => $('#urlIn').focus(), 50); }, keepOpen: true },
 ];
+/* ───────── صفحهٔ قفل: فقط برای آهنگ نام نشان داده می‌شود ───────── */
+function session() {
+  if (!MS) return;
+  try {
+    if (cur && curType === 'audio' && mode === 'play' && window.MediaMetadata) MS.metadata = new MediaMetadata({ title: cur.name || '', artist: cur.by || '', album: 'SENParty' });
+    else MS.metadata = null;
+  } catch {}
+}
+function sessState(s) { if (MS) { try { MS.playbackState = s; } catch {} } }
+if (MS) {
+  const h = (a, f) => { try { MS.setActionHandler(a, f); } catch {} };
+  h('play', () => {
+    if (mode !== 'play') return;
+    if (!S.playing) localAct('play');
+    const p = video.play(); if (p && p.catch) p.catch(() => {});
+  });
+  h('pause', () => {
+    if (mode !== 'play') return;
+    if (S.playing) localAct('pause');
+    video.pause();
+  });
+  h('seekto', (d) => { if (mode === 'play' && d && isFinite(d.seekTime)) { try { video.currentTime = d.seekTime; } catch {} } });
+}
 /* ───────── شناخت لینک یوتیوب و آپارات ───────── */
 function ytId(u) {
   try {
@@ -225,6 +249,7 @@ function renderNow() {
   const bar = $('#nowBar'); bar.textContent = '';
   const m = cur;
   $('#acT').textContent = m ? m.name : '';
+  session();
   if (!m) return;
   const t = document.createElement('span'); t.className = 't';
   const b = document.createElement('b'); b.textContent = (m.type === 'audio' ? '🎵 ' : m.mode === 'live' ? '📡 ' : '🎬 ') + m.name;
@@ -392,11 +417,20 @@ video.addEventListener('canplay', () => { if (ready && S.playing && video.paused
 video.addEventListener('playing', () => showTap(false));
 video.addEventListener('play', () => {
   audioCard.classList.add('on');
+  sessState('playing');
   if (ready && mode === 'play' && !S.playing) localAct('play');
 });
 video.addEventListener('pause', () => {
   audioCard.classList.remove('on');
-  if (!ready || mode !== 'play' || !S.playing || video.ended || document.hidden) return;
+  sessState('paused');
+  if (!ready || mode !== 'play' || !S.playing || video.ended) return;
+  if (document.hidden) {
+    /* قفل شدن صفحه یا رفتن به برنامهٔ دیگر: به اتاق «توقف» نفرست؛ برای آهنگ یک بار دوباره ادامه بده */
+    if (curType === 'audio') setTimeout(() => {
+      if (S.playing && video.paused && !video.ended && mode === 'play') { const p = video.play(); if (p && p.catch) p.catch(() => {}); }
+    }, 300);
+    return;
+  }
   localAct('pause');
 });
 video.addEventListener('seeked', () => {
@@ -418,6 +452,12 @@ video.addEventListener('error', () => {
   let key = k[0] === 'u' ? 'link_fail' : 'bad_format';
   if (k[0] === 'u' && /^http:/i.test(k.slice(2)) && location.protocol === 'https:') key = 'link_http';
   SEN.toast(SEN.t(key) + (c ? ' (' + c + ')' : ''), 8000);
+});
+/* برگشت به برنامه بعد از قفل صفحه: وضعیت اتاق را دوباره بگیر و ادامه بده */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || mode !== 'play') return;
+  if (st.connected && st.room) SEN.send({ t: 'get-state' });
+  apply(false);
 });
 $('#tapBtn').onclick = () => {
   showTap(false);
