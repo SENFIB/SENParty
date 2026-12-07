@@ -38,7 +38,6 @@ jobs:
         continue-on-error: true
         run: |
           cd "$GITHUB_WORKSPACE/app-android/www/nodejs"
-          B0=$(du -sk . | cut -f1)
           rm -f site/admin4.html site/admin-app.json site/admin-icon.svg site/admin-sw.js
           [ -d node_modules/vazirmatn ] && find node_modules/vazirmatn -type f \( -name '*.ttf' -o -name '*.otf' -o -name '*.eot' -o -name '*.zip' \) -delete
           rm -rf /tmp/bt /tmp/bd
@@ -59,7 +58,6 @@ jobs:
             find node_modules -mindepth 1 -maxdepth 1 ! -name vazirmatn -exec rm -rf {} +
             echo "bundled OK"
           else echo "::warning::Bundle test failed. Keeping the normal server files."; tail -20 /tmp/bt.log || true; fi
-          echo "## Phone server folder: before ${B0} KB, after $(du -sk . | cut -f1) KB" >> "$GITHUB_STEP_SUMMARY"
       - name: Add phone plugins (Node, orientation, device)
         continue-on-error: true
         run: |
@@ -88,7 +86,6 @@ jobs:
           c.appendUserAgent=ua;
           c.android=Object.assign({},c.android||{},{appendUserAgent:ua,allowMixedContent:true});
           fs.writeFileSync('capacitor.config.json',JSON.stringify(c,null,2));
-          console.log('edition',ed,'appId',c.appId,'name',c.appName,'marker',ua);
           EOF
           node /tmp/ed.js
       - name: Add Android
@@ -110,7 +107,6 @@ jobs:
           sed -i "s#<string name=\"app_name\">[^<]*</string>#<string name=\"app_name\">$EN</string>#;s#<string name=\"title_activity_main\">[^<]*</string>#<string name=\"title_activity_main\">$EN</string>#" values/strings.xml
           mkdir -p values-fa
           printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">%s</string>\n    <string name="title_activity_main">%s</string>\n</resources>\n' "$FA" "$FA" > values-fa/strings.xml
-          { echo "## App name ($ED)"; echo '```'; grep -h "app_name" values/strings.xml values-fa/strings.xml; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Keep phone network alive (foreground service)
         continue-on-error: true
         run: |
@@ -191,7 +187,6 @@ jobs:
           cd app-android/android/app
           VC=$((GITHUB_RUN_NUMBER + 100)); VN="1.0.$GITHUB_RUN_NUMBER"
           sed -i "s/versionCode [0-9][0-9]*/versionCode $VC/;s/versionName \"[^\"]*\"/versionName \"$VN\"/" build.gradle
-          { echo "## Edition: $ED"; echo "App version: $VN (code $VC)"; echo "Package: $(grep -o 'applicationId "[^"]*"' build.gradle)"; } >> "$GITHUB_STEP_SUMMARY"
       - name: Signing (check secrets, decode keystore, add signingConfig)
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -244,7 +239,6 @@ jobs:
         run: |
           cd app-android
           npx cap sync android
-          { echo "## Edition marker check ($ED)"; echo '```'; grep -n "appendUserAgent\|appId\|allowMixedContent" android/app/src/main/assets/capacitor.config.json || echo 'marker NOT found in capacitor.config.json'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           cd android
           chmod +x gradlew
           set +e
@@ -274,7 +268,6 @@ jobs:
           AS=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$AS" verify --verbose --print-certs "$APK" | tee /tmp/sig.log
           if grep -qi "Android Debug" /tmp/sig.log; then echo "::error::APK is signed with the DEBUG key, not your key"; exit 1; fi
-          { echo "## APK signature ($ED)"; echo '```'; grep -E "Verifies|Verified using|certificate SHA-256|certificate DN" /tmp/sig.log; echo '```'; echo "## APK size ($ED): $(du -h "$APK" | cut -f1)"; echo '```'; unzip -lv "$APK" | awk 'NR>3 && $3+0>0 {printf "%.1f MB  %s\n",$3/1048576,$8}' | sort -rn | head -15; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
