@@ -13,7 +13,9 @@ fa:{'lib.tonight':'امشب','lib.mine':'کتابخانهٔ من','lib.friends':
 'lib.hintMob':'این مرورگر از پوشهٔ دائمی پشتیبانی نمی‌کند؛ فایل‌های انتخاب‌شده تا بستن برنامه می‌مانند. برای پوشهٔ دائمی از Chrome یا Edge رایانه یا برنامهٔ ویندوز استفاده کنید.',
 'lib.noNext':'آیتم بعدی در لیست امشب نیست.','lib.noPrev':'آیتم قبلی در لیست امشب نیست.','lib.noCur':'ابتدا چیزی را پخش کنید.',
 'lib.dup':'این مورد قبلاً در لیست هست.','lib.added':'به لیست امشب اضافه شد.','lib.scanning':'در حال بررسی پوشه‌ها…',
-'lib.needperm':'برای پخش خودکار از کتابخانه، در بخش «کتابخانهٔ من» دسترسی را فعال کنید.','lib.session':'فایل‌های این نشست'},
+'lib.needperm':'برای پخش خودکار از کتابخانه، در بخش «کتابخانهٔ من» دسترسی را فعال کنید.','lib.session':'فایل‌های این نشست',
+'lib.noFolder':'این دستگاه انتخاب پوشه را پشتیبانی نمی‌کند. فایل‌ها را (چندتا را با هم) انتخاب کن.',
+'lib.filesAdded':'{n} فایل اضافه شد. برای نمایش به دوستان، تیک کنارش را بزن.','lib.noneValid':'فایل صوتی یا تصویری قابل‌پخش پیدا نشد.'},
 en:{'lib.tonight':'Tonight','lib.mine':'My library','lib.friends':'Friends','lib.movies':'Movies','lib.music':'Music',
 'lib.empty':'The list is empty. Add items from "My library" or "Friends".','lib.addLink':'Add link','lib.linkName':'Name (optional)','lib.add':'Add',
 'lib.badLink':'The link must start with http or https.','lib.poll':'Poll from this list','lib.pollV':'What do we watch tonight?','lib.pollM':'What do we listen to tonight?',
@@ -24,7 +26,9 @@ en:{'lib.tonight':'Tonight','lib.mine':'My library','lib.friends':'Friends','lib
 'lib.hintMob':'This browser has no persistent folder support; picked files last until you close the app. Use desktop Chrome/Edge or the Windows app for permanent folders.',
 'lib.noNext':'No next item in tonight list.','lib.noPrev':'No previous item in tonight list.','lib.noCur':'Play something first.',
 'lib.dup':'Already in the list.','lib.added':'Added to tonight list.','lib.scanning':'Scanning folders…',
-'lib.needperm':'For auto-play from your library, enable access in "My library".','lib.session':'Files this session'},
+'lib.needperm':'For auto-play from your library, enable access in "My library".','lib.session':'Files this session',
+'lib.noFolder':'This device cannot pick a folder. Choose files instead (several at once).',
+'lib.filesAdded':'{n} file(s) added. Tick them to show them to friends.','lib.noneValid':'No playable audio or video file found.'},
 ar:{'lib.tonight':'الليلة','lib.mine':'مكتبتي','lib.friends':'الأصدقاء','lib.movies':'الأفلام','lib.music':'الموسيقى',
 'lib.empty':'القائمة فارغة. أضف عناصر من «مكتبتي» أو «الأصدقاء».','lib.addLink':'إضافة رابط','lib.linkName':'الاسم (اختياري)','lib.add':'إضافة',
 'lib.badLink':'يجب أن يبدأ الرابط بـ http أو https.','lib.poll':'تصويت من هذه القائمة','lib.pollV':'ماذا نشاهد الليلة؟','lib.pollM':'ماذا نسمع الليلة؟',
@@ -35,9 +39,11 @@ ar:{'lib.tonight':'الليلة','lib.mine':'مكتبتي','lib.friends':'الأ
 'lib.hintMob':'هذا المتصفح لا يدعم المجلدات الدائمة؛ الملفات المختارة تبقى حتى إغلاق التطبيق.',
 'lib.noNext':'لا يوجد عنصر تالٍ في قائمة الليلة.','lib.noPrev':'لا يوجد عنصر سابق في قائمة الليلة.','lib.noCur':'شغّل شيئاً أولاً.',
 'lib.dup':'موجود في القائمة.','lib.added':'تمت الإضافة إلى قائمة الليلة.','lib.scanning':'جارٍ فحص المجلدات…',
-'lib.needperm':'للتشغيل التلقائي من مكتبتك، فعّل الوصول في «مكتبتي».','lib.session':'ملفات هذه الجلسة'}
+'lib.needperm':'للتشغيل التلقائي من مكتبتك، فعّل الوصول في «مكتبتي».','lib.session':'ملفات هذه الجلسة',
+'lib.noFolder':'هذا الجهاز لا يدعم اختيار مجلد. اختر الملفات بدلاً من ذلك (عدة ملفات معاً).',
+'lib.filesAdded':'تمت إضافة {n} ملف. ضع علامة عليها لإظهارها للأصدقاء.','lib.noneValid':'لم يتم العثور على ملف صوتي أو فيديو قابل للتشغيل.'}
 });
-var T=function(k){return SEN.t(k)};
+var T=function(k,p){return SEN.t(k,p)};
 /* ---------- state ---------- */
 var kv={}, seg='video', sub='tonight', dirs=[], memDirs=[], idx=new Map(), scanning=false, reg=[], dirty=false, linkOpen=false;
 var shares={}; try{shares=JSON.parse(localStorage.getItem('sen-libshare')||'{}')||{}}catch(e){}
@@ -89,7 +95,7 @@ async function scan(ask){
   }
   rebuildIdx();scanning=false;publishLib();render();
 }
-function rebuildIdx(){idx=new Map();allDirs().forEach(function(d){(d.files||[]).forEach(function(f){idx.set(f.s+':'+f.n,f)})})}
+function rebuildIdx(){idx=new Map();allDirs().forEach(function(d){(d.files||[]).forEach(function(f){idx.set(f.s+':'+f.n,f)})});setTimeout(autoMatch,100)}
 function getFile(rec){return rec.f?Promise.resolve(rec.f):rec.h.getFile()}
 async function addFolder(){
   if(window.showDirectoryPicker){
@@ -100,24 +106,33 @@ async function addFolder(){
       openSet.add('D|'+d.id);await scan(false);return;
     }catch(e){if(e&&e.name==='AbortError')return}
   }
-  pickInput(true);
+  var touch=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||/Android|iPhone|iPad/i.test(navigator.userAgent);
+  if(touch){SEN.toast(T('lib.noFolder'));pickInput(false,true)}
+  else pickInput(true);
 }
-function pickInput(folder){
-  var i=document.createElement('input');i.type='file';i.multiple=true;
-  if(folder){i.webkitdirectory=true}else{i.accept=seg==='audio'?'audio/*,.flac,.opus,.m4a':'video/*,.mkv'}
+function pickInput(folder,any){
+  var i=document.createElement('input');i.type='file';i.multiple=true;i.style.display='none';
+  if(folder){i.webkitdirectory=true}
+  else i.accept=any?'audio/*,video/*,.mkv,.flac,.opus,.m4a':(seg==='audio'?'audio/*,.flac,.opus,.m4a':'video/*,.mkv');
+  i.oncancel=function(){i.remove()};
   i.onchange=function(){
-    var fs=Array.prototype.slice.call(i.files||[]);if(!fs.length)return;
+    var fs=Array.prototype.slice.call(i.files||[]);i.remove();
+    if(!fs.length)return;
     var root=(folder&&fs[0].webkitRelativePath)?fs[0].webkitRelativePath.split('/')[0]:T('lib.session');
     var d=memDirs.filter(function(x){return x.name===root})[0];
     if(!d){d={id:'m'+hash(root).toString(36),name:root,mem:true,state:'ok',files:[]};memDirs.push(d)}
+    var ok=0;
     fs.forEach(function(f){
       var ty=tyOf(f.name)||(/^video\//.test(f.type)?'video':/^audio\//.test(f.type)?'audio':'');if(!ty)return;
       var rel=f.webkitRelativePath?f.webkitRelativePath.split('/').slice(1,-1).join('/'):'';
       if(d.files.some(function(x){return x.n===f.name&&x.s===f.size&&x.p===rel}))return;
-      d.files.push({n:f.name,p:rel,s:f.size,ty:ty,f:f,d:d.id});
+      d.files.push({n:f.name,p:rel,s:f.size,ty:ty,f:f,d:d.id});ok++;
     });
+    if(!d.files.length)memDirs=memDirs.filter(function(x){return x!==d});
+    SEN.toast(ok?T('lib.filesAdded',{n:ok}):T('lib.noneValid'));
     openSet.add('D|'+d.id);rebuildIdx();publishLib();render();
   };
+  document.body.appendChild(i);
   i.click();
 }
 /* ---------- sharing ---------- */
@@ -183,20 +198,38 @@ function inject(file){
   try{s.run()}catch(e){}
   return !pend;
 }
-function playRec(rec){return getFile(rec).then(inject).catch(function(){return false})}
-function sendRaw(i){SEN.send({t:'media',mode:'file',type:i.ty,name:i.n,size:i.s,dur:0,key:ikey(i)})}
+/* برای رسانه‌ای که اتاق پخش می‌کند: فایل را بدون فرستادن پیام تازه در پلیر می‌گذارد */
+function injectMatch(file){
+  if(!SEN.pickFile)return inject(file);
+  pend=file;setTimeout(function(){pend=null},700);
+  try{SEN.pickFile('match')}catch(e){}
+  return !pend;
+}
+function playRec(rec,fn){return getFile(rec).then(fn||inject).catch(function(){return false})}
+function mediaOf(i){
+  return i.u?{mode:'url',type:i.ty,name:i.n,key:i.u,url:i.u}:{mode:'file',type:i.ty,name:i.n,size:i.s,dur:0,key:ikey(i)};
+}
+function sendMedia(i){SEN.send({t:'media',media:mediaOf(i)})}
 function playItem(i){
   if(!i)return;
-  if(i.u){SEN.send({t:'media',mode:'url',type:i.ty,name:i.n,size:0,dur:0,key:i.u,url:i.u});return}
+  if(i.u){sendMedia(i);return}
   var rec=idx.get(ikey(i));
-  if(rec){playRec(rec).then(function(ok){if(!ok)sendRaw(i)})}else sendRaw(i);
+  if(rec){playRec(rec).then(function(ok){if(!ok)sendMedia(i)})}else sendMedia(i);
+}
+/* رفتن خودکار به مورد بعدی: پیام «تمام شد، بعدی این است» می‌رود و پخش بعدی هم خودکار شروع می‌شود */
+var armed=null;
+function go(i,auto,m){
+  if(!auto||!m||!m.id){playItem(i);return}
+  var md=mediaOf(i);
+  armed={k:mkey(md).slice(0,200),t:Date.now()};
+  SEN.send({t:'ended',mid:m.id,next:md});
 }
 var warned=false;
 function autoMatch(){
   var p=SEN.player;if(!p||p.mode!=='need'||!p.media)return;
   if(p.media.mode&&p.media.mode!=='file')return;
   var rec=idx.get(mkey(p.media));if(!rec)return;
-  playRec(rec).then(function(ok){if(!ok&&!warned){warned=true;SEN.toast(T('lib.needperm'))}});
+  playRec(rec,injectMatch).then(function(ok){if(!ok&&!warned){warned=true;SEN.toast(T('lib.needperm'))}});
 }
 /* فهرست هم‌پوشهٔ آیتم جاری (کتابخانهٔ خودم یا کتابخانهٔ دوستان) برای پخش خودکار */
 function folderList(m,ty,k){
@@ -226,7 +259,7 @@ function step(dir,auto,m0){
     if(fi<0)return false;
     var fn=fi+dir;
     if(fn>=F.length||fn<0){if(ty==='audio'&&F.length>1)fn=(fn+F.length)%F.length;else return false}
-    playItem(F[fn]);return true;
+    go(F[fn],auto,m);return true;
   }
   if(ix<0){if(!L.length){SEN.toast(dir>0?T('lib.noNext'):T('lib.noPrev'));return false}ix=dir>0?-1:L.length}
   var n=ix+dir;
@@ -234,7 +267,7 @@ function step(dir,auto,m0){
     if(ty==='audio'&&L.length>1){n=(n+L.length)%L.length}
     else{if(!auto)SEN.toast(dir>0?T('lib.noNext'):T('lib.noPrev'));return false}
   }
-  playItem(L[n]);return true;
+  go(L[n],auto,m);return true;
 }
 function hookNav(){
   try{navigator.mediaSession.setActionHandler('nexttrack',function(){step(1)});navigator.mediaSession.setActionHandler('previoustrack',function(){step(-1)})}catch(e){}
@@ -492,7 +525,11 @@ SEN.on('tab',function(t){
   else if(t!=='lib')return;
   render();scan(false);
 });
-SEN.on('player:media',function(){setTimeout(autoMatch,250);setTimeout(autoMatch,1500);hookNav();render()});
+SEN.on('player:media',function(){
+  setTimeout(autoMatch,250);setTimeout(autoMatch,1500);hookNav();render();
+  var c=cur();
+  if(armed&&c&&Date.now()-armed.t<20000&&mkey(c)===armed.k){armed=null;SEN.send({t:'play',pos:0})}
+});
 /* پایان پخش: سرپرست بعد از ۰٫۷ ثانیه؛ بقیه به ترتیب شناسه با تأخیر بیشتر، فقط اگر مورد بعدی هنوز شروع نشده باشد */
 SEN.on('player:ended',function(){
   var m=cur();if(!m)return;
