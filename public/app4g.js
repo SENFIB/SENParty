@@ -19,8 +19,7 @@ fa:{'lib.tonight':'امشب','lib.mine':'کتابخانهٔ من','lib.friends':
 'ft.ask':'«{w}» می‌خواهد «{n}» را از روی دستگاه تو ببیند یا بشنود. پخش مستقیم از دستگاه تو برایش می‌رود؛ فایل جایی آپلود یا ذخیره نمی‌شود. تا پایان پخش، این برنامه باید روی دستگاه تو باز بماند.',
 'ft.once':'فقط این بار','ft.always':'همیشه مجاز','ft.no':'نه',
 'ft.has':'«{n}» روی دستگاه «{o}» است. می‌خواهی از دستگاه او پخش شود؟','ft.req':'پخش از دستگاه او','ft.off':'«{n}» روی دستگاه «{o}» است ولی او الان آنلاین نیست.',
-'ft.wait':'منتظر اجازهٔ «{o}»…','ft.conn':'در حال اتصال به دستگاه «{o}»…','ft.tap':'برای شنیدن یا دیدن، دکمه را بزن','ft.play':'پخش',
-'ft.cancel':'قطع','ft.close':'بستن',
+'ft.tap':'برای شنیدن یا دیدن، دکمه را بزن','ft.play':'پخش','ft.close':'بستن',
 'ft.denied':'«{o}» اجازه نداد.','ft.nofile':'«{o}» الان این را پخش نمی‌کند یا به اشتراک نگذاشته است.',
 'ft.fail':'اتصال مستقیم برقرار نشد. اگر دو دستگاه در شبکه‌های جدا هستند ممکن است اتصال ممکن نباشد.','ft.noans':'«{o}» جواب نداد.',
 'ft.granted':'دوستانی که همیشه مجازند','ft.revoke':'لغو اجازه'},
@@ -40,8 +39,7 @@ en:{'lib.tonight':'Tonight','lib.mine':'My library','lib.friends':'Friends','lib
 'ft.ask':'"{w}" wants to watch or hear "{n}" from your device. It is streamed live from your device; the file is not uploaded or saved anywhere. This app must stay open on your device while it plays.',
 'ft.once':'Just this once','ft.always':'Always allow','ft.no':'No',
 'ft.has':'"{n}" is on {o}\'s device. Play it from there?','ft.req':'Play from their device','ft.off':'"{n}" is on {o}\'s device but they are offline.',
-'ft.wait':'Waiting for {o} to allow…','ft.conn':'Connecting to {o}\'s device…','ft.tap':'Tap to watch or listen','ft.play':'Play',
-'ft.cancel':'Stop','ft.close':'Close',
+'ft.tap':'Tap to watch or listen','ft.play':'Play','ft.close':'Close',
 'ft.denied':'{o} did not allow it.','ft.nofile':'{o} is not playing this right now or has not shared it.',
 'ft.fail':'Direct connection failed. If the devices are on different networks it may be impossible.','ft.noans':'{o} did not answer.',
 'ft.granted':'Friends always allowed','ft.revoke':'Revoke'},
@@ -61,8 +59,7 @@ ar:{'lib.tonight':'الليلة','lib.mine':'مكتبتي','lib.friends':'الأ
 'ft.ask':'«{w}» يريد مشاهدة أو سماع «{n}» من جهازك. يُبث مباشرة من جهازك ولا يُرفع الملف أو يُحفظ في أي مكان. يجب أن يبقى التطبيق مفتوحاً على جهازك أثناء التشغيل.',
 'ft.once':'هذه المرة فقط','ft.always':'مسموح دائماً','ft.no':'لا',
 'ft.has':'«{n}» على جهاز «{o}». هل تريد التشغيل من جهازه؟','ft.req':'التشغيل من جهازه','ft.off':'«{n}» على جهاز «{o}» لكنه غير متصل الآن.',
-'ft.wait':'بانتظار إذن «{o}»…','ft.conn':'جارٍ الاتصال بجهاز «{o}»…','ft.tap':'اضغط للمشاهدة أو الاستماع','ft.play':'تشغيل',
-'ft.cancel':'إيقاف','ft.close':'إغلاق',
+'ft.tap':'اضغط للمشاهدة أو الاستماع','ft.play':'تشغيل','ft.close':'إغلاق',
 'ft.denied':'«{o}» لم يسمح.','ft.nofile':'«{o}» لا يشغّل هذا الآن أو لم يشاركه.',
 'ft.fail':'فشل الاتصال المباشر. إذا كان الجهازان في شبكتين مختلفتين فقد يتعذر ذلك.','ft.noans':'«{o}» لم يرد.',
 'ft.granted':'أصدقاء مسموح لهم دائماً','ft.revoke':'إلغاء الإذن'}
@@ -333,15 +330,17 @@ function onReq(d,from){
   var rec=idx.get(d.s+':'+d.n);
   if(!rec||!eff(rec.d,fileFull(rec)))return reply(from,d.id,false,'nofile');
   var who=nameById(from)||String(d.who||'?'),u=uidOf(who);
-  if(grants[u]||tmpOk[u])return serve(from,d.id,d.mk);
-  asks.push({id:d.id,from:from,who:who,n:d.n,mk:d.mk});ftRender();
+  if(grants[u]||tmpOk[u])return serve(from,d.id,d.mk,d.go);
+  asks.push({id:d.id,from:from,who:who,n:d.n,mk:d.mk,go:d.go});ftRender();
 }
-function serve(to,id,mk){
-  var t0=Date.now();
+/* go: دوستی که تازه ▶ زده؛ اگر پخش نیست، خودِ صاحب فایل «پخش» را می‌فرستد */
+function serve(to,id,mk,go){
+  var t0=Date.now(),sent=false;
   (function w(){
     if(dead[id])return;
     var p=SEN.player,v=p&&p.video,ms=null;
     if(p&&p.mode==='play'&&v&&mkey(p.media)===mk){
+      if(go&&!sent&&!p.S.playing){sent=true;SEN.send({t:'play',pos:v.currentTime||0})}
       try{ms=v.captureStream?v.captureStream():(v.mozCaptureStream?v.mozCaptureStream():null)}catch(e){}
       if(ms&&ms.getTracks().length)return begin(to,id,mk,ms,v.duration);
     }
@@ -378,10 +377,11 @@ function offerInfo(){
   });
   return r;
 }
+function autoOk(o){return !!(o&&o.to&&noAuto!==o.mk&&(Date.now()-wantF<20000||okO[uidOf(o.o)]))}
 function wantAuto(){
   var o=offerInfo();ftRender();
-  if(!o||!o.to||R||noAuto===o.mk)return;
-  if(Date.now()-wantF<20000||okO[uidOf(o.o)])startReq(o);
+  if(!o||R||!autoOk(o))return;
+  startReq(o);
 }
 function showStream(r){
   var sw=document.getElementById('stageWrap')||document.body;
@@ -402,15 +402,16 @@ function fail(r,k){if(R!==r)return;kill(r);hideStream();r.state='fail';r.err=k;f
 function startReq(a){
   if(!a.to)return SEN.toast(T('ft.off',{n:a.name,o:a.o}));
   if(R&&R.state!=='fail')return;
-  var id=Math.random().toString(36).slice(2,10),r={id:id,name:a.name,size:a.size,o:a.o,to:a.to,mk:a.mk,state:'wait',q:[],tap:0,dur:0};
+  var id=Math.random().toString(36).slice(2,10),go=Date.now()-wantF<20000?1:0,r={id:id,name:a.name,size:a.size,o:a.o,to:a.to,mk:a.mk,state:'wait',q:[],tap:0,dur:0,go:go};
   R=r;
-  sig(a.to,{ft:'req',id:id,n:a.name,s:a.size,mk:a.mk,who:myName()});
+  sig(a.to,{ft:'req',id:id,n:a.name,s:a.size,mk:a.mk,who:myName(),go:go});
   r.tm=setTimeout(function(){if(r.state==='wait')fail(r,'ft.noans')},60000);
   ftRender();
 }
 function onOff(d,from){
   var r=R;if(!r||r.id!==d.id)return;
   r.to=from;r.dur=+d.dur||0;
+  var m0=cur();if(m0&&r.dur>0)m0.dur=r.dur;
   ice().then(function(cfg){
     var pc=new RTCPeerConnection(cfg);r.pc=pc;
     pc.onicecandidate=function(e){if(e.candidate)sig(from,{ft:'ice',id:r.id,c:e.candidate})};
@@ -420,6 +421,8 @@ function onOff(d,from){
       r.ms=(e.streams&&e.streams[0])||new MediaStream([e.track]);
       clearTimeout(r.tm);r.state='live';okO[uidOf(r.o)]=1;sv('sen-fto',okO);
       showStream(r);ftRender();
+      var p=SEN.player;
+      if(r.go&&p&&p.S&&!p.S.playing)SEN.send({t:'play',pos:p.S.pos||0});
     };
     return pc.setRemoteDescription(d.sdp).then(function(){flush(r);return pc.createAnswer()}).then(function(a){return pc.setLocalDescription(a)}).then(function(){sig(from,{ft:'ans',id:r.id,sdp:pc.localDescription})});
   }).catch(function(){fail(r,'ft.fail')});
@@ -448,20 +451,18 @@ SEN.on('ws:sig',function(m){
     asks=asks.filter(function(a){return a.id!==d.id});ftRender();
   }
 });
+/* کارت‌ها: درخواست اجازه (برای صاحب فایل)، «▶ پخش» اگر مرورگر پخش خودکار را بست، خطا، و «پخش از دستگاه او» فقط وقتی پخش خودکار شروع نمی‌شود */
 function ftRender(){
   var b=document.getElementById('ftBox');if(!b)return;
   var h='',c=function(t,btn){return '<div class="ftC"><p>'+t+'</p><div>'+btn+'</div></div>'};
   var B=function(f,l,id){return '<button data-f="'+f+'"'+(id?' data-id="'+esc(id)+'"':'')+'>'+l+'</button>'};
   asks.forEach(function(a){h+=c(T('ft.ask',{w:esc(a.who),n:esc(a.n)}),B('once','✅ '+T('ft.once'),a.id)+B('always','♾️ '+T('ft.always'),a.id)+B('no','⛔ '+T('ft.no'),a.id))});
   if(R){
-    var o=esc(R.o);
-    if(R.state==='wait')h+=c(T('ft.wait',{o:o}),B('cancel',T('ft.cancel')));
-    else if(R.state==='recv')h+=c(T('ft.conn',{o:o}),B('cancel',T('ft.cancel')));
-    else if(R.state==='live'){if(R.tap)h+=c(T('ft.tap'),B('tap','▶ '+T('ft.play')))}
-    else h+=c(T(R.err,{o:o}),B('close','✕ '+T('ft.close')));
+    if(R.state==='live'){if(R.tap)h+=c(T('ft.tap'),B('tap','▶ '+T('ft.play')))}
+    else if(R.state==='fail')h+=c(T(R.err,{o:esc(R.o)}),B('close','✕ '+T('ft.close')));
   }else{
     var f=offerInfo();
-    if(f)h+=f.to?c(T('ft.has',{n:esc(f.name),o:esc(f.o)}),B('req','📥 '+T('ft.req'))):c(T('ft.off',{n:esc(f.name),o:esc(f.o)}),'');
+    if(f&&!autoOk(f))h+=f.to?c(T('ft.has',{n:esc(f.name),o:esc(f.o)}),B('req','📥 '+T('ft.req'))):c(T('ft.off',{n:esc(f.name),o:esc(f.o)}),'');
   }
   if(b.__h!==h){b.__h=h;b.innerHTML=h}
 }
@@ -475,13 +476,12 @@ function ftClick(e){
     else{
       if(f==='always'){grants[uidOf(a.who)]=a.who;sv('sen-ftg',grants);render()}
       else tmpOk[uidOf(a.who)]=1;
-      serve(a.from,a.id,a.mk);
+      serve(a.from,a.id,a.mk,a.go);
     }
     ftRender();return;
   }
   if(f==='req'){var o=offerInfo();if(o){noAuto='';startReq(o)}}
   else if(f==='tap'&&R){R.tap=0;if(fv){var q=fv.play();if(q&&q.catch)q.catch(function(){})}ftRender()}
-  else if(f==='cancel'&&R){noAuto=R.mk;endReq(true);ftRender()}
   else if(f==='close'&&R){noAuto=R.mk;R=null;ftRender()}
 }
 /* ---------- tonight poll ---------- */
