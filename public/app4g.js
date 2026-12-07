@@ -19,7 +19,7 @@ fa:{'lib.tonight':'امشب','lib.mine':'کتابخانهٔ من','lib.friends':
 'ft.ask':'«{w}» می‌خواهد «{n}» را از روی دستگاه تو ببیند یا بشنود. پخش مستقیم از دستگاه تو برایش می‌رود؛ فایل جایی آپلود یا ذخیره نمی‌شود. تا پایان پخش، این برنامه باید روی دستگاه تو باز بماند.',
 'ft.once':'فقط این بار','ft.always':'همیشه مجاز','ft.no':'نه',
 'ft.has':'«{n}» روی دستگاه «{o}» است. می‌خواهی از دستگاه او پخش شود؟','ft.req':'پخش از دستگاه او','ft.off':'«{n}» روی دستگاه «{o}» است ولی او الان آنلاین نیست.',
-'ft.wait':'منتظر اجازهٔ «{o}»…','ft.conn':'در حال اتصال به دستگاه «{o}»…','ft.live':'در حال پخش از دستگاه «{o}»','ft.tap':'برای شنیدن یا دیدن، دکمه را بزن','ft.play':'پخش',
+'ft.wait':'منتظر اجازهٔ «{o}»…','ft.conn':'در حال اتصال به دستگاه «{o}»…','ft.tap':'برای شنیدن یا دیدن، دکمه را بزن','ft.play':'پخش',
 'ft.cancel':'قطع','ft.close':'بستن',
 'ft.denied':'«{o}» اجازه نداد.','ft.nofile':'«{o}» الان این را پخش نمی‌کند یا به اشتراک نگذاشته است.',
 'ft.fail':'اتصال مستقیم برقرار نشد. اگر دو دستگاه در شبکه‌های جدا هستند ممکن است اتصال ممکن نباشد.','ft.noans':'«{o}» جواب نداد.',
@@ -40,7 +40,7 @@ en:{'lib.tonight':'Tonight','lib.mine':'My library','lib.friends':'Friends','lib
 'ft.ask':'"{w}" wants to watch or hear "{n}" from your device. It is streamed live from your device; the file is not uploaded or saved anywhere. This app must stay open on your device while it plays.',
 'ft.once':'Just this once','ft.always':'Always allow','ft.no':'No',
 'ft.has':'"{n}" is on {o}\'s device. Play it from there?','ft.req':'Play from their device','ft.off':'"{n}" is on {o}\'s device but they are offline.',
-'ft.wait':'Waiting for {o} to allow…','ft.conn':'Connecting to {o}\'s device…','ft.live':'Playing from {o}\'s device','ft.tap':'Tap to watch or listen','ft.play':'Play',
+'ft.wait':'Waiting for {o} to allow…','ft.conn':'Connecting to {o}\'s device…','ft.tap':'Tap to watch or listen','ft.play':'Play',
 'ft.cancel':'Stop','ft.close':'Close',
 'ft.denied':'{o} did not allow it.','ft.nofile':'{o} is not playing this right now or has not shared it.',
 'ft.fail':'Direct connection failed. If the devices are on different networks it may be impossible.','ft.noans':'{o} did not answer.',
@@ -61,7 +61,7 @@ ar:{'lib.tonight':'الليلة','lib.mine':'مكتبتي','lib.friends':'الأ
 'ft.ask':'«{w}» يريد مشاهدة أو سماع «{n}» من جهازك. يُبث مباشرة من جهازك ولا يُرفع الملف أو يُحفظ في أي مكان. يجب أن يبقى التطبيق مفتوحاً على جهازك أثناء التشغيل.',
 'ft.once':'هذه المرة فقط','ft.always':'مسموح دائماً','ft.no':'لا',
 'ft.has':'«{n}» على جهاز «{o}». هل تريد التشغيل من جهازه؟','ft.req':'التشغيل من جهازه','ft.off':'«{n}» على جهاز «{o}» لكنه غير متصل الآن.',
-'ft.wait':'بانتظار إذن «{o}»…','ft.conn':'جارٍ الاتصال بجهاز «{o}»…','ft.live':'التشغيل من جهاز «{o}»','ft.tap':'اضغط للمشاهدة أو الاستماع','ft.play':'تشغيل',
+'ft.wait':'بانتظار إذن «{o}»…','ft.conn':'جارٍ الاتصال بجهاز «{o}»…','ft.tap':'اضغط للمشاهدة أو الاستماع','ft.play':'تشغيل',
 'ft.cancel':'إيقاف','ft.close':'إغلاق',
 'ft.denied':'«{o}» لم يسمح.','ft.nofile':'«{o}» لا يشغّل هذا الآن أو لم يشاركه.',
 'ft.fail':'فشل الاتصال المباشر. إذا كان الجهازان في شبكتين مختلفتين فقد يتعذر ذلك.','ft.noans':'«{o}» لم يرد.',
@@ -69,15 +69,10 @@ ar:{'lib.tonight':'الليلة','lib.mine':'مكتبتي','lib.friends':'الأ
 });
 var T=function(k,p){return SEN.t(k,p)};
 /* ---------- state ---------- */
+function ld(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return{}}}
+function sv(k,o){try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}}
 var kv={}, seg='video', sub='tonight', dirs=[], memDirs=[], idx=new Map(), scanning=false, reg=[], dirty=false, linkOpen=false;
-var shares={}; try{shares=JSON.parse(localStorage.getItem('sen-libshare')||'{}')||{}}catch(e){}
-var grants={}; try{grants=JSON.parse(localStorage.getItem('sen-ftg')||'{}')||{}}catch(e){}
-var okO={}; try{okO=JSON.parse(localStorage.getItem('sen-fto')||'{}')||{}}catch(e){}
-var openSet=new Set();
-var LIM=300*1048576;
-function saveShares(){try{localStorage.setItem('sen-libshare',JSON.stringify(shares))}catch(e){}}
-function saveG(){try{localStorage.setItem('sen-ftg',JSON.stringify(grants))}catch(e){}}
-function saveO(){try{localStorage.setItem('sen-fto',JSON.stringify(okO))}catch(e){}}
+var shares=ld('sen-libshare'), grants=ld('sen-ftg'), okO=ld('sen-fto'), openSet=new Set(), LIM=300*1048576;
 var VEXT=/\.(mp4|mkv|webm|mov|avi|m4v|wmv|flv|3gp|mpg|mpeg)$/i, AEXT=/\.(mp3|m4a|aac|wav|flac|ogg|oga|opus|wma|amr)$/i;
 function tyOf(n){return VEXT.test(n||'')?'video':AEXT.test(n||'')?'audio':''}
 function hash(s){var h=5381;s=String(s);for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h}
@@ -92,7 +87,6 @@ function uid(){return uidOf(myName())}
 function parse(v){if(typeof v==='string'){try{return JSON.parse(v)}catch(e){return v}}return v}
 function setKV(key,val){kv[key]=parse(val);SEN.send({t:'set',key:key,value:val});onKV()}
 function mems(){var m=st.members;return Array.isArray(m)?m:Object.keys(m||{}).map(function(k){return m[k]})}
-function memberCount(){return Math.max(1,mems().length)}
 function mname(x){return String(x&&(x.name||x.user||x.username||x.u)||'')}
 function idByName(n){var l=String(n).toLowerCase(),r=mems().filter(function(x){return x&&mname(x).toLowerCase()===l})[0];return r?r.id:null}
 function nameById(i){var r=mems().filter(function(x){return x&&x.id===i})[0];return r?mname(r):''}
@@ -137,7 +131,6 @@ async function scan(ask){
 function rebuildIdx(){idx=new Map();allDirs().forEach(function(d){(d.files||[]).forEach(function(f){idx.set(f.s+':'+f.n,f)})});setTimeout(autoMatch,100)}
 function getFile(rec){return rec.f?Promise.resolve(rec.f):rec.h.getFile()}
 async function addFolder(){
-  /* روی گوشی و تبلت: مستقیم انتخاب‌گر فایل (چندتا با هم) باز می‌شود */
   if(isTouch()){pickInput(false,true);SEN.toast(T('lib.noFolder'));return}
   if(window.showDirectoryPicker){
     try{
@@ -184,7 +177,7 @@ function eff(d,full){
 function setShare(d,path,val){
   var pre=path===''?d+'|':d+'|'+path+'/';
   Object.keys(shares).forEach(function(k){if(k!==d+'|'+path&&k.indexOf(pre)===0)delete shares[k]});
-  shares[d+'|'+path]=val;saveShares();publishLib();
+  shares[d+'|'+path]=val;sv('sen-libshare',shares);publishLib();
 }
 var pubT=0,lastPub='';
 function publishLib(){
@@ -238,7 +231,6 @@ function inject(file){
   try{s.run()}catch(e){}
   return !pend;
 }
-/* برای رسانه‌ای که اتاق پخش می‌کند: فایل را بدون فرستادن پیام تازه در پلیر می‌گذارد */
 function injectMatch(file){
   if(!SEN.pickFile)return inject(file);
   pend=file;setTimeout(function(){pend=null},700);
@@ -250,19 +242,19 @@ function mediaOf(i){
   return i.u?{mode:'url',type:i.ty,name:i.n,key:i.u,url:i.u}:{mode:'file',type:i.ty,name:i.n,size:i.s,dur:0,key:ikey(i)};
 }
 function sendMedia(i){SEN.send({t:'media',media:mediaOf(i)})}
-var wantF=0;
+/* «armed»: وقتی رسانهٔ انتخاب‌شده رسید، خودکار «پخش از صفر» فرستاده می‌شود */
+var wantF=0,armed=null;
+function arm(md){armed={k:mkey(md).slice(0,200),t:Date.now()}}
 function playItem(i){
   if(!i)return;
+  arm(mediaOf(i));
   if(i.u){sendMedia(i);return}
   var rec=idx.get(ikey(i));
-  if(rec){playRec(rec).then(function(ok){if(!ok)sendMedia(i)})}else{wantF=Date.now();sendMedia(i)}
+  if(rec)playRec(rec).then(function(ok){if(!ok)sendMedia(i)});else{wantF=Date.now();sendMedia(i)}
 }
-/* رفتن خودکار به مورد بعدی: پیام «تمام شد، بعدی این است» می‌رود و پخش بعدی هم خودکار شروع می‌شود */
-var armed=null;
 function go(i,auto,m){
   if(!auto||!m||!m.id){playItem(i);return}
-  var md=mediaOf(i);
-  armed={k:mkey(md).slice(0,200),t:Date.now()};
+  var md=mediaOf(i);arm(md);
   SEN.send({t:'ended',mid:m.id,next:md});
 }
 var warned=false;
@@ -273,7 +265,6 @@ function autoMatch(){
   if(!rec){wantAuto();return}
   playRec(rec,injectMatch).then(function(ok){if(!ok&&!warned){warned=true;SEN.toast(T('lib.needperm'))}});
 }
-/* فهرست هم‌پوشهٔ آیتم جاری (کتابخانهٔ خودم یا کتابخانهٔ دوستان) برای پخش خودکار */
 function folderList(m,ty,k){
   var rec=idx.get(k),L=null;
   if(rec){
@@ -337,7 +328,7 @@ function addIce(x,c){
   else x.q.push(c);
 }
 function flush(x){var q=x.q;x.q=[];q.forEach(function(c){x.pc.addIceCandidate(c).catch(function(){})})}
-/* --- سمت صاحب فایل: همان چیزی که خودش پخش می‌کند را برای دوست می‌فرستد --- */
+/* --- سمت صاحب فایل --- */
 function onReq(d,from){
   var rec=idx.get(d.s+':'+d.n);
   if(!rec||!eff(rec.d,fileFull(rec)))return reply(from,d.id,false,'nofile');
@@ -352,13 +343,13 @@ function serve(to,id,mk){
     var p=SEN.player,v=p&&p.video,ms=null;
     if(p&&p.mode==='play'&&v&&mkey(p.media)===mk){
       try{ms=v.captureStream?v.captureStream():(v.mozCaptureStream?v.mozCaptureStream():null)}catch(e){}
-      if(ms&&ms.getTracks().length)return begin(to,id,mk,ms);
+      if(ms&&ms.getTracks().length)return begin(to,id,mk,ms,v.duration);
     }
     if(Date.now()-t0>15000)return reply(to,id,false,'nofile');
     setTimeout(w,400);
   })();
 }
-function begin(to,id,mk,ms){
+function begin(to,id,mk,ms,dur){
   reply(to,id,true);
   ice().then(function(cfg){
     if(dead[id])return;
@@ -372,10 +363,10 @@ function begin(to,id,mk,ms){
       if(c==='failed'||c==='closed'){kill(S);delete serving[id]}
     };
     S.tm=setTimeout(function(){if(serving[id]===S&&pc.connectionState!=='connected'){kill(S);delete serving[id]}},30000);
-    return pc.createOffer().then(function(o){return pc.setLocalDescription(o)}).then(function(){sig(to,{ft:'off',id:id,sdp:pc.localDescription})});
+    return pc.createOffer().then(function(o){return pc.setLocalDescription(o)}).then(function(){sig(to,{ft:'off',id:id,sdp:pc.localDescription,dur:isFinite(dur)&&dur>0?dur:0})});
   }).catch(function(){});
 }
-/* --- سمت گیرنده: تصویر و صدا مستقیم از دستگاه دوست می‌آید --- */
+/* --- سمت گیرنده --- */
 function offerInfo(){
   var p=SEN.player,m=p&&p.media;
   if(!p||p.mode!=='need'||!m||(m.mode&&m.mode!=='file'))return null;
@@ -411,7 +402,7 @@ function fail(r,k){if(R!==r)return;kill(r);hideStream();r.state='fail';r.err=k;f
 function startReq(a){
   if(!a.to)return SEN.toast(T('ft.off',{n:a.name,o:a.o}));
   if(R&&R.state!=='fail')return;
-  var id=Math.random().toString(36).slice(2,10),r={id:id,name:a.name,size:a.size,o:a.o,to:a.to,mk:a.mk,state:'wait',q:[],tap:0};
+  var id=Math.random().toString(36).slice(2,10),r={id:id,name:a.name,size:a.size,o:a.o,to:a.to,mk:a.mk,state:'wait',q:[],tap:0,dur:0};
   R=r;
   sig(a.to,{ft:'req',id:id,n:a.name,s:a.size,mk:a.mk,who:myName()});
   r.tm=setTimeout(function(){if(r.state==='wait')fail(r,'ft.noans')},60000);
@@ -419,7 +410,7 @@ function startReq(a){
 }
 function onOff(d,from){
   var r=R;if(!r||r.id!==d.id)return;
-  r.to=from;
+  r.to=from;r.dur=+d.dur||0;
   ice().then(function(cfg){
     var pc=new RTCPeerConnection(cfg);r.pc=pc;
     pc.onicecandidate=function(e){if(e.candidate)sig(from,{ft:'ice',id:r.id,c:e.candidate})};
@@ -427,7 +418,7 @@ function onOff(d,from){
     pc.ontrack=function(e){
       if(R!==r)return;
       r.ms=(e.streams&&e.streams[0])||new MediaStream([e.track]);
-      clearTimeout(r.tm);r.state='live';okO[uidOf(r.o)]=1;saveO();
+      clearTimeout(r.tm);r.state='live';okO[uidOf(r.o)]=1;sv('sen-fto',okO);
       showStream(r);ftRender();
     };
     return pc.setRemoteDescription(d.sdp).then(function(){flush(r);return pc.createAnswer()}).then(function(a){return pc.setLocalDescription(a)}).then(function(){sig(from,{ft:'ans',id:r.id,sdp:pc.localDescription})});
@@ -459,15 +450,14 @@ SEN.on('ws:sig',function(m){
 });
 function ftRender(){
   var b=document.getElementById('ftBox');if(!b)return;
-  var h='';
-  var c=function(t,btn,bar){return '<div class="ftC"><p>'+t+'</p>'+(bar||'')+'<div>'+btn+'</div></div>'};
+  var h='',c=function(t,btn){return '<div class="ftC"><p>'+t+'</p><div>'+btn+'</div></div>'};
   var B=function(f,l,id){return '<button data-f="'+f+'"'+(id?' data-id="'+esc(id)+'"':'')+'>'+l+'</button>'};
   asks.forEach(function(a){h+=c(T('ft.ask',{w:esc(a.who),n:esc(a.n)}),B('once','✅ '+T('ft.once'),a.id)+B('always','♾️ '+T('ft.always'),a.id)+B('no','⛔ '+T('ft.no'),a.id))});
   if(R){
     var o=esc(R.o);
     if(R.state==='wait')h+=c(T('ft.wait',{o:o}),B('cancel',T('ft.cancel')));
     else if(R.state==='recv')h+=c(T('ft.conn',{o:o}),B('cancel',T('ft.cancel')));
-    else if(R.state==='live')h+=R.tap?c(T('ft.tap'),B('tap','▶ '+T('ft.play'))):c(T('ft.live',{o:o}),B('cancel','⏹ '+T('ft.cancel')));
+    else if(R.state==='live'){if(R.tap)h+=c(T('ft.tap'),B('tap','▶ '+T('ft.play')))}
     else h+=c(T(R.err,{o:o}),B('close','✕ '+T('ft.close')));
   }else{
     var f=offerInfo();
@@ -483,7 +473,7 @@ function ftClick(e){
     asks=asks.filter(function(x){return x!==a});
     if(f==='no')reply(a.from,a.id,false,'no');
     else{
-      if(f==='always'){grants[uidOf(a.who)]=a.who;saveG();render()}
+      if(f==='always'){grants[uidOf(a.who)]=a.who;sv('sen-ftg',grants);render()}
       else tmpOk[uidOf(a.who)]=1;
       serve(a.from,a.id,a.mk);
     }
@@ -525,7 +515,7 @@ function finish(p){
 }
 function checkPoll(){
   var p=kv.vp;if(!p||!p.opts||p.done)return;
-  if(tally(p).total>=Math.max(1,memberCount())&&leader())finish(p);
+  if(tally(p).total>=Math.max(1,mems().length)&&leader())finish(p);
 }
 var dismissed={},lastPoll='',doneTimer={};
 function pollCard(){
@@ -644,9 +634,9 @@ function render(){
   dirty=false;reg=[];
   var sc=[P,document.getElementById('side')].map(function(e){return e?e.scrollTop:0});
   P.querySelectorAll('.lbTabs button').forEach(function(b){
-    b.classList.toggle('on',b.getAttribute('data-s')===sub);
-    var k={tonight:'lib.tonight',mine:'lib.mine',friends:'lib.friends'}[b.getAttribute('data-s')];
-    b.textContent={tonight:'🌙 ',mine:'📚 ',friends:'👥 '}[b.getAttribute('data-s')]+T(k);
+    var s=b.getAttribute('data-s');
+    b.classList.toggle('on',s===sub);
+    b.textContent={tonight:'🌙 ',mine:'📚 ',friends:'👥 '}[s]+T({tonight:'lib.tonight',mine:'lib.mine',friends:'lib.friends'}[s]);
   });
   body.innerHTML=segHead()+(sub==='tonight'?tonightHTML():sub==='mine'?mineHTML():friendsHTML());
   [P,document.getElementById('side')].forEach(function(e,i){if(e)e.scrollTop=sc[i]});
@@ -677,6 +667,7 @@ function css(){
   '.lbPoll .o.me{border-color:var(--gold)}.lbPoll .o.win{border-color:var(--gold);box-shadow:0 0 12px var(--gold)}'+
   '.lbPoll .rs{margin-top:8px;color:var(--gold);font-weight:700}.lbPoll .fin{margin-top:8px;width:100%;font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px;cursor:pointer}'+
   '#ftBox{position:fixed;z-index:95;bottom:140px;left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 20px))}'+
+  'body.senStream #ftBox{display:block!important}'+
   '.ftC{background:var(--bg);border:1px solid var(--gold);border-radius:14px;padding:10px 12px;margin-top:8px;box-shadow:0 10px 40px rgba(0,0,0,.45);color:var(--text);font-size:13.5px;line-height:1.8}'+
   '.ftC p{margin:0}.ftC div{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.ftC div:empty{display:none}'+
   '.ftC button{flex:1;font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px;cursor:pointer}';
@@ -708,7 +699,7 @@ function init(){
     else if(a==='addFiles')pickInput(false);
     else if(a==='rescan')scan(false);
     else if(a==='perm')scan(true);
-    else if(a==='revoke'){delete grants[b.getAttribute('data-g')];saveG();render()}
+    else if(a==='revoke'){delete grants[b.getAttribute('data-g')];sv('sen-ftg',grants);render()}
     else if(a==='rmdir'){
       e.preventDefault();var did=b.getAttribute('data-d');
       dirs=dirs.filter(function(d){return d.id!==did});memDirs=memDirs.filter(function(d){return d.id!==did});
@@ -747,8 +738,13 @@ function init(){
   setInterval(function(){var p=document.getElementById('pLib');if(p&&p.offsetParent!==null&&!scanning&&sub==='mine')scan(false)},60000);
   setInterval(hookNav,2000);
   setInterval(ftRender,2500);
-  /* صدای جریان دریافتی از روی نوار صدای خود برنامه تنظیم می‌شود */
-  setInterval(function(){var p=SEN.player,v=p&&p.video;if(fv&&fv.parentNode&&v){try{fv.volume=v.volume}catch(e){}}},600);
+  /* صدای جریان دریافتی از نوار صدای برنامه؛ طول فایل (که صاحب فایل فرستاده) برای نوار پیشرفت */
+  setInterval(function(){
+    var p=SEN.player,v=p&&p.video;
+    if(!(fv&&fv.parentNode&&v))return;
+    try{fv.volume=v.volume}catch(e){}
+    if(R&&R.dur>0&&p.media&&p.media.dur!==R.dur)p.media.dur=R.dur;
+  },400);
 }
 SEN.on('ws:set',function(m){
   if(!m||m.key==null)return;
@@ -765,7 +761,6 @@ SEN.on('room:leave',function(){
   render();pollCard();ftRender();
 });
 SEN.on('lang',function(){render();ftRender()});
-/* تب فیلم = فقط فیلم‌ها، تب موزیک = فقط آهنگ‌ها */
 SEN.on('tab',function(t){
   if(t==='movie')seg='video';
   else if(t==='music')seg='audio';
@@ -779,11 +774,10 @@ SEN.on('player:media',function(){
   Object.keys(serving).forEach(function(i){if(serving[i].mk!==k){kill(serving[i]);delete serving[i]}});
   Promise.resolve().then(autoMatch);
   setTimeout(autoMatch,250);setTimeout(autoMatch,1500);hookNav();render();ftRender();
-  if(armed&&c&&Date.now()-armed.t<20000&&k===armed.k){armed=null;SEN.send({t:'play',pos:0})}
+  if(armed&&c&&Date.now()-armed.t<20000&&k.slice(0,200)===armed.k){armed=null;SEN.send({t:'play',pos:0})}
 });
-/* پایان پخش: وقتی صفحه روشن است سرپرست بعد از ۰٫۷ ثانیه و بقیه با تأخیر بیشتر؛
-   وقتی صفحه قفل/پنهان است فوری و بدون زمان‌سنج (مرورگر زمان‌سنج‌های پس‌زمینه را کند می‌کند).
-   سرور فقط اولین پیام «ended» را می‌پذیرد، پس ارسال هم‌زمان خطری ندارد. */
+/* پایان پخش: صفحه روشن = سرپرست بعد از ۰٫۷ ثانیه و بقیه با تأخیر بیشتر؛ صفحه قفل/پنهان = فوری.
+   سرور فقط اولین پیام «ended» را می‌پذیرد. */
 SEN.on('player:ended',function(){
   var m=cur();if(!m)return;
   var r=0;
