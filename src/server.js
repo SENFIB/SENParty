@@ -6,7 +6,8 @@ const unb64u=(s)=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='
 const safeEq=(a,b)=>{a=String(a);b=String(b);if(a.length!==b.length)return false;let r=0;for(let i=0;i<a.length;i++)r|=a.charCodeAt(i)^b.charCodeAt(i);return r===0};
 const randTok=()=>b64u(crypto.getRandomValues(new Uint8Array(12)));
 const hashPw=async(p)=>b64u(await crypto.subtle.digest('SHA-256',E.encode('sen-room|'+String(p))));
-const hmacKey=(env)=>crypto.subtle.importKey('raw',E.encode('sen4|'+(env.ADMIN_KEY||'dev')),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
+const secretOf=(env)=>{const s=env.TOKEN_SECRET||env.ADMIN_KEY;if(!s)throw new Error('no_secret');return s};
+const hmacKey=(env)=>crypto.subtle.importKey('raw',E.encode('sen4|'+secretOf(env)),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
 const edOf=(req)=>{const u=req.headers.get('user-agent')||'';return /SENFREE/.test(u)?'free':/SENPRO/.test(u)?'pro':''};
 const isFree=(req)=>edOf(req)==='free';
 async function makeToken(env,u,s,d){
@@ -62,9 +63,14 @@ async function api(req,env,url){
   const dev=DEV_RE.test(devH)?devH:'';
   const FREE=isFree(req);
   if(p==='/api/config'){let c={};try{c=await getCfg(env)}catch{}return json({contact:c.contact||env.CONTACT_TEXT||'',brand:c.brand||'',brandEn:c.brandEn||'',brandAr:c.brandAr||'',power:c.power||'',powerEn:c.powerEn||'',powerAr:c.powerAr||'',site:c.site||''})}
-  if(p==='/api/debug')return json({v:4,adminKeySet:!!env.ADMIN_KEY,turnSet:!!(env.TURN_HOST&&env.TURN_USER&&env.TURN_PASS),ed:edOf(req)});
+  if(p==='/api/debug')return json({v:4,adminKeySet:!!env.ADMIN_KEY,tokenSecretSet:!!env.TOKEN_SECRET,turnSet:!!(env.TURN_HOST&&env.TURN_USER&&env.TURN_PASS),ed:edOf(req)});
   if(p.startsWith('/api/admin/')){
-    if(!env.ADMIN_KEY||!safeEq(req.headers.get('x-admin-key')||'',env.ADMIN_KEY))return json({err:'unauthorized'},401);
+    const aip=req.headers.get('cf-connecting-ip')||'x';
+    if((await rpc(env,{op:'arl',ip:aip})).lock)return json({err:'rate'},429);
+    if(!env.ADMIN_KEY||!safeEq(req.headers.get('x-admin-key')||'',env.ADMIN_KEY)){
+      await rpc(env,{op:'arh',ip:aip});
+      return json({err:'unauthorized'},401);
+    }
     const op=p.slice(11);
     if(!ADMIN_OPS.includes(op))return json({err:'nf'},404);
     const r=await rpc(env,{...body,op});
@@ -212,6 +218,8 @@ export class AuthDO{
         await st.put('cfg',c);
         return{ok:1,cfg:c};
       }
+      case'arl':return{lock:over('adm:'+String(b.ip||'x'),15,900e3)};
+      case'arh':hit('adm:'+String(b.ip||'x'),900e3);return{ok:1};
       case'rl':{
         const k='rc:'+String(b.u||'').toLowerCase();
         if(over(k,10,3600e3))return{rate:1};
