@@ -19,10 +19,13 @@ fa:{'lib.tonight':'امشب','lib.mine':'کتابخانهٔ من','lib.friends':
 'ft.ask':'«{w}» می‌خواهد «{n}» را از روی دستگاه تو ببیند یا بشنود. پخش مستقیم از دستگاه تو برایش می‌رود؛ فایل جایی آپلود یا ذخیره نمی‌شود. تا پایان پخش، این برنامه باید روی دستگاه تو باز بماند.',
 'ft.once':'فقط این بار','ft.always':'همیشه مجاز','ft.no':'نه',
 'ft.has':'«{n}» روی دستگاه «{o}» است. می‌خواهی از دستگاه او پخش شود؟','ft.req':'پخش از دستگاه او','ft.off':'«{n}» روی دستگاه «{o}» است ولی او الان آنلاین نیست.',
+'ft.nope':'نه، لازم نیست',
 'ft.tap':'برای شنیدن یا دیدن، دکمه را بزن','ft.play':'پخش','ft.close':'بستن',
 'ft.denied':'«{o}» اجازه نداد.','ft.nofile':'«{o}» الان این را پخش نمی‌کند یا به اشتراک نگذاشته است.',
 'ft.fail':'اتصال مستقیم برقرار نشد. اگر دو دستگاه در شبکه‌های جدا هستند ممکن است اتصال ممکن نباشد.','ft.noans':'«{o}» جواب نداد.',
-'ft.granted':'دوستانی که همیشه مجازند','ft.revoke':'لغو اجازه'},
+'ft.granted':'دوستانی که همیشه مجازند','ft.revoke':'لغو اجازه',
+'ft.q':'کیفیت پخش برای دوستان','ft.qa':'خودکار','ft.qh':'بالا','ft.qm':'متوسط','ft.ql':'پایین',
+'ft.qhint':'کیفیت پایین‌تر یعنی مصرف اینترنت کمتر و پخش روان‌تر؛ مخصوصاً وقتی دوستت با اینترنت دیگری وصل است.'},
 en:{'lib.tonight':'Tonight','lib.mine':'My library','lib.friends':'Friends','lib.movies':'Movies','lib.music':'Music',
 'lib.empty':'The list is empty. Add items from "My library" or "Friends".','lib.addLink':'Add link','lib.linkName':'Name (optional)','lib.add':'Add',
 'lib.badLink':'The link must start with http or https.','lib.poll':'Poll from this list','lib.pollV':'What do we watch tonight?','lib.pollM':'What do we listen to tonight?',
@@ -39,10 +42,13 @@ en:{'lib.tonight':'Tonight','lib.mine':'My library','lib.friends':'Friends','lib
 'ft.ask':'"{w}" wants to watch or hear "{n}" from your device. It is streamed live from your device; the file is not uploaded or saved anywhere. This app must stay open on your device while it plays.',
 'ft.once':'Just this once','ft.always':'Always allow','ft.no':'No',
 'ft.has':'"{n}" is on {o}\'s device. Play it from there?','ft.req':'Play from their device','ft.off':'"{n}" is on {o}\'s device but they are offline.',
+'ft.nope':'No, thanks',
 'ft.tap':'Tap to watch or listen','ft.play':'Play','ft.close':'Close',
 'ft.denied':'{o} did not allow it.','ft.nofile':'{o} is not playing this right now or has not shared it.',
 'ft.fail':'Direct connection failed. If the devices are on different networks it may be impossible.','ft.noans':'{o} did not answer.',
-'ft.granted':'Friends always allowed','ft.revoke':'Revoke'},
+'ft.granted':'Friends always allowed','ft.revoke':'Revoke',
+'ft.q':'Streaming quality for friends','ft.qa':'Auto','ft.qh':'High','ft.qm':'Medium','ft.ql':'Low',
+'ft.qhint':'Lower quality uses less internet and plays smoother, especially when your friend is on another network.'},
 ar:{'lib.tonight':'الليلة','lib.mine':'مكتبتي','lib.friends':'الأصدقاء','lib.movies':'الأفلام','lib.music':'الموسيقى',
 'lib.empty':'القائمة فارغة. أضف عناصر من «مكتبتي» أو «الأصدقاء».','lib.addLink':'إضافة رابط','lib.linkName':'الاسم (اختياري)','lib.add':'إضافة',
 'lib.badLink':'يجب أن يبدأ الرابط بـ http أو https.','lib.poll':'تصويت من هذه القائمة','lib.pollV':'ماذا نشاهد الليلة؟','lib.pollM':'ماذا نسمع الليلة؟',
@@ -59,10 +65,13 @@ ar:{'lib.tonight':'الليلة','lib.mine':'مكتبتي','lib.friends':'الأ
 'ft.ask':'«{w}» يريد مشاهدة أو سماع «{n}» من جهازك. يُبث مباشرة من جهازك ولا يُرفع الملف أو يُحفظ في أي مكان. يجب أن يبقى التطبيق مفتوحاً على جهازك أثناء التشغيل.',
 'ft.once':'هذه المرة فقط','ft.always':'مسموح دائماً','ft.no':'لا',
 'ft.has':'«{n}» على جهاز «{o}». هل تريد التشغيل من جهازه؟','ft.req':'التشغيل من جهازه','ft.off':'«{n}» على جهاز «{o}» لكنه غير متصل الآن.',
+'ft.nope':'لا، شكراً',
 'ft.tap':'اضغط للمشاهدة أو الاستماع','ft.play':'تشغيل','ft.close':'إغلاق',
 'ft.denied':'«{o}» لم يسمح.','ft.nofile':'«{o}» لا يشغّل هذا الآن أو لم يشاركه.',
 'ft.fail':'فشل الاتصال المباشر. إذا كان الجهازان في شبكتين مختلفتين فقد يتعذر ذلك.','ft.noans':'«{o}» لم يرد.',
-'ft.granted':'أصدقاء مسموح لهم دائماً','ft.revoke':'إلغاء الإذن'}
+'ft.granted':'أصدقاء مسموح لهم دائماً','ft.revoke':'إلغاء الإذن',
+'ft.q':'جودة البث للأصدقاء','ft.qa':'تلقائي','ft.qh':'عالية','ft.qm':'متوسطة','ft.ql':'منخفضة',
+'ft.qhint':'الجودة الأقل تستهلك إنترنت أقل وتعمل بسلاسة أكبر، خاصة عندما يكون صديقك على شبكة أخرى.'}
 });
 var T=function(k,p){return SEN.t(k,p)};
 /* ---------- state ---------- */
@@ -309,7 +318,39 @@ document.addEventListener('click',function(e){
   e.stopPropagation();step(+b.getAttribute('data-n'));
 },true);
 /* ---------- پخش مستقیم از دستگاه صاحب فایل (WebRTC؛ بدون دانلود) ---------- */
-var asks=[], serving={}, R=null, tmpOk={}, dead={}, noAuto='', fv=null;
+var asks=[], serving={}, R=null, tmpOk={}, dead={}, noAuto='', fv=null, hideHas='';
+/* کیفیت اشتراک (فقط تصویر): a=خودکار h=بالا m=متوسط l=پایین */
+var qual='a';
+try{qual=localStorage.getItem('sen-ftq')||'a'}catch(e){qual='a'}
+var QL={a:{br:0,sc:1},h:{br:5000000,sc:1},m:{br:2000000,sc:1.5},l:{br:800000,sc:2}};
+if(!QL[qual])qual='a';
+function applyQ(S){
+  var q=QL[qual]||QL.a;
+  (S&&S.vs||[]).forEach(function(s){
+    try{
+      var pr=s.getParameters();
+      if(!pr.encodings||!pr.encodings.length)pr.encodings=[{}];
+      var e=pr.encodings[0];
+      if(q.br)e.maxBitrate=q.br;else delete e.maxBitrate;
+      e.scaleResolutionDownBy=q.sc;
+      s.setParameters(pr).catch(function(){});
+    }catch(x){}
+  });
+}
+function setQ(v){
+  if(!QL[v])return;
+  qual=v;
+  try{localStorage.setItem('sen-ftq',v)}catch(e){}
+  Object.keys(serving).forEach(function(i){applyQ(serving[i])});
+  render();ftRender();
+}
+function qHTML(attr){
+  var h='<div class="ftQ"><small>'+T('ft.q')+':</small>';
+  [['a','ft.qa'],['h','ft.qh'],['m','ft.qm'],['l','ft.ql']].forEach(function(o){
+    h+='<button '+attr+'="q" data-q="'+o[0]+'"'+(qual===o[0]?' class="on"':'')+'>'+T(o[1])+'</button>';
+  });
+  return h+'</div>';
+}
 function sig(to,d){SEN.send({t:'sig',to:to,data:d})}
 function reply(to,id,ok,why){sig(to,{ft:'res',id:id,ok:ok,why:why})}
 function ice(){
@@ -352,13 +393,14 @@ function begin(to,id,mk,ms,dur){
   reply(to,id,true);
   ice().then(function(cfg){
     if(dead[id])return;
-    var pc=new RTCPeerConnection(cfg),S={pc:pc,to:to,q:[],mk:mk,tm:0};
+    var pc=new RTCPeerConnection(cfg),S={pc:pc,to:to,q:[],mk:mk,tm:0,vs:[]};
     serving[id]=S;
-    ms.getTracks().forEach(function(t){pc.addTrack(t,ms)});
+    ms.getTracks().forEach(function(t){var sn=pc.addTrack(t,ms);if(t.kind==='video')S.vs.push(sn)});
+    applyQ(S);
     pc.onicecandidate=function(e){if(e.candidate)sig(to,{ft:'ice',id:id,c:e.candidate})};
     pc.onconnectionstatechange=function(){
       var c=pc.connectionState;
-      if(c==='connected')clearTimeout(S.tm);
+      if(c==='connected'){clearTimeout(S.tm);applyQ(S)}
       if(c==='failed'||c==='closed'){kill(S);delete serving[id]}
     };
     S.tm=setTimeout(function(){if(serving[id]===S&&pc.connectionState!=='connected'){kill(S);delete serving[id]}},30000);
@@ -456,13 +498,15 @@ function ftRender(){
   var b=document.getElementById('ftBox');if(!b)return;
   var h='',c=function(t,btn){return '<div class="ftC"><p>'+t+'</p><div>'+btn+'</div></div>'};
   var B=function(f,l,id){return '<button data-f="'+f+'"'+(id?' data-id="'+esc(id)+'"':'')+'>'+l+'</button>'};
-  asks.forEach(function(a){h+=c(T('ft.ask',{w:esc(a.who),n:esc(a.n)}),B('once','✅ '+T('ft.once'),a.id)+B('always','♾️ '+T('ft.always'),a.id)+B('no','⛔ '+T('ft.no'),a.id))});
+  asks.forEach(function(a){
+    h+='<div class="ftC"><p>'+T('ft.ask',{w:esc(a.who),n:esc(a.n)})+'</p>'+qHTML('data-f')+'<div>'+B('once','✅ '+T('ft.once'),a.id)+B('always','♾️ '+T('ft.always'),a.id)+B('no','⛔ '+T('ft.no'),a.id)+'</div></div>';
+  });
   if(R){
     if(R.state==='live'){if(R.tap)h+=c(T('ft.tap'),B('tap','▶ '+T('ft.play')))}
     else if(R.state==='fail')h+=c(T(R.err,{o:esc(R.o)}),B('close','✕ '+T('ft.close')));
   }else{
     var f=offerInfo();
-    if(f&&!autoOk(f))h+=f.to?c(T('ft.has',{n:esc(f.name),o:esc(f.o)}),B('req','📥 '+T('ft.req'))):c(T('ft.off',{n:esc(f.name),o:esc(f.o)}),'');
+    if(f&&!autoOk(f)&&hideHas!==f.mk)h+=f.to?c(T('ft.has',{n:esc(f.name),o:esc(f.o)}),B('req','📥 '+T('ft.req'))+B('nope','✕ '+T('ft.nope'))):c(T('ft.off',{n:esc(f.name),o:esc(f.o)}),B('nope','✕ '+T('ft.close')));
   }
   if(b.__h!==h){b.__h=h;b.innerHTML=h}
 }
@@ -480,7 +524,9 @@ function ftClick(e){
     }
     ftRender();return;
   }
-  if(f==='req'){var o=offerInfo();if(o){noAuto='';startReq(o)}}
+  if(f==='q'){setQ(b.getAttribute('data-q'));return}
+  if(f==='nope'){var o2=offerInfo();hideHas=o2?o2.mk:'';ftRender();return}
+  if(f==='req'){var o=offerInfo();if(o){noAuto='';hideHas='';startReq(o)}}
   else if(f==='tap'&&R){R.tap=0;if(fv){var q=fv.play();if(q&&q.catch)q.catch(function(){})}ftRender()}
   else if(f==='close'&&R){noAuto=R.mk;R=null;ftRender()}
 }
@@ -596,6 +642,7 @@ function mineHTML(){
   h+='</div>';
   if(scanning)h+='<p class="lbHint">'+T('lib.scanning')+'</p>';
   h+='<p class="lbHint">'+T('lib.hint')+((window.showDirectoryPicker&&!isTouch())?'':' '+T('lib.hintMob'))+'</p>';
+  h+=qHTML('data-a')+'<p class="lbHint">'+T('ft.qhint')+'</p>';
   var gk=Object.keys(grants);
   if(gk.length){
     h+='<details class="lbRoot" data-k="G"'+(openSet.has('G')?' open':'')+'><summary>🔐 '+T('ft.granted')+'<small>'+gk.length+'</small></summary>';
@@ -670,7 +717,9 @@ function css(){
   'body.senStream #ftBox{display:block!important}'+
   '.ftC{background:var(--bg);border:1px solid var(--gold);border-radius:14px;padding:10px 12px;margin-top:8px;box-shadow:0 10px 40px rgba(0,0,0,.45);color:var(--text);font-size:13.5px;line-height:1.8}'+
   '.ftC p{margin:0}.ftC div{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.ftC div:empty{display:none}'+
-  '.ftC button{flex:1;font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px;cursor:pointer}';
+  '.ftC button{flex:1;font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px;cursor:pointer}'+
+  '.ftQ{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.ftQ small{width:100%;margin:0;color:var(--muted)}.ftQ button{flex:1}'+
+  '.ftC button.on{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1200;border-color:transparent;font-weight:700}';
   document.head.appendChild(s);
 }
 function init(){
@@ -684,6 +733,7 @@ function init(){
     var a=b.getAttribute('data-a'),id=b.getAttribute('data-id');
     var x=b.hasAttribute('data-r')?reg[+b.getAttribute('data-r')]:null;
     if(a==='play'){playItem(merged().filter(function(i){return i.id===id})[0])}
+    else if(a==='q')setQ(b.getAttribute('data-q'));
     else if(a==='del')removeMine(id);
     else if(a==='prev')step(-1);
     else if(a==='next')step(1);
@@ -754,7 +804,7 @@ SEN.on('ws:init',function(m){
   if(m&&m.kv&&typeof m.kv==='object'){Object.keys(m.kv).forEach(function(k){kv[k.replace(/^kv:/,'')]=parse(m.kv[k])});onKV()}
 });
 SEN.on('ws:log',function(){setTimeout(checkPoll,400)});
-SEN.on('room:enter',function(){kv={};lastPub='';render();pollCard();publishLib();ftRender()});
+SEN.on('room:enter',function(){kv={};lastPub='';hideHas='';render();pollCard();publishLib();ftRender()});
 SEN.on('room:leave',function(){
   kv={};endReq(false);
   Object.keys(serving).forEach(function(i){kill(serving[i]);delete serving[i]});
@@ -771,6 +821,7 @@ SEN.on('player:media',function(){
   var c=cur(),k=c?mkey(c):'';
   if(R&&R.mk!==k){endReq(true)}
   if(noAuto&&noAuto!==k)noAuto='';
+  if(hideHas&&hideHas!==k)hideHas='';
   Object.keys(serving).forEach(function(i){if(serving[i].mk!==k){kill(serving[i]);delete serving[i]}});
   Promise.resolve().then(autoMatch);
   setTimeout(autoMatch,250);setTimeout(autoMatch,1500);hookNav();render();ftRender();
