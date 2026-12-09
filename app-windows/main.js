@@ -7,6 +7,7 @@ const crypto = require('crypto');
 const { spawn, execFile } = require('child_process');
 const { startLocal } = require('./localserver');
 const SITE_URL = 'https://senparty.efmfib-1373.workers.dev';
+const APP = 'ESMAIRO Party';
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.commandLine.appendSwitch('disable-features', 'WebRtcHideLocalIpsWithMdns');
 /* انتخاب صدای دوبلهٔ داخل فایل فیلم */
@@ -183,7 +184,7 @@ function startL() {
 /* عنوان پنجره همیشه حالت را نشان می‌دهد */
 function setT() {
   if (!win || win.isDestroyed()) return;
-  win.setTitle('SENParty — ' + (local ? '📶 محلی (بدون اینترنت)' : '🌐 آنلاین'));
+  win.setTitle(APP + ' — ' + (local ? '📶 محلی (بدون اینترنت)' : '🌐 آنلاین'));
 }
 let switching = false;
 async function switchMode(m) {
@@ -195,7 +196,7 @@ async function switchMode(m) {
       if (id) saveId(id); else id = loadId();
       if (!id) {
         const r = await dialog.showMessageBox(win, {
-          type: 'info', title: 'SENParty', buttons: ['ادامه به‌عنوان مهمان', 'انصراف'], defaultId: 1, cancelId: 1,
+          type: 'info', title: APP, buttons: ['ادامه به‌عنوان مهمان', 'انصراف'], defaultId: 1, cancelId: 1,
           message: 'اول یک بار آنلاین وارد شو و لایسنس را فعال کن',
           detail: 'بعد از آن، حالت محلی بدون ورود دوباره کار می‌کند. اگر فقط مهمان هستی، «ادامه» را بزن و یک نام بنویس.',
         });
@@ -222,14 +223,14 @@ async function showAddr() {
   const list = addrList();
   if (!list.length) {
     await dialog.showMessageBox(win, {
-      type: 'warning', title: 'SENParty', message: 'به هیچ شبکه‌ای وصل نیستی',
+      type: 'warning', title: APP, message: 'به هیچ شبکه‌ای وصل نیستی',
       detail: 'لپ‌تاپ را به وای‌فای وصل کن، یا هات‌اسپات ویندوز را روشن کن (تنظیمات ← شبکه و اینترنت ← هات‌اسپات سیار).',
     });
     return;
   }
   clipboard.writeText(list[0]);
   await dialog.showMessageBox(win, {
-    type: 'info', title: 'SENParty', message: 'این آدرس را به دوستانت بده',
+    type: 'info', title: APP, message: 'این آدرس را به دوستانت بده',
     detail: list.join('\n') + '\n\n(اولین آدرس کپی شد.)\nدوستانت باید به همین وای‌فای یا هات‌اسپات وصل باشند و این آدرس را در مرورگر باز کنند.\nاگر ویندوز درباره‌ی فایروال پرسید، «اجازه بده» (Allow) را بزن، هم برای Private و هم برای Public.',
   });
 }
@@ -237,7 +238,7 @@ async function showDiag() {
   if (!local) return;
   const s = local.stat();
   await dialog.showMessageBox(win, {
-    type: 'info', title: 'SENParty', message: 'گزارش تشخیص',
+    type: 'info', title: APP, message: 'گزارش تشخیص',
     detail:
       'فایل‌های سایت داخل برنامه: ' + (s.siteOk ? 'هست ✅' : 'نیست ❌') + '\n' +
       'فونت وزیر داخل برنامه: ' + (s.fontOk ? 'هست ✅' : 'نیست (فونت معمولی می‌آید)') + '\n' +
@@ -250,14 +251,14 @@ async function showDiag() {
 }
 async function showFF() {
   await dialog.showMessageBox(win, {
-    type: 'info', title: 'SENParty', message: 'گزارش دوبله',
+    type: 'info', title: APP, message: 'گزارش دوبله',
     detail: 'ffmpeg: ' + (FF ? 'هست ✅\n' + FF : 'نیست ❌') + '\nروش پخش: زنده و بی‌درنگ (بدون ذخیره)',
   });
 }
 function buildMenu() {
   const go = (m) => () => {
     switchMode(m).then((r) => {
-      if (r && r.err && r.err !== 'busy') dialog.showErrorBox('SENParty', 'تغییر حالت ناموفق بود: ' + r.err);
+      if (r && r.err && r.err !== 'busy') dialog.showErrorBox(APP, 'تغییر حالت ناموفق بود: ' + r.err);
     });
   };
   const base = [
@@ -275,7 +276,7 @@ function buildMenu() {
 }
 function makeWindow(url) {
   const opts = {
-    width: 1250, height: 820, title: 'SENParty',
+    width: 1250, height: 820, title: APP,
     autoHideMenuBar: true, backgroundColor: '#07080d',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
   };
@@ -284,7 +285,7 @@ function makeWindow(url) {
   win = new BrowserWindow(opts);
   win.on('page-title-updated', (e) => { e.preventDefault(); setT(); });
   win.webContents.on('did-fail-load', (e, code, desc, u, isMain) => {
-    if (isMain) dialog.showErrorBox('SENParty', 'صفحه باز نشد: ' + desc + ' (' + code + ')\n' + u);
+    if (isMain) dialog.showErrorBox(APP, 'صفحه باز نشد: ' + desc + ' (' + code + ')\n' + u);
   });
   win.webContents.on('did-finish-load', () => { recordId(); });
   /* لینک ایمیل (خرید اشتراک) با برنامهٔ ایمیل سیستم باز می‌شود */
@@ -352,7 +353,7 @@ app.whenReady().then(async () => {
   getDevId();
   if (loadMode() === 'local') {
     try { local = await startL(); }
-    catch (e) { dialog.showErrorBox('SENParty', 'راه‌اندازی شبکه محلی ناموفق بود: ' + e.message); local = null; saveMode('online'); }
+    catch (e) { dialog.showErrorBox(APP, 'راه‌اندازی شبکه محلی ناموفق بود: ' + e.message); local = null; saveMode('online'); }
   }
   buildMenu();
   makeWindow(local ? 'http://localhost:' + local.port + idHash(loadId()) : SITE_URL);
