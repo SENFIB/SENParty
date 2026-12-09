@@ -1,4 +1,4 @@
-name: Build SENParty Apps
+name: Build ESMAIRO Party Apps
 on:
   push:
     branches: [main]
@@ -34,11 +34,11 @@ jobs:
         run: |
           ICON=""
           if [ -f icon.ico ]; then ICON="--icon=icon.ico"; fi
-          npx @electron/packager . SENParty --platform=win32 --arch=x64 --out=out --overwrite $ICON
+          npx @electron/packager . "ESMAIRO Party" --platform=win32 --arch=x64 --out=out --overwrite $ICON --win32metadata.ProductName="ESMAIRO Party" --win32metadata.FileDescription="ESMAIRO Party"
       - uses: actions/upload-artifact@v4
         with:
-          name: SENParty-windows
-          path: app-windows/out/SENParty-win32-x64
+          name: ESMAIRO-Party-windows
+          path: "app-windows/out/ESMAIRO Party-win32-x64"
   android:
     runs-on: ubuntu-latest
     steps:
@@ -76,5 +76,5 @@ jobs:
           ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: SENParty-android
+          name: ESMAIRO-Party-android
           path: app-android/android/app/build/outputs/apk/debug/app-debug.apk
