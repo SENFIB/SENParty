@@ -563,7 +563,19 @@ export class RoomDO{
     }
     let replaced=false;
     for(const[w,a]of this.socks())if(cid&&a.cid===cid&&a.name===name){replaced=true;try{w.close(4005,'replaced')}catch{}}
-    if(!replaced&&this.members().length>=10)return rej('full',4003);
+    if(!replaced){
+      let n=this.members().length;
+      if(n>=10){
+        const seen=new Set([low]);
+        for(const[w,a]of this.socks().reverse()){
+          const k=a.name.toLowerCase();
+          if(seen.has(k)){try{w.close(4005,'replaced')}catch{}}
+          else seen.add(k);
+        }
+        n=seen.size-1;
+      }
+      if(n>=10)return rej('full',4003);
+    }
     const id=crypto.randomUUID().slice(0,8),rec={id,name,cid,pr,ap,fr};
     this.ctx.acceptWebSocket(s);
     s.serializeAttachment(rec);
