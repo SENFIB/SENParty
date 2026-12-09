@@ -1,0 +1,45 @@
+name: ESMAIRO Party Windows
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app-windows/**'
+      - 'public/**'
+      - '.github/workflows/**'
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install
+        working-directory: app-windows
+        run: npm install
+      - name: Make icon
+        continue-on-error: true
+        shell: bash
+        run: |
+          mkdir iconwork
+          cd iconwork
+          npm init -y
+          npm install sharp@0.33.5 png-to-ico@2.1.8
+          node ../app-windows/make-icons.js win ../public/icon.svg ../app-windows
+      - name: Package
+        working-directory: app-windows
+        shell: bash
+        run: |
+          ICON=""
+          if [ -f icon.ico ]; then ICON="--icon=icon.ico"; fi
+          npx @electron/packager . "ESMAIRO Party" --platform=win32 --arch=x64 --out=out --overwrite $ICON --win32metadata.ProductName="ESMAIRO Party" --win32metadata.FileDescription="ESMAIRO Party"
+      - name: Rename folder
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp -r "app-windows/out/ESMAIRO Party-win32-x64" "dist/ESMAIRO Party"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ESMAIRO Party
+          path: dist
