@@ -27,8 +27,8 @@ const rpc=async(env,body)=>(await env.AUTH.get(env.AUTH.idFromName('auth4')).fet
 function ice(env){
   const l=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}];
   if(env.TURN_HOST&&env.TURN_USER&&env.TURN_PASS){
-    const h=env.TURN_HOST;
-    l.push({urls:[`turn:${h}:80`,`turn:${h}:80?transport=tcp`,`turn:${h}:443`,`turns:${h}:443?transport=tcp`],username:env.TURN_USER,credential:env.TURN_PASS});
+    const h=String(env.TURN_HOST).trim().replace(/^turns?:/i,'').replace(/^\/+/,'').replace(/[:/?].*$/,'');
+    l.push({urls:[`turn:${h}:3478`,`turn:${h}:3478?transport=tcp`,`turn:${h}:80`,`turn:${h}:80?transport=tcp`,`turn:${h}:443`,`turns:${h}:443?transport=tcp`],username:String(env.TURN_USER).trim(),credential:String(env.TURN_PASS).trim()});
   }
   return l;
 }
