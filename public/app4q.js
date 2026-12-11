@@ -10,7 +10,7 @@ SEN.addI18n({
     'cl.voice': 'صوتی', 'cl.video': 'تصویری', 'cl.leave': 'قطع',
     'cl.voiceT': 'تماس صوتی (میکروفون)', 'cl.videoT': 'تماس تصویری (دوربین)', 'cl.muteT': 'قطع و وصل میکروفون', 'cl.leaveT': 'قطع تماس',
     'cl.free': 'در پلن رایگان تماس تا ۲ نفر است. اگر یکی از حاضران در تماس Premium باشد، تا ۴ نفر می‌شود.',
-    'cl.full': 'ظرفیت تماس پر است (حداکثر ۴ نفر).',
+    'cl.full': 'ظرفیت تماس پر است.',
     'cl.nomic': 'اجازهٔ میکروفون داده نشد. از تنظیمات مرورگر یا برنامه اجازه بده.',
     'cl.nocam': 'اجازهٔ دوربین داده نشد.',
     'cl.insecure': 'این آدرس اجازهٔ میکروفون و دوربین نمی‌دهد (باید https یا همان دستگاه میزبان باشد).',
@@ -21,12 +21,14 @@ SEN.addI18n({
     'cl.flip': 'عوض کردن دوربین', 'cl.flipErr': 'عوض کردن دوربین ممکن نشد.',
     'cl.keep': 'باز ماندن پنل بعد از هر واکنش',
     'cl.chatn': 'اعلان پیام گفتگو در تمام‌صفحه',
+    'cl.tapSee': 'برای دیدن بزن',
+    'cl.freeTip': 'در پلن رایگان هر بار تصویر یک نفر را می‌بینی. روی تصویر هر کس بزن تا او را ببینی.',
   },
   en: {
     'cl.voice': 'Voice', 'cl.video': 'Video', 'cl.leave': 'Hang up',
     'cl.voiceT': 'Voice call (microphone)', 'cl.videoT': 'Video call (camera)', 'cl.muteT': 'Mute / unmute microphone', 'cl.leaveT': 'Leave the call',
     'cl.free': 'Free plan calls are limited to 2 people. If someone in the call has Premium, it allows up to 4.',
-    'cl.full': 'The call is full (maximum 4 people).',
+    'cl.full': 'The call is full.',
     'cl.nomic': 'Microphone permission was denied. Allow it in the browser or app settings.',
     'cl.nocam': 'Camera permission was denied.',
     'cl.insecure': 'This address does not allow microphone or camera (it must be https, or the host device itself).',
@@ -37,12 +39,14 @@ SEN.addI18n({
     'cl.flip': 'Switch camera', 'cl.flipErr': 'Could not switch the camera.',
     'cl.keep': 'Keep panel open after each reaction',
     'cl.chatn': 'Chat message alerts in fullscreen',
+    'cl.tapSee': 'tap to watch',
+    'cl.freeTip': 'On the Free plan you see one person’s video at a time. Tap anyone’s tile to watch them.',
   },
   ar: {
     'cl.voice': 'صوت', 'cl.video': 'فيديو', 'cl.leave': 'إنهاء',
     'cl.voiceT': 'مكالمة صوتية (ميكروفون)', 'cl.videoT': 'مكالمة فيديو (كاميرا)', 'cl.muteT': 'كتم / تشغيل الميكروفون', 'cl.leaveT': 'مغادرة المكالمة',
     'cl.free': 'المكالمة في الخطة المجانية حتى شخصين. إذا كان أحد المشاركين Premium تصل إلى 4.',
-    'cl.full': 'المكالمة ممتلئة (حتى 4 أشخاص).',
+    'cl.full': 'المكالمة ممتلئة.',
     'cl.nomic': 'لم يتم السماح بالميكروفون. اسمح به من إعدادات المتصفح أو التطبيق.',
     'cl.nocam': 'لم يتم السماح بالكاميرا.',
     'cl.insecure': 'هذا العنوان لا يسمح بالميكروفون أو الكاميرا (يجب أن يكون https أو جهاز المضيف نفسه).',
@@ -53,6 +57,8 @@ SEN.addI18n({
     'cl.flip': 'تبديل الكاميرا', 'cl.flipErr': 'تعذر تبديل الكاميرا.',
     'cl.keep': 'إبقاء اللوحة مفتوحة بعد كل تفاعل',
     'cl.chatn': 'تنبيه رسائل الدردشة في ملء الشاشة',
+    'cl.tapSee': 'اضغط للمشاهدة',
+    'cl.freeTip': 'في الخطة المجانية ترى فيديو شخص واحد في كل مرة. اضغط على صورة أي شخص لمشاهدته.',
   },
 });
 const AC = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
@@ -60,6 +66,7 @@ const VC = { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 
 const me = { joined: false };
 let myId = '', aTrack = null, vTrack = null, muted = false, list = [], busy = false, tip = false, ice = null;
 let facing = 'user', camMulti = false;
+let pick = '', pickAuto = true, tipV = false;
 const peers = new Map(), tiles = new Map();
 const isLocal = () => !!(SEN.isLocal && SEN.isLocal());
 const gum = (c) => navigator.mediaDevices.getUserMedia(c);
@@ -67,6 +74,8 @@ const lsG = (k, d) => { try { const v = localStorage.getItem(k); return v == nul
 const lsS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 let keepOpen = lsG('sen-rxkeep', '0') === '1';
 let chatN = lsG('sen-fschat', '1') === '1';
+const premV = () => { try { return SEN.premium ? !!SEN.premium() : true; } catch (e) { return true; } };
+const dn = (n) => (SEN.dispName ? SEN.dispName(n) : n);
 function tok() {
   let t = '';
   try { t = (SEN.st && SEN.st.token) || localStorage.getItem('sen-token') || ''; } catch (e) { t = ''; }
@@ -98,6 +107,41 @@ function tune(s) {
     s.setParameters(pr).catch(() => {});
   } catch (e) {}
 }
+/* ───────── چه کسی تصویر چه کسی را می‌بیند ─────────
+   Premium: تصویر همه. رایگان: فقط یک نفر (انتخاب خودش).
+   هر کس فقط برای کسانی تصویر می‌فرستد که آن را می‌خواهند. */
+function effPick() {
+  const others = list.filter((x) => x.id !== myId);
+  const cur = others.find((x) => x.id === pick);
+  if (!cur) { pick = ''; pickAuto = true; }
+  if (!pick || (pickAuto && cur && !cur.v)) {
+    const f = others.find((x) => x.v);
+    if (f) { pick = f.id; pickAuto = true; }
+  }
+  return pick;
+}
+const sees = (id) => premV() || id === effPick();
+const vFor = (p) => (vTrack && p.pw !== false ? vTrack : null);
+function applyV(p) {
+  if (!p.vs) return;
+  const t = vFor(p);
+  p.vs.replaceTrack(t).catch(() => {});
+  if (t) tune(p.vs);
+}
+function syncWants() {
+  peers.forEach((p) => {
+    const w = sees(p.id) ? 1 : 0;
+    if (p.sw !== w) { p.sw = w; sig(p.id, { w }); }
+  });
+}
+function choose(id) {
+  if (premV() || id === myId) return;
+  const o = list.find((x) => x.id === id);
+  if (!o || !o.v) return;
+  pick = id; pickAuto = false;
+  syncWants();
+  renderTiles();
+}
 async function doOffer(p, restart) {
   try {
     const o = await p.pc.createOffer(restart ? { iceRestart: true } : undefined);
@@ -109,7 +153,7 @@ async function doOffer(p, restart) {
 function createPeer(id) {
   if (peers.has(id)) return peers.get(id);
   const pc = new RTCPeerConnection({ iceServers: ice || (isLocal() ? [] : [{ urls: 'stun:stun.l.google.com:19302' }]) });
-  const p = { id, pc, q: [], as: null, vs: null, stream: new MediaStream(), off: myId < id, tries: 0 };
+  const p = { id, pc, q: [], as: null, vs: null, stream: new MediaStream(), off: myId < id, tries: 0, pw: undefined, sw: undefined };
   peers.set(id, p);
   pc.onicecandidate = (e) => { if (e.candidate) sig(id, { c: e.candidate }); };
   pc.ontrack = (e) => {
@@ -119,9 +163,9 @@ function createPeer(id) {
   pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' && p.off && p.tries++ < 1) doOffer(p, true); };
   if (p.off) {
     const at = pc.addTransceiver(aTrack || 'audio', { direction: 'sendrecv' });
-    const vt = pc.addTransceiver(vTrack || 'video', { direction: 'sendrecv' });
+    const vt = pc.addTransceiver(vFor(p) || 'video', { direction: 'sendrecv' });
     p.as = at.sender; p.vs = vt.sender;
-    if (vTrack) tune(p.vs);
+    if (vFor(p)) tune(p.vs);
     doOffer(p);
   }
   return p;
@@ -146,7 +190,11 @@ SEN.on('ws:csig', async (m) => {
           for (const t of pc.getTransceivers()) {
             const k = t.receiver && t.receiver.track && t.receiver.track.kind;
             if (k === 'audio') { p.as = t.sender; t.direction = 'sendrecv'; if (aTrack) await t.sender.replaceTrack(aTrack); }
-            else if (k === 'video') { p.vs = t.sender; t.direction = 'sendrecv'; if (vTrack) { await t.sender.replaceTrack(vTrack); tune(t.sender); } }
+            else if (k === 'video') {
+              p.vs = t.sender; t.direction = 'sendrecv';
+              const vt = vFor(p);
+              if (vt) { await t.sender.replaceTrack(vt); tune(t.sender); }
+            }
           }
         }
         await flush(p);
@@ -158,6 +206,9 @@ SEN.on('ws:csig', async (m) => {
     } else if (d.c) {
       if (pc.remoteDescription) { try { await pc.addIceCandidate(d.c); } catch (e) {} }
       else p.q.push(d.c);
+    } else if (d.w !== undefined) {
+      p.pw = !!d.w;
+      applyV(p);
     }
   } catch (e) {}
 });
@@ -168,17 +219,17 @@ function onList(l) {
     list.forEach((x) => { if (x.id !== myId && !peers.has(x.id)) createPeer(x.id); });
     peers.forEach((p) => { if (!ids.has(p.id)) closePeer(p); });
     peers.forEach((p) => { if (p.vs && vTrack) tune(p.vs); });
+    syncWants();
   }
   ui(); renderTiles();
 }
 SEN.on('ws:call', (m) => onList(m && m.list));
 SEN.on('ws:call-no', (m) => {
   cleanup(false);
-  const free = m && m.why === 'free';
-  const msg = T(free ? 'cl.free' : 'cl.full');
-  SEN.toast(msg);
-  if (free && SEN.prem && SEN.prem.open) { try { SEN.prem.open(msg); } catch (e) {} }
+  SEN.toast(T('cl.full'));
 });
+SEN.on('user', () => { if (me.joined) { syncWants(); renderTiles(); } });
+SEN.on('nicks', () => { renderTiles(); });
 async function chkCams() {
   try {
     const d = await navigator.mediaDevices.enumerateDevices();
@@ -226,7 +277,7 @@ async function camOn() {
     vTrack = s.getVideoTracks()[0] || null;
     if (vTrack) {
       try { vTrack.contentHint = 'motion'; } catch (e) {}
-      peers.forEach((p) => { if (p.vs) { p.vs.replaceTrack(vTrack).catch(() => {}); tune(p.vs); } });
+      peers.forEach(applyV);
       SEN.send({ t: 'call-cam', v: 1 });
       chkCams();
     }
@@ -271,7 +322,7 @@ async function flipCam() {
     vTrack = s ? (s.getVideoTracks()[0] || null) : null;
     if (vTrack) {
       try { vTrack.contentHint = 'motion'; } catch (e) {}
-      peers.forEach((p) => { if (p.vs) { p.vs.replaceTrack(vTrack).catch(() => {}); tune(p.vs); } });
+      peers.forEach(applyV);
     } else {
       peers.forEach((p) => { if (p.vs) p.vs.replaceTrack(null).catch(() => {}); });
       SEN.send({ t: 'call-cam', v: 0 });
@@ -284,6 +335,7 @@ function cleanup(send) {
   peers.forEach(closePeer);
   stopLocal();
   me.joined = false; muted = false;
+  pick = ''; pickAuto = true;
   ui(); renderTiles();
 }
 function toggleMute() {
@@ -321,13 +373,16 @@ function renderTiles() {
     box.textContent = '';
     const d = document.createElement('div');
     d.className = 'cinfo';
-    d.textContent = '🎙️ ' + T('cl.inCall', { names: list.map((x) => x.name).join('، ') });
+    d.textContent = '🎙️ ' + T('cl.inCall', { names: list.map((x) => dn(x.name)).join('، ') });
     box.appendChild(d);
     box.classList.add('nov');
     return;
   }
   const ci = $('.cinfo', box);
   if (ci) ci.remove();
+  effPick();
+  const free = !premV();
+  if (free && !tipV && list.filter((x) => x.id !== myId && x.v).length >= 2) { tipV = true; SEN.toast(T('cl.freeTip')); }
   const ids = new Set(list.map((x) => x.id));
   tiles.forEach((t, id) => { if (!ids.has(id)) { t.v.srcObject = null; t.el.remove(); tiles.delete(id); } });
   let anyV = false;
@@ -342,13 +397,17 @@ function renderTiles() {
       const av = document.createElement('div'); av.className = 'cav';
       const nm = document.createElement('div'); nm.className = 'cn';
       el.append(v, av, nm);
+      el.addEventListener('click', () => choose(x.id));
       box.appendChild(el);
       t = { el, v, av, nm, vt: null };
       tiles.set(x.id, t);
     }
-    t.nm.textContent = x.name;
+    const watching = mine || sees(x.id);
+    const canTap = !mine && !!x.v && free && !watching;
+    t.nm.textContent = dn(x.name) + (canTap ? ' · ' + T('cl.tapSee') : '');
+    t.el.style.cursor = canTap ? 'pointer' : '';
     t.av.textContent = Array.from(x.name)[0] || '?';
-    const hv = mine ? !!vTrack : !!x.v;
+    const hv = mine ? !!vTrack : (!!x.v && watching);
     t.el.classList.toggle('hasv', hv);
     t.el.classList.toggle('mut', mine && muted);
     if (hv) anyV = true;
@@ -668,7 +727,7 @@ SEN.on('ws:init', (m, re) => {
 });
 SEN.on('room:enter', () => { quietUntil = Date.now() + 1500; cleanup(false); list = []; ice = null; renderTiles(); });
 SEN.on('room:leave', () => { cleanup(false); list = []; renderTiles(); });
-SEN.on('lang', () => { ui(); refreshOpts(); });
+SEN.on('lang', () => { ui(); refreshOpts(); renderTiles(); });
 wire();
 ensureFs();
 watchMsgs();
