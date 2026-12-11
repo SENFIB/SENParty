@@ -11,8 +11,13 @@ SEN.addI18n({
     what_video: 'فیلم', what_audio: 'آهنگ', you: 'تو', offline: 'به اتاق وصل نیستی',
     j_kick: '{name} توسط {by} از اتاق اخراج شد', j_dep: '{name} توسط {by} معاون اتاق شد',
     j_undep: '{by} معاونت {name} را برداشت', j_unban: '{by} اجازهٔ ورود دوباره به {name} داد',
+    j_clock: '{by} گفتگو را قفل کرد', j_cunlock: '{by} قفل گفتگو را باز کرد',
     'ro.admin': 'ادمین', 'ro.dep': 'معاون', 'ro.mkdep': '🛡 معاون', 'ro.undep': '✕ معاونت', 'ro.kick': '🚪 اخراج',
     'ro.kickAsk': '«{name}» از اتاق اخراج شود؟ دیگر نمی‌تواند وارد شود، مگر اینکه درخواست بدهد و پذیرفته شود.',
+    'ro.nick': '🏷 لقب', 'ro.nickSave': '✔ ثبت', 'ro.nickCancel': '✕', 'ro.nickPh': 'لقب (مثلاً راننده)',
+    'ro.nickOwn': 'این عضو لقب شخصی خودش را دارد و همان نمایش داده می‌شود.',
+    'ck.bar': 'گفتگو توسط {role} ({name}) قفل شده است', 'ck.admin': 'مدیر', 'ck.dep': 'معاون',
+    'ck.on': 'قفل کردن گفتگو', 'ck.off': 'باز کردن قفل گفتگو', 'ck.no': 'گفتگو قفل است',
   },
   en: {
     welcome: 'You joined room "{room}"', j_join: '{name} joined the room', j_leave: '{name} left the room',
@@ -21,8 +26,13 @@ SEN.addI18n({
     what_video: 'the movie', what_audio: 'the song', you: 'you', offline: 'Not connected to the room',
     j_kick: '{name} was kicked out by {by}', j_dep: '{name} became room deputy by {by}',
     j_undep: '{by} removed {name} as deputy', j_unban: '{by} allowed {name} back in',
+    j_clock: '{by} locked the chat', j_cunlock: '{by} unlocked the chat',
     'ro.admin': 'Admin', 'ro.dep': 'Deputy', 'ro.mkdep': '🛡 Deputy', 'ro.undep': '✕ Deputy', 'ro.kick': '🚪 Kick',
     'ro.kickAsk': 'Kick “{name}” out of the room? They cannot come back unless they request access and are accepted.',
+    'ro.nick': '🏷 Title', 'ro.nickSave': '✔ Save', 'ro.nickCancel': '✕', 'ro.nickPh': 'Title (e.g. Driver)',
+    'ro.nickOwn': 'This member set their own title, so that one is shown.',
+    'ck.bar': 'The chat is locked by the {role} ({name})', 'ck.admin': 'admin', 'ck.dep': 'deputy',
+    'ck.on': 'Lock the chat', 'ck.off': 'Unlock the chat', 'ck.no': 'The chat is locked',
   },
   ar: {
     welcome: 'دخلت الغرفة «{room}»', j_join: '{name} دخل الغرفة', j_leave: '{name} غادر الغرفة',
@@ -31,8 +41,13 @@ SEN.addI18n({
     what_video: 'الفيلم', what_audio: 'الأغنية', you: 'أنت', offline: 'غير متصل بالغرفة',
     j_kick: 'تم طرد {name} بواسطة {by}', j_dep: 'أصبح {name} نائب المشرف بواسطة {by}',
     j_undep: 'أزال {by} {name} من منصب النائب', j_unban: 'سمح {by} لـ {name} بالدخول مجدداً',
+    j_clock: 'قفل {by} الدردشة', j_cunlock: 'فتح {by} قفل الدردشة',
     'ro.admin': 'مشرف', 'ro.dep': 'نائب', 'ro.mkdep': '🛡 نائب', 'ro.undep': '✕ النيابة', 'ro.kick': '🚪 طرد',
     'ro.kickAsk': 'طرد «{name}» من الغرفة؟ لن يستطيع العودة إلا إذا طلب الدخول وتم قبوله.',
+    'ro.nick': '🏷 لقب', 'ro.nickSave': '✔ حفظ', 'ro.nickCancel': '✕', 'ro.nickPh': 'اللقب (مثلاً السائق)',
+    'ro.nickOwn': 'هذا العضو وضع لقبه الشخصي، لذلك يظهر لقبه.',
+    'ck.bar': 'الدردشة مقفلة بواسطة {role} ({name})', 'ck.admin': 'المشرف', 'ck.dep': 'النائب',
+    'ck.on': 'قفل الدردشة', 'ck.off': 'فتح قفل الدردشة', 'ck.no': 'الدردشة مقفلة',
   },
 });
 /* ───────── اعداد و زمان ───────── */
@@ -45,6 +60,13 @@ const fmt = (sec) => {
   return num(h ? `${h}:${p2(m)}:${p2(s)}` : `${m}:${p2(s)}`);
 };
 SEN.num = num; SEN.fmtTime = fmt;
+const lc = (s) => String(s || '').toLowerCase();
+/* ───────── لقب‌ها ───────── */
+// own: لقب شخصی (Premium)، adm: لقبی که ادمین اتاق داده؛ لقب شخصی اولویت دارد
+let NK = { own: {}, adm: {} };
+const nickOf = (name) => { const k = lc(name); return (NK.own && NK.own[k]) || (NK.adm && NK.adm[k]) || ''; };
+const disp = (name) => { const n = nickOf(name); return n ? name + ' (' + n + ')' : name; };
+SEN.dispName = disp; SEN.nickOf = nickOf;
 /* ───────── تب‌ها ───────── */
 // فیلم و موزیک دو تب جدا هستند؛ هر دو از یک پنل استفاده می‌کنند ولی هر کدام فقط نوع خودش را نشان می‌دهد
 const PANELS = { chat: 'pChat', movie: 'pLib', music: 'pLib', lib: 'pLib', lyric: 'pLyric', vote: 'pVote' };
@@ -105,7 +127,7 @@ function addChat(m) {
   el.className = 'msg' + (mine ? ' me' : '') + (cont ? ' cont' : '');
   if (!mine && !cont) {
     const nm = document.createElement('span');
-    nm.className = 'nm'; nm.textContent = m.name;
+    nm.className = 'nm'; nm.dataset.n = m.name; nm.textContent = disp(m.name);
     el.appendChild(nm);
   }
   const tx = document.createElement('div');
@@ -127,13 +149,61 @@ $('#chatForm').addEventListener('submit', (e) => {
   if (!SEN.send({ t: 'chat', text })) { SEN.toast(SEN.t('offline')); return; }
   inp.value = '';
 });
+/* ───────── قفل گفتگو (فقط ادمین و معاون) ───────── */
+let rinfo = null, cLock = '';
+function lockBar() {
+  let b = $('#chatLockBar');
+  if (b) return b;
+  const f = $('#chatForm');
+  if (!f || !f.parentNode) return null;
+  b = document.createElement('div');
+  b.id = 'chatLockBar'; b.hidden = true; b.dir = 'auto';
+  f.parentNode.insertBefore(b, f);
+  return b;
+}
+function lockBtn() {
+  let b = $('#chatLockBtn');
+  if (b) return b;
+  const f = $('#chatForm');
+  if (!f) return null;
+  b = document.createElement('button');
+  b.type = 'button'; b.id = 'chatLockBtn'; b.className = 'ib'; b.hidden = true;
+  b.textContent = '🔓';
+  b.onclick = () => { SEN.send({ t: 'chat-lock', on: !cLock }); };
+  const eb = $('#emoBtn');
+  if (eb && eb.parentNode === f) f.insertBefore(b, eb); else f.appendChild(b);
+  return b;
+}
+function applyLock() {
+  const ri = rinfo || {}, meN = lc(st.user && st.user.name);
+  const priv = !!meN && (lc(ri.owner) === meN || lc(ri.dep) === meN);
+  const bar = lockBar(), btn = lockBtn(), inp = $('#chatIn');
+  if (btn) {
+    btn.hidden = !priv;
+    btn.textContent = cLock ? '🔒' : '🔓';
+    btn.title = SEN.t(cLock ? 'ck.off' : 'ck.on');
+  }
+  if (inp) inp.disabled = !!cLock && !priv;
+  if (bar) {
+    bar.hidden = !cLock;
+    if (cLock) {
+      const role = SEN.t(lc(cLock) === lc(ri.owner) ? 'ck.admin' : 'ck.dep');
+      bar.textContent = '🔒 ' + SEN.t('ck.bar', { role, name: cLock });
+    }
+  }
+}
+SEN.on('ws:room', (m) => { rinfo = m || null; cLock = (m && m.cl) || ''; applyLock(); });
+SEN.on('ws:chat-no', () => { SEN.toast(SEN.t('ck.no')); });
+SEN.on('lang', applyLock);
 /* ───────── رویدادهای اتاق ───────── */
 let cur = null; // رسانه‌ی فعلی
 const wk = () => (cur && cur.type === 'audio' ? 'what_audio' : 'what_video');
-SEN.on('room:enter', () => { msgs.textContent = ''; last = null; lastSeek = null; cur = null; setUnread(0); SEN.showTab('chat'); });
-SEN.on('room:leave', () => { msgs.textContent = ''; last = null; lastSeek = null; cur = null; setUnread(0); });
+SEN.on('room:enter', () => { msgs.textContent = ''; last = null; lastSeek = null; cur = null; setUnread(0); NK = { own: {}, adm: {} }; rinfo = null; cLock = ''; applyLock(); SEN.showTab('chat'); });
+SEN.on('room:leave', () => { msgs.textContent = ''; last = null; lastSeek = null; cur = null; setUnread(0); NK = { own: {}, adm: {} }; rinfo = null; cLock = ''; editing = ''; applyLock(); });
 SEN.on('ws:init', (m, re) => {
   cur = m.media || null;
+  rinfo = m.room || null; cLock = (rinfo && rinfo.cl) || '';
+  applyLock();
   if (!re) sys('welcome', { room: st.room });
   renderMembers();
 });
@@ -144,6 +214,8 @@ SEN.on('ws:log', (m) => {
   else if (m.k === 'dep') sys('j_dep', { name: m.name, by: m.by });
   else if (m.k === 'undep') sys('j_undep', { name: m.name, by: m.by });
   else if (m.k === 'unban') sys('j_unban', { name: m.name, by: m.by });
+  else if (m.k === 'clock') sys('j_clock', { by: m.by });
+  else if (m.k === 'cunlock') sys('j_cunlock', { by: m.by });
   renderMembers();
 });
 SEN.on('ws:media', (m) => {
@@ -170,6 +242,7 @@ SEN.on('ws:seek', (m) => {
   lastSeek = { el, name: m.by, ts: now };
 });
 /* ───────── اعضا و نقش‌ها ───────── */
+let editing = '';
 function uniqueMembers() {
   const seen = new Set(), out = [];
   for (const x of st.members || []) {
@@ -189,6 +262,8 @@ function renderMembers() {
   const list = uniqueMembers();
   $('#mcount').textContent = num(list.length);
   const box = $('#memList');
+  const ae = document.activeElement;
+  if (editing && ae && ae.tagName === 'INPUT' && box.contains(ae)) return;
   box.textContent = '';
   const meName = st.user && st.user.name;
   const ri = SEN.roomInfo ? SEN.roomInfo() : {};
@@ -201,6 +276,11 @@ function renderMembers() {
     const av = document.createElement('i'); av.textContent = Array.from(x.name)[0] || '?';
     const nm = document.createElement('span'); nm.textContent = x.name;
     row.append(av, nm);
+    const nk = nickOf(x.name);
+    if (nk) {
+      const s = document.createElement('small'); s.className = 'mnick'; s.textContent = '(' + nk + ')';
+      row.appendChild(s);
+    }
     if (ownerK && k === ownerK) {
       const r = document.createElement('small'); r.className = 'mrole'; r.textContent = '👑 ' + SEN.t('ro.admin');
       row.appendChild(r);
@@ -212,16 +292,44 @@ function renderMembers() {
       const y = document.createElement('small'); y.className = 'muted'; y.textContent = '(' + SEN.t('you') + ')';
       row.appendChild(y);
     }
+    const act = document.createElement('span'); act.className = 'mact';
+    let any = false;
+    if (amAdm) { act.appendChild(mkBtn('nick', 'ro.nick', x.name)); any = true; }
     if (!mine && k !== ownerK && (amAdm || (amDep && k !== depK))) {
-      const act = document.createElement('span'); act.className = 'mact';
       if (amAdm) act.appendChild(k === depK ? mkBtn('undep', 'ro.undep', x.name) : mkBtn('dep', 'ro.mkdep', x.name));
       act.appendChild(mkBtn('kick', 'ro.kick', x.name));
-      row.appendChild(act);
+      any = true;
+    }
+    if (any) row.appendChild(act);
+    if (amAdm && editing === k) {
+      const ed = document.createElement('div'); ed.className = 'mnedit';
+      const inp = document.createElement('input');
+      inp.maxLength = 20; inp.dir = 'auto'; inp.dataset.n = x.name;
+      inp.value = (NK.adm && NK.adm[k]) || '';
+      inp.placeholder = SEN.t('ro.nickPh');
+      ed.append(inp, mkBtn('nicksave', 'ro.nickSave', x.name), mkBtn('nickx', 'ro.nickCancel', x.name));
+      if (NK.own && NK.own[k]) {
+        const h = document.createElement('div'); h.className = 'mnhint'; h.textContent = SEN.t('ro.nickOwn');
+        ed.appendChild(h);
+      }
+      row.appendChild(ed);
     }
     box.appendChild(row);
   });
 }
 SEN.renderMembers = renderMembers;
+function saveNick(name) {
+  const i = $('#memList .mnedit input');
+  SEN.send({ t: 'nick-set', name, nick: i ? i.value.trim() : '' });
+  editing = '';
+  renderMembers();
+}
+SEN.on('ws:nicks', (m) => {
+  NK = { own: (m && m.own) || {}, adm: (m && m.adm) || {} };
+  $$('.nm', msgs).forEach((el) => { if (el.dataset.n) el.textContent = disp(el.dataset.n); });
+  renderMembers();
+  SEN.emit('nicks');
+});
 $('#memList').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-act]');
   if (!b) return;
@@ -230,15 +338,34 @@ $('#memList').addEventListener('click', (e) => {
     if (window.confirm(SEN.t('ro.kickAsk', { name }))) SEN.send({ t: 'kick', name });
   } else if (act === 'dep') SEN.send({ t: 'dep', name });
   else if (act === 'undep') SEN.send({ t: 'dep', name: '' });
+  else if (act === 'nick') {
+    editing = lc(name);
+    renderMembers();
+    const i = $('#memList .mnedit input'); if (i) i.focus();
+  } else if (act === 'nicksave') saveNick(name);
+  else if (act === 'nickx') { editing = ''; renderMembers(); }
+});
+$('#memList').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.matches && e.target.matches('.mnedit input')) {
+    e.preventDefault();
+    saveNick(e.target.dataset.n);
+  }
 });
 SEN.on('lang', renderMembers);
-$('#membersBtn').onclick = () => { renderMembers(); SEN.openModal('mMembers'); };
+$('#membersBtn').onclick = () => { editing = ''; renderMembers(); SEN.openModal('mMembers'); };
 const sty = document.createElement('style');
 sty.textContent =
 '#memList .mem{flex-wrap:wrap}' +
 '#memList .mrole{color:var(--gold,#d4a437);font-weight:700;font-size:11px}' +
+'#memList .mnick{color:var(--gold,#d4a437);font-size:12px}' +
 '#memList .mact{display:flex;gap:6px;margin-inline-start:auto;flex-wrap:wrap}' +
 '#memList .mbtn{padding:5px 10px;border-radius:9px;border:1px solid var(--line,#ffffff22);background:var(--card2,#1f1f29);color:var(--text,#fff);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}' +
-'#memList .mbtn.danger{color:#e5534b;border-color:#e5534b}';
+'#memList .mbtn.danger{color:#e5534b;border-color:#e5534b}' +
+'#memList .mnedit{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center}' +
+'#memList .mnedit input{flex:1;min-width:120px;padding:7px 9px;border-radius:9px;border:1px solid var(--line,#ffffff22);background:var(--card,#1b1b24);color:var(--text,#fff);font:inherit;font-size:13px}' +
+'#memList .mnhint{flex-basis:100%;font-size:11.5px;color:var(--muted,#999);line-height:1.7}' +
+'#chatLockBar{margin:6px 8px;padding:7px 12px;font-size:12.5px;line-height:1.7;border-radius:10px;background:rgba(255,170,0,.12);border:1px solid rgba(255,170,0,.35)}' +
+'#chatLockBar[hidden],#chatLockBtn[hidden]{display:none!important}';
 document.head.appendChild(sty);
+applyLock();
 })();
