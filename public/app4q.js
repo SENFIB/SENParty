@@ -17,6 +17,10 @@ SEN.addI18n({
     'cl.tip': 'برای جلوگیری از پژواک صدا، هدفون بزن.',
     'cl.inCall': 'در تماس: {names}. برای پیوستن، دکمهٔ صوتی یا تصویری را بزن.',
     'cl.emoji': 'ایموجی', 'cl.react': 'واکنش روی تصویر',
+    'cl.listen': 'میکروفون یا دوربین در دسترس نیست (یا اجازه داده نشد)؛ فقط تصویر و صدای بقیه را می‌بینی و می‌شنوی.',
+    'cl.flip': 'عوض کردن دوربین', 'cl.flipErr': 'عوض کردن دوربین ممکن نشد.',
+    'cl.keep': 'باز ماندن پنل بعد از هر واکنش',
+    'cl.chatn': 'اعلان پیام گفتگو در تمام‌صفحه',
   },
   en: {
     'cl.voice': 'Voice', 'cl.video': 'Video', 'cl.leave': 'Hang up',
@@ -29,6 +33,10 @@ SEN.addI18n({
     'cl.tip': 'Use headphones to avoid echo.',
     'cl.inCall': 'In call: {names}. Press Voice or Video to join.',
     'cl.emoji': 'Emoji', 'cl.react': 'Reactions on screen',
+    'cl.listen': 'Microphone or camera is not available (or not allowed); you can only see and hear the others.',
+    'cl.flip': 'Switch camera', 'cl.flipErr': 'Could not switch the camera.',
+    'cl.keep': 'Keep panel open after each reaction',
+    'cl.chatn': 'Chat message alerts in fullscreen',
   },
   ar: {
     'cl.voice': 'صوت', 'cl.video': 'فيديو', 'cl.leave': 'إنهاء',
@@ -41,15 +49,24 @@ SEN.addI18n({
     'cl.tip': 'استخدم سماعات لتجنب الصدى.',
     'cl.inCall': 'في المكالمة: {names}. اضغط صوت أو فيديو للانضمام.',
     'cl.emoji': 'إيموجي', 'cl.react': 'تفاعلات على الشاشة',
+    'cl.listen': 'الميكروفون أو الكاميرا غير متاحة (أو لم يُسمح بها)؛ ستشاهد وتسمع الآخرين فقط.',
+    'cl.flip': 'تبديل الكاميرا', 'cl.flipErr': 'تعذر تبديل الكاميرا.',
+    'cl.keep': 'إبقاء اللوحة مفتوحة بعد كل تفاعل',
+    'cl.chatn': 'تنبيه رسائل الدردشة في ملء الشاشة',
   },
 });
 const AC = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
 const VC = { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24, max: 30 }, facingMode: 'user' };
 const me = { joined: false };
 let myId = '', aTrack = null, vTrack = null, muted = false, list = [], busy = false, tip = false, ice = null;
+let facing = 'user', camMulti = false;
 const peers = new Map(), tiles = new Map();
 const isLocal = () => !!(SEN.isLocal && SEN.isLocal());
 const gum = (c) => navigator.mediaDevices.getUserMedia(c);
+const lsG = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
+const lsS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+let keepOpen = lsG('sen-rxkeep', '0') === '1';
+let chatN = lsG('sen-fschat', '1') === '1';
 function tok() {
   let t = '';
   try { t = (SEN.st && SEN.st.token) || localStorage.getItem('sen-token') || ''; } catch (e) { t = ''; }
@@ -162,26 +179,43 @@ SEN.on('ws:call-no', (m) => {
   SEN.toast(msg);
   if (free && SEN.prem && SEN.prem.open) { try { SEN.prem.open(msg); } catch (e) {} }
 });
+async function chkCams() {
+  try {
+    const d = await navigator.mediaDevices.enumerateDevices();
+    const coarse = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
+    camMulti = d.filter((x) => x.kind === 'videoinput').length > 1 || coarse;
+  } catch (e) { camMulti = false; }
+  ui();
+}
 async function join(withCam) {
   if (busy || me.joined) return;
-  if (!window.RTCPeerConnection || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || window.isSecureContext === false) { SEN.toast(T('cl.insecure')); return; }
+  if (!window.RTCPeerConnection) { SEN.toast(T('cl.insecure')); return; }
   busy = true;
   try {
-    let s = null;
-    try { s = await gum({ audio: AC, video: withCam ? VC : false }); }
-    catch (e) {
-      if (withCam) { SEN.toast(T('cl.nocam')); try { s = await gum({ audio: AC }); } catch (e2) { s = null; } }
+    const canGum = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext !== false;
+    let a = null, vd = null;
+    if (canGum) {
+      try {
+        const s = await gum({ audio: AC, video: withCam ? VC : false });
+        a = s.getAudioTracks()[0] || null;
+        vd = s.getVideoTracks()[0] || null;
+      } catch (e) {
+        try { const s1 = await gum({ audio: AC }); a = s1.getAudioTracks()[0] || null; } catch (e1) {}
+        if (withCam) {
+          try { const s2 = await gum({ video: VC }); vd = s2.getVideoTracks()[0] || null; } catch (e2) {}
+          if (!vd) SEN.toast(T('cl.nocam'));
+        }
+      }
     }
-    if (!s) { SEN.toast(T('cl.nomic')); return; }
-    aTrack = s.getAudioTracks()[0] || null;
-    vTrack = s.getVideoTracks()[0] || null;
+    aTrack = a; vTrack = vd;
     if (vTrack) { try { vTrack.contentHint = 'motion'; } catch (e) {} }
-    if (!aTrack) { stopLocal(); SEN.toast(T('cl.nomic')); return; }
-    muted = false;
+    if (!aTrack && !vTrack) SEN.toast(T(canGum ? 'cl.listen' : 'cl.insecure'));
+    muted = false; facing = 'user';
     await getIce();
     me.joined = true;
     if (!SEN.send({ t: 'call-join', v: vTrack ? 1 : 0 })) { cleanup(false); SEN.toast(T('offline')); return; }
-    if (!tip) { tip = true; SEN.toast(T('cl.tip')); }
+    if (aTrack && !tip) { tip = true; SEN.toast(T('cl.tip')); }
+    if (vTrack) chkCams();
   } finally { busy = false; ui(); renderTiles(); }
 }
 async function camOn() {
@@ -194,6 +228,7 @@ async function camOn() {
       try { vTrack.contentHint = 'motion'; } catch (e) {}
       peers.forEach((p) => { if (p.vs) { p.vs.replaceTrack(vTrack).catch(() => {}); tune(p.vs); } });
       SEN.send({ t: 'call-cam', v: 1 });
+      chkCams();
     }
   } catch (e) { SEN.toast(T('cl.nocam')); }
   finally { busy = false; ui(); renderTiles(); }
@@ -205,6 +240,44 @@ function camOff() {
   peers.forEach((p) => { if (p.vs) p.vs.replaceTrack(null).catch(() => {}); });
   SEN.send({ t: 'call-cam', v: 0 });
   ui(); renderTiles();
+}
+async function flipCam() {
+  if (busy || !me.joined || !vTrack) return;
+  busy = true;
+  const old = vTrack;
+  try {
+    const coarse = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
+    let c;
+    if (coarse) {
+      facing = facing === 'user' ? 'environment' : 'user';
+      c = Object.assign({}, VC, { facingMode: { ideal: facing } });
+    } else {
+      const ds = (await navigator.mediaDevices.enumerateDevices()).filter((x) => x.kind === 'videoinput');
+      if (ds.length < 2) return;
+      const cur = old.getSettings ? old.getSettings().deviceId : '';
+      const i = ds.findIndex((x) => x.deviceId === cur);
+      const nx = ds[(i + 1) % ds.length];
+      c = Object.assign({}, VC, { deviceId: { exact: nx.deviceId } });
+      delete c.facingMode;
+    }
+    try { old.stop(); } catch (e) {}
+    let s = null;
+    try { s = await gum({ video: c }); }
+    catch (e) {
+      if (coarse) facing = facing === 'user' ? 'environment' : 'user';
+      try { s = await gum({ video: coarse ? Object.assign({}, VC, { facingMode: { ideal: facing } }) : VC }); } catch (e2) { s = null; }
+      SEN.toast(T('cl.flipErr'));
+    }
+    vTrack = s ? (s.getVideoTracks()[0] || null) : null;
+    if (vTrack) {
+      try { vTrack.contentHint = 'motion'; } catch (e) {}
+      peers.forEach((p) => { if (p.vs) { p.vs.replaceTrack(vTrack).catch(() => {}); tune(p.vs); } });
+    } else {
+      peers.forEach((p) => { if (p.vs) p.vs.replaceTrack(null).catch(() => {}); });
+      SEN.send({ t: 'call-cam', v: 0 });
+    }
+  } catch (e) {}
+  finally { busy = false; ui(); renderTiles(); }
 }
 function cleanup(send) {
   if (send && me.joined) SEN.send({ t: 'call-leave' });
@@ -228,9 +301,11 @@ function ui() {
   c.classList.toggle('on', !!vTrack);
   $('#cVideoT').textContent = T('cl.video');
   c.title = T('cl.videoT');
-  mu.hidden = !me.joined;
+  mu.hidden = !(me.joined && aTrack);
   mu.title = T('cl.muteT');
   mu.textContent = muted ? '🔇' : '🎙️';
+  const fl = $('#cFlip');
+  if (fl) { fl.hidden = !(me.joined && vTrack && camMulti); fl.title = T('cl.flip'); }
   const rb = $('#rxBtn');
   if (rb) rb.title = T('cl.react');
 }
@@ -293,13 +368,25 @@ function renderTiles() {
   s.textContent =
     '#rxPanel{position:fixed;z-index:600;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:10px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);width:min(320px,calc(100vw - 16px));box-sizing:border-box}'
     + '#rxPanel[hidden],#emoPanel[hidden]{display:none!important}'
-    + '#rxPanel button{border:0;background:none;font-size:28px;line-height:1.3;padding:6px 0;border-radius:12px;cursor:pointer;transition:transform .12s}'
-    + '#rxPanel button:hover{background:var(--card2)}#rxPanel button:active{transform:scale(1.3)}#rxBtn{font-size:16px}'
+    + '#rxPanel button,#rxFsP button{border:0;background:none;font-size:28px;line-height:1.3;padding:6px 0;border-radius:12px;cursor:pointer;transition:transform .12s;color:inherit}'
+    + '#rxPanel button:hover{background:var(--card2)}#rxPanel button:active,#rxFsP button:active{transform:scale(1.3)}#rxBtn{font-size:16px}'
+    + '#rxPanel button.rxOpt,#rxFsP button.rxOpt{grid-column:1/-1;font-size:12.5px;line-height:1.6;padding:7px 10px;text-align:start;border:1px solid rgba(255,215,130,.25);background:rgba(255,255,255,.06);border-radius:10px}'
+    + '#rxPanel button.rxOpt:active,#rxFsP button.rxOpt:active{transform:none}'
     + '#rxLayer{position:fixed;z-index:500;pointer-events:none;overflow:hidden}'
     + '.rxf{position:absolute;bottom:6%;display:flex;flex-direction:column;align-items:center;animation:rxUp 2.6s ease-out forwards}'
     + '.rxf b{font-size:38px;line-height:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}'
     + '.rxf small{font-size:11px;color:#fff;background:rgba(0,0,0,.55);padding:1px 7px;border-radius:9px;margin-top:2px;white-space:nowrap}'
-    + '@keyframes rxUp{0%{opacity:0;transform:translateY(0) scale(.5)}12%{opacity:1;transform:translateY(-12px) scale(1.15)}100%{opacity:0;transform:translateY(-190px) scale(1)}}';
+    + '@keyframes rxUp{0%{opacity:0;transform:translateY(0) scale(.5)}12%{opacity:1;transform:translateY(-12px) scale(1.15)}100%{opacity:0;transform:translateY(-190px) scale(1)}}'
+    /* دکمه و پنل واکنش داخل تمام‌صفحه */
+    + '#rxFs{position:absolute;right:10px;top:50%;margin-top:-22px;z-index:60;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,215,130,.4);background:rgba(16,13,8,.72);color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;transition:opacity .35s,visibility .35s;-webkit-tap-highlight-color:transparent}'
+    + '#rxFs.rxHide{opacity:0;visibility:hidden}'
+    + '#rxFsP{position:absolute;right:64px;top:50%;transform:translateY(-50%);z-index:61;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:8px;border-radius:16px;background:rgba(16,13,8,.94);border:1px solid rgba(255,215,130,.35);color:#fff;width:min(300px,calc(100% - 84px));max-height:calc(100% - 16px);overflow:auto;box-sizing:border-box}'
+    + '#rxFsP[hidden]{display:none!important}#rxFsP button{font-size:22px;padding:4px 0}'
+    + '#stageWrap:not(.senFs) #rxFs,#stageWrap:not(.senFs) #rxFsP,#stageWrap:not(.senFs) #fsChatN{display:none!important}'
+    + '#stageWrap.lockW .rxKeep,#stageWrap.lockW .rxKeep *{pointer-events:auto!important}'
+    + '#fsChatN{position:absolute;left:12px;bottom:12px;max-width:min(60%,420px);z-index:62;padding:5px 11px;border-radius:12px;background:rgba(16,13,8,.8);color:#fff;font-size:12px;line-height:1.5;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}'
+    + '#fsChatN.on{opacity:1;transform:none}'
+    + '#cFlip[hidden]{display:none!important}';
   document.head.appendChild(s);
 })();
 function fx(e, name) {
@@ -332,27 +419,57 @@ SEN.on('ws:react', (m) => { if (m && m.e) fx(m.e, m.name); });
 let lastRx = 0;
 /* ۲۰ واکنش؛ ترتیب باید دقیقاً با فهرست سرور (RX) یکی باشد */
 const RXL = ['❤️', '😂', '👏', '🔥', '😍', '🥰', '😭', '😢', '😱', '😮', '🤯', '😡', '😴', '🥳', '🎉', '💔', '🙏', '👍', '👎', '💯'];
+function refreshOpts() {
+  document.querySelectorAll('.rxOpt').forEach((b) => {
+    const k = b.dataset.o === 'keep';
+    const on = k ? keepOpen : chatN;
+    b.textContent = (on ? '✅ ' : '⬜ ') + T(k ? 'cl.keep' : 'cl.chatn');
+    b.dir = 'auto';
+  });
+}
+function onRxClick(ev) {
+  const p = ev.currentTarget;
+  const o = ev.target.closest('button[data-o]');
+  if (o) {
+    ev.stopPropagation();
+    if (o.dataset.o === 'keep') { keepOpen = !keepOpen; lsS('sen-rxkeep', keepOpen ? '1' : '0'); }
+    else { chatN = !chatN; lsS('sen-fschat', chatN ? '1' : '0'); }
+    refreshOpts();
+    if (p.id === 'rxFsP') wakeRx();
+    return;
+  }
+  const b = ev.target.closest('button[data-i]');
+  if (!b) return;
+  const n = Date.now();
+  if (n - lastRx < 300) return;
+  lastRx = n;
+  const k = Number(b.dataset.i);
+  SEN.send({ t: 'react', i: k, e: RXL[k] });
+  if (!keepOpen) p.hidden = true;
+  if (p.id === 'rxFsP') wakeRx();
+}
+function fillRx(p) {
+  RXL.forEach((e, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = e; b.dataset.i = i;
+    p.appendChild(b);
+  });
+  ['keep', 'chat'].forEach((o) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'rxOpt'; b.dataset.o = o;
+    p.appendChild(b);
+  });
+  p.addEventListener('click', onRxClick);
+  refreshOpts();
+}
 function rxPanel() {
   let p = $('#rxPanel');
   if (p) return p;
   p = document.createElement('div');
   p.id = 'rxPanel';
   p.hidden = true;
-  RXL.forEach((e, i) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.textContent = e; b.dataset.i = i;
-    p.appendChild(b);
-  });
+  fillRx(p);
   document.body.appendChild(p);
-  p.addEventListener('click', (ev) => {
-    const b = ev.target.closest('button[data-i]');
-    if (!b) return;
-    const n = Date.now();
-    if (n - lastRx < 300) return;
-    lastRx = n;
-    const k = Number(b.dataset.i);
-    SEN.send({ t: 'react', i: k, e: RXL[k] });
-  });
   return p;
 }
 function placeRx(p) {
@@ -381,6 +498,95 @@ function mkRxBtn() {
   else bar.appendChild(b);
   return b;
 }
+/* ───────── واکنش و اعلان گفتگو داخل تمام‌صفحه ───────── */
+let rxT = 0, cnT = 0, lastFs = false, lastSend = 0, quietUntil = 0, lastMv = 0;
+const fsOn = () => { const w = $('#stageWrap'); return !!(w && w.classList.contains('senFs')); };
+function hideRx() {
+  const b = $('#rxFs');
+  if (!b) return;
+  const p = $('#rxFsP');
+  if (p && !p.hidden) { rxT = setTimeout(hideRx, 1500); return; }
+  b.classList.add('rxHide');
+}
+function wakeRx() {
+  const b = $('#rxFs');
+  if (!b) return;
+  b.classList.remove('rxHide');
+  clearTimeout(rxT);
+  rxT = setTimeout(hideRx, 3500);
+}
+function ensureFs() {
+  const w = $('#stageWrap');
+  if (!w) return;
+  if (!$('#rxFs', w)) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'rxFs'; b.className = 'rxKeep';
+    b.textContent = '😍';
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const p = $('#rxFsP');
+      const ep = $('#emoPanel'); if (ep) ep.hidden = true;
+      if (p) p.hidden = !p.hidden;
+      wakeRx();
+    });
+    w.appendChild(b);
+  }
+  if (!$('#rxFsP', w)) {
+    const p = document.createElement('div');
+    p.id = 'rxFsP'; p.className = 'rxKeep'; p.hidden = true;
+    fillRx(p);
+    w.appendChild(p);
+  }
+  if (!$('#fsChatN', w)) {
+    const n = document.createElement('div');
+    n.id = 'fsChatN'; n.dir = 'auto';
+    w.appendChild(n);
+  }
+  if (!w._rxw) {
+    w._rxw = 1;
+    w.addEventListener('pointerdown', () => { if (fsOn()) wakeRx(); }, true);
+    w.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || !fsOn()) return;
+      const n = Date.now();
+      if (n - lastMv > 400) { lastMv = n; wakeRx(); }
+    }, true);
+  }
+}
+function fsToast(txt) {
+  if (!chatN || !fsOn()) return;
+  const el = $('#fsChatN');
+  if (!el) return;
+  el.textContent = '💬 ' + txt;
+  el.classList.add('on');
+  clearTimeout(cnT);
+  cnT = setTimeout(() => el.classList.remove('on'), 4000);
+}
+function watchMsgs() {
+  const m = $('#msgs');
+  if (!m) { setTimeout(watchMsgs, 1000); return; }
+  new MutationObserver((l) => {
+    l.forEach((r) => r.addedNodes.forEach((n) => {
+      if (!n || n.nodeType !== 1) return;
+      const n0 = Date.now();
+      if (n0 < quietUntil || n0 - lastSend < 2500) return;
+      if (/(^|\s)(me|mine|own|self|sys|system)(\s|$)/i.test(String(n.className || ''))) return;
+      let t = (n.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!t) return;
+      if (t.length > 80) t = t.slice(0, 80) + '…';
+      fsToast(t);
+    }));
+  }).observe(m, { childList: true });
+}
+SEN.on('ctl:show', () => { if (fsOn()) wakeRx(); });
+setInterval(() => {
+  ensureFs();
+  const f = fsOn();
+  if (f !== lastFs) {
+    lastFs = f;
+    if (f) wakeRx();
+    else { const p = $('#rxFsP'); if (p) p.hidden = true; }
+  }
+}, 400);
 /* ───────── ایموجی در گفتگو ───────── */
 const EMO = '😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😇 🥰 😍 🤩 😘 😋 😛 😜 🤪 😎 🤓 🥳 😏 😒 😞 😔 😟 😕 🙁 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🤭 🤫 😐 😑 😶 🙄 😬 😴 🤤 😷 🤒 🤕 🤢 🤮 🥴 😈 💀 👻 👽 🤖 💩 👍 👎 👏 🙌 👐 🤝 🙏 ✌️ 🤞 🤟 🤘 👌 👈 👉 👆 👇 ✋ 💪 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💔 💕 💞 💓 💗 💖 💘 🔥 ✨ ⭐ 🌟 💥 💯 🎉 🎊 🎁 🎂 🍿 🎬 🎥 📺 🎵 🎶 🎤 🎧 🎸 🥁 🌹 🌙 ☀️ 🌈 ☕ 🍕 🍔 🍫 🍉 😺 🙈 🙉 🙊'.split(' ');
 function emoPanel() {
@@ -414,6 +620,14 @@ function wire() {
   v.onclick = () => { if (me.joined) cleanup(true); else join(false); };
   c.onclick = () => { if (!me.joined) join(true); else if (vTrack) camOff(); else camOn(); };
   if (mu) mu.onclick = toggleMute;
+  let fl = $('#cFlip');
+  if (!fl) {
+    fl = document.createElement('button');
+    fl.type = 'button'; fl.id = 'cFlip'; fl.className = 'cb';
+    fl.textContent = '🔄'; fl.hidden = true;
+    (mu || c).after(fl);
+  }
+  fl.onclick = flipCam;
   const rb = mkRxBtn();
   if (rb) rb.onclick = (e) => {
     e.stopPropagation();
@@ -430,25 +644,32 @@ function wire() {
     p.hidden = !p.hidden;
   };
   document.addEventListener('click', (e) => {
+    const t = e.target;
     const p = $('#emoPanel');
-    if (p && !p.hidden && !e.target.closest('#emoPanel') && !e.target.closest('#emoBtn')) p.hidden = true;
-    const r = $('#rxPanel');
-    if (r && !r.hidden && !e.target.closest('#rxPanel') && !e.target.closest('#rxBtn')) r.hidden = true;
+    if (p && !p.hidden && !t.closest('#emoPanel') && !t.closest('#emoBtn')) p.hidden = true;
+    if (keepOpen) return;
+    [['#rxPanel', '#rxBtn'], ['#rxFsP', '#rxFs']].forEach((a) => {
+      const r = $(a[0]);
+      if (r && !r.hidden && !t.closest(a[0]) && !t.closest(a[1])) r.hidden = true;
+    });
   });
   window.addEventListener('resize', () => { const r = $('#rxPanel'); if (r && !r.hidden) placeRx(r); });
   const f = $('#chatForm');
-  if (f) f.addEventListener('submit', () => { const p = $('#emoPanel'); if (p) p.hidden = true; });
+  if (f) f.addEventListener('submit', () => { lastSend = Date.now(); const p = $('#emoPanel'); if (p) p.hidden = true; });
   ui();
 }
 SEN.on('ws:init', (m, re) => {
+  quietUntil = Date.now() + 1500;
   if (m && m.you) myId = m.you.id;
   if (re && me.joined) {
     peers.forEach(closePeer);
     SEN.send({ t: 'call-join', v: vTrack ? 1 : 0 });
   }
 });
-SEN.on('room:enter', () => { cleanup(false); list = []; ice = null; renderTiles(); });
+SEN.on('room:enter', () => { quietUntil = Date.now() + 1500; cleanup(false); list = []; ice = null; renderTiles(); });
 SEN.on('room:leave', () => { cleanup(false); list = []; renderTiles(); });
-SEN.on('lang', ui);
+SEN.on('lang', () => { ui(); refreshOpts(); });
 wire();
+ensureFs();
+watchMsgs();
 })();
