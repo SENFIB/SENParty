@@ -264,8 +264,8 @@ w.addEventListener('pointerdown',function(e){S.pt=e.pointerType},true);
 w.addEventListener('pointermove',function(e){if(e.pointerType==='mouse'&&Date.now()-S.mm>400){S.mm=Date.now();show()}});
 w.addEventListener('click',function(e){
 if(!SEN.player||SEN.player.mode==='empty')return;
-if(S.lock){if(!e.target.closest('.sc-lk'))show();return}
-if(e.target.closest('button,input,a,label,.sc-menu,.sc-bot,.sc-top,.sc-lk,.sc-warn,.sc-needbar,.lbPoll'))return;
+if(S.lock){if(!e.target.closest('.sc-lk,.rxKeep'))show();return}
+if(e.target.closest('button,input,a,label,.sc-menu,.sc-bot,.sc-top,.sc-lk,.sc-warn,.sc-needbar,.lbPoll,.rxKeep'))return;
 if(S.menu){closeMenu();return}
 if(S.pt==='mouse'){show();return}
 ui.classList.contains('on')?hide():show();
@@ -292,6 +292,7 @@ function paint(f){f=Math.max(0,Math.min(1,f||0));fill.style.width=f*100+'%';thum
 function applyVol(){if(!v)return;if(S.dub){v.muted=true;S.dub.a.volume=S.vol;S.dub.a.muted=S.muted}else{v.muted=S.muted;v.volume=S.vol}ui.classList.toggle('muted',S.muted||S.vol===0)}
 function show(){
 if(!ui)return;
+if(SEN.emit){try{SEN.emit('ctl:show')}catch(e){}}
 if(S.lock){ui.classList.add('lkOn');clearTimeout(S.lkT);S.lkT=setTimeout(function(){ui.classList.remove('lkOn')},2500);return}
 ui.classList.add('on');clearTimeout(S.hideT);
 var pl=streaming()?!!SEN.player.S.playing:(v&&!v.paused);
@@ -343,7 +344,7 @@ function wake(on){try{if(on&&navigator.wakeLock&&!wl){navigator.wakeLock.request
 ['pointerdown','pointerup','pointermove','mousedown','mouseup','click','dblclick','auxclick','contextmenu','touchstart','touchmove','touchend','wheel','dragstart'].forEach(function(n){
 window.addEventListener(n,function(e){
 if(!S.lock)return;
-var t=e.target;if(t&&t.closest&&t.closest('#senUI .sc-lk'))return;
+var t=e.target;if(t&&t.closest&&t.closest('#senUI .sc-lk,.rxKeep'))return;
 if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();
 if((n==='pointerdown'||n==='touchstart')&&w&&t&&w.contains(t))show();
 },{capture:true,passive:false});
