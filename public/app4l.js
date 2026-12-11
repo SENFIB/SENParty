@@ -20,6 +20,7 @@ fa:{'rm.title':'👑 مدیریت اتاق','rm.admin':'ادمین اتاق: {na
  'rm.pwD':'با عوض‌کردن رمز، کسانی که قبلاً وارد شده بودند و الان بیرون هستند، دوباره باید رمز را بزنند.',
  'rm.pwOk':'رمز ذخیره شد','rm.pwShort':'رمز حداقل ۴ کاراکتر باشد','rm.pwGone':'رمز حذف شد',
  'rm.inv':'🔗 کپی لینک دعوت','rm.invNew':'ساخت لینک تازه','rm.invCopied':'لینک دعوت کپی شد','rm.invReset':'لینک قبلی باطل شد؛ لینک تازه ساخته شد',
+ 'rm.clock':'🔒 قفل گفتگو (فقط ادمین و معاون می‌نویسند)',
  'rl.dep':'معاون اتاق: {name}','rl.depNote':'تو معاون این اتاق هستی: می‌توانی اعضای عادی را اخراج کنی و درخواست‌های ورود را بپذیری یا رد کنی.',
  'rl.bans':'🚫 مسدودشدگان','rl.banNone':'کسی مسدود نیست.','rl.unban':'اجازهٔ ورود دوباره',
  'rl.areqT':'{name} می‌خواهد دوباره وارد اتاق شود','rl.accept':'قبول','rl.reject':'رد',
@@ -44,6 +45,7 @@ en:{'rm.title':'👑 Room management','rm.admin':'Room admin: {name}',
  'rm.pwD':'When you change the password, people who joined before and are currently out must enter it again.',
  'rm.pwOk':'Password saved','rm.pwShort':'Password must be at least 4 characters','rm.pwGone':'Password removed',
  'rm.inv':'🔗 Copy invite link','rm.invNew':'New link','rm.invCopied':'Invite link copied','rm.invReset':'The old link no longer works; a new one was made',
+ 'rm.clock':'🔒 Lock the chat (only admin and deputy can write)',
  'rl.dep':'Room deputy: {name}','rl.depNote':'You are the deputy of this room: you can kick regular members and accept or reject re-entry requests.',
  'rl.bans':'🚫 Blocked','rl.banNone':'Nobody is blocked.','rl.unban':'Allow back in',
  'rl.areqT':'{name} wants to enter the room again','rl.accept':'Accept','rl.reject':'Reject',
@@ -68,6 +70,7 @@ ar:{'rm.title':'👑 إدارة الغرفة','rm.admin':'مشرف الغرفة:
  'rm.pwD':'عند تغيير كلمة المرور، يحتاج من دخل سابقاً وهو خارج الآن إلى إدخالها من جديد.',
  'rm.pwOk':'تم حفظ كلمة المرور','rm.pwShort':'كلمة المرور ٤ أحرف على الأقل','rm.pwGone':'تم حذف كلمة المرور',
  'rm.inv':'🔗 نسخ رابط الدعوة','rm.invNew':'رابط جديد','rm.invCopied':'تم نسخ رابط الدعوة','rm.invReset':'الرابط القديم لم يعد يعمل؛ تم إنشاء رابط جديد',
+ 'rm.clock':'🔒 قفل الدردشة (المشرف والنائب فقط يكتبون)',
  'rl.dep':'نائب المشرف: {name}','rl.depNote':'أنت نائب المشرف في هذه الغرفة: يمكنك طرد الأعضاء العاديين وقبول أو رفض طلبات الدخول.',
  'rl.bans':'🚫 المحظورون','rl.banNone':'لا يوجد محظورون.','rl.unban':'السماح بالدخول',
  'rl.areqT':'{name} يريد دخول الغرفة مرة أخرى','rl.accept':'قبول','rl.reject':'رفض',
@@ -79,7 +82,12 @@ ar:{'rm.title':'👑 إدارة الغرفة','rm.admin':'مشرف الغرفة:
  'rl.lost':'انقطع الاتصال. حاول مرة أخرى.',
  'e_banned':'تم طردك من هذه الغرفة'}
 });
-var R={owner:'',dep:'',open:false,allow:[],locked:false,inv:'',ban:[],areq:[]};
+SEN.addI18n({
+fa:{'nk.title':'🏷 لقب من','nk.desc':'لقبت کنار اسمت در چت، فهرست اعضا و تماس نشان داده می‌شود، در همهٔ اتاق‌ها. این امکان ویژهٔ Premium است. خالی بگذاری لقب حذف می‌شود.','nk.ph':'مثلاً ققنوس','nk.save':'ذخیره','nk.ok':'لقب ذخیره شد','pm.f_nick':'لقب (برای خودت و اعضای اتاق)'},
+en:{'nk.title':'🏷 My title','nk.desc':'Your title is shown next to your name in chat, the member list and calls, in every room. Premium feature. Leave empty to remove it.','nk.ph':'e.g. Phoenix','nk.save':'Save','nk.ok':'Title saved','pm.f_nick':'Titles (for you and room members)'},
+ar:{'nk.title':'🏷 لقبي','nk.desc':'يظهر لقبك بجانب اسمك في الدردشة وقائمة الأعضاء والمكالمات، في كل الغرف. ميزة Premium. اتركه فارغاً لحذفه.','nk.ph':'مثلاً العنقاء','nk.save':'حفظ','nk.ok':'تم حفظ اللقب','pm.f_nick':'الألقاب (لك ولأعضاء الغرفة)'}
+});
+var R={owner:'',dep:'',open:false,allow:[],locked:false,inv:'',ban:[],areq:[],cl:''};
 function lc(s){return String(s||'').toLowerCase()}
 function me(){var u=SEN.st&&SEN.st.user;return lc(u&&u.name)}
 function admin(){return !!R.owner&&lc(R.owner)===me()}
@@ -87,7 +95,7 @@ function deputy(){return !!R.dep&&lc(R.dep)===me()}
 function priv(){return admin()||deputy()}
 function setRoom(x,quiet){
   var old=R, wasDep=deputy();
-  R={owner:(x&&x.owner)||'',dep:(x&&x.dep)||'',open:!!(x&&x.open),allow:(x&&x.allow)||[],locked:!!(x&&x.locked),inv:(x&&x.inv)||'',ban:(x&&x.ban)||[],areq:(x&&x.areq)||[]};
+  R={owner:(x&&x.owner)||'',dep:(x&&x.dep)||'',open:!!(x&&x.open),allow:(x&&x.allow)||[],locked:!!(x&&x.locked),inv:(x&&x.inv)||'',ban:(x&&x.ban)||[],areq:(x&&x.areq)||[],cl:(x&&x.cl)||''};
   if(!quiet){
     if(!wasDep&&deputy()) SEN.toast(T('rl.youDep'));
     else if(wasDep&&!deputy()) SEN.toast(T('rl.noDep'));
@@ -115,6 +123,44 @@ function copyText(s,okMsg){
   }catch(e){}
   window.prompt('',s);
 }
+/* ───── «لقب من» در تنظیمات (Premium) ───── */
+function nbox(){
+  var ms=D.getElementById('mSet'); if(!ms) return null;
+  var b=D.getElementById('nickBox');
+  if(!b){
+    b=D.createElement('div'); b.id='nickBox'; b.className='nickBox';
+    b.innerHTML='<div class="nk-t"></div><div class="nk-h"></div><div class="nk-r"><input id="nkIn" maxlength="20" autocomplete="off" dir="auto"><button type="button" id="nkSave"></button></div>';
+    var slot=D.getElementById('lookSlot'), sh=ms.querySelector('.sheet');
+    if(slot&&slot.parentNode) slot.parentNode.insertBefore(b,slot); else if(sh) sh.appendChild(b); else return null;
+    b.querySelector('#nkSave').onclick=saveNick;
+    b.querySelector('#nkIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveNick()}});
+  }
+  return b;
+}
+function nickRender(){
+  var b=nbox(); if(!b) return;
+  var loc=false; try{loc=!!(SEN.isLocal&&SEN.isLocal())}catch(e){}
+  b.hidden=loc;
+  b.querySelector('.nk-t').textContent=T('nk.title');
+  b.querySelector('.nk-h').textContent=T('nk.desc');
+  b.querySelector('#nkSave').textContent=T('nk.save');
+  var inp=b.querySelector('#nkIn');
+  inp.placeholder=T('nk.ph');
+  if(D.activeElement!==inp){var u=SEN.st&&SEN.st.user;inp.value=(u&&u.nick)||''}
+}
+function needPrem(){
+  if(SEN.prem&&SEN.prem.open) SEN.prem.open(T('pm.need',{f:T('pm.f_nick')}));
+}
+function saveNick(){
+  var inp=D.getElementById('nkIn'); if(!inp) return;
+  var v=(inp.value||'').trim();
+  SEN.api('nick',{nick:v}).then(function(r){
+    if(r&&r.user){SEN.setUser(r.user);SEN.send({t:'nick-me'});SEN.toast(T('nk.ok'))}
+    else if(r&&r.err==='need_prem') needPrem();
+    else if(r&&r.err==='relogin'&&!(SEN.isLocal&&SEN.isLocal())) SEN.logout();
+    else SEN.toast(SEN.errText((r&&r.err)||'net'));
+  });
+}
 /* ───── بخش «مدیریت اتاق» در تنظیمات ───── */
 function box(){
   var ms=D.getElementById('mSet'); if(!ms) return null;
@@ -125,6 +171,7 @@ function box(){
     if(slot&&slot.parentNode) slot.parentNode.insertBefore(b,slot); else if(sh) sh.appendChild(b); else return null;
     b.addEventListener('change',function(e){
       if(e.target.id==='rbOpen') SEN.send({t:'room-set',open:e.target.checked});
+      if(e.target.id==='rbCl') SEN.send({t:'chat-lock',on:e.target.checked});
     });
     b.addEventListener('click',function(e){
       var t=e.target;
@@ -171,7 +218,11 @@ function banSection(){
     return '<span class="rb-chip">'+esc(n)+' <b data-ub="'+esc(n)+'" title="'+esc(T('rl.unban'))+'">✔ '+esc(T('rl.unban'))+'</b></span>';
   }).join('')+'</div>';
 }
+function clRow(){
+  return '<label class="rb-r"><span>'+esc(T('rm.clock'))+'</span><input type="checkbox" class="sw" id="rbCl"'+(R.cl?' checked':'')+'></label>';
+}
 function render(){
+  nickRender();
   var b=box(); if(!b) return;
   var ae=D.activeElement; if(ae&&ae.id==='rbPass') return;
   if(!SEN.st||!SEN.st.room||!R.owner){b.hidden=true;b.innerHTML='';return}
@@ -181,6 +232,7 @@ function render(){
   if(admin()){
     h+='<label class="rb-r"><span>'+esc(T('rm.open'))+'</span><input type="checkbox" class="sw" id="rbOpen"'+(R.open?' checked':'')+'></label>';
     h+='<div class="rb-h">'+esc(T('rm.openD'))+'</div>';
+    h+=clRow();
     if(R.allow.length){
       h+='<div class="rb-h">'+esc(T('rm.allowed'))+'</div><div class="rb-c">'+
         R.allow.map(function(n){return '<span class="rb-chip">'+esc(n)+' <b data-rv="'+esc(n)+'">✕</b></span>'}).join('')+'</div>';
@@ -202,6 +254,7 @@ function render(){
     h+='<div class="rb-h">'+esc(T('rm.noteMember'))+'</div>';
     if(deputy()){
       h+='<div class="rb-h">'+esc(T('rl.depNote'))+'</div>';
+      h+=clRow();
       h+=banSection();
     }
   }
@@ -341,13 +394,19 @@ SEN.on('ws:room-deleted',function(m){
   try{SEN.leaveRoom()}catch(e){}
   try{if(SEN.route)SEN.route()}catch(e){}
 });
-SEN.on('room:leave',function(){R={owner:'',dep:'',open:false,allow:[],locked:false,inv:'',ban:[],areq:[]};reqs={};render();card()});
+SEN.on('room:leave',function(){R={owner:'',dep:'',open:false,allow:[],locked:false,inv:'',ban:[],areq:[],cl:''};reqs={};render();card()});
 SEN.on('lang',function(){render();card()});
+SEN.on('user',nickRender);
 var sb=D.getElementById('setBtn'); if(sb) sb.addEventListener('click',render);
 var st=D.createElement('style');
 st.textContent=
-'.roomBox{margin:12px 0;padding:12px;border:1px solid var(--line,#ffffff22);border-radius:14px;background:var(--card2,#ffffff0d);display:flex;flex-direction:column;gap:8px}'+
-'.roomBox[hidden]{display:none}'+
+'.roomBox,.nickBox{margin:12px 0;padding:12px;border:1px solid var(--line,#ffffff22);border-radius:14px;background:var(--card2,#ffffff0d);display:flex;flex-direction:column;gap:8px}'+
+'.roomBox[hidden],.nickBox[hidden]{display:none}'+
+'.nickBox .nk-t{font-weight:700;color:var(--gold,#d4a437)}'+
+'.nickBox .nk-h{font-size:12px;color:var(--muted,#999);line-height:1.8}'+
+'.nickBox .nk-r{display:flex;gap:8px}'+
+'.nickBox input{flex:1;min-width:0;padding:9px;border-radius:10px;background:var(--card,#1b1b24);color:var(--text,#fff);border:1px solid var(--line,#ffffff22);font:inherit}'+
+'.nickBox button{padding:8px 12px;border-radius:10px;background:var(--card,#1b1b24);color:var(--text,#fff);border:1px solid var(--line,#ffffff22);font:inherit;cursor:pointer}'+
 '.roomBox .rb-t{font-weight:700;color:var(--gold,#d4a437)}'+
 '.roomBox .rb-t2{font-weight:700;font-size:13px;margin-top:6px}'+
 '.roomBox .rb-s{font-size:13px}'+
@@ -375,4 +434,5 @@ st.textContent=
 '.banCard .bc-r button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line,#ffffff22);background:var(--card2,#1f1f29);color:var(--text,#fff);font:inherit;cursor:pointer}'+
 '.banCard .bc-r button#bcAsk{background:linear-gradient(135deg,var(--gold2,#f3d46b),var(--gold3,#b8902a));color:#1a1405;border-color:transparent;font-weight:700}';
 D.head.appendChild(st);
+nickRender();
 })();
