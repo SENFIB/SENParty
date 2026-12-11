@@ -89,6 +89,7 @@ async function api(req,env,url){
   const code=(r)=>(r.err==='relogin'?401:400);
   if(p==='/api/me'){const r=await rpc(env,{op:'me',...ctx});return json(r,r.err?401:200)}
   if(p==='/api/redeem'){const r=await rpc(env,{op:'redeem',...ctx,code:body.code});return json(r,r.err?code(r):200)}
+  if(p==='/api/nick'){const r=await rpc(env,{op:'setNick',...ctx,nick:body.nick});return json(r,r.err?code(r):200)}
   if(p==='/api/plans'){const on=addrOk(env);return json({on,addr:on?env.USDT_ADDRESS:'',plans:planList(env),irt:irtMap(env)})}
   if(p==='/api/order'){
     if(!addrOk(env))return json({err:'pay_off'},400);
@@ -139,6 +140,7 @@ async function wsEntry(req,env,url){
   du.searchParams.set('pr',me.user.active?'1':'0');
   du.searchParams.set('ap',tk.d?'1':'0');
   du.searchParams.set('fr',FREE?'1':'0');
+  du.searchParams.set('nk',me.user.active?String(me.user.nick||'').slice(0,20):'');
   return env.ROOM.get(env.ROOM.idFromName('r4:'+room)).fetch(new Request(du.toString(),req));
 }
 export default{
@@ -173,9 +175,9 @@ export class AuthDO{
     };
     const pub=(u,app)=>{
       if(b.free)return{name:u.name,exp:0,active:false,created:u.created,trial:false,locked:false};
-      if(!SUBS_ON)return{name:u.name,exp:now+3650*864e5,active:true,created:u.created,trial:false,locked:false};
+      if(!SUBS_ON)return{name:u.name,exp:now+3650*864e5,active:true,created:u.created,trial:false,locked:false,nick:u.nick||''};
       const locked=!!(u.tr&&!u.paid&&!app);
-      return{name:u.name,exp:locked?0:u.exp,active:!locked&&u.exp>now,created:u.created,trial:!!(u.tr&&!u.paid),locked};
+      return{name:u.name,exp:locked?0:u.exp,active:!locked&&u.exp>now,created:u.created,trial:!!(u.tr&&!u.paid),locked,nick:u.nick||''};
     };
     const adm=(u)=>({name:u.name,exp:u.exp,active:u.exp>now,created:u.created,tr:!!u.tr,paid:!!u.paid});
     const newSv=()=>b64u(crypto.getRandomValues(new Uint8Array(9)));
@@ -252,6 +254,18 @@ export class AuthDO{
       }
       case'me':{const g=await getU();return g.e||{ok:1,user:pub(g.u,!!b.app)}}
       case'premium':{const u=await st.get(key(b.u));return{premium:u?pub(u,!!b.app).active:false}}
+      case'setNick':{
+        const g=await getU();if(g.e)return g.e;
+        const u=g.u;
+        if(!pub(u,!!b.app).active)return{err:'need_prem'};
+        u.nick=cl(b.nick,20);
+        await st.put(key(b.u),u);
+        return{ok:1,user:pub(u,!!b.app)};
+      }
+      case'nickGet':{
+        const u=await st.get(key(b.u));
+        return{nick:u&&pub(u,!!b.app).active?(u.nick||''):''};
+      }
       case'redeem':{
         const code=String(b.code||'').trim().toUpperCase();
         const g=await getU();if(g.e)return g.e;
@@ -436,7 +450,7 @@ const lastRes=(stats,by)=>({
   }),
   ts:Date.now(),by:by||'',
 });
-const freshS=()=>({media:null,playing:false,pos:0,at:Date.now(),polls:{},owner:'',ownerName:'',open:false,allow:{},pw:'',rk:'',inv:'',dep:'',depName:'',ban:{},areq:{}});
+const freshS=()=>({media:null,playing:false,pos:0,at:Date.now(),polls:{},owner:'',ownerName:'',open:false,allow:{},pw:'',rk:'',inv:'',dep:'',depName:'',ban:{},areq:{},nk:{},cl:''});
 const RX=['❤️','😂','👏','🔥','😍','🥰','😭','😢','😱','😮','🤯','😡','😴','🥳','🎉','💔','🙏','👍','👎','💯'];
 export class RoomDO{
   constructor(ctx,env){
@@ -447,6 +461,7 @@ export class RoomDO{
       if(s)this.S=Object.assign(freshS(),s);
       if(!this.S.ban||typeof this.S.ban!=='object')this.S.ban={};
       if(!this.S.areq||typeof this.S.areq!=='object')this.S.areq={};
+      if(!this.S.nk||typeof this.S.nk!=='object')this.S.nk={};
     });
   }
   save(){this.ctx.storage.put('S',this.S)}
@@ -469,6 +484,12 @@ export class RoomDO{
   bcCall(ex,except){this.bc({t:'call',list:this.callList(ex)},except)}
   scrList(ex){return this.socks().filter(([,a])=>a.scr&&a.id!==ex).map(([,a])=>({id:a.id,name:a.name}))}
   bcScr(ex,except){this.bc({t:'scr',list:this.scrList(ex)},except)}
+  nicks(){
+    const own={};
+    for(const[,a]of this.socks())if(a.nk)own[a.name.toLowerCase()]=a.nk;
+    return{t:'nicks',own,adm:this.S.nk||{}};
+  }
+  bcNicks(){this.bc(this.nicks())}
   bc(o,except){
     const m=JSON.stringify(o);
     for(const[w]of this.socks())if(w!==except){try{w.send(m)}catch{}}
@@ -488,7 +509,7 @@ export class RoomDO{
     this.bc({t:'set',key,value:val,by:'',id:''});
     this.bc({t:'set',key:lk,value:last,by:'',id:''});
   }
-  roomInfo(){const S=this.S;return{owner:S.ownerName||'',dep:S.depName||'',open:!!S.open,allow:Object.keys(S.allow||{}),locked:!!S.pw}}
+  roomInfo(){const S=this.S;return{owner:S.ownerName||'',dep:S.depName||'',open:!!S.open,allow:Object.keys(S.allow||{}),locked:!!S.pw,cl:S.cl||''}}
   isOwner(a){return!!a&&!!a.name&&!!this.S.owner&&a.name.toLowerCase()===this.S.owner}
   isDep(a){return!!a&&!!a.name&&!!this.S.dep&&a.name.toLowerCase()===this.S.dep}
   priv(a){return this.live(a)&&(this.isOwner(a)||this.isDep(a))}
@@ -525,6 +546,7 @@ export class RoomDO{
     const cid=(url.searchParams.get('cid')||'').slice(0,40);
     const q=(k,n)=>(url.searchParams.get(k)||'').slice(0,n);
     const pr=q('pr',2)==='1'?1:0,ap=q('ap',2)==='1'?1:0,fr=q('fr',2)==='1'?1:0;
+    const nk=q('nk',20).replace(/[\u0000-\u001f<>]/g,'').trim();
     const [c,s]=Object.values(new WebSocketPair());
     const rej=(code,n)=>{s.accept();s.send(JSON.stringify({t:'err',code}));s.close(n,code);return new Response(null,{status:101,webSocket:c})};
     if(q('areq',2)==='1'){
@@ -576,11 +598,12 @@ export class RoomDO{
       }
       if(n>=10)return rej('full',4003);
     }
-    const id=crypto.randomUUID().slice(0,8),rec={id,name,cid,pr,ap,fr};
+    const id=crypto.randomUUID().slice(0,8),rec={id,name,cid,pr,ap,fr,nk};
     this.ctx.acceptWebSocket(s);
     s.serializeAttachment(rec);
     s.send(JSON.stringify({t:'init',you:{id,name},members:this.members(),media:S.media,play:this.playObj(),now:Date.now(),polls:Object.values(S.polls),room:this.infoFor(rec),rk:S.rk}));
     for(const[k,v]of await this.ctx.storage.list({prefix:'kv:'}))s.send(JSON.stringify({t:'set',key:k.slice(3),value:v,init:1}));
+    this.bcNicks();
     const cl=this.callList(),sc=this.scrList();
     if(cl.length)sj(s,{t:'call',list:cl});
     if(sc.length)sj(s,{t:'scr',list:sc});
@@ -642,8 +665,45 @@ export class RoomDO{
       case'time':sj(ws,{t:'time',c:m.c,s:Date.now()});break;
       case'get-state':sj(ws,{t:'state',media:S.media,play:this.playObj()});break;
       case'chat':{
+        if(S.cl&&!this.priv(a)){sj(ws,{t:'chat-no',by:S.cl});break}
         const text=String(m.text||'').trim().slice(0,500);
         if(text)this.bc({t:'chat',id:a.id,name:a.name,text,ts:Date.now()});
+        break;
+      }
+      case'chat-lock':{
+        if(!this.priv(a))return;
+        const on=!!m.on;
+        if(on===!!S.cl)break;
+        S.cl=on?a.name:'';
+        this.save();this.bcRoom();
+        this.bc({t:'log',k:on?'clock':'cunlock',name:a.name,by:a.name,members:this.members()});
+        break;
+      }
+      case'nick-set':{
+        if(!this.isOwner(a))return;
+        if(!(await this.isPrem(ws,a,'nick')))return;
+        const n=String(m.name||'').trim().toLowerCase().slice(0,30);
+        if(!n)return;
+        if(!this.members().some((x)=>x.name.toLowerCase()===n))return;
+        const nick=String(m.nick||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,20);
+        if(!S.nk)S.nk={};
+        if(nick){
+          const ks=Object.keys(S.nk);
+          if(!S.nk[n]&&ks.length>=60)delete S.nk[ks[0]];
+          S.nk[n]=nick;
+        }else delete S.nk[n];
+        this.save();this.bcNicks();
+        break;
+      }
+      case'nick-me':{
+        try{
+          const au=this.env.AUTH.get(this.env.AUTH.idFromName('auth4'));
+          const r=await(await au.fetch('https://auth/rpc',{method:'POST',body:JSON.stringify({op:'nickGet',u:a.name,app:!!a.ap,free:!!a.fr})})).json();
+          const nk=String((r&&r.nick)||'').slice(0,20);
+          const low=a.name.toLowerCase();
+          for(const[w,b]of this.socks())if(b.name.toLowerCase()===low){try{w.serializeAttachment({...b,nk})}catch{}}
+          this.bcNicks();
+        }catch{}
         break;
       }
       case'react':{
@@ -656,13 +716,7 @@ export class RoomDO{
       case'call-join':{
         const v=m.v?2:1;
         if(a.call){if(a.call!==v){ws.serializeAttachment({...a,call:v});this.bcCall()}break}
-        await this.isPrem(ws,a,'call',true);
-        const b2=ws.deserializeAttachment();
-        if(!this.live(b2)||b2.call)break;
-        const inCall=this.socks().map(([,x])=>x).filter((x)=>x.call);
-        const prem=!!b2.pr||inCall.some((x)=>x.pr);
-        if(inCall.length>=(prem?4:2)){sj(ws,{t:'call-no',why:prem?'full':'free'});break}
-        ws.serializeAttachment({...b2,call:v});
+        ws.serializeAttachment({...a,call:v});
         this.bcCall();
         break;
       }
