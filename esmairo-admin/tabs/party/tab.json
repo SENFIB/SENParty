@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "id": "party",
+  "name": "اسمایرو پارتی",
+  "type": "module",
+  "url": "https://senparty.efmfib-1373.workers.dev",
+  "auth": "x-admin-key",
+  "icon": "party",
+  "color": "#eebb52",
+  "order": 10
+}

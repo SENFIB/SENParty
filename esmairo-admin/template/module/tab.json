@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "id": "demo-store",
+  "name": "فروشگاه نمونه",
+  "type": "module",
+  "url": "https://shop.example.test",
+  "auth": "bearer",
+  "icon": "shop",
+  "color": "#ab93fc",
+  "order": 9999
+}

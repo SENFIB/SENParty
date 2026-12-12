@@ -1,0 +1,9 @@
+{
+  "name": "esmairo-admin",
+  "productName": "ESMAIRO Admin",
+  "version": "1.0.0",
+  "description": "ESMAIRO Admin",
+  "author": "ESMAIRO",
+  "main": "main.cjs",
+  "private": true
+}

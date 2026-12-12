@@ -1,0 +1,46 @@
+name: ESMAIRO Admin · Check and export
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['esmairo-admin/**', 'src/server.js', '.github/workflows/esmairo-admin.yml']
+  push:
+    branches: [main]
+    paths: ['esmairo-admin/**', 'src/server.js', '.github/workflows/esmairo-admin.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Test with Party and export standalone source
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: esmairo-admin
+    env:
+      PARTY_WORKER: ../src/server.js
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: esmairo-admin/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npx playwright-core install --with-deps --only-shell chromium
+      - run: npm run test:browser
+      - run: npx wrangler deploy --dry-run --outdir=out/check
+      - run: npm run export
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ESMAIRO-Admin-source
+          path: esmairo-admin/out/ESMAIRO-Admin/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14

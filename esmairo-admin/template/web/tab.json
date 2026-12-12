@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "id": "my-music",
+  "name": "موسیقی",
+  "type": "web",
+  "url": "https://music.example.com/admin",
+  "icon": "music",
+  "color": "#9980ff",
+  "order": 20
+}
